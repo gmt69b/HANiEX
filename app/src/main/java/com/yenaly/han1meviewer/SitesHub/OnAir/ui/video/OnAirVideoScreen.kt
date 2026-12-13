@@ -1,7 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.video
 
-import com.yenaly.han1meviewer.ui.component.tagColorsFor
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
+import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
+import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
+import com.yenaly.han1meviewer.SitesHub.OnAir.ui.components.OnAirVideoCardItem
+import com.yenaly.han1meviewer.SitesHub.OnAir.ui.components.rememberOnAirWatched
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Storage
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -10,7 +16,6 @@ import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
 import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
-import com.yenaly.han1meviewer.ui.component.SiteHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
@@ -33,32 +38,22 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.History
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -72,20 +67,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirUrlUtils
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirVideoDetail
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.SiteVideoActionBar
-import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirVideoTag
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.ui.screen.rememberRandomLoadingHint
 import com.yenaly.han1meviewer.util.applicationContext
@@ -283,18 +274,10 @@ fun OnAirVideoScreen(
                     Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 navigationIcon = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            viewModel.cancelPendingExtraction()
-                            onBack()
-                        }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                            )
-                        }
-                        SiteHomeButton()
-                    }
+                    SiteBackWithHomeButton(onBack = {
+                        viewModel.cancelPendingExtraction()
+                        onBack()
+                    })
                 },
             )
         },
@@ -358,16 +341,6 @@ fun OnAirVideoScreen(
                             },
                             coverUrl = detail.coverUrl.takeIf { it.isNotBlank() },
                         )
-
-                        val activeUrl = playerState.activeUrl
-                        if (!activeUrl.isNullOrBlank() && !inPip &&
-                            !com.yenaly.han1meviewer.ui.component.player.LocalPlayerCompact.current
-                        ) {
-                            OnAirStreamUrlBar(
-                                url = activeUrl,
-                                quality = playerState.currentQuality,
-                            )
-                        }
                     }
                     }
                     },
@@ -383,7 +356,7 @@ fun OnAirVideoScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Row(
@@ -446,6 +419,7 @@ fun OnAirVideoScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VideoDetailContent(
     detail: OnAirVideoDetail,
@@ -455,136 +429,88 @@ private fun VideoDetailContent(
     header: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
 ) {
-    androidx.compose.foundation.lazy.LazyColumn(
+    val watchedIds = rememberOnAirWatched()
+    Column(modifier = Modifier.fillMaxSize()) {
+    header()
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 32.dp),
+        contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "header") { Column { header() } }
-
         item(key = "title") {
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SiteVideoTitle(title = detail.title)
-                SiteVideoMetaRow(
-                    views = detail.viewsRaw?.takeIf { it.isNotBlank() },
-                    date = null,
-                    duration = detail.duration?.takeIf { it.isNotBlank() },
-                    extras = listOfNotNull(
-                        detail.fileSize?.takeIf { it.isNotBlank() }?.let { Icons.Rounded.Storage to it },
-                        detail.favoriteCount?.let { Icons.Rounded.StarBorder to "$it" },
-                    ),
-                )
-            }
+            SiteVideoTitle(title = detail.title)
+        }
+
+        item(key = "meta") {
+            SiteVideoMetaRow(
+                views = detail.viewsRaw,
+                date = null,
+                duration = detail.duration,
+                extras = listOfNotNull(
+                    detail.fileSize?.let { Icons.Rounded.Storage to it },
+                    detail.favoriteCount?.let { Icons.Rounded.StarBorder to "$it" },
+                ),
+            )
         }
 
         item(key = "actions") {
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 actions()
             }
         }
 
-        detail.uploaderName?.takeIf { it.isNotBlank() }?.let { uploaderName ->
-            item(key = "uploader") {
-                SiteVideoInfoBox(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    rows = listOf(
-                        SiteInfoRow(
-                            label = stringResource(R.string.site_uploader),
-                            values = listOf(
-                                SiteInfoValue(
-                                    text = uploaderName,
-                                    onClick = {
-                                        val path = detail.uploaderUrl?.trimEnd('/')?.substringAfterLast('/')
-                                        if (!path.isNullOrBlank()) onOpenUser(path)
-                                    },
-                                ),
-                            ),
-                        ),
+        item(key = "info") {
+            SiteVideoInfoBox(
+                rows = listOf(
+                    SiteInfoRow(
+                        label = stringResource(R.string.site_uploader),
+                        values = listOfNotNull(detail.uploaderName).map { name ->
+                            SiteInfoValue(
+                                text = name,
+                                onClick = {
+                                    val path = detail.uploaderUrl?.trimEnd('/')?.substringAfterLast('/')
+                                    if (!path.isNullOrBlank()) onOpenUser(path)
+                                },
+                            )
+                        },
                     ),
-                )
-            }
+                ),
+            )
         }
 
         if (detail.tags.isNotEmpty()) {
             item(key = "tags") {
-                SiteVideoTags(
-                    tags = detail.tags.map { it.name },
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                    onTagClick = { name -> onOpenTag(name) },
-                )
+                SiteVideoTags(tags = detail.tags.map { it.name }, onTagClick = onOpenTag)
             }
         }
 
         if (detail.recommendedVideos.isNotEmpty()) {
-            item(key = "recommended_header") {
-                Text(
-                    text = stringResource(R.string.onair_more_videos),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
-                )
+            item(key = "related_header") {
+                SiteVideoSectionHeader(title = stringResource(R.string.onair_more_videos))
             }
-            items(detail.recommendedVideos.size, key = { i -> "rec_$i" }) { idx ->
-                val rec = detail.recommendedVideos[idx]
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenVideo(rec.videoId) }
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.Top,
+            item(key = "related_grid") {
+                val columns = rememberVideoGridColumns()
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = columns,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 140.dp, height = 80.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    ) {
-                        AsyncImage(
-                            model = rec.thumbUrl,
-                            contentDescription = rec.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
+                    detail.recommendedVideos.forEach { card ->
+                        OnAirVideoCardItem(
+                            card = card,
+                            onClick = { onOpenVideo(card.videoId) },
+                            modifier = Modifier.weight(1f),
+                            isWatched = card.videoId in watchedIds,
                         )
-                        rec.duration?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(6.dp)
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(Color.Black.copy(alpha = 0.72f))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
                     }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = rec.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        rec.uploaderName?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
+                    repeat((columns - detail.recommendedVideos.size % columns) % columns) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
+    }
     }
 }
 

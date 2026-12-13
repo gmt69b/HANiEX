@@ -33,7 +33,7 @@ object BuonduaDescriptor {
         checkInKey = "buondua",
         downloadGroupName = "Buondua",
         playlistLongPress = true,
-        playerSettings = false,
+        playerSettings = true,
         gridColumnsSetting = true,
         cardDetailSetting = false,
         imageSetting = true,

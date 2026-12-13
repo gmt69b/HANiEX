@@ -11,6 +11,7 @@ import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirQuality
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.StreamResult
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.parser.OnAirWatchParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -19,7 +20,6 @@ import dagger.Lazy
 
 @Singleton
 class OnAirStreamFetcher @Inject constructor(
-    private val onAirCookieManager: Lazy<OnAirCookieManager>,
     private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
@@ -153,6 +153,8 @@ class OnAirStreamFetcher @Inject constructor(
                 }
             }
             null
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "fetchOnce(${videoId.logId()}, $quality) failed", e)
             null
@@ -163,9 +165,8 @@ class OnAirStreamFetcher @Inject constructor(
         if (url.contains("/streamq/", ignoreCase = true)) {
             return@withContext true
         }
-        runCatching {
+        try {
             val base = onAirNetwork.get().baseUrl
-            val cookie = onAirCookieManager.get().cookiesRaw
             val req = Request.Builder()
                 .url(url)
                 .get()
@@ -182,7 +183,8 @@ class OnAirStreamFetcher @Inject constructor(
                     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 " +
                             "(KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36",
                 )
-                .apply { if (cookie.isNotBlank()) header("Cookie", cookie) }
+                // The shared OkHttp client applies its CookieJar. Do not pass cookiesRaw
+                // here: it is a persisted JSON snapshot, not an HTTP Cookie header.
                 .build()
             onAirNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use false
@@ -232,7 +234,12 @@ class OnAirStreamFetcher @Inject constructor(
 
                 true
             }
-        }.getOrDefault(false)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "probe failed for ${url.logHost()}: ${e.message}")
+            false
+        }
     }
 
     private fun qualityOf(url: String): String? {

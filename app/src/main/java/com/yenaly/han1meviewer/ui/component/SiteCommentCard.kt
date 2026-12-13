@@ -206,8 +206,13 @@ fun SiteCommentComposer(
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
     onNeedLogin: () -> Unit = {},
+    placeholder: String? = null,
+    draft: String? = null,
+    onDraftChange: (String) -> Unit = {},
 ) {
-    var text by rememberSaveable { mutableStateOf("") }
+    var ownText by rememberSaveable { mutableStateOf("") }
+    val text = draft ?: ownText
+    val setText: (String) -> Unit = { if (draft == null) ownText = it else onDraftChange(it) }
     Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 3.dp) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             if (replyingTo != null) {
@@ -229,8 +234,8 @@ fun SiteCommentComposer(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    state = rememberSyncedTextFieldState(text, { text = it }),
-                    placeholder = { Text(stringResource(R.string.xh_comment_hint)) },
+                    state = rememberSyncedTextFieldState(text, setText),
+                    placeholder = { Text(placeholder ?: stringResource(R.string.xh_comment_hint)) },
                     enabled = enabled && !sending,
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                     shape = RoundedCornerShape(24.dp),
@@ -246,7 +251,8 @@ fun SiteCommentComposer(
                             val value = text.trim()
                             if (value.isNotEmpty()) {
                                 onSend(value)
-                                text = ""
+                                // A hoisted draft is cleared by the caller, once the send succeeds.
+                                if (draft == null) ownText = ""
                             }
                         },
                         enabled = enabled && text.isNotBlank(),

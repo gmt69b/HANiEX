@@ -67,18 +67,14 @@ class StrawberryStreamFetcher @Inject constructor(
             }
             val videoEl = doc.selectFirst("video.video_palyer")
                 ?: doc.selectFirst("video.video_player")
-                ?: doc.selectFirst("video#watch-video")
-                ?: doc.selectFirst("video[class*=video]")
-                ?: doc.selectFirst("video[data-hls-src]")
                 ?: doc.selectFirst("video")
 
             if (videoEl != null) {
                 val sources = videoEl.select("source")
                 for (source in sources) {
-                    val raw = listOf("src", "data-src", "data-url", "data-file", "data-savepage-src")
-                        .firstNotNullOfOrNull { attr ->
-                            source.attr(attr).takeIf { it.isNotBlank() }
-                        } ?: continue
+                    val raw = source.attr("src").takeIf { it.isNotBlank() }
+                        ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
+                        ?: continue
 
                     val fromUrl = qualityOf(raw)
                     val matches = when (quality) {
@@ -142,7 +138,8 @@ class StrawberryStreamFetcher @Inject constructor(
     private suspend fun probeMediaUrl(url: String): Boolean = withContext(Dispatchers.IO) {
 
         if (url.contains("/streamq/", ignoreCase = true) ||
-            url.contains("load_files_load.php", ignoreCase = true)
+            url.contains("load_files_load.php", ignoreCase = true) ||
+            Regex("""/load_files/?(?:\?|$)""", RegexOption.IGNORE_CASE).containsMatchIn(url)
         ) {
             return@withContext true
         }
@@ -215,7 +212,9 @@ class StrawberryStreamFetcher @Inject constructor(
 
     private fun qualityOf(url: String): String? {
         streamQualityRegex.find(url)?.let { return it.groupValues[1] }
-        if (url.contains("load_files_load.php", ignoreCase = true)) return "original"
+        if (url.contains("load_files_load.php", ignoreCase = true) ||
+            Regex("""/load_files/?(?:\?|$)""", RegexOption.IGNORE_CASE).containsMatchIn(url)
+        ) return "original"
         if (originalStreamRegex.containsMatchIn(url)) return "original"
         if (hlsQualityRegex.containsMatchIn(url) ||
             url.contains(".m3u8", ignoreCase = true)
@@ -225,22 +224,16 @@ class StrawberryStreamFetcher @Inject constructor(
         return null
     }
 
-    private fun resolve(raw: String, base: String): String? {
-        if (raw.isBlank()) return null
-        return when {
-            raw.startsWith("http://") || raw.startsWith("https://") -> raw
-            raw.startsWith("//") -> "http:$raw"
-            raw.startsWith("/") -> base.trimEnd('/') + raw
-            else -> base.trimEnd('/') + "/" + raw
-        }
-    }
+    private fun resolve(raw: String, base: String): String? =
+        StrawberryWatchParser.normalizePlaybackUrl(raw, base)
 
     private fun guessMime(url: String): String? = when {
         url.contains(".webm", ignoreCase = true) -> "video/webm"
         url.contains(".m3u8", ignoreCase = true) -> "application/vnd.apple.mpegurl"
         url.contains(".mp4", ignoreCase = true) -> "video/mp4"
         url.contains("/streamq/", ignoreCase = true) -> "video/mp4"
-        url.contains("load_files_load.php", ignoreCase = true) -> "video/mp4"
+        url.contains("load_files_load.php", ignoreCase = true) ||
+                Regex("""/load_files/?(?:\?|$)""", RegexOption.IGNORE_CASE).containsMatchIn(url) -> "video/mp4"
         else -> null
     }
 

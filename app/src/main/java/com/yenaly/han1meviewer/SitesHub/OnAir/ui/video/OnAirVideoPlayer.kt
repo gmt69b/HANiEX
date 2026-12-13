@@ -99,7 +99,6 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirQuality
-import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirCookieManager
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import kotlinx.coroutines.delay
@@ -230,8 +229,8 @@ fun OnAirVideoPlayer(
             return@LaunchedEffect
         }
 
-        val base = OnAirNetwork.get().baseUrl
-        val cookieHeader = OnAirCookieManager.instance().cookiesRaw
+        val network = OnAirNetwork.get()
+        val base = network.baseUrl
         val mediaHeaders = mutableMapOf(
             "Referer" to base,
             "Origin" to base.trimEnd('/'),
@@ -239,7 +238,6 @@ fun OnAirVideoPlayer(
                     "(KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36",
         )
 
-        val baseHost = runCatching { java.net.URI(base).host }.getOrNull()
         val httpFactory = DefaultHttpDataSource.Factory()
             // Tor segment downloads in the supplied HAR took 8-14 seconds; Media3's
             // short defaults can abort otherwise healthy HLS/MP4 requests.
@@ -249,9 +247,14 @@ fun OnAirVideoPlayer(
         val cookieAwareFactory = androidx.media3.datasource.ResolvingDataSource.Factory(
             httpFactory,
             androidx.media3.datasource.ResolvingDataSource.Resolver { dataSpec ->
-                if (cookieHeader.isNotBlank() && baseHost != null && dataSpec.uri.host == baseHost) {
+                // Media3 does not use OnAirNetwork's OkHttp CookieJar. Resolve the real,
+                // path-scoped Cookie header separately for every manifest/variant/segment.
+                val cookieHeader = network.cookieHeaderFor(dataSpec.uri.toString())
+                if (cookieHeader.isNotBlank()) {
                     dataSpec.withAdditionalHeaders(mapOf("Cookie" to cookieHeader))
-                } else dataSpec
+                } else {
+                    dataSpec
+                }
             },
         )
         val dsFactory = DefaultDataSource.Factory(context, cookieAwareFactory)

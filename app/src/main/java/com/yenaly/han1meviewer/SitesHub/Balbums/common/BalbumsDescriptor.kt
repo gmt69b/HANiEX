@@ -36,7 +36,7 @@ object BalbumsDescriptor {
         checkInKey = "balbums",
         downloadGroupName = "Balbums",
         playlistLongPress = true,
-        playerSettings = false,
+        playerSettings = true,
         gridColumnsSetting = true,
         cardDetailSetting = false,
         imageSetting = true,

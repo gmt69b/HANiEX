@@ -362,11 +362,9 @@ fun StrawberryNavHost(
         }
 
         screen<StrawberryChatRoute> {
-            StrawberryInfoPageScreen(
-                title = stringResource(R.string.drawer_chat),
-                path = "chat/",
+            StrawberryChatScreen(
                 onBack = { navigator.goBack() },
-                onOpenLink = { link -> openPath(link.url, link.label) },
+                onOpenUser = { u -> navigator.navigateSafely(StrawberryUserRoute(u)) },
             )
         }
 

@@ -12,6 +12,7 @@ import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import dagger.Lazy
@@ -172,6 +173,13 @@ class OnAirNetwork @Inject constructor(
     fun snapshotCookies(): String {
         val jar = getOrCreateCookieJar()
         return jar.snapshotJson()
+    }
+
+    /** Returns a real Cookie request header for this URL (not the persisted JSON snapshot). */
+    fun cookieHeaderFor(url: String): String {
+        val httpUrl = url.toHttpUrlOrNull() ?: return ""
+        return getOrCreateCookieJar().loadForRequest(httpUrl)
+            .joinToString("; ") { cookie -> "${cookie.name}=${cookie.value}" }
     }
 
     fun normalizeUrl(path: String): String {
