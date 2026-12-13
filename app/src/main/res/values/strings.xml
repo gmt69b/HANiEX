@@ -2536,7 +2536,7 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="site_player_show_remaining_summary">顯示剩餘時間而非總長度</string>
     <string name="site_player_group_playback">播放</string>
     <string name="site_player_group_gestures">手勢</string>
-    <string name="site_player_group_controls">控制列</string>
+    <string name="site_player_group_controls">控制列外觀</string>
     <string name="site_player_double_tap_enabled_title">雙擊跳轉</string>
     <string name="site_player_double_tap_enabled_summary">雙擊左側或右側以跳轉</string>
     <string name="site_player_double_tap_center_pause_title">雙擊中央暫停</string>
@@ -4925,4 +4925,30 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="yr_launch_dialog_message">這一年看了啥、射了幾次、囤了多少，H-chan 都幫你記在小本本上了。\n\n隨時可以到「我的」頁面重看。</string>
     <string name="yr_launch_dialog_cta">立即查看</string>
     <string name="yr_launch_dialog_later">稍後再說</string>
+
+    <string name="site_player_group_display">畫面</string>
+    <string name="site_player_group_tap_hold">點擊與長按</string>
+    <string name="site_player_group_buttons">按鈕</string>
+    <string name="site_player_group_engine">播放核心</string>
+    <string name="site_player_section_global">全域播放設定</string>
+    <string name="site_player_section_site">站點播放設定</string>
+    <string name="site_player_site_picker_title">選擇站點</string>
+    <string name="site_player_search_sites">搜尋站點</string>
+    <string name="site_player_status_builtin">App 內建</string>
+    <string name="site_player_status_follows_app">沿用 App 設定</string>
+    <string name="site_player_status_custom">獨立設定</string>
+    <string name="site_player_customized_only">僅顯示獨立設定</string>
+    <string name="site_player_custom_count">%1$d 個站點使用獨立設定</string>
+    <string name="site_player_settings_count">%1$d 項設定</string>
+    <string name="site_player_menu_copy_from">從其他站點複製設定…</string>
+    <string name="site_player_menu_apply_to">套用到其他站點…</string>
+    <string name="site_player_menu_expand_all">展開全部分類</string>
+    <string name="site_player_menu_collapse_all">收合全部分類</string>
+    <string name="site_player_copy_from_title">複製設定來源</string>
+    <string name="site_player_apply_to_title">套用到站點</string>
+    <string name="site_player_apply_count">套用（%1$d）</string>
+    <string name="site_player_applied_to">已套用到 %1$d 個站點</string>
+    <string name="site_player_select_all">全選</string>
+    <string name="site_player_select_none">清除</string>
+    <string name="site_player_no_sites">找不到符合的站點</string>
 </resources>

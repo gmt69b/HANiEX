@@ -205,23 +205,62 @@ object SitePlayerSettings {
         ) { false },
     )
 
-    val groups: List<Pair<String, List<String>>>
-        get() = listOf(
-        applicationContext.getString(R.string.site_player_group_playback) to listOf(
-            ID_AUTO_PLAY, ID_RESUME, ID_DEFAULT_SPEED, ID_DEFAULT_QUALITY, ID_KEEP_SCREEN_ON, ID_STRETCH,
-            ID_PIN_VIDEO, ID_AUTO_PIP, ID_PINCH_ZOOM,
-        ),
-        applicationContext.getString(R.string.site_player_group_gestures) to listOf(
-            ID_GESTURES, ID_GESTURE_SEEK, ID_GESTURE_BRIGHTNESS, ID_GESTURE_VOLUME, ID_SLIDE_SENSITIVITY,
-            ID_DOUBLE_TAP_ENABLED, ID_DOUBLE_TAP_SEEK, ID_DOUBLE_TAP_CENTER_PAUSE,
-            ID_LONG_PRESS_ENABLED, ID_LONG_PRESS_SPEED,
-        ),
-        applicationContext.getString(R.string.site_player_group_controls) to listOf(
-            ID_AUTO_HIDE, ID_HIDE_DELAY, ID_CONTROLS_OPACITY, ID_BOTTOM_PROGRESS, ID_SHOW_TITLE,
-            ID_SHOW_CLOCK, ID_SHOW_SPEED_BUTTON, ID_SHOW_QUALITY_BUTTON, ID_SHOW_LOCK_BUTTON,
-            ID_SHOW_STRETCH_BUTTON, ID_SHOW_FULLSCREEN_BUTTON, ID_SHOW_SKIP_BUTTONS, ID_SHOW_REMAINING,
-        ),
+    class Group(
+        val key: String,
+        val title: String,
+        val ids: List<String>,
     )
+
+    val categories: List<Group>
+        get() = listOf(
+            Group(
+                "playback",
+                applicationContext.getString(R.string.site_player_group_playback),
+                listOf(ID_AUTO_PLAY, ID_RESUME, ID_DEFAULT_SPEED, ID_DEFAULT_QUALITY, ID_KEEP_SCREEN_ON),
+            ),
+            Group(
+                "display",
+                applicationContext.getString(R.string.site_player_group_display),
+                listOf(ID_STRETCH, ID_PIN_VIDEO, ID_AUTO_PIP, ID_PINCH_ZOOM, ID_SWIPE_UP_FULLSCREEN),
+            ),
+            Group(
+                "gestures",
+                applicationContext.getString(R.string.site_player_group_gestures),
+                listOf(
+                    ID_GESTURES, ID_GESTURE_SEEK, ID_GESTURE_BRIGHTNESS, ID_GESTURE_VOLUME,
+                    ID_SLIDE_SENSITIVITY,
+                ),
+            ),
+            Group(
+                "tap_hold",
+                applicationContext.getString(R.string.site_player_group_tap_hold),
+                listOf(
+                    ID_DOUBLE_TAP_ENABLED, ID_DOUBLE_TAP_SEEK, ID_DOUBLE_TAP_CENTER_PAUSE,
+                    ID_LONG_PRESS_ENABLED, ID_LONG_PRESS_SPEED,
+                ),
+            ),
+            Group(
+                "controls",
+                applicationContext.getString(R.string.site_player_group_controls),
+                listOf(
+                    ID_AUTO_HIDE, ID_HIDE_DELAY, ID_CONTROLS_OPACITY, ID_BOTTOM_PROGRESS,
+                    ID_SHOW_TITLE, ID_SHOW_CLOCK, ID_SHOW_REMAINING,
+                ),
+            ),
+            Group(
+                "buttons",
+                applicationContext.getString(R.string.site_player_group_buttons),
+                listOf(
+                    ID_SHOW_SPEED_BUTTON, ID_SHOW_QUALITY_BUTTON, ID_SHOW_LOCK_BUTTON,
+                    ID_SHOW_STRETCH_BUTTON, ID_SHOW_FULLSCREEN_BUTTON, ID_SHOW_SKIP_BUTTONS,
+                ),
+            ),
+        )
+
+    val groups: List<Pair<String, List<String>>>
+        get() = categories.map { it.title to it.ids }
+
+    fun isChild(id: String): Boolean = id in parents
 
     private val parents: Map<String, String> = mapOf(
         ID_GESTURE_SEEK to ID_GESTURES,
@@ -316,6 +355,41 @@ object SitePlayerSettings {
             putBoolean(syncKey(site), false)
         }
         revision++
+    }
+
+    fun customizedSites(): List<SiteType> = configurableSites.filter { !isSynced(it) }
+
+    fun copySettings(from: SiteType, to: SiteType) {
+        if (from == to) return
+        if (from == SiteType.HANIME || from == SiteType.JAVCHU || isSynced(from)) {
+            resetToApp(to)
+            Preferences.preferenceSp.edit { remove(hiddenKey(to)) }
+            revision++
+            return
+        }
+        val sourceIds = specsFor(from).map { it.id }.toSet()
+        Preferences.preferenceSp.edit {
+            specsFor(to).forEach { spec ->
+                val value = if (spec.id in sourceIds) {
+                    getString(from, spec.id)
+                } else {
+                    spec.appDefault()
+                }
+                putString(key(to, spec.id), value)
+            }
+            val hidden = Preferences.preferenceSp.getStringSet(hiddenKey(from), emptySet()) ?: emptySet()
+            putStringSet(hiddenKey(to), HashSet(hidden))
+            putBoolean(syncKey(to), false)
+        }
+        revision++
+    }
+
+    fun applyTo(from: SiteType, targets: Collection<SiteType>) {
+        targets.forEach { if (it != from) copySettings(from, it) }
+    }
+
+    fun resetAllToApp() {
+        configurableSites.forEach { resetToApp(it) }
     }
 
     fun resetToApp(site: SiteType) {

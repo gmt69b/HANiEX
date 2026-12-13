@@ -2495,7 +2495,7 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="site_player_show_remaining_summary">Show time left instead of total length</string>
     <string name="site_player_group_playback">Playback</string>
     <string name="site_player_group_gestures">Gestures</string>
-    <string name="site_player_group_controls">Controls</string>
+    <string name="site_player_group_controls">Control bar</string>
     <string name="site_player_double_tap_enabled_title">Double-tap to skip</string>
     <string name="site_player_double_tap_enabled_summary">Double-tap the left or right side to skip</string>
     <string name="site_player_double_tap_center_pause_title">Double-tap center to pause</string>
@@ -4888,4 +4888,30 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="yr_launch_dialog_message">What you watched, how many times you came, how much you hoarded… H-chan wrote it all down.\n\nYou can re-read it anytime on the “My” page.</string>
     <string name="yr_launch_dialog_cta">View now</string>
     <string name="yr_launch_dialog_later">Maybe later</string>
+
+    <string name="site_player_group_display">Display</string>
+    <string name="site_player_group_tap_hold">Tap &amp; hold</string>
+    <string name="site_player_group_buttons">Buttons</string>
+    <string name="site_player_group_engine">Player engine</string>
+    <string name="site_player_section_global">All sites</string>
+    <string name="site_player_section_site">Per-site settings</string>
+    <string name="site_player_site_picker_title">Choose site</string>
+    <string name="site_player_search_sites">Search sites</string>
+    <string name="site_player_status_builtin">Built-in</string>
+    <string name="site_player_status_follows_app">Follows app settings</string>
+    <string name="site_player_status_custom">Custom settings</string>
+    <string name="site_player_customized_only">Custom only</string>
+    <string name="site_player_custom_count">%1$d sites use custom settings</string>
+    <string name="site_player_settings_count">%1$d settings</string>
+    <string name="site_player_menu_copy_from">Copy from another site…</string>
+    <string name="site_player_menu_apply_to">Apply to other sites…</string>
+    <string name="site_player_menu_expand_all">Expand all categories</string>
+    <string name="site_player_menu_collapse_all">Collapse all categories</string>
+    <string name="site_player_copy_from_title">Copy settings from</string>
+    <string name="site_player_apply_to_title">Apply to sites</string>
+    <string name="site_player_apply_count">Apply (%1$d)</string>
+    <string name="site_player_applied_to">Applied to %1$d sites</string>
+    <string name="site_player_select_all">All</string>
+    <string name="site_player_select_none">None</string>
+    <string name="site_player_no_sites">No matching sites</string>
 </resources>

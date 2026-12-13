@@ -2,6 +2,7 @@ package com.yenaly.han1meviewer.ui.navigation.settings
 
 import com.yenaly.han1meviewer.ui.screen.settings.PlayerMediaControlsSetting
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
+import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
 import com.yenaly.han1meviewer.ui.component.ChoiceDialog
 import com.yenaly.han1meviewer.util.PlayerOrientation
 import android.content.Context
@@ -13,7 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import com.yenaly.han1meviewer.SiteType
-import com.yenaly.han1meviewer.ui.screen.settings.PlayerSiteChips
+import com.yenaly.han1meviewer.ui.screen.settings.PlayerSiteSelector
 import com.yenaly.han1meviewer.ui.screen.settings.SitePlayerSettingsScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,17 +51,25 @@ fun PlayerSettingsRouteScreen(
     }
 
     var selectedSite by rememberSaveable { mutableStateOf(SiteType.HANIME) }
-    Column(modifier = Modifier.fillMaxSize()) {
-        FullscreenOrientationSetting()
-        PlayerMediaControlsSetting(onClick = onNavigateToMediaControls)
-        PlayerSiteChips(selected = selectedSite, onSelect = { selectedSite = it })
-        if (selectedSite != SiteType.HANIME && selectedSite != SiteType.JAVCHU) {
-            SitePlayerSettingsScreen(site = selectedSite, modifier = Modifier.weight(1f))
-            return@Column
+    val header: @Composable () -> Unit = {
+        Column {
+            SettingSectionHeader(stringResource(R.string.site_player_section_global))
+            FullscreenOrientationSetting()
+            PlayerMediaControlsSetting(onClick = onNavigateToMediaControls)
+            PlayerSiteSelector(selected = selectedSite, onSelect = { selectedSite = it })
         }
-        Box(modifier = Modifier.weight(1f)) {
+    }
+    if (selectedSite != SiteType.HANIME && selectedSite != SiteType.JAVCHU) {
+        SitePlayerSettingsScreen(
+            site = selectedSite,
+            modifier = Modifier.fillMaxSize(),
+            header = header,
+        )
+        return
+    }
     PlayerSettingsScreen(
         state = uiState,
+        header = header,
         kernelOptions = KernelType.entries.map { it.name to it.name },
         speedOptions = PlayerDefaults.speedStringArray.zip(PlayerDefaults.speedArray.map { it.toString() }),
         longPressSpeedOptions = listOf(
@@ -115,8 +124,6 @@ fun PlayerSettingsRouteScreen(
             refreshKey++
         },
     )
-        }
-    }
 }
 
 @Composable

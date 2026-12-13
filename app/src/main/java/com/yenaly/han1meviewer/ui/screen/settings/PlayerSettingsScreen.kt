@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.ChoiceDialog
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
+import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
 import com.yenaly.han1meviewer.ui.component.SettingSliderItem
 import com.yenaly.han1meviewer.ui.component.SettingSwitchItem
 import com.yenaly.han1meviewer.ui.component.lazy.LazyColumn
@@ -60,6 +61,7 @@ fun PlayerSettingsScreen(
     onAllowPipModeChange: (Boolean) -> Unit = {},
     onPinchZoomChange: (Boolean) -> Unit = {},
     onSwipeUpFullscreenChange: (Boolean) -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
     var activeDialog by rememberSaveable { mutableStateOf<PlayerChoiceDialog?>(null) }
 
@@ -101,9 +103,15 @@ fun PlayerSettingsScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 8.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        item(key = "header") { header() }
+
+        item(key = "section_engine") {
+            SettingSectionHeader(stringResource(R.string.site_player_group_engine))
+        }
+
         item {
             SettingNavigationItem(
                 title = stringResource(R.string.switch_player_kernel),
@@ -124,13 +132,21 @@ fun PlayerSettingsScreen(
             )
         }
 
+        item(key = "section_playback") {
+            SettingSectionHeader(stringResource(R.string.site_player_group_playback))
+        }
+
         item {
-            SettingSwitchItem(
-                title = stringResource(R.string.show_bottom_progress),
-                checked = state.showBottomProgress,
-                iconRes = R.drawable.baseline_seek_24,
-                onCheckedChange = onShowBottomProgressChange,
+            SettingNavigationItem(
+                title = stringResource(R.string.default_playback_speed),
+                valueText = state.playerSpeedLabel,
+                iconRes = R.drawable.baseline_speed2_24,
+                onClick = { activeDialog = PlayerChoiceDialog.Speed },
             )
+        }
+
+        item(key = "section_display") {
+            SettingSectionHeader(stringResource(R.string.site_player_group_display))
         }
 
         item {
@@ -173,13 +189,8 @@ fun PlayerSettingsScreen(
             )
         }
 
-        item {
-            SettingNavigationItem(
-                title = stringResource(R.string.default_playback_speed),
-                valueText = state.playerSpeedLabel,
-                iconRes = R.drawable.baseline_speed2_24,
-                onClick = { activeDialog = PlayerChoiceDialog.Speed },
-            )
+        item(key = "section_gestures") {
+            SettingSectionHeader(stringResource(R.string.site_player_group_gestures))
         }
 
         item {
@@ -199,6 +210,19 @@ fun PlayerSettingsScreen(
                 valueRange = 1..9,
                 iconRes = R.drawable.baseline_speed_24,
                 onValueChange = onSlideSensitivityChange,
+            )
+        }
+
+        item(key = "section_controls") {
+            SettingSectionHeader(stringResource(R.string.site_player_group_controls))
+        }
+
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.show_bottom_progress),
+                checked = state.showBottomProgress,
+                iconRes = R.drawable.baseline_seek_24,
+                onCheckedChange = onShowBottomProgressChange,
             )
         }
     }
