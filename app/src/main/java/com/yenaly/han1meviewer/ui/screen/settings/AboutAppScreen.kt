@@ -1,6 +1,12 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
 import android.os.Build
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.pluralStringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yenaly.han1meviewer.logic.crash.CrashRecord
+import com.yenaly.han1meviewer.ui.viewmodel.AboutViewModel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -79,8 +85,10 @@ import kotlinx.coroutines.delay
 private const val EASTER_EGG_TAP_COUNT = 7
 
 @Composable
-fun AboutAppScreen() {
+fun AboutAppScreen(viewModel: AboutViewModel = hiltViewModel()) {
     val context = LocalContext.current
+    val crashHistory by viewModel.crashHistory.collectAsStateWithLifecycle()
+    var showCrashHistory by rememberSaveable { mutableStateOf(false) }
     var easterEggTapCount by remember { mutableIntStateOf(0) }
     val easterEggToast = stringResource(R.string.about_easter_egg_toast)
 
@@ -164,6 +172,15 @@ fun AboutAppScreen() {
             )
         }
 
+        item(key = "about_recent_crashes") {
+            SettingNavigationItem(
+                title = stringResource(R.string.about_recent_crashes),
+                summary = recentCrashesSummary(crashHistory),
+                iconRes = R.drawable.ic_baseline_history_24,
+                onClick = { showCrashHistory = true },
+            )
+        }
+
         item { SettingsGroupTitle(stringResource(R.string.about_project_support)) }
         item {
             SettingNavigationItem(
@@ -243,4 +260,28 @@ fun AboutAppScreen() {
             AboutThanks(stringResource(R.string.about_thanks))
         }
     }
+
+    if (showCrashHistory) {
+        CrashHistorySheet(
+            records = crashHistory,
+            onClear = viewModel::clearCrashHistory,
+            onDismiss = { showCrashHistory = false },
+        )
+    }
+}
+
+/** 「最近崩溃」那一行的副标题 */
+@Composable
+private fun recentCrashesSummary(records: List<CrashRecord>): String {
+    val recent = records.firstOrNull()
+        ?: return stringResource(R.string.about_recent_crashes_none)
+    val count = pluralStringResource(
+        R.plurals.crash_count, records.size, records.size,
+    )
+    return listOf(
+        stringResource(recent.kind.labelRes()),
+        recent.title.take(60),
+        crashTimeText(recent),
+        count,
+    ).filter { it.isNotBlank() }.joinToString(" · ")
 }

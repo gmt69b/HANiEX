@@ -14,6 +14,7 @@ import androidx.core.net.toUri
 import com.yenaly.han1meviewer.BuildConfig
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.USER_AGENT
+import com.yenaly.han1meviewer.ui.player.PlayerErrorReason
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.util.AnimeShaders
@@ -73,6 +74,10 @@ class MpvKernel(
     override val type = KernelType.MpvPlayer
 
     override var listener: KernelListener? = null
+
+    @Volatile
+    private var sourceIsLocal = false
+    private var prepareFailureReason: PlayerErrorReason? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -144,7 +149,10 @@ class MpvKernel(
                                         "${STALL_TO_ERROR_WINDOW_MS / 1000}s, report ERROR",
                             )
                             stopStallWatchdog()
-                            listener?.onError(IllegalStateException("playback stalled"))
+                            listener?.onError(
+                                IllegalStateException("playback stalled"),
+                                if (sourceIsLocal) PlayerErrorReason.FILE_CORRUPTED else PlayerErrorReason.NETWORK,
+                            )
                             return
                         }
                         stallCheckpointAtMs = now
@@ -182,7 +190,10 @@ class MpvKernel(
         if (pendingLoad) {
             pendingLoad = false
             Log.e(TAG, "prepare timeout, report ERROR")
-            listener?.onError(IllegalStateException("prepare timeout"))
+            listener?.onError(
+                IllegalStateException("prepare timeout"),
+                PlayerErrorReason.TIMEOUT,
+            )
         }
     }
 
@@ -347,13 +358,21 @@ class MpvKernel(
                     Log.d(TAG, "Detached FD = $detachFd")
                     pfdFilePath = true
                     if (detachFd != null) "fd://$detachFd" else null
+                } catch (e: SecurityException) {
+                    Log.e(TAG, "No permission to open local file", e)
+                    prepareFailureReason = PlayerErrorReason.PERMISSION_DENIED
+                    null
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    Log.e(TAG, "Failed to open local file", e)
+                    prepareFailureReason = PlayerErrorReason.FILE_NOT_FOUND
                     null
                 }
             }
 
-            else -> null
+            else -> {
+                prepareFailureReason = PlayerErrorReason.SOURCE_UNAVAILABLE
+                null
+            }
         }
     }
 
@@ -394,7 +413,15 @@ class MpvKernel(
         Log.i(TAG, "URL Link = ${request.url.logHost()}")
         MPVLib.setOptionString("force-window", "yes")
 
-        val path = prepareUri(request.url.toUri()) ?: return
+        prepareFailureReason = null
+        val uri = request.url.toUri()
+        val scheme = uri.scheme?.lowercase()
+        sourceIsLocal = scheme == "file" || scheme == "content"
+        val path = prepareUri(uri)
+        if (path == null) {
+            listener?.onError(null, prepareFailureReason ?: PlayerErrorReason.SOURCE_UNAVAILABLE)
+            return
+        }
         if (currentSurface != null) {
             loadFile(path, request)
         } else {
@@ -642,7 +669,10 @@ class MpvKernel(
                             pendingLoad -> {
                                 pendingLoad = false
                                 releaseCurrentPfd("MPV_EVENT_END_FILE(error)")
-                                listener?.onError(null)
+                                listener?.onError(
+                                    null,
+                                    if (sourceIsLocal) PlayerErrorReason.FILE_CORRUPTED else PlayerErrorReason.NETWORK,
+                                )
                             }
 
                             fileActive -> {
@@ -659,7 +689,10 @@ class MpvKernel(
                                         "stream ended at ${mpvTimePos}s / ${mpvDuration}s, treat as error",
                                     )
                                     releaseCurrentPfd("MPV_EVENT_END_FILE(interrupted)")
-                                    listener?.onError(null)
+                                    listener?.onError(
+                                    null,
+                                    if (sourceIsLocal) PlayerErrorReason.FILE_CORRUPTED else PlayerErrorReason.NETWORK,
+                                )
                                 }
                             }
 

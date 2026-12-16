@@ -68,6 +68,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.ui.player.messageRes
+import com.yenaly.han1meviewer.ui.player.PlayerErrorReason
 import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
 import com.yenaly.han1meviewer.ui.component.GlobalDialogs
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
@@ -453,6 +455,7 @@ fun HanimeVideoPlayer(
                 }
             },
             onPauseClick = { controller.pause() },
+            errorReason = uiState.errorReason ?: PlayerErrorReason.UNKNOWN,
             onRetry = { controller.retry() },
             modifier = Modifier.fillMaxSize(),
         )
@@ -720,6 +723,7 @@ private fun PlayerCenterArea(
     gestureLocked: Boolean,
     onPlayClick: () -> Unit,
     onPauseClick: () -> Unit,
+    errorReason: PlayerErrorReason,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -731,7 +735,7 @@ private fun PlayerCenterArea(
             }
 
             PlayerState.ERROR -> {
-                RetryCard(onRetry = onRetry)
+                RetryCard(reason = errorReason, onRetry = onRetry)
             }
 
             PlayerState.PAUSED,
@@ -782,7 +786,10 @@ private fun PlayerCenterArea(
 }
 
 @Composable
-private fun RetryCard(onRetry: () -> Unit) {
+private fun RetryCard(
+    reason: PlayerErrorReason,
+    onRetry: () -> Unit,
+) {
     Card(shape = RoundedCornerShape(28.dp)) {
         Column(
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
@@ -791,6 +798,16 @@ private fun RetryCard(onRetry: () -> Unit) {
             Text(
                 text = stringResource(R.string.player_video_load_failed),
                 style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(
+                    R.string.player_error_reason,
+                    stringResource(reason.messageRes),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(16.dp))
             FilledTonalButton(onClick = onRetry) {

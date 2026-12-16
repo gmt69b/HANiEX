@@ -205,13 +205,13 @@ class HanimePlayerController(
             preloadedUrl = null
             preloadedReady = false
             requestAudioFocus()
-            _uiState.update { it.copy(state = PlayerState.BUFFERING) }
+            _uiState.update { it.copy(state = PlayerState.BUFFERING, errorReason = null) }
             kernel.start()
             return
         }
         preloadedUrl = null
         preloadedReady = false
-        _uiState.update { it.copy(state = PlayerState.PREPARING) }
+        _uiState.update { it.copy(state = PlayerState.PREPARING, errorReason = null) }
         reprepareKernel(positionMs = 0L)
     }
 
@@ -223,7 +223,7 @@ class HanimePlayerController(
             FirebaseConstants.PARAM_KERNEL to kernelType.name,
             FirebaseConstants.PARAM_METHOD to "retry",
         )
-        _uiState.update { it.copy(state = PlayerState.PREPARING) }
+        _uiState.update { it.copy(state = PlayerState.PREPARING, errorReason = null) }
         reprepareKernel(positionMs = 0L)
     }
 
@@ -237,7 +237,7 @@ class HanimePlayerController(
             FirebaseConstants.PARAM_QUALITY to (qualityLinks.getOrNull(index)?.first),
             FirebaseConstants.PARAM_KERNEL to kernelType.name,
         )
-        _uiState.update { it.copy(currentQualityIndex = index, state = PlayerState.PREPARING) }
+        _uiState.update { it.copy(currentQualityIndex = index, state = PlayerState.PREPARING, errorReason = null) }
         Log.i(TAG, "switchQuality: ${_uiState.value.qualities.getOrNull(index)} @$position")
         reprepareKernel(positionMs = position)
     }
@@ -268,18 +268,18 @@ class HanimePlayerController(
         when (state.state) {
             PlayerState.PLAYING, PlayerState.BUFFERING, PlayerState.PREPARING -> {
                 val position = kernel.currentPositionMs
-                _uiState.update { it.copy(state = PlayerState.PREPARING) }
+                _uiState.update { it.copy(state = PlayerState.PREPARING, errorReason = null) }
                 reprepareKernel(positionMs = position)
             }
 
             PlayerState.PAUSED -> {
                 val position = kernel.currentPositionMs
-                _uiState.update { it.copy(state = PlayerState.PREPARING) }
+                _uiState.update { it.copy(state = PlayerState.PREPARING, errorReason = null) }
                 reprepareKernel(positionMs = position, startPaused = true)
             }
 
             else -> {
-                _uiState.update { it.copy(state = PlayerState.IDLE, hasVideoFrame = false) }
+                _uiState.update { it.copy(state = PlayerState.IDLE, hasVideoFrame = false, errorReason = null) }
                 _progress.value = PlayerProgress()
                 preloadedUrl = null
                 preloadedReady = false
@@ -332,7 +332,7 @@ class HanimePlayerController(
         requestAudioFocus()
         if (_uiState.value.state == PlayerState.COMPLETED) {
             if (kernel.type == KernelType.MpvPlayer) {
-                _uiState.update { it.copy(state = PlayerState.PREPARING) }
+                _uiState.update { it.copy(state = PlayerState.PREPARING, errorReason = null) }
                 reprepareKernel(positionMs = 0L)
                 return
             }
@@ -475,7 +475,7 @@ class HanimePlayerController(
     override fun onBuffering() {
         if (!playWhenReady) return
         _uiState.update { state ->
-            if (state.state in BUFFERING_STATES) state.copy(state = PlayerState.BUFFERING) else state
+            if (state.state in BUFFERING_STATES) state.copy(state = PlayerState.BUFFERING, errorReason = null) else state
         }
     }
 
@@ -512,7 +512,7 @@ class HanimePlayerController(
         _uiState.update { it.copy(videoWidth = width, videoHeight = height) }
     }
 
-    override fun onError(error: Throwable?) {
+    override fun onError(error: Throwable?, reason: PlayerErrorReason?) {
         if (_uiState.value.state == PlayerState.IDLE) {
             Log.w(TAG, "preload failed, ignore: $error")
             preloadedUrl = null
@@ -521,15 +521,18 @@ class HanimePlayerController(
         }
         stopTicker()
         abandonAudioFocus()
-        Log.e(TAG, "onError: $error")
+        val failureReason = reason
+            ?: classifyPlayerError(error, isLocalSource = currentVideoUrl.isLocalMediaSource())
+        Log.e(TAG, "onError($failureReason): $error")
         HAnalytics.logError(
             eventName = FirebaseConstants.EVENT_PLAYER_ERROR,
             source = "player",
             throwable = error,
+            FirebaseConstants.PARAM_REASON to failureReason.name,
             FirebaseConstants.PARAM_KERNEL to kernelType.name,
             FirebaseConstants.PARAM_QUALITY to (qualityLinks.getOrNull(_uiState.value.currentQualityIndex)?.first),
         )
-        _uiState.update { it.copy(state = PlayerState.ERROR) }
+        _uiState.update { it.copy(state = PlayerState.ERROR, errorReason = failureReason) }
     }
 
     private fun maybeRestoreWatchProgress() {

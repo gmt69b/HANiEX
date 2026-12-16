@@ -526,7 +526,15 @@ class HanimeDownloadManagerV2 @Inject constructor(
                     Exit.PAUSE, Exit.REQUEUE -> cancelWork(args)
 
                     Exit.DELETE -> startWork(args, delete = true)
-                    Exit.NONE -> awaitWorkCompletion(workId)
+                    Exit.NONE -> if (awaitWorkCompletion(workId) && slot.exit == Exit.NONE) {
+                        // 前台服务超时：暂停并取消重试，避免立即再次启动前台服务
+                        Log.w(TAG, "foreground service timeout: ${args.videoCode.logId()}")
+                        slot.exit = Exit.PAUSE
+                        cancelWork(args)
+                        DownloadNotificationActions.showPaused(
+                            appContext, args.videoCode, args.quality, args.hanimeName
+                        )
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -558,6 +566,7 @@ class HanimeDownloadManagerV2 @Inject constructor(
         if (!initialized.compareAndSet(false, true)) return
         Log.d(TAG, "init")
         registerNetworkCallback()
+        pauseFgsTimedOut()
         cancelStrayWork()
         val pending = downloadDatabase.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
 
@@ -734,10 +743,36 @@ class HanimeDownloadManagerV2 @Inject constructor(
         }
     }
 
-    private suspend fun awaitWorkCompletion(workId: UUID) {
-        workManager.getWorkInfoByIdFlow(workId).first { info ->
-            info == null || info.state.isFinished
+    /** @return true 表示任务因前台服务超时被系统停止 */
+    private suspend fun awaitWorkCompletion(workId: UUID): Boolean {
+        // 超时后任务可能仍为 ENQUEUED（等待重试），因此不能只等结束状态
+        val result = workManager.getWorkInfoByIdFlow(workId).first { info ->
+            info == null || info.state.isFinished || info.isFgsTimeout()
         }
+        return result?.isFgsTimeout() == true
+    }
+
+    private fun WorkInfo.isFgsTimeout() =
+        stopReason == WorkInfo.STOP_REASON_FOREGROUND_SERVICE_TIMEOUT
+
+    /** 上次因前台服务超时中断的任务置为暂停，启动时不自动恢复。须在取消旧任务前调用 */
+    private suspend fun pauseFgsTimedOut() {
+        downloadDatabase.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
+            .filter { it.state != DownloadState.Paused && it.state != DownloadState.Failed }
+            .forEach { entity ->
+                try {
+                    val infos = workManager
+                        .getWorkInfosForUniqueWorkFlow(entity.videoCode).first()
+                    val latest = infos.lastOrNull { !it.state.isFinished } ?: infos.lastOrNull()
+                    if (latest?.isFgsTimeout() == true) {
+                        databaseRepo.hanimeDownload.markPaused(entity.videoCode)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "query work failed: ${entity.videoCode.logId()}", e)
+                }
+            }
     }
 
     companion object {

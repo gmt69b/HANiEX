@@ -4951,4 +4951,46 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="site_player_select_all">全選</string>
     <string name="site_player_select_none">清除</string>
     <string name="site_player_no_sites">找不到符合的站點</string>
+
+    <string name="player_error_reason">原因：%1$s</string>
+    <string name="player_error_reason_network">網路連線失敗</string>
+    <string name="player_error_reason_timeout">連線逾時</string>
+    <string name="player_error_reason_source_unavailable">影片網址無效或已失效</string>
+    <string name="player_error_reason_file_not_found">檔案不存在或已被刪除</string>
+    <string name="player_error_reason_file_corrupted">檔案已損壞或不完整</string>
+    <string name="player_error_reason_format_unsupported">影片格式不受支援</string>
+    <string name="player_error_reason_decoding_failed">影片解碼失敗</string>
+    <string name="player_error_reason_permission_denied">沒有權限存取該檔案</string>
+    <string name="player_error_reason_drm_protected">影片受版權保護，無法播放</string>
+    <string name="player_error_reason_unknown">未知錯誤</string>
+    <string name="about_recent_crashes">最近當機</string>
+    <string name="about_recent_crashes_none">太好了！最近未發生任何當機！</string>
+    <string name="crash_kind_java">Java 當機</string>
+    <string name="crash_kind_native">Native 當機</string>
+    <string name="crash_kind_anr">應用程式無回應（ANR）</string>
+    <string name="crash_kind_unknown">未分類當機</string>
+    <string name="crash_unknown_title">偵測到上次執行期間發生了當機，但本機沒有可用的堆疊資訊。</string>
+    <string name="crash_native_hint">堆疊是未解析的位址，回報問題時請把詳細資訊一起複製。</string>
+    <string name="crash_no_detail">（沒有堆疊資訊）</string>
+    <string name="crash_detail_truncated">……（內容過長，顯示已截斷；點「複製」可取得完整內容）</string>
+    <string name="crash_detail">詳細資訊</string>
+    <string name="crash_thread_label">執行緒：%1$s</string>
+    <string name="crash_process_label">處理程序：%1$s</string>
+    <string name="crash_time_last_session">上次執行期間</string>
+    <string name="crash_time_just_now">剛剛</string>
+    <string name="crash_copy_record">複製</string>
+    <string name="crash_clear">清除記錄</string>
+    <string name="crash_cleared">已清除</string>
+    <plurals name="crash_count">
+        <item quantity="other">共 %1$d 筆</item>
+    </plurals>
+    <plurals name="crash_time_minutes_ago">
+        <item quantity="other">%1$d 分鐘前</item>
+    </plurals>
+    <plurals name="crash_time_hours_ago">
+        <item quantity="other">%1$d 小時前</item>
+    </plurals>
+    <plurals name="crash_time_days_ago">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
 </resources>

@@ -42,6 +42,9 @@ data class PlayerUiState(
 
     val posterUrl: String? = null,
 
+    /** 播放失败原因（仅 ERROR 态有效）。 */
+    val errorReason: PlayerErrorReason? = null,
+
     val hasMedia: Boolean = false,
 
     val durationMs: Long = 0L,

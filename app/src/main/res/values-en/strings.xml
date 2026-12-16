@@ -4914,4 +4914,50 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="site_player_select_all">All</string>
     <string name="site_player_select_none">None</string>
     <string name="site_player_no_sites">No matching sites</string>
+
+    <string name="player_error_reason">Reason: %1$s</string>
+    <string name="player_error_reason_network">Network connection failed</string>
+    <string name="player_error_reason_timeout">Connection timed out</string>
+    <string name="player_error_reason_source_unavailable">The video address is invalid or has expired</string>
+    <string name="player_error_reason_file_not_found">The file does not exist or has been deleted</string>
+    <string name="player_error_reason_file_corrupted">The file is corrupted or incomplete</string>
+    <string name="player_error_reason_format_unsupported">Unsupported video format</string>
+    <string name="player_error_reason_decoding_failed">Video decoding failed</string>
+    <string name="player_error_reason_permission_denied">No permission to access this file</string>
+    <string name="player_error_reason_drm_protected">This video is DRM-protected and cannot be played</string>
+    <string name="player_error_reason_unknown">Unknown error</string>
+    <string name="about_recent_crashes">Recent crashes</string>
+    <string name="about_recent_crashes_none">Great! No crashes recently!</string>
+    <string name="crash_kind_java">Java crash</string>
+    <string name="crash_kind_native">Native crash</string>
+    <string name="crash_kind_anr">App not responding (ANR)</string>
+    <string name="crash_kind_unknown">Unclassified crash</string>
+    <string name="crash_unknown_title">A crash was detected during the last run, but no stack trace is available on this device.</string>
+    <string name="crash_native_hint">The stack shows unresolved addresses. Copy the details as well when reporting the issue.</string>
+    <string name="crash_no_detail">(no stack trace)</string>
+    <string name="crash_detail_truncated">… (display truncated because the content is long; tap Copy to get the full content)</string>
+    <string name="crash_detail">Details</string>
+    <string name="crash_thread_label">Thread: %1$s</string>
+    <string name="crash_process_label">Process: %1$s</string>
+    <string name="crash_time_last_session">During the last run</string>
+    <string name="crash_time_just_now">Just now</string>
+    <string name="crash_copy_record">Copy</string>
+    <string name="crash_clear">Clear history</string>
+    <string name="crash_cleared">Cleared</string>
+    <plurals name="crash_count">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
+    <plurals name="crash_time_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="crash_time_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="crash_time_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

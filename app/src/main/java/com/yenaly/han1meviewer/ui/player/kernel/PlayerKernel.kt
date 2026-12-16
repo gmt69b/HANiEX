@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.player.kernel
 
+import com.yenaly.han1meviewer.ui.player.PlayerErrorReason
 import android.content.Context
 import android.view.Surface
 
@@ -48,7 +49,7 @@ interface KernelListener {
 
     fun onVideoSizeChanged(width: Int, height: Int) {}
 
-    fun onError(error: Throwable? = null) {}
+    fun onError(error: Throwable? = null, reason: PlayerErrorReason? = null) {}
 }
 
 interface PlayerKernel {

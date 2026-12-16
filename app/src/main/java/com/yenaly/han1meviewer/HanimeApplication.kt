@@ -26,6 +26,7 @@ import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.base.AppLocale
+import com.yenaly.han1meviewer.logic.crash.CrashRecorder
 import com.yenaly.han1meviewer.base.BaseApplication
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -167,6 +168,8 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
         }
         val selected = Preferences.fakeLauncherIcon
         switchLauncher(selected)
+        // 放在最后安装，以便串联前面已注册的异常处理器
+        CrashRecorder.init(this)
     }
 
     private fun initNetworks() {
