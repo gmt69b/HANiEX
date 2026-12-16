@@ -37,9 +37,9 @@ object OnAirListingParser {
 
         val announcement = (doc.selectFirst(".announcement-banner-link")
             ?: doc.selectFirst("main .pinned a[href*=/announcements]"))?.let { el ->
-            val title = (el.selectFirst(".announcement-banner-title") ?: el).text()?.trim()
+            val title = (el.selectFirst(".announcement-banner-title") ?: el).text().trim()
             val href = el.absUrl("href").takeIf { it.isNotBlank() }
-            if (title != null && href != null) {
+            if (href != null) {
                 OnAirAnnouncement(title = title, url = href)
             } else null
         }
@@ -298,7 +298,7 @@ object OnAirListingParser {
             val smallText = element.selectFirst("small")?.text().orEmpty()
             val name = (element.ownText().trim().takeIf { it.isNotBlank() }
                 ?: element.text().removeSuffix(smallText).trim())
-                ?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                .takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val count = (element.selectFirst("span.tag-cloud-count")
                 ?: element.selectFirst("small"))?.text()?.let(::parseTrailingLong)?.toInt()
             OnAirTag(name = name, url = href, count = count)

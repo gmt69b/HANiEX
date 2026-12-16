@@ -106,6 +106,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import com.yenaly.han1meviewer.ui.component.player.isDecoderProblem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -290,6 +292,19 @@ fun FuckingSessionVideoScreen(
             existing.playWhenReady = wasPlaying
             currentMediaUrl.value = url
         }
+    }
+
+    DisposableEffect(exoPlayer.value) {
+        val player = exoPlayer.value
+        val listener = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                // Decoder problems are handled by the shared player (mpv), not by another server.
+                if (error.isDecoderProblem()) return
+                currentMediaUrl.value?.let { viewModel.onPlaybackFailed(it) }
+            }
+        }
+        player?.addListener(listener)
+        onDispose { player?.removeListener(listener) }
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.FUCKINGSESSION)
@@ -598,6 +613,34 @@ private fun FuckingSessionVideoContent(
                                 Text(stringResource(R.string.retry))
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        if (info.servers.isNotEmpty()) {
+            item(key = "servers") {
+                val activeServer by viewModel.activeServer.collectAsStateWithLifecycle()
+                val switchingTo by viewModel.switchingTo.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteVideoSectionHeader(title = stringResource(R.string.fuckingsession_servers))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        info.servers.forEach { server ->
+                            FilterChip(
+                                selected = server == activeServer,
+                                onClick = { viewModel.selectServer(server) },
+                                label = { Text(server.name) },
+                            )
+                        }
+                    }
+                    switchingTo?.let {
+                        Text(
+                            text = stringResource(R.string.fuckingsession_trying_server, it),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
             }

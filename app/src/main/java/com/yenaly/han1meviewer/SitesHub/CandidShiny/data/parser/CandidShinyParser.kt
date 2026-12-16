@@ -106,6 +106,11 @@ object CandidShinyParser {
                 if (CandidShinyConstants.isExternalEmbedUrl(url)) external.add(url)
             }
         embeds.addAll(external)
+        // Players the page links to without an iframe (Dood-style hosts, meta/JS redirects).
+        CandidShinyConstants.findExternalEmbedUrls(html).forEach { url ->
+            embeds.add(url)
+            external.add(url)
+        }
 
         val title = doc.selectFirst("h1")?.text().orEmpty().trim()
             .ifBlank {

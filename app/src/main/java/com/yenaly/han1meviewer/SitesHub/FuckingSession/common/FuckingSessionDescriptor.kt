@@ -110,6 +110,7 @@ object FuckingSessionDescriptor {
                 route = FuckingSessionSettingsRoute,
                 resetDefaults = { com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionSettings.resetToDefaults() },
                 searchEntryRes = intArrayOf(
+        R.string.fuckingsession_default_server,
         R.string.fuckingsession_home_sections, R.string.fuckingsession_troubleshooting,
         R.string.fuckingsession_reset_defaults,
     ),

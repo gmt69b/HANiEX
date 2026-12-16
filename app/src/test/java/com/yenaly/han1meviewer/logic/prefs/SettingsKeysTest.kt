@@ -27,7 +27,7 @@ class SettingsKeysTest {
             Regex("""const val KEY_\w+\s*=\s*"([^"]+)"""")
                 .findAll(settingsFile(site).readText()).map { it.groupValues[1] }.toList()
         }.toSet()
-        assertEquals(40, declared.size)
+        assertEquals(41, declared.size)
         assertEquals(declared + "show_played_indicator", SettingsKeys.SITE_SETTING_KEYS)
     }
 

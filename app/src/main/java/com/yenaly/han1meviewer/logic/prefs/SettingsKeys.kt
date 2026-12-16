@@ -43,7 +43,7 @@ object SettingsKeys {
         "coser_photo_columns", "coser_pref_quality", "coser_viewer_tap_next",
         "cosplayboobs_photo_columns", "cosplayboobs_pref_quality", "cosplayboobs_viewer_tap_next",
         "cosplaytele_photo_columns", "cosplaytele_pref_quality", "cosplaytele_viewer_tap_next",
-        "fuckingsession_section_order", "fuckingsession_sections_hidden",
+        "fuckingsession_section_order", "fuckingsession_sections_hidden", "fuckingsession_preferred_server",
         "bestbondagevideos_section_order", "bestbondagevideos_sections_hidden",
         "fullvideos_pref_quality", "fullvideos_section_order", "fullvideos_sections_hidden",
         "hornysimp_section_order", "hornysimp_sections_hidden",

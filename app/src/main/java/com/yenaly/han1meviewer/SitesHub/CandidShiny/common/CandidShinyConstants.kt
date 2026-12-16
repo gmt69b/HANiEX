@@ -160,6 +160,61 @@ object CandidShinyConstants {
         return EXTERNAL_EMBED_PATH_REGEX.containsMatchIn(path)
     }
 
+    // DoodStream-family players (playmogo.com, dood.*, ds2play, ...). They all share the same
+    // /e/<id> embed page and /pass_md5/ stream handshake.
+    private val DOOD_BASE_NAMES = setOf(
+        "playmogo", "doodstream", "doods", "dooood", "d0o0d", "d000d", "d0000d", "ds2play",
+        "ds2video", "dsvplay", "vidply", "vide0", "myvidplay", "all3do", "do7go", "do0od",
+        "dood", "d-s",
+    )
+
+    fun isDoodHost(host: String): Boolean {
+        val h = host.lowercase().removePrefix("www.")
+        if (h.isEmpty()) return false
+        val labels = h.split('.')
+        if (labels.size < 2) return false
+        val base = labels[labels.size - 2]
+        return base in DOOD_BASE_NAMES || base.startsWith("dood")
+    }
+
+    private val DOOD_EMBED_REGEX = Regex(
+        """https?://([A-Za-z0-9.-]+)/(?:e|d)/([A-Za-z0-9]{6,})""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val META_REFRESH_REGEX = Regex(
+        """<meta[^>]+http-equiv=["']?refresh["']?[^>]*content=["'][^"']*?url=([^"'>\s]+)""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val JS_REDIRECT_REGEX = Regex(
+        """(?:location(?:\.href)?\s*=|location\.(?:replace|assign)\()\s*["'](https?://[^"']+)["']""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    fun toEmbedPath(url: String): String {
+        val host = hostOf(url)
+        if (!isDoodHost(host)) return url
+        return url.replace(Regex("""^(https?://[^/]+)/d/""", RegexOption.IGNORE_CASE), "$1/e/")
+    }
+
+    fun findExternalEmbedUrls(html: String): List<String> {
+        val text = html.replace("\\/", "/").replace("&amp;", "&")
+        val urls = LinkedHashSet<String>()
+        DOOD_EMBED_REGEX.findAll(text).forEach { m ->
+            if (isDoodHost(m.groupValues[1])) {
+                urls.add("https://${m.groupValues[1].lowercase()}/e/${m.groupValues[2]}")
+            }
+        }
+        META_REFRESH_REGEX.findAll(text).forEach { m ->
+            val u = m.groupValues[1].trim()
+            if (isExternalEmbedUrl(u)) urls.add(toEmbedPath(u))
+        }
+        JS_REDIRECT_REGEX.findAll(text).forEach { m ->
+            val u = m.groupValues[1].trim()
+            if (isExternalEmbedUrl(u)) urls.add(toEmbedPath(u))
+        }
+        return urls.toList()
+    }
+
     fun findEmbedUrls(html: String): List<String> {
         val text = html.replace("\\/", "/")
             .replace("%3A", ":", ignoreCase = true)

@@ -138,6 +138,13 @@ class CandidShinyRepo @Inject constructor(
                         return@withContext body to current
                     }
                     hops.append(" -> ${describeHop(current)} (HTTP 200)")
+                    // An intermediate page may carry the player (or a JS/meta redirect) itself.
+                    CandidShinyConstants.findEmbedUrls(body).firstOrNull()?.let {
+                        return@withContext "" to it
+                    }
+                    CandidShinyConstants.findExternalEmbedUrls(body).firstOrNull()?.let {
+                        return@withContext "" to it
+                    }
                     null
                 }
                 if (next == null) break
@@ -183,7 +190,12 @@ class CandidShinyRepo @Inject constructor(
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
             candidShinyNetwork.get().rememberStreamReferer(code, it)
         }
-        parsed.copy(sources = sources, streamError = resolved.error)
+        // Redirect-only detail pages have no <h1>; use the player page's own title instead of
+        // the generic "Voyeur rqcD" placeholder.
+        val title = resolved.title.takeIf {
+            it.isNotBlank() && parsed.title == CandidShinyConstants.fallbackTitle(code)
+        } ?: parsed.title
+        parsed.copy(title = title, sources = sources, streamError = resolved.error)
     }
 
     companion object {

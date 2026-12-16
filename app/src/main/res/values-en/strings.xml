@@ -2770,6 +2770,12 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="fuckingsession_cf_cleared">Cloudflare cookies cleared</string>
     <string name="fuckingsession_cf_clear">Clear Cloudflare cookies</string>
     <string name="fuckingsession_reset_defaults">Reset to defaults</string>
+    <string name="fuckingsession_servers">Video server</string>
+    <string name="fuckingsession_default_server">Default video server</string>
+    <string name="fuckingsession_default_server_hint">If the chosen server is not available for a video, the app switches to another one.</string>
+    <string name="fuckingsession_server_auto">Automatic</string>
+    <string name="fuckingsession_trying_server">Trying %1$s…</string>
+    <string name="fuckingsession_err_all_servers">None of the servers could play this video. Try one of the links below.</string>
     <string name="fuckingsession_quality_header">Quality</string>
     <string name="fuckingsession_related">Related videos</string>
     <string name="fuckingsession_tags">Tags</string>

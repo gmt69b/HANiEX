@@ -21,6 +21,12 @@ data class FuckingSessionSource(
     val referer: String = "",
 )
 
+data class FuckingSessionServer(
+    val id: String,
+    val name: String,
+    val url: String,
+)
+
 data class FuckingSessionDetail(
     val code: String,
     val title: String,
@@ -34,6 +40,10 @@ data class FuckingSessionDetail(
     val embeds: List<String>,
 
     val mirrors: List<FuckingSessionLink>,
+
+    /** Playable servers, preferred one first. */
+    val servers: List<FuckingSessionServer>,
+    val activeServer: FuckingSessionServer? = null,
     val sources: List<FuckingSessionSource>,
     val related: List<HanimeInfo>,
 )

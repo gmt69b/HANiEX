@@ -7,6 +7,8 @@ object FuckingSessionSettings {
     private const val KEY_SECTION_ORDER = "fuckingsession_section_order"
     private const val KEY_SECTION_HIDDEN = "fuckingsession_sections_hidden"
 
+    private const val KEY_PREFERRED_SERVER = "fuckingsession_preferred_server"
+
     private val sp get() = SettingsStore.preferences
 
     private fun readList(key: String): List<String> =
@@ -14,6 +16,14 @@ object FuckingSessionSettings {
             .split(',')
             .map { it.trim() }
             .filter { it.isNotEmpty() }
+
+    var preferredServer: String
+        get() = sp.getString(KEY_PREFERRED_SERVER, null)
+            ?.takeIf { saved -> FuckingSessionHosts.ALL.any { it.id == saved } }
+            ?: FuckingSessionHosts.AUTO
+        set(value) {
+            sp.edit().putString(KEY_PREFERRED_SERVER, value).apply()
+        }
 
     var sectionOrder: List<String>
         get() {
@@ -39,6 +49,7 @@ object FuckingSessionSettings {
     }
 
     fun resetToDefaults() {
-        sp.edit().remove(KEY_SECTION_ORDER).remove(KEY_SECTION_HIDDEN).apply()
+        sp.edit().remove(KEY_SECTION_ORDER).remove(KEY_SECTION_HIDDEN)
+            .remove(KEY_PREFERRED_SERVER).apply()
     }
 }

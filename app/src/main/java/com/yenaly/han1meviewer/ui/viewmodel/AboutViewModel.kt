@@ -41,7 +41,8 @@ class AboutViewModel @Inject constructor(
 
     fun clearCrashHistory() {
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { CrashHistory.clear(context) }
+            // clear 内部已捕获异常
+            CrashHistory.clear(context)
             _crashHistory.value = runCatching { CrashHistory.load(context) }
                 .getOrElse { emptyList() }
                 .take(CrashHistory.MAX_DISPLAY)

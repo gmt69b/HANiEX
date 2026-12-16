@@ -2811,6 +2811,12 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="fuckingsession_cf_cleared">已清除 Cloudflare Cookies</string>
     <string name="fuckingsession_cf_clear">清除 Cloudflare Cookies</string>
     <string name="fuckingsession_reset_defaults">還原為預設值</string>
+    <string name="fuckingsession_servers">影片伺服器</string>
+    <string name="fuckingsession_default_server">預設影片伺服器</string>
+    <string name="fuckingsession_default_server_hint">若所選伺服器無法播放影片，會自動改用其他伺服器。</string>
+    <string name="fuckingsession_server_auto">自動</string>
+    <string name="fuckingsession_trying_server">正在嘗試 %1$s…</string>
+    <string name="fuckingsession_err_all_servers">所有伺服器都無法播放此影片，可試試下方的連結</string>
     <string name="fuckingsession_quality_header">畫質</string>
     <string name="fuckingsession_related">相關影片</string>
     <string name="fuckingsession_tags">標籤</string>

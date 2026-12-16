@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionHosts
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionSettings
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork
 import com.yenaly.han1meviewer.R
@@ -40,6 +41,7 @@ fun FuckingSessionSettingsScreen(onBack: () -> Unit) {
     var cookiesCleared by remember { mutableStateOf(false) }
     var order by remember { mutableStateOf(FuckingSessionSettings.sectionOrder) }
     var hidden by remember { mutableStateOf(FuckingSessionSettings.hiddenSections) }
+    var server by remember { mutableStateOf(FuckingSessionSettings.preferredServer) }
     val sectionsByKey = remember { FuckingSessionConstants.SECTIONS.associateBy { it.key } }
 
     Scaffold(
@@ -55,6 +57,31 @@ fun FuckingSessionSettingsScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding),
         ) {
+            item { SettingSectionHeader(stringResource(R.string.fuckingsession_default_server)) }
+            item { SettingHintText(stringResource(R.string.fuckingsession_default_server_hint)) }
+            item(key = "server_auto") {
+                SettingRadioItem(
+                    title = stringResource(R.string.fuckingsession_server_auto),
+                    selected = server == FuckingSessionHosts.AUTO,
+                    onClick = {
+                        server = FuckingSessionHosts.AUTO
+                        FuckingSessionSettings.preferredServer = server
+                    },
+                )
+            }
+            FuckingSessionHosts.ALL.forEach { host ->
+                item(key = "server_${host.id}") {
+                    SettingRadioItem(
+                        title = host.title,
+                        selected = server == host.id,
+                        onClick = {
+                            server = host.id
+                            FuckingSessionSettings.preferredServer = server
+                        },
+                    )
+                }
+            }
+
             item { SettingSectionHeader(stringResource(R.string.fuckingsession_home_sections)) }
             item { SettingHintText(stringResource(R.string.fuckingsession_home_sections_hint)) }
             order.forEachIndexed { index, key ->
@@ -107,6 +134,7 @@ fun FuckingSessionSettingsScreen(onBack: () -> Unit) {
                         FuckingSessionSettings.resetToDefaults()
                         order = FuckingSessionSettings.sectionOrder
                         hidden = FuckingSessionSettings.hiddenSections
+                        server = FuckingSessionSettings.preferredServer
                     },
                 )
             }

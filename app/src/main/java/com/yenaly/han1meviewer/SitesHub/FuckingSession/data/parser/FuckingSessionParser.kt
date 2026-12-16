@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.FuckingSession.data.parser
 
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionHosts
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionDetail
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionLink
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionListPage
@@ -116,6 +117,7 @@ object FuckingSessionParser {
                 .map(::link).filter { it.title.isNotBlank() }.distinctBy { it.url },
             embeds = embeds,
             mirrors = mirrors,
+            servers = FuckingSessionHosts.servers(embeds, mirrors.map { it.url }),
             sources = emptyList(),
             related = related.distinctBy { it.videoCode },
         )

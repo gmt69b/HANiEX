@@ -12,6 +12,7 @@ import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.model.CandidShinySource
 import com.yenaly.han1meviewer.util.applicationContext
 import okhttp3.Request
 import org.json.JSONObject
+import org.jsoup.Jsoup
 import dagger.Lazy
 import java.io.IOException
 import javax.crypto.Cipher
@@ -32,6 +33,12 @@ class CandidShinyUnsupportedHostException(
 data class CandidShinyResolveResult(
     val sources: List<CandidShinySource>,
     val error: String,
+    val title: String = "",
+)
+
+private class ResolvedEmbed(
+    val sources: List<CandidShinySource>,
+    val title: String = "",
 )
 
 @Singleton
@@ -56,8 +63,10 @@ class CandidShinyStreamResolver @Inject constructor(
         for (embed in embeds.take(MAX_EMBEDS)) {
             val host = CandidShinyConstants.hostOf(embed).ifBlank { embed.logHost() }
             try {
-                val sources = resolveOne(embed, pageUrl)
-                if (sources.isNotEmpty()) return CandidShinyResolveResult(sources, "")
+                val resolved = resolveOne(embed, pageUrl)
+                if (resolved.sources.isNotEmpty()) {
+                    return CandidShinyResolveResult(resolved.sources, "", resolved.title)
+                }
                 errors.putIfAbsent(host, text(R.string.candidshiny_err_host_unsupported, host))
             } catch (e: CandidShinyHostException) {
                 Log.w(TAG, "host failed ${e.host}: HTTP ${e.httpCode} ${e.detail}")
@@ -95,11 +104,11 @@ class CandidShinyStreamResolver @Inject constructor(
 
     private fun isIgnored(url: String): Boolean = CandidShinyConstants.isIgnoredMediaHost(url)
 
-    private fun resolveOne(embedUrl: String, pageUrl: String): List<CandidShinySource> =
+    private fun resolveOne(embedUrl: String, pageUrl: String): ResolvedEmbed =
         if (CandidShinyConstants.streamIdOf(embedUrl) != null) {
-            resolveStreamcash(embedUrl, pageUrl)
+            ResolvedEmbed(resolveStreamcash(embedUrl, pageUrl))
         } else {
-            resolveExternal(embedUrl, pageUrl)
+            resolveExternal(CandidShinyConstants.toEmbedPath(embedUrl), pageUrl)
         }
 
     private fun decodeConfig(html: String): JSONObject? {
@@ -163,7 +172,14 @@ class CandidShinyStreamResolver @Inject constructor(
         return "${u.scheme ?: "https"}://$host/"
     }
 
-    private fun fetchText(url: String, headers: Map<String, String> = emptyMap()): String {
+    private fun fetchText(url: String, headers: Map<String, String> = emptyMap()): String =
+        fetchTextWithUrl(url, headers).first
+
+    /** Returns the body and the URL it was finally served from (after redirects/mirror hops). */
+    private fun fetchTextWithUrl(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+    ): Pair<String, String> {
         val host = CandidShinyConstants.hostOf(url)
         val builder = Request.Builder().url(url)
             .header("Accept", "text/html,application/xhtml+xml,application/json,*/*;q=0.8")
@@ -176,7 +192,7 @@ class CandidShinyStreamResolver @Inject constructor(
                         .getOrDefault("")
                     throw CandidShinyHostException(host, resp.code, apiError)
                 }
-                body
+                body to resp.request.url.toString()
             }
         } catch (e: CandidShinyHostException) {
             throw e
@@ -185,24 +201,36 @@ class CandidShinyStreamResolver @Inject constructor(
         }
     }
 
-    private fun resolveExternal(embedUrl: String, pageUrl: String): List<CandidShinySource> {
-        val host = CandidShinyConstants.hostOf(embedUrl)
-        val referer = originOf(embedUrl)
-        val html = fetchText(
-            embedUrl,
+    private fun resolveExternal(inputUrl: String, pageUrl: String): ResolvedEmbed {
+        val (html, landedUrl) = fetchTextWithUrl(
+            inputUrl,
             mapOf("Referer" to pageUrl, "Accept-Language" to "en-US,en;q=0.9"),
         )
+        // Mirror domains redirect to each other, so everything after this point must use the
+        // host that actually served the page.
+        val embedUrl = landedUrl
+        val host = CandidShinyConstants.hostOf(embedUrl)
+        val referer = originOf(embedUrl)
 
         if (html.contains("Byse Frontend", ignoreCase = true) ||
             html.contains("video-embed-mode")
         ) {
             val code = embedUrl.substringBefore('?').substringBefore('#')
                 .trimEnd('/').substringAfterLast('/')
-            return resolveByse(embedUrl, code, pageUrl)
+            return ResolvedEmbed(resolveByse(embedUrl, code, pageUrl))
         }
 
         if (html.contains("/pass_md5/")) {
-            resolveDood(embedUrl, host, html)?.let { return it }
+            return resolveDood(embedUrl, host, html, pageUrl)
+        }
+        if (CandidShinyConstants.isDoodHost(host)) {
+            val gone = html.contains("Video not found", ignoreCase = true) ||
+                html.contains("File not found", ignoreCase = true) ||
+                html.contains("deleted", ignoreCase = true)
+            throw CandidShinyUnsupportedHostException(
+                host,
+                if (gone) "video was removed" else "no stream found on the player page",
+            )
         }
 
         val texts = ArrayList<String>()
@@ -215,8 +243,8 @@ class CandidShinyStreamResolver @Inject constructor(
                 if (!isIgnored(m.value)) urls.add(m.value)
             }
         }
-        if (urls.isEmpty()) return emptyList()
-        return toSources(urls.toList(), referer)
+        if (urls.isEmpty()) return ResolvedEmbed(emptyList())
+        return ResolvedEmbed(toSources(urls.toList(), referer))
     }
 
     private fun resolveByse(embedUrl: String, code: String, pageUrl: String): List<CandidShinySource> {
@@ -291,17 +319,61 @@ class CandidShinyStreamResolver @Inject constructor(
         return JSONObject(String(plain, Charsets.UTF_8))
     }
 
-    private fun resolveDood(embedUrl: String, host: String, html: String): List<CandidShinySource>? {
-        val pass = DOOD_PASS_REGEX.find(html)?.value ?: return null
-        val token = DOOD_TOKEN_REGEX.find(html)?.groupValues?.get(1) ?: pass.substringAfterLast('/')
+    private fun doodTitle(html: String): String {
+        val raw = runCatching { Jsoup.parse(html).title() }.getOrDefault("").trim()
+        return raw.replace(DOOD_TITLE_SUFFIX, "").trim()
+    }
+
+    private fun resolveDood(
+        embedUrl: String,
+        host: String,
+        html: String,
+        pageUrl: String,
+    ): ResolvedEmbed {
         val origin = originOf(embedUrl)
-        val prefix = fetchText(origin.trimEnd('/') + pass, mapOf("Referer" to embedUrl)).trim()
-        if (!prefix.startsWith("http")) return null
-        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-        val random = (1..10).map { alphabet.random() }.joinToString("")
-        val url = "$prefix$random?token=$token&expiry=${System.currentTimeMillis()}"
-        Log.i(TAG, "dood style source on $host")
-        return listOf(CandidShinySource(label = "Default", url = url, height = 0, referer = origin))
+        var page = html
+        var lastDetail = "no stream link"
+        repeat(DOOD_ATTEMPTS) { attempt ->
+            val pass = DOOD_PASS_REGEX.find(page)?.value
+            if (pass == null) {
+                lastDetail = "stream handshake missing"
+            } else {
+                val token = DOOD_TOKEN_REGEX.find(page)?.groupValues?.get(1)
+                    ?: pass.substringAfterLast('/')
+                val prefix = fetchText(
+                    origin.trimEnd('/') + pass,
+                    mapOf(
+                        "Referer" to embedUrl,
+                        "Accept" to "*/*",
+                        "X-Requested-With" to "XMLHttpRequest",
+                    ),
+                ).trim()
+                if (prefix.startsWith("http")) {
+                    val random = (1..10).map { DOOD_ALPHABET.random() }.joinToString("")
+                    val url = "$prefix$random?token=$token&expiry=${System.currentTimeMillis()}"
+                    Log.i(TAG, "dood style source on $host")
+                    return ResolvedEmbed(
+                        sources = listOf(
+                            CandidShinySource(label = "Default", url = url, height = 0, referer = origin),
+                        ),
+                        title = doodTitle(html),
+                    )
+                }
+                lastDetail = if (prefix.equals("RELOAD", ignoreCase = true)) {
+                    "player asked to reload"
+                } else {
+                    "unexpected stream response"
+                }
+            }
+            if (attempt < DOOD_ATTEMPTS - 1) {
+                // The player page hands out a fresh token on every load; try once more.
+                page = fetchText(
+                    embedUrl,
+                    mapOf("Referer" to pageUrl, "Accept-Language" to "en-US,en;q=0.9"),
+                )
+            }
+        }
+        throw CandidShinyUnsupportedHostException(host, lastDetail)
     }
 
     private fun unpackAll(html: String): List<String> =
@@ -335,5 +407,10 @@ class CandidShinyStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "CandidShinyResolver"
         private const val MAX_EMBEDS = 3
+        private const val DOOD_ATTEMPTS = 2
+        private const val DOOD_ALPHABET =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+        private val DOOD_TITLE_SUFFIX =
+            Regex("""\s*[-–|]\s*(?:dood\w*|playmogo)\s*$""", RegexOption.IGNORE_CASE)
     }
 }

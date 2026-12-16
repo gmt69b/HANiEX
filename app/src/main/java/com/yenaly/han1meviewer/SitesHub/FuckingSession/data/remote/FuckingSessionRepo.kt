@@ -5,6 +5,10 @@ import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionHosts
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionSettings
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionServer
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionSource
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionDetail
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionListPage
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.parser.FuckingSessionParser
@@ -43,13 +47,26 @@ class FuckingSessionRepo @Inject constructor(
             FuckingSessionParser.parseDetail(html, code)
                 ?: throw IOException("Could not read video page")
         }
-        val sources = withContext(Dispatchers.IO) {
-            fuckingSessionStreamResolver.get().resolve(parsed.embeds, parsed.pageUrl)
+        val servers = FuckingSessionHosts.ordered(parsed.servers, FuckingSessionSettings.preferredServer)
+        var active: FuckingSessionServer? = null
+        var sources = emptyList<FuckingSessionSource>()
+        for (server in servers) {
+            sources = sources(server, parsed.pageUrl)
+            if (sources.isNotEmpty()) {
+                active = server
+                break
+            }
         }
-        sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            fuckingSessionNetwork.get().rememberStreamReferer(code, it)
-        }
-        parsed.copy(sources = sources)
+        sources.firstOrNull()?.let { rememberReferer(code, it.referer) }
+        parsed.copy(servers = servers, activeServer = active, sources = sources)
+    }
+
+    suspend fun sources(server: FuckingSessionServer, pageUrl: String): List<FuckingSessionSource> =
+        withContext(Dispatchers.IO) { fuckingSessionStreamResolver.get().resolve(server, pageUrl) }
+
+    /** Downloads look the referer up by video code. */
+    fun rememberReferer(code: String, referer: String) {
+        if (referer.isNotBlank()) fuckingSessionNetwork.get().rememberStreamReferer(code, referer)
     }
 
     companion object {

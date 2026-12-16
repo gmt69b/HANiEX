@@ -23,14 +23,14 @@ open class BaseApplication : Application(), Application.ActivityLifecycleCallbac
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        runCatching { ScreenSecurity.apply(activity) }
+        val _ = runCatching { ScreenSecurity.apply(activity) }
     }
 
     override fun onActivityStarted(activity: Activity) = Unit
 
     override fun onActivityResumed(activity: Activity) {
         ActivityManager.currentActivity = WeakReference(activity)
-        runCatching { ScreenSecurity.apply(activity) }
+        val _ = runCatching { ScreenSecurity.apply(activity) }
     }
 
     override fun onActivityPaused(activity: Activity) = Unit
