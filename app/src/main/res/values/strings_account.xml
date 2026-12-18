@@ -1,0 +1,54 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="profile_check_in_desc">每日簽到領取獎勵</string>
+    <string name="profile_creator_center_desc">管理投稿與創作資料</string>
+    <string name="profile_settings_desc">播放器、網路與下載設定</string>
+    <string name="login">登入</string>
+    <string name="login_first">請先登入</string>
+    <string name="login_failed">登入失敗</string>
+    <string name="login_success">登入成功</string>
+    <string name="creator_center">創作中心</string>
+    <string name="creator_center_help">下拉重新整理，滑到底部自動載入更多。審核中的影片會顯示當前審核狀態。APP端不會做影片上傳功能，請在網頁端上傳。上傳前請檢查是否已經被上傳過，並正確填寫影片元資料。</string>
+    <string name="creator_uploaded_empty_title">暫無已上傳影片</string>
+    <string name="creator_uploaded_empty_description">通過審核並成功上傳的影片會顯示在這裡。</string>
+    <string name="creator_uploaded_load_failed">載入已上傳影片失敗，點擊重試</string>
+    <string name="creator_uploading_empty_title">暫無審核中影片</string>
+    <string name="creator_uploading_empty_description">排隊中、待處理或轉檔中的影片會顯示在這裡。</string>
+    <string name="creator_uploading_load_failed">載入審核中影片失敗，點擊重試</string>
+    <string name="creator_status_uploaded">已上傳</string>
+    <string name="creator_status_queued">排隊中</string>
+    <string name="creator_status_pending">待處理</string>
+    <string name="creator_status_transcoding">轉檔中</string>
+    <string name="login_state_expired">登入狀態已失效，已自動登出，請重新登入</string>
+    <string name="forgot_password">忘記密碼？</string>
+    <string name="checkin_calendar">打卡日曆</string>
+    <string name="checkin">打卡</string>
+    <string name="checkin_tip">長按日期可清除打卡記錄</string>
+    <string name="forgot_title">忘記打卡了嗎？</string>
+    <string name="forgot_message">%1$s 的記錄似乎是空的…\n你是忘記打卡了嗎？🥺</string>
+    <string name="forgot_confirm">補上打卡</string>
+    <string name="forgot_dismiss">不了謝謝</string>
+    <string name="checkin_report">打卡报表</string>
+    <string name="checkin_type_masturbation">自慰</string>
+    <string name="checkin_type_wet_dream">梦遗</string>
+    <string name="checkin_type_sex">做爱</string>
+    <string name="checkin_type_oral">口交</string>
+    <string name="checkin_type_other">其它</string>
+    <string name="profile_fast">效能優先 (fast)</string>
+    <string name="profile_gpu_hq">畫質優先 (gpu-hq)</string>
+    <string name="checkin_count_format" translatable="false">x%1$d</string>
+    <string name="login_status_logged_in_site">已登入 %1$s</string>
+    <string name="login_status_tap_account">點擊管理帳號與工作階段</string>
+    <string name="login_status_tap_login_cookies">點擊登入或匯入 Cookies</string>
+    <string name="login_status_tap_manage_cookies">點擊管理工作階段 Cookies</string>
+    <string name="login_status_tap_sign_in">點擊登入 %1$s</string>
+    <string name="login_status_unavailable">%1$s 不支援登入</string>
+    <string name="creator_unknown_source">未知來源</string>
+    <string name="checkin_date_pattern">MM月dd日</string>
+    <string name="checkin_date_weekday_pattern">MM月dd日 EEEE</string>
+    <string name="checkin_value_kinds">%1$d 種</string>
+    <string name="checkin_value_top_dish">%1$s · %2$d 次</string>
+    <string name="checkin_value_hours">%1$s 時</string>
+    <string name="login_status_no_account">無需登入</string>
+
+</resources>

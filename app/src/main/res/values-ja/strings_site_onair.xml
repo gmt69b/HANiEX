@@ -1,0 +1,17 @@
+<resources>
+
+    <string name="onair_page_only">%1$d ページ</string>
+    <string name="onair_page_of">%1$d / %2$d ページ</string>
+    <string name="onair_go_to_page">ページへ移動</string>
+    <string name="onair_page_number">ページ番号</string>
+    <string name="onair_page_hint">1 から %1$d までのページ番号を入力</string>
+    <string name="onair_page_invalid">ページ番号は 1 から %1$d の間で指定してください</string>
+    <string name="onair_page_invalid_any">有効なページ番号を入力してください</string>
+    <string name="onair_go">移動</string>
+    <string name="onair_page_empty">%1$d ページには動画がありません</string>
+    <string name="onair_added_to_github_queue">links_haniex.txt に追加しました（GitHubダウンローダー）</string>
+    <string name="onair_already_in_github_queue">キュー済みまたはダウンロード済み</string>
+    <string name="onair_github_downloader_title">GitHubダウンローダー</string>
+    <string name="onair_github_downloader_subtitle">開発者専用 · GitHubワークフローでダウンロード</string>
+
+</resources>

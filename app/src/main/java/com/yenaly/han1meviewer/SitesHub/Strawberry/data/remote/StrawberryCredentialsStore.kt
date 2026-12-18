@@ -10,6 +10,7 @@ import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 
 @Singleton
 class StrawberryCredentialsStore @Inject constructor(
@@ -31,6 +32,7 @@ class StrawberryCredentialsStore @Inject constructor(
     }
 
     fun save(username: String, password: String) {
+        if (!LoginAutofill.isEnabled) return
         if (username.isBlank() || password.isBlank()) return
         preferences?.edit(commit = true) {
             putString(KEY_USERNAME, username)
@@ -39,10 +41,12 @@ class StrawberryCredentialsStore @Inject constructor(
     }
 
     fun username(): String = runCatching {
+        if (!LoginAutofill.isEnabled) return@runCatching ""
         preferences?.getString(KEY_USERNAME, "").orEmpty()
     }.getOrDefault("")
 
     fun password(): String = runCatching {
+        if (!LoginAutofill.isEnabled) return@runCatching ""
         preferences?.getString(KEY_PASSWORD, "").orEmpty()
     }.getOrDefault("")
 

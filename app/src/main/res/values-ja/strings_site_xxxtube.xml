@@ -1,0 +1,32 @@
+<resources>
+
+    <string name="site_xxxtube_description">多数のモデルとカテゴリを揃えた無料の成人向け動画サイト。直接ストリーミング再生</string>
+    <string name="xxxtube_settings_playback_title">サイトオプション</string>
+    <string name="xxxtube_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="xxxtube_history_title">視聴履歴</string>
+    <string name="xxxtube_history_summary">X-X-X.tube で視聴した動画</string>
+    <string name="xxxtube_search_hint">X-X-X.tube を検索</string>
+    <string name="xxxtube_search_prompt">キーワードを入力、または X-X-X.tube の動画リンクを貼り付け</string>
+    <string name="xxxtube_search_videos">動画</string>
+    <string name="xxxtube_models">モデル</string>
+    <string name="xxxtube_categories">カテゴリ</string>
+    <string name="xxxtube_no_results">結果なし</string>
+    <string name="xxxtube_no_history">視聴履歴はまだありません</string>
+    <string name="xxxtube_nothing_here">ここには何もありません</string>
+    <string name="xxxtube_troubleshooting">トラブルシューティング</string>
+    <string name="xxxtube_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="xxxtube_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="xxxtube_reset_defaults">初期設定に戻す</string>
+    <string name="xxxtube_quality_header">画質</string>
+    <string name="xxxtube_related">関連動画</string>
+    <string name="xxxtube_tags">タグ</string>
+    <string name="xxxtube_subtitles">字幕</string>
+    <string name="xxxtube_subtitle_show">表示（%1$d 行）</string>
+    <string name="xxxtube_subtitle_none">字幕が読み込まれていません</string>
+    <string name="xxxtube_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="xxxtube_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="xxxtube_home_sections">ホームのタブ</string>
+    <string name="xxxtube_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+    <string name="xxxtube_views">%1$s 回視聴</string>
+
+</resources>

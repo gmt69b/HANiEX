@@ -1,0 +1,47 @@
+<resources>
+
+    <!-- JavGuru -->
+    <string name="site_javguru_description">複数サーバー対応の JAV ストリーミングサイト。女優・タグ・メーカーで閲覧、英語字幕コーナーあり</string>
+    <string name="javguru_settings_playback_title">再生オプション</string>
+    <string name="javguru_settings_playback_summary">優先画質、サーバー自動切替、字幕</string>
+    <string name="javguru_history_title">視聴履歴</string>
+    <string name="javguru_history_summary">JavGuru で視聴した動画</string>
+    <string name="javguru_search_hint">JavGuru を検索</string>
+    <string name="javguru_search_prompt">品番・タイトル・女優名を入力、または JavGuru のリンク / id:1086721 を貼り付け</string>
+    <string name="javguru_no_results">結果なし</string>
+    <string name="javguru_no_history">視聴履歴はまだありません</string>
+    <string name="javguru_pref_quality">優先画質</string>
+    <string name="javguru_pref_quality_hint">この解像度に最も近い（できれば超えない）ストリームを優先して再生します。プレーヤーからも画質を切り替えられます。</string>
+    <string name="javguru_auto_fallback">次のサーバーを自動で試す</string>
+    <string name="javguru_auto_fallback_summary">サーバーが再生できない場合、次のサーバーに切り替えます</string>
+    <string name="javguru_subtitles">字幕</string>
+    <string name="javguru_subtitles_hint">動画の JAV 品番で字幕を検索し、プレーヤー上に表示します。字幕の取得元と言語を選択してください。</string>
+    <string name="javguru_subtitle_language">字幕の言語</string>
+    <string name="javguru_subtitle_translate">ない場合は翻訳</string>
+    <string name="javguru_subtitle_translate_summary">選択した言語の字幕がない場合、元の字幕を Google 翻訳で翻訳します</string>
+    <string name="javguru_troubleshooting">トラブルシューティング</string>
+    <string name="javguru_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="javguru_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="javguru_reset_defaults">初期値に戻す</string>
+    <string name="javguru_servers_header">サーバー</string>
+    <string name="javguru_maker">メーカー</string>
+    <string name="javguru_cast">出演者</string>
+    <string name="javguru_director">監督</string>
+    <string name="javguru_genres">ジャンル</string>
+    <string name="javguru_subtitle_show">表示（%1$d 行）</string>
+    <string name="javguru_subtitle_none">字幕が読み込まれていません</string>
+    <string name="javguru_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="javguru_related">関連動画</string>
+    <string name="javguru_nothing_here">ここには何もありません</string>
+    <string name="javguru_err_no_server">この動画には利用できるサーバーがありません</string>
+    <string name="javguru_err_no_link">利用可能なサーバーから再生可能なリンクを取得できませんでした</string>
+    <string name="javguru_actor">男優</string>
+    <string name="javguru_label">レーベル</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">名前</string>
+    <string name="javguru_comment_email">メール（任意）</string>
+    <string name="javguru_comment_name_title">この名前で投稿</string>
+    <string name="javguru_comment_post_failed">コメントを投稿できませんでした</string>
+    <string name="javguru_comment_pending">コメントを送信しました。承認後に表示される場合があります。</string>
+
+</resources>

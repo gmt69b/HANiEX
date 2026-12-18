@@ -1,0 +1,29 @@
+<resources>
+
+    <string name="site_bestbondagevideos_description">Adult bondage-themed video site, updated daily, streams directly</string>
+    <string name="bestbondagevideos_settings_playback_title">Site options</string>
+    <string name="bestbondagevideos_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="bestbondagevideos_history_title">Watch history</string>
+    <string name="bestbondagevideos_history_summary">Videos you watched on BestBondageVideos</string>
+    <string name="bestbondagevideos_search_hint">Search BestBondageVideos</string>
+    <string name="bestbondagevideos_search_prompt">Type a keyword, or paste a BestBondageVideos video link</string>
+    <string name="bestbondagevideos_no_results">No results</string>
+    <string name="bestbondagevideos_no_history">No watch history yet</string>
+    <string name="bestbondagevideos_troubleshooting">Troubleshooting</string>
+    <string name="bestbondagevideos_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="bestbondagevideos_cf_clear">Clear Cloudflare cookies</string>
+    <string name="bestbondagevideos_reset_defaults">Reset to defaults</string>
+    <string name="bestbondagevideos_quality_header">Quality</string>
+    <string name="bestbondagevideos_related">Related videos</string>
+    <string name="bestbondagevideos_tags">Tags</string>
+    <string name="bestbondagevideos_subtitles">Subtitles</string>
+    <string name="bestbondagevideos_subtitle_show">Show (%1$d lines)</string>
+    <string name="bestbondagevideos_subtitle_none">No subtitle loaded</string>
+    <string name="bestbondagevideos_subtitle_load_srt">Load .srt file</string>
+    <string name="bestbondagevideos_nothing_here">Nothing here</string>
+    <string name="bestbondagevideos_err_no_link">No directly playable link found. Try one of the mirrors below.</string>
+    <string name="bestbondagevideos_home_sections">Home sections</string>
+    <string name="bestbondagevideos_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="bestbondagevideos_tags_title">Tags</string>
+
+</resources>

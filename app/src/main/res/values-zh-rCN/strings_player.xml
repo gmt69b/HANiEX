@@ -1,0 +1,75 @@
+<resources>
+
+    <string name="video_attr">影片属性</string>
+    <string name="watch_later">稍后观看</string>
+    <string name="video">影片</string>
+    <string name="watch_history">观看历史</string>
+    <string name="video_language">影片语言</string>
+    <string name="player_settings">播放器设置</string>
+    <string name="video_code">影片代码</string>
+    <string name="video_might_not_exist">可能该影片不存在</string>
+    <string name="video_not_exist">该影片不存在</string>
+    <string name="video_deleted_sure_to_delete_item">影片已被删除或移动，是否删除该条目？</string>
+    <string name="watch_history_total_count">共 %1$d 条记录</string>
+    <string name="watch_history_delete_all_title">清空历史记录</string>
+    <string name="watch_history_clear_all">清空</string>
+    <string name="watch_history_empty_title">暂无观看历史</string>
+    <string name="watch_history_empty_description">开始播放影片后，记录会出现在这里。</string>
+    <string name="watch_history_resume_watch">继续观看</string>
+    <string name="watch_history_watched_at">观看于 %1$s</string>
+    <string name="watch_history_released_at">发布于 %1$s</string>
+    <string name="watch_history_online_help">下拉刷新，滑到底部自动加载更多。</string>
+    <string name="video_count">%d部影片</string>
+    <string name="mpv_advanced_settings">MPV 播放内核设置</string>
+    <string name="mpv_settings_disabled_summary">仅当播放内核为 MPV 播放器时可配置</string>
+    <string name="mpv_advanced_settings_summary">配置画质、性能与网络缓存等高级选项</string>
+    <string name="player_settings_quality_performance">画质与性能</string>
+    <string name="player_settings_network_cache">网络与缓存</string>
+    <string name="mpv_profile">渲染质量级别 (profile)</string>
+    <string name="mpv_interpolation">启用插帧增强 (interpolation)</string>
+    <string name="mpv_interpolation_summary">提升低帧率视频流畅度，但会增加功耗</string>
+    <string name="mpv_deband">去色带增强 (deband)</string>
+    <string name="mpv_deband_summary">减少暗场或渐变区域的色带现象</string>
+    <string name="mpv_framedrop">允许跳帧保持流畅 (framedrop)</string>
+    <string name="mpv_framedrop_summary">GPU 繁忙时可略微丢帧以避免卡顿</string>
+    <string name="mpv_hwdec">解码方式 (hwdec)</string>
+    <string name="mpv_hwdec_summary">利用硬件加速提升播放性能，部分设备无法使用硬解播放黑屏可尝试关闭</string>
+    <string name="mpv_cache_secs">预缓存时长</string>
+    <string name="mpv_cache_secs_summary">调整缓存大小以适应网络波动</string>
+    <string name="mpv_tls_verify">忽略 HTTPS 证书验证</string>
+    <string name="mpv_tls_verify_summary">部分站点证书异常时可临时关闭验证</string>
+    <string name="mpv_network_timeout">网络超时时间</string>
+    <string name="mpv_network_timeout_summary">控制请求等待时间</string>
+    <string name="decoding_sw">软件解码 (SW: no)</string>
+    <string name="decoding_hw_plus">标准硬件解码 + 渲染直通 (HW+: mediacodec)</string>
+    <string name="decoding_hw">硬件解码 (HW: mediacodec-copy)</string>
+    <string name="decoding_auto">自动选择 (auto)</string>
+    <string name="decoding_vulkan">Vulkan + 渲染直通 (实验性: vulkan)</string>
+    <string name="decoding_vulkan_copy">Vulkan (实验性: vulkan-copy)</string>
+    <string name="horizontal_card_count_title">横向列表可见卡片数</string>
+    <string name="horizontal_card_count_summary">可调整首页与影片详情相关推荐等横向列表一次可见的卡片数量</string>
+    <string name="horizontal_card_count_dialog_hint">按不同屏幕宽度设置横向列表一次可见的卡片数量</string>
+    <string name="horizontal_card_count_current_width_hint">当前容器宽度参考：约 %1$ddp</string>
+    <string name="horizontal_card_count_current_bucket_hint">当前命中档位：%1$s = %2$.1f 张</string>
+    <string name="mpv_socks5_warning">注意：MPV播放内核不支持Socks代理，可能会播放失败</string>
+    <string name="video_version">版本</string>
+    <string name="player_video_load_failed">视频加载失败</string>
+    <string name="player_click_retry">点击重试</string>
+    <string name="player_replay">重新播放</string>
+    <string name="player_pin_close">关闭悬浮播放器</string>
+    <!-- Downloaded player -->
+    <string name="player_previous_video">上一个视频</string>
+    <string name="player_next_video">下一个视频</string>
+    <string name="player_error_reason">原因：%1$s</string>
+    <string name="player_error_reason_network">网络连接失败</string>
+    <string name="player_error_reason_timeout">连接超时</string>
+    <string name="player_error_reason_source_unavailable">视频地址无效或已失效</string>
+    <string name="player_error_reason_file_not_found">文件不存在或已被删除</string>
+    <string name="player_error_reason_file_corrupted">文件已损坏或不完整</string>
+    <string name="player_error_reason_format_unsupported">视频格式不受支持</string>
+    <string name="player_error_reason_decoding_failed">视频解码失败</string>
+    <string name="player_error_reason_permission_denied">没有权限访问该文件</string>
+    <string name="player_error_reason_drm_protected">视频受版权保护，无法播放</string>
+    <string name="player_error_reason_unknown">未知错误</string>
+
+</resources>

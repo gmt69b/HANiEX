@@ -48,10 +48,12 @@ class MissAvAccountRepo @Inject constructor(
 
     private fun Response<ResponseBody>.checked(requireAuth: Boolean = false): String {
         val text = (if (isSuccessful) body() else errorBody())?.string().orEmpty()
-        if (code() == 401 || code() == 419) {
+        if (code() == 401) {
             if (requireAuth) missAvAuth.get().onSessionExpired()
             throw MissAvAuthException("Please log in again")
         }
+        // 419 = CSRF/XSRF token expired, NOT a logged-out session: never drop the login for it.
+        if (code() == 419) throw MissAvAuthException("Security token expired, please retry")
         if (!isSuccessful) throw MissAvAuthException("Request failed (${code()})")
         return text
     }
@@ -109,7 +111,9 @@ class MissAvAccountRepo @Inject constructor(
 
     private suspend fun viewState(kind: String, id: String): MissAvSavedState = withContext(Dispatchers.IO) {
         val text = service.getJson("${base()}/api/$kind/$id/view", xsrf = xsrf()).checked()
-        MissAvAccountParser.parseViewState(text).also { missAvAuth.get().onServerUserSeen(it.loggedIn) }
+        val state = MissAvAccountParser.parseViewStateOrNull(text)
+            ?: throw MissAvAuthException("Unexpected response")
+        state.also { missAvAuth.get().onServerUserSeen(it.loggedIn) }
     }
 
     suspend fun itemState(itemKey: String) = viewState("items", itemKey)

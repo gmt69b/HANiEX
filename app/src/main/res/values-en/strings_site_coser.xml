@@ -1,0 +1,42 @@
+<resources>
+
+    <string name="site_coser_description">Cosplay videos and photos</string>
+    <string name="coser_search_hint">Search Coser</string>
+    <string name="coser_search_prompt">Enter a cosplayer, character or title, or paste a coser.tv post link</string>
+    <string name="coser_no_results">No results</string>
+    <string name="coser_no_history">No history yet</string>
+    <string name="coser_nothing_here">Nothing here</string>
+    <string name="coser_badge_posts">%1$d posts</string>
+    <string name="coser_section_video">Videos (%1$d)</string>
+    <string name="coser_section_photos">Photos (%1$d)</string>
+    <string name="coser_video_n">Video %1$d</string>
+    <string name="coser_related">You might also like</string>
+    <string name="coser_err_no_stream">Could not get a playable link for this video. Try another mirror.</string>
+    <string name="coser_history_title">History</string>
+    <string name="coser_history_summary">Posts you opened on Coser</string>
+    <string name="coser_settings_title">Playback &amp; photos</string>
+    <string name="coser_settings_summary">Preferred quality, photo grid and viewer</string>
+    <string name="coser_pref_quality">Preferred quality</string>
+    <string name="coser_pref_quality_hint">Auto lets the player adapt. A fixed quality plays the closest stream that does not exceed it; you can still switch in the player.</string>
+    <string name="coser_photo_columns">Photo grid columns</string>
+    <string name="coser_photo_columns_hint">Number of columns used in a post\'s photo section.</string>
+    <string name="coser_viewer_tap">Tap edges to flip</string>
+    <string name="coser_viewer_tap_summary">Tap the left or right edge of a photo to go to the previous or next one</string>
+    <string name="coser_troubleshooting">Troubleshooting</string>
+    <string name="coser_cf_clear">Clear Cloudflare cookies</string>
+    <string name="coser_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="coser_reset_defaults">Reset to defaults</string>
+    <string name="coser_filters">Filters</string>
+    <string name="coser_filter_length">Any length</string>
+    <string name="coser_filter_quality">Any quality</string>
+    <string name="coser_filter_sort">Default order</string>
+    <string name="coser_drawer_trending">Weekly trending</string>
+    <string name="coser_drawer_latest">Latest</string>
+    <string name="coser_drawer_most_viewed">Most viewed</string>
+    <string name="coser_drawer_series">Series</string>
+    <string name="coser_pages_trending_desc">The most watched videos of the last 7 days</string>
+    <string name="coser_pages_latest_desc">Newly added videos</string>
+    <string name="coser_pages_most_viewed_desc">All-time most viewed videos</string>
+    <string name="coser_pages_series_desc">Browse by game, anime and VTuber series</string>
+
+</resources>

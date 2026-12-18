@@ -1,0 +1,39 @@
+<resources>
+
+    <!-- Cosplayboobs -->
+    <string name="site_cosplayboobs_description">Cosplay photo sets and videos</string>
+    <string name="cosplayboobs_search_hint">Search Cosplayboobs</string>
+    <string name="cosplayboobs_search_prompt">Type a keyword, or paste a Cosplayboobs album or video link</string>
+    <string name="cosplayboobs_no_results">No results</string>
+    <string name="cosplayboobs_no_history">No history yet</string>
+    <string name="cosplayboobs_nothing_here">Nothing here</string>
+    <string name="cosplayboobs_badge_photos">%1$d photos</string>
+    <string name="cosplayboobs_badge_video">Video</string>
+    <string name="cosplayboobs_badge_posts">%d posts</string>
+    <string name="cosplayboobs_section_video">Video (%1$d)</string>
+    <string name="cosplayboobs_section_photos">Photos (%1$d)</string>
+    <string name="cosplayboobs_video_n">Video %1$d</string>
+    <string name="cosplayboobs_related">You may also like</string>
+    <string name="cosplayboobs_err_no_stream">Could not get a playable link for this video</string>
+    <string name="cosplayboobs_history_title">History</string>
+    <string name="cosplayboobs_history_summary">Albums and videos you opened on Cosplayboobs</string>
+    <string name="cosplayboobs_settings_title">Playback &amp; photos</string>
+    <string name="cosplayboobs_settings_summary">Photo grid and viewer</string>
+    <string name="cosplayboobs_pref_quality">Preferred quality</string>
+    <string name="cosplayboobs_pref_quality_hint">Videos on this site come in a single quality and play as-is.</string>
+    <string name="cosplayboobs_photo_columns">Photo grid columns</string>
+    <string name="cosplayboobs_photo_columns_hint">Columns used by the photo section of an album.</string>
+    <string name="cosplayboobs_viewer_tap">Tap edges to flip</string>
+    <string name="cosplayboobs_viewer_tap_summary">Tap the left or right edge of a photo to go to the previous or next one</string>
+    <string name="cosplayboobs_troubleshooting">Troubleshooting</string>
+    <string name="cosplayboobs_cf_clear">Clear Cloudflare cookies</string>
+    <string name="cosplayboobs_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="cosplayboobs_reset_defaults">Reset to defaults</string>
+    <string name="cosplayboobs_drawer_top">Top albums</string>
+    <string name="cosplayboobs_drawer_videos">Videos</string>
+    <string name="cosplayboobs_drawer_explore">Explore categories</string>
+    <string name="cosplayboobs_pages_top_desc">Most viewed albums</string>
+    <string name="cosplayboobs_pages_videos_desc">Every video on the site</string>
+    <string name="cosplayboobs_pages_explore_desc">Browse every category</string>
+
+</resources>

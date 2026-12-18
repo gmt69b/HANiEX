@@ -1,0 +1,31 @@
+<resources>
+
+    <string name="about_app_subtitle">Han1meViewer · Kotlin で開発された Android クライアント。hanime の公開動画コンテンツの閲覧、検索、再生、管理を行います。</string>
+    <string name="about_disclaimer_title">説明と免責事項</string>
+    <string name="about_disclaimer_origin_title">プロジェクトの出典とライセンス</string>
+    <string name="about_disclaimer_origin">本アプリには公式サイトがありません。GitHub Release と CI ビルドが唯一のダウンロードおよび更新チャネルです。hanime1.me およびその関連会社とは一切の提携、協力、許諾関係がありません。本プロジェクトは YenalyLiew/Han1meViewer から Fork したもので、元プロジェクトは Apache License 2.0 を採用しています。</string>
+    <string name="about_disclaimer_data_title">データと著作権</string>
+    <string name="about_disclaimer_data">本アプリは通常のネットワークリクエストと HTML DOM 解析によって公開ページの情報のみを取得します。サイトのバックエンドデータベースへのアクセス、インジェクション攻撃、認可の回避、非公開ユーザーデータの取得は行いません。動画、画像、テキストなどの著作権は元サイトまたは制作者・配信者に帰属します。</string>
+    <string name="about_disclaimer_region_title">利用制限と地域について</string>
+    <string name="about_disclaimer_region">本アプリは中国本土のユーザー向けには提供されておらず、VPN、クラック、ネットワーク制限の回避機能も提供しません。技術研究、学習、モバイル体験の最適化のみを目的とし、商業サービスではありません。ユーザーは地域の法令および対象サイトの規則を遵守してください。</string>
+    <string name="about_last_updated">最終更新：%1$s</string>
+    <string name="about_support_original">公式チャンネルを通じて元サイトを支援してください。</string>
+    <string name="about_app_info">アプリ情報</string>
+    <string name="about_build_type">ビルド種別</string>
+    <string name="about_build_commit">コミット</string>
+    <string name="about_package_name">パッケージ名</string>
+    <string name="about_current_site">現在のサイト</string>
+    <string name="about_android_version">Android バージョン</string>
+    <string name="about_device_model">デバイスモデル</string>
+    <string name="about_project_support">プロジェクトとサポート</string>
+    <string name="about_github_repo">GitHub リポジトリ</string>
+    <string name="about_github_repo_summary">ソースとリリースを見る</string>
+    <string name="about_easter_egg_toast">イースターエッグは準備中です。お楽しみに</string>
+    <string name="about_thanks">すべてのコントリビューターとユーザーに感謝します</string>
+    <string name="about">アプリについて</string>
+    <string name="about_analytics_summary">開発者による端末情報と利用状況の収集に同意しますか？開発に大きく役立ちます。&lt;br&gt;&lt;br&gt;データ統計サービスは Google Analytics for Firebase により提供、プライバシーポリシーは &lt;a href=&quot;https://www.google.com/policies/privacy/&quot;&gt;https://www.google.com/policies/privacy/&lt;/a&gt; で確認可。&lt;br&gt;&lt;br&gt;データ統計に参加同意すると、端末情報とアプリ利用状況が記録されます。これには以下が含まれます（ただしこれらに限定されません）：Android APIバージョン、端末モデル、言語地域、アプリバージョン、セッション時間、アプリ機能使用回数。開発者は以下の情報が記録されないことを約束：電話番号、メールアドレス、IMEI。&lt;br&gt;&lt;br&gt;データ統計参加同意前は、情報は記録されません。&lt;br&gt;&lt;br&gt;記録されたデータは Google Analytics for Firebase により分析され、分析レポートは本アプリ開発者のみがアクセス可。</string>
+    <string name="about_analytics">利用状況統計について</string>
+    <string name="about_recent_crashes">最近のクラッシュ</string>
+    <string name="about_recent_crashes_none">良かった！最近クラッシュは発生していません！</string>
+
+</resources>

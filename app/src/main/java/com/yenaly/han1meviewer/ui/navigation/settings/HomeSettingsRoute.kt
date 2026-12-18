@@ -45,6 +45,7 @@ import com.yenaly.han1meviewer.ui.screen.settings.dialog.LicenseDialog
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 import com.yenaly.han1meviewer.util.ActivityManager
 import com.yenaly.han1meviewer.util.ScreenSecurity
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import com.yenaly.han1meviewer.util.ThemeUtils
 import com.yenaly.han1meviewer.util.browse
 import com.yenaly.han1meviewer.util.folderSize
@@ -373,6 +374,12 @@ fun SettingsCategoryRouteScreen(
         onHideAppPreviewChange = { value ->
             saveBoolean(SettingsPreferenceKeys.HIDE_APP_PREVIEW, value)
             ScreenSecurity.applyToCurrent()
+            refreshKey++
+        },
+        onAutofillLoginChange = { value ->
+            saveBoolean(SettingsPreferenceKeys.AUTOFILL_LOGIN, value)
+            // Turning it off also wipes what was remembered, so nothing lingers on the device.
+            if (!value) LoginAutofill.clearAll()
             refreshKey++
         },
         onOpenPlayerSettings = onNavigateToPlayerSettings,

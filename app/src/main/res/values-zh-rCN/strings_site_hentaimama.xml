@@ -1,0 +1,44 @@
+<resources>
+
+    <!-- HentaiMama account -->
+    <string name="hm_acc_title">HentaiMama 账号</string>
+    <string name="hm_acc_sign_in">登录</string>
+    <string name="hm_acc_sign_up">注册</string>
+    <string name="hm_acc_forgot_password">忘记密码</string>
+    <string name="hm_acc_forgot_tip">输入用户名或邮箱并完成验证，网站会发送重置链接。</string>
+    <string name="hm_acc_signup_tip">注册完成后请返回登录。</string>
+    <string name="hm_acc_login_tip">请在此页登录，登录成功后会自动关闭。</string>
+    <string name="hm_acc_manage_on_site">在网站管理账号</string>
+    <string name="hm_acc_manage_tip">可在此更改密码、显示名称或删除账号。</string>
+    <string name="hm_acc_signed_out_title">尚未登录</string>
+    <string name="hm_acc_signed_out_desc">登录后可使用收藏、播放列表和云端观看记录。</string>
+    <string name="hm_acc_session_expired">登录已过期，请重新登录</string>
+    <string name="hm_acc_logout_done">已退出登录</string>
+    <string name="hm_acc_logout">退出登录</string>
+    <string name="hm_acc_signed_in_as">已登录：%1$s</string>
+    <string name="hm_acc_joined">加入于 %1$s</string>
+    <string name="hm_acc_fav_series">收藏的系列</string>
+    <string name="hm_acc_fav_episodes">收藏的剧集</string>
+    <string name="hm_acc_my_playlists">我的播放列表</string>
+    <string name="hm_acc_cloud_history">云端观看记录</string>
+    <string name="hm_acc_series_public">公开收藏的系列</string>
+    <string name="hm_acc_episodes_public">公开收藏的剧集</string>
+    <string name="hm_acc_library_title">我的资料库</string>
+    <string name="hm_acc_empty_series">还没有收藏的系列</string>
+    <string name="hm_acc_empty_episodes">还没有收藏的剧集</string>
+    <string name="hm_acc_empty_history">还没有观看记录</string>
+    <string name="hm_acc_empty_playlists">还没有播放列表</string>
+    <string name="hm_acc_history_pause">暂停记录</string>
+    <string name="hm_acc_history_resume">继续记录</string>
+    <string name="hm_acc_history_clear">清除记录</string>
+    <string name="hm_acc_history_clear_confirm">确定要清除云端观看记录吗？</string>
+    <string name="hm_acc_tab_series">系列</string>
+    <string name="hm_acc_tab_episodes">剧集</string>
+    <string name="hm_acc_tab_playlists">播放列表</string>
+    <string name="hm_acc_tab_history">记录</string>
+    <string name="hm_acc_sort_recent">最近</string>
+    <string name="hm_acc_sort_az">A-Z</string>
+    <string name="hm_acc_sort_views">观看数</string>
+    <string name="hm_acc_remove_favorite">取消收藏</string>
+
+</resources>

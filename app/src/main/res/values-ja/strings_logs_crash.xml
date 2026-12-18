@@ -1,0 +1,90 @@
+<resources>
+
+    <string name="report_reason_hint">まず報告理由を選択</string>
+    <string name="report_failed">報告失敗、原因：%s、開発者に連絡</string>
+    <string name="report_success">報告成功</string>
+    <string name="report_year">年度</string>
+    <string name="report_month">月度</string>
+    <string name="report_total">総回数</string>
+    <string name="report_days">チェックイン日数</string>
+    <string name="report_max_day">日別最高</string>
+    <string name="report_no_data">チェックイン記録なし</string>
+    <string name="report_legend_less">少</string>
+    <string name="report_legend_more">多</string>
+    <string name="report_landscape">横向き</string>
+    <string name="report_portrait">縦向き</string>
+    <string name="report_year_format">%1$d年</string>
+    <string name="report_month_format">%1$d月</string>
+    <string name="report_year_month_format">%1$d年%2$d月</string>
+    <string name="crash_title">ちょっとした問題が…</string>
+    <string name="crash_message">アプリが予期せぬエラーに遭遇しました。興奮しすぎたかも🥵\n再起動するか、開発者に報告してください～</string>
+    <string name="crash_restart">再起動！</string>
+    <string name="crash_close">ちょっと休憩</string>
+    <string name="crash_details">エラーの詳細</string>
+    <string name="crash_report">エラーを報告</string>
+    <string name="crash_copy">エラー内容をコピー</string>
+    <string name="logv_title">ログビューア</string>
+    <string name="logv_summary">アプリのログを記録・絞り込み・共有</string>
+    <string name="logv_record">ログを記録</string>
+    <string name="logv_record_summary">初期状態はオフ。オンにして問題を再現してから戻ってください。</string>
+    <string name="logv_search">次を含む行を表示</string>
+    <string name="logv_exclude">次を含む行を非表示</string>
+    <string name="logv_tag">タグ：%1$s</string>
+    <string name="logv_tag_all">すべてのタグ</string>
+    <string name="logv_share">共有</string>
+    <string name="logv_copy">コピー</string>
+    <string name="logv_save">保存</string>
+    <string name="logv_clear">ログを削除</string>
+    <string name="logv_refresh">更新</string>
+    <string name="logv_count">%2$d 行中 %1$d 行を表示（新しい順）</string>
+    <string name="logv_empty_off">記録はオフです。</string>
+    <string name="logv_empty">該当するログはありません。</string>
+    <string name="logv_clear_confirm">記録したログをすべて削除しますか？</string>
+    <string name="logv_privacy">共有前に内容を確認してください。タイトルや検索語が含まれることがあります。</string>
+    <string name="logv_filter_errors">エラー</string>
+    <string name="logv_filter_warnings">警告</string>
+    <string name="logv_filter_failed">失敗</string>
+    <string name="logv_filter_thumbnails">サムネイル（CoilError）</string>
+    <string name="logv_filter_downloads">ダウンロード</string>
+    <string name="logv_filter_network">ネットワーク</string>
+    <string name="logv_filter_player">プレーヤー</string>
+    <string name="logv_filter_crashes">クラッシュ</string>
+    <string name="logv_filter_variables">変数（key=value）</string>
+    <string name="logv_copied">コピーしました</string>
+    <string name="logv_copy_truncated">新しい部分のみコピーしました</string>
+    <string name="logv_saved">ログを保存しました</string>
+    <string name="logv_failed">操作に失敗しました：%1$s</string>
+    <string name="logv_status_recording">記録中。問題を再現してからこの画面に戻ってください</string>
+    <string name="logv_more">その他</string>
+    <string name="logv_advanced">詳細フィルター</string>
+    <string name="logv_clear_search">検索をクリア</string>
+    <string name="crash_kind_java">Java クラッシュ</string>
+    <string name="crash_kind_native">ネイティブクラッシュ</string>
+    <string name="crash_kind_anr">アプリ無応答（ANR）</string>
+    <string name="crash_kind_unknown">分類不明のクラッシュ</string>
+    <string name="crash_unknown_title">前回の実行中にクラッシュを検出しましたが、端末内に利用可能なスタック情報はありません。</string>
+    <string name="crash_native_hint">スタックは未解決のアドレスです。問題を報告する際は詳細も一緒にコピーしてください。</string>
+    <string name="crash_no_detail">（スタック情報なし）</string>
+    <string name="crash_detail_truncated">……（長いため表示は途中で切り捨てています。「コピー」で全文を取得できます）</string>
+    <string name="crash_detail">詳細</string>
+    <string name="crash_thread_label">スレッド：%1$s</string>
+    <string name="crash_process_label">プロセス：%1$s</string>
+    <string name="crash_time_last_session">前回の実行中</string>
+    <string name="crash_time_just_now">たった今</string>
+    <string name="crash_copy_record">コピー</string>
+    <string name="crash_clear">履歴を消去</string>
+    <string name="crash_cleared">消去しました</string>
+    <plurals name="crash_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <plurals name="crash_time_minutes_ago">
+        <item quantity="other">%1$d 分前</item>
+    </plurals>
+    <plurals name="crash_time_hours_ago">
+        <item quantity="other">%1$d 時間前</item>
+    </plurals>
+    <plurals name="crash_time_days_ago">
+        <item quantity="other">%1$d 日前</item>
+    </plurals>
+
+</resources>

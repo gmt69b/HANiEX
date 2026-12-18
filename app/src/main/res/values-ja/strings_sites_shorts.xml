@@ -1,0 +1,25 @@
+<resources>
+
+    <string name="site_shorts_download">ダウンロード</string>
+    <string name="site_shorts_download_saved">保存しました</string>
+    <string name="site_shorts_download_started">ダウンロード中…</string>
+    <string name="site_shorts_play_failed">この動画を再生できません</string>
+    <string name="site_shorts_login_required">続行するにはログインしてください</string>
+    <string name="site_shorts_action_failed">操作に失敗しました</string>
+    <string name="site_shorts_n_views">%1$s 回視聴</string>
+    <string name="site_shorts_gif_badge">GIF</string>
+    <string name="site_shorts_like">高評価</string>
+    <string name="site_shorts_dislike">低評価</string>
+    <string name="site_shorts_favorite">お気に入り</string>
+    <string name="site_shorts_mute">ミュート</string>
+    <string name="site_shorts_unmute">ミュート解除</string>
+    <string name="site_shorts_subtitles">字幕</string>
+    <string name="site_shorts_subtitles_off">オフ</string>
+    <string name="site_shorts_report_title">この動画を報告</string>
+    <string name="site_shorts_report_message">サイトの報告フォームがブラウザで開き、この動画が入力済みになります。</string>
+    <string name="site_shorts_report_open">報告フォームを開く</string>
+    <string name="site_shorts_loading">読み込み中</string>
+    <string name="site_shorts_play">再生</string>
+    <string name="site_shorts_pause">一時停止</string>
+
+</resources>

@@ -9,6 +9,7 @@ import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
+import com.yenaly.han1meviewer.logic.network.interceptor.IoSafetyInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.ConcurrentHashMap
@@ -45,6 +46,7 @@ class StrawberryFieldsNetwork @Inject constructor() {
             .writeTimeout(20, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .addInterceptor(IoSafetyInterceptor)
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(_cookieJar ?: StrawberryFieldsCookieJar().also { _cookieJar = it })

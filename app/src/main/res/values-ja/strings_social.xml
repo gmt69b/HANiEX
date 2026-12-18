@@ -1,0 +1,31 @@
+<resources>
+
+    <string name="social_stat_subscribers">登録者</string>
+    <string name="social_stat_views">再生</string>
+    <string name="social_stat_videos">動画</string>
+    <string name="social_stat_shorts">ショート</string>
+    <string name="social_stat_photos">写真</string>
+    <string name="social_stat_likes">いいね</string>
+    <string name="social_stat_gifs">GIF</string>
+    <string name="social_stat_members">メンバー</string>
+    <string name="social_stat_favorites">お気に入り</string>
+    <string name="social_style_title">プロフィールとコミュニティのスタイル</string>
+    <string name="social_style_subtitle">検索結果・プロフィールページ・コミュニティページのレイアウトを変更します</string>
+    <string name="social_style_search_section">検索結果</string>
+    <string name="social_style_profile_section">プロフィールページ</string>
+    <string name="social_style_community_section">コミュニティページ</string>
+    <string name="social_style_classic">クラシック（既定）</string>
+    <string name="social_style_centered">中央揃え</string>
+    <string name="social_style_compact">コンパクト</string>
+    <string name="social_list_showcase">ショーケースカード</string>
+    <string name="social_list_flat">フラットリスト</string>
+    <string name="social_profile_immersive">没入型</string>
+    <string name="social_style_preview_note">プレビュー（サンプルデータ・レイアウト確認用）</string>
+    <string name="social_style_sample_name">サンプル名</string>
+    <string name="social_style_sample_bio">これはサンプルの自己紹介です。</string>
+    <string name="social_style_sample_community">サンプルコミュニティ</string>
+    <string name="social_style_reset">既定に戻す</string>
+    <string name="social_view_profile">プロフィールを見る</string>
+    <string name="social_view_community">コミュニティを見る</string>
+
+</resources>

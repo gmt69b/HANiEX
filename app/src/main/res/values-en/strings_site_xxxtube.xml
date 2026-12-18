@@ -1,0 +1,32 @@
+<resources>
+
+    <string name="site_xxxtube_description">Free adult tube with many models and categories, streamed directly</string>
+    <string name="xxxtube_settings_playback_title">Site options</string>
+    <string name="xxxtube_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="xxxtube_history_title">Watch history</string>
+    <string name="xxxtube_history_summary">Videos you watched on X-X-X.tube</string>
+    <string name="xxxtube_search_hint">Search X-X-X.tube</string>
+    <string name="xxxtube_search_prompt">Type a keyword, or paste an X-X-X.tube video link</string>
+    <string name="xxxtube_search_videos">Videos</string>
+    <string name="xxxtube_models">Models</string>
+    <string name="xxxtube_categories">Categories</string>
+    <string name="xxxtube_no_results">No results</string>
+    <string name="xxxtube_no_history">No watch history yet</string>
+    <string name="xxxtube_nothing_here">Nothing here</string>
+    <string name="xxxtube_troubleshooting">Troubleshooting</string>
+    <string name="xxxtube_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="xxxtube_cf_clear">Clear Cloudflare cookies</string>
+    <string name="xxxtube_reset_defaults">Reset to defaults</string>
+    <string name="xxxtube_quality_header">Quality</string>
+    <string name="xxxtube_related">Related videos</string>
+    <string name="xxxtube_tags">Tags</string>
+    <string name="xxxtube_subtitles">Subtitles</string>
+    <string name="xxxtube_subtitle_show">Show (%1$d lines)</string>
+    <string name="xxxtube_subtitle_none">No subtitle loaded</string>
+    <string name="xxxtube_subtitle_load_srt">Load .srt file</string>
+    <string name="xxxtube_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="xxxtube_home_sections">Home sections</string>
+    <string name="xxxtube_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="xxxtube_views">%1$s views</string>
+
+</resources>

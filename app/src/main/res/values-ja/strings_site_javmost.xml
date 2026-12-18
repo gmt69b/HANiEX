@@ -1,0 +1,39 @@
+<resources>
+
+    <!-- JavMost -->
+    <string name="site_javmost_description">複数サーバー対応の JAV ストリーミングサイト。女優・ジャンル・メーカーで閲覧</string>
+    <string name="javmost_settings_playback_title">再生オプション</string>
+    <string name="javmost_settings_playback_summary">優先画質、サーバー自動切替、字幕</string>
+    <string name="javmost_history_title">視聴履歴</string>
+    <string name="javmost_history_summary">JavMost で視聴した動画</string>
+    <string name="javmost_search_hint">JavMost を検索</string>
+    <string name="javmost_search_prompt">品番・タイトル・女優名を入力、または JavMost のリンク / id:PBD-428 を貼り付け</string>
+    <string name="javmost_no_results">結果なし</string>
+    <string name="javmost_no_history">視聴履歴はまだありません</string>
+    <string name="javmost_pref_quality">優先画質</string>
+    <string name="javmost_pref_quality_hint">この解像度に最も近い（できれば超えない）ストリームを優先して再生します。プレーヤーからも画質を切り替えられます。</string>
+    <string name="javmost_auto_fallback">次のサーバーを自動で試す</string>
+    <string name="javmost_auto_fallback_summary">サーバーが再生できない場合、次のサーバーに切り替えます</string>
+    <string name="javmost_subtitles">字幕</string>
+    <string name="javmost_subtitles_hint">動画の JAV 品番で字幕を検索し、プレーヤー上に表示します。字幕の取得元と言語を選択してください。</string>
+    <string name="javmost_subtitle_language">字幕の言語</string>
+    <string name="javmost_subtitle_translate">ない場合は翻訳</string>
+    <string name="javmost_subtitle_translate_summary">選択した言語の字幕がない場合、元の字幕を Google 翻訳で翻訳します</string>
+    <string name="javmost_troubleshooting">トラブルシューティング</string>
+    <string name="javmost_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="javmost_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="javmost_reset_defaults">初期値に戻す</string>
+    <string name="javmost_servers_header">サーバー</string>
+    <string name="javmost_maker">メーカー</string>
+    <string name="javmost_cast">出演者</string>
+    <string name="javmost_director">監督</string>
+    <string name="javmost_genres">ジャンル</string>
+    <string name="javmost_subtitle_show">表示（%1$d 行）</string>
+    <string name="javmost_subtitle_none">字幕が読み込まれていません</string>
+    <string name="javmost_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="javmost_related">関連動画</string>
+    <string name="javmost_nothing_here">ここには何もありません</string>
+    <string name="javmost_err_no_server">この動画には利用できるサーバーがありません</string>
+    <string name="javmost_err_no_link">利用可能なサーバーから再生可能なリンクを取得できませんでした</string>
+
+</resources>

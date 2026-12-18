@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
@@ -26,7 +28,8 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 
 @Composable
 fun rouVideoHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
-    val loggedIn = RouVideoAuth.instance().isLoggedIn
+    val rouAuth by RouVideoAuth.instance().state.collectAsState()
+    val loggedIn = rouAuth.loggedIn
     val onLogin = { navigator.navigateSafely(RouVideoAccountRoute) }
     fun library(tab: RouVideoLibraryTab) = { navigator.navigateSafely(RouVideoLibraryRoute(tab.name)) }
     val follows = SiteHubEntry(

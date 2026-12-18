@@ -1,0 +1,32 @@
+<resources>
+
+    <!-- CosplayPornTube -->
+    <string name="site_cosplayporntube_description">免费 Cosplay 成人视频站，可按分类、作品和角色浏览，直接流式播放</string>
+    <string name="cosplayporntube_settings_playback_title">网站选项</string>
+    <string name="cosplayporntube_settings_playback_summary">首页分页与疑难排解</string>
+    <string name="cosplayporntube_history_title">观看记录</string>
+    <string name="cosplayporntube_history_summary">你在 CosplayPornTube 观看过的视频</string>
+    <string name="cosplayporntube_search_hint">搜索 CosplayPornTube</string>
+    <string name="cosplayporntube_search_prompt">输入关键词，或粘贴 CosplayPornTube 视频链接</string>
+    <string name="cosplayporntube_search_videos">视频</string>
+    <string name="cosplayporntube_no_results">没有结果</string>
+    <string name="cosplayporntube_no_history">暂无观看记录</string>
+    <string name="cosplayporntube_nothing_here">这里没有内容</string>
+    <string name="cosplayporntube_troubleshooting">疑难排解</string>
+    <string name="cosplayporntube_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="cosplayporntube_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="cosplayporntube_reset_defaults">恢复默认值</string>
+    <string name="cosplayporntube_quality_header">画质</string>
+    <string name="cosplayporntube_related">相关视频</string>
+    <string name="cosplayporntube_subtitles">字幕</string>
+    <string name="cosplayporntube_subtitle_show">显示（%1$d 行）</string>
+    <string name="cosplayporntube_subtitle_none">尚未加载字幕</string>
+    <string name="cosplayporntube_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="cosplayporntube_err_no_link">找不到可直接播放的链接，请稍后重试</string>
+    <string name="cosplayporntube_home_sections">首页分页</string>
+    <string name="cosplayporntube_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+    <string name="cosplayporntube_views">%1$s 次观看</string>
+    <string name="cosplayporntube_media">作品</string>
+    <string name="cosplayporntube_characters">角色</string>
+
+</resources>

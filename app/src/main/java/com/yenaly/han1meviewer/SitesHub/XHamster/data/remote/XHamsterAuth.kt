@@ -35,6 +35,9 @@ class XHamsterAuth @Inject constructor(
 
     private val sp get() = Preferences.preferenceSp
 
+    @Volatile
+    private var signedOutStreak = 0
+
     val isLoggedIn: Boolean
         get() = cachedUser() != null && xHamsterNetwork.get().hasAuthCookies()
 
@@ -128,12 +131,22 @@ class XHamsterAuth @Inject constructor(
         val result = fetchCurrentUser()
         val user = result.getOrNull()
         if (result.isSuccess && user == null) {
-            xHamsterNetwork.get().clearLoginCookies()
-            cache(null)
-            com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
-            return null
+            // One home page without a user (interstitial, A/B layout, partial page) must not
+            // wipe a valid login: only log out after two consecutive "no user" answers.
+            signedOutStreak++
+            if (signedOutStreak >= 2) {
+                signedOutStreak = 0
+                xHamsterNetwork.get().clearLoginCookies()
+                cache(null)
+                com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
+                return null
+            }
+            return cachedUser()
         }
-        if (user != null) cache(user)
+        if (user != null) {
+            signedOutStreak = 0
+            cache(user)
+        }
         return cachedUser()
     }
 

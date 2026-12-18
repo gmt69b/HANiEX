@@ -1,0 +1,10 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="egg_three">3 次了！你是魔鬼嗎？👹</string>
+    <string name="egg_four">4 次！功力大成！🧘</string>
+    <string name="egg_round">%1$d 次達成！你是傳奇！👑</string>
+    <string name="egg_god">%1$d 次…你已經超越人類極限了 🫠</string>
+    <string name="egg_nice">%1$d 次！Nice～ 😏</string>
+    <string name="egg_singles">光棍節快樂…今天不打嗎？😢</string>
+
+</resources>

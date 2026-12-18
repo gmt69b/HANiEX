@@ -104,6 +104,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.analytics_title, R.string.analytics_summary),
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.use_lock_screen, R.string.use_lock_screen_sum),
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.hide_app_preview, R.string.hide_app_preview_sum),
+    SettingsSearchEntry(SettingsCategory.Privacy, R.string.autofill_login_title, R.string.autofill_login_summary),
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.fake_app_icon, R.string.select_fake_icon),
 
     SettingsSearchEntry(SettingsCategory.Data, R.string.hist_all_sites_title, destination = UnifiedHistoryRoute),

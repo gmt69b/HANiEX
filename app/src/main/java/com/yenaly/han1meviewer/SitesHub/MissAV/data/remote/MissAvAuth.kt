@@ -50,6 +50,13 @@ class MissAvAuth @Inject constructor(
         }
     }
 
+    init {
+        // The `user` flow is read directly by composables (video page actions etc.). It must be
+        // restored up front, otherwise it stays null (= "please log in") until someone happens
+        // to call currentUser().
+        ensureRestored()
+    }
+
     fun currentUser(): MissAvUser? {
         ensureRestored()
         return _user.value
@@ -57,7 +64,11 @@ class MissAvAuth @Inject constructor(
 
     val isLoggedIn: Boolean get() = currentUser() != null
 
+    @Volatile
+    private var notLoggedInStreak = 0
+
     private fun setUser(user: MissAvUser?) {
+        notLoggedInStreak = 0
         _user.value = user
         Preferences.preferenceSp.edit().apply {
             if (user == null) remove(PREF_USER)
@@ -124,8 +135,25 @@ class MissAvAuth @Inject constructor(
         }
     }
 
+    /**
+     * The "view" endpoint said whether the server sees a user. A single "no user" answer is not
+     * enough to throw the session away (stale/cached response, token race, challenge page), so it
+     * only logs out when the session cookies are gone or the server said so twice in a row.
+     */
     fun onServerUserSeen(loggedIn: Boolean) {
-        if (!loggedIn && _user.value != null) onSessionExpired()
+        if (loggedIn) {
+            notLoggedInStreak = 0
+            return
+        }
+        if (_user.value == null) return
+        val hasCookies = runCatching {
+            MissAvCookieJar.hasSessionCookies(Preferences.missAvBaseUrl.toHttpUrl().host)
+        }.getOrDefault(false)
+        notLoggedInStreak++
+        if (!hasCookies || notLoggedInStreak >= 2) {
+            notLoggedInStreak = 0
+            onSessionExpired()
+        }
     }
 
     companion object {

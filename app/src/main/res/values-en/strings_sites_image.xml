@@ -1,0 +1,18 @@
+<resources>
+
+    <string name="site_image_section">Images</string>
+    <string name="site_image_retries_title">Retry failed images</string>
+    <string name="site_image_retries_summary">How many times to retry when an image fails to load</string>
+    <string name="site_image_retries_message">Choose how many times %1$s retries an image that fails to load.</string>
+    <string name="site_image_retries_off">Off</string>
+    <string name="site_image_retries_standard">Standard (2)</string>
+    <string name="site_image_retries_more">More (4)</string>
+    <string name="site_image_fade_title">Fade in images</string>
+    <string name="site_image_fade_summary">Use a fade animation as images load</string>
+    <string name="site_image_reduced_title">Smaller images</string>
+    <string name="site_image_reduced_summary">Decode thumbnails at a lower resolution to save memory (full-size viewers are not affected)</string>
+    <string name="site_image_cards_section">Photo cards</string>
+    <string name="site_image_card_show_badges">Photo count badge</string>
+    <string name="site_image_card_show_subtitle">Author / extra info</string>
+
+</resources>

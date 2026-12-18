@@ -1,0 +1,41 @@
+<resources>
+
+    <string name="site_supjav_description">JAV streaming with multiple servers</string>
+    <string name="supjav_settings_playback_title">Playback &amp; servers</string>
+    <string name="supjav_settings_playback_summary">Preferred quality, server order and language</string>
+    <string name="supjav_history_title">Watch history</string>
+    <string name="supjav_history_summary">Videos you watched on SupJav</string>
+    <string name="supjav_search_hint">Search SupJav</string>
+    <string name="supjav_search_prompt">Type a title, code or actress name, or paste a SupJav link / id:12345</string>
+    <string name="supjav_no_results">No results</string>
+    <string name="supjav_no_history">No watch history yet</string>
+    <string name="supjav_pref_quality">Preferred quality</string>
+    <string name="supjav_pref_quality_hint">The stream closest to this resolution (never above it if possible) starts first. You can still switch quality from the player.</string>
+    <string name="supjav_servers">Servers</string>
+    <string name="supjav_servers_hint">Servers are tried from top to bottom. Turn a server off to skip it automatically; you can still pick it by hand on the video page.</string>
+    <string name="supjav_auto_fallback">Try the next server automatically</string>
+    <string name="supjav_auto_fallback_summary">If a server cannot be played, move on to the next enabled one</string>
+    <string name="supjav_site_language">Site language</string>
+    <string name="supjav_site_language_hint">Language of the SupJav listings and search results.</string>
+    <string name="supjav_subtitles">Subtitles</string>
+    <string name="supjav_subtitles_hint">Subtitles are searched by the video\'s JAV code from the video page and shown over the player. Pick where they come from and in which language.</string>
+    <string name="supjav_subtitle_language">Subtitle language</string>
+    <string name="supjav_subtitle_translate">Translate when missing</string>
+    <string name="supjav_subtitle_translate_summary">If the chosen language is not available, translate the original subtitle with Google Translate</string>
+    <string name="supjav_troubleshooting">Troubleshooting</string>
+    <string name="supjav_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="supjav_cf_clear">Clear Cloudflare cookies</string>
+    <string name="supjav_reset_defaults">Reset to defaults</string>
+    <string name="supjav_servers_header">Servers</string>
+    <string name="supjav_maker">Maker: %1$s</string>
+    <string name="supjav_cast">Cast: %1$s</string>
+    <string name="supjav_subtitle_show">Show (%1$d lines)</string>
+    <string name="supjav_subtitle_none">No subtitle loaded</string>
+    <string name="supjav_subtitle_load_srt">Load .srt file</string>
+    <string name="supjav_related">You may also like</string>
+    <string name="supjav_nothing_here">Nothing here</string>
+    <string name="supjav_err_no_server">No supported server available for this video</string>
+    <string name="supjav_err_no_link">Could not get a playable link from the available servers</string>
+    <string name="supjav_err_unsupported_server">%1$s is not supported yet, try another server</string>
+
+</resources>

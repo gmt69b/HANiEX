@@ -1,0 +1,94 @@
+<resources>
+
+    <string name="report_reason_hint">Please select a reporting reason first.</string>
+    <string name="report_failed">Report failed, reason: %s, please contact developer</string>
+    <string name="report_success">Report successful</string>
+    <string name="report_year">Year</string>
+    <string name="report_month">Month</string>
+    <string name="report_total">Total</string>
+    <string name="report_days">Days</string>
+    <string name="report_max_day">Max/Day</string>
+    <string name="report_no_data">No check-in records</string>
+    <string name="report_legend_less">Less</string>
+    <string name="report_legend_more">More</string>
+    <string name="report_landscape">Landscape</string>
+    <string name="report_portrait">Portrait</string>
+    <string name="report_year_format">%1$d</string>
+    <string name="report_month_format">%1$d</string>
+    <string name="report_year_month_format">%2$d/%1$d</string>
+    <string name="crash_title">Something went wrong…</string>
+    <string name="crash_message">The app encountered an unexpected issue. Maybe it got too excited 🥵\nPlease restart or report to the developer~</string>
+    <string name="crash_restart">Restart!</string>
+    <string name="crash_close">Take a break</string>
+    <string name="crash_details">What went wrong?</string>
+    <string name="crash_report">Report error</string>
+    <string name="crash_copy">Copy error details</string>
+    <string name="logv_title">Log viewer</string>
+    <string name="logv_summary">Record, filter and share app logs</string>
+    <string name="logv_record">Record logs</string>
+    <string name="logv_record_summary">Off by default. Turn on, reproduce the problem, then come back here.</string>
+    <string name="logv_search">Show lines containing</string>
+    <string name="logv_exclude">Hide lines containing</string>
+    <string name="logv_tag">Tag: %1$s</string>
+    <string name="logv_tag_all">All tags</string>
+    <string name="logv_share">Share</string>
+    <string name="logv_copy">Copy</string>
+    <string name="logv_save">Save</string>
+    <string name="logv_clear">Clear logs</string>
+    <string name="logv_refresh">Refresh</string>
+    <string name="logv_count">Showing %1$d of %2$d lines, newest first</string>
+    <string name="logv_empty_off">Recording is off.</string>
+    <string name="logv_empty">No matching log lines.</string>
+    <string name="logv_clear_confirm">Delete all recorded logs?</string>
+    <string name="logv_privacy">Check logs before sharing; they may contain titles or search words.</string>
+    <string name="logv_filter_errors">Errors</string>
+    <string name="logv_filter_warnings">Warnings</string>
+    <string name="logv_filter_failed">Failed</string>
+    <string name="logv_filter_thumbnails">Thumbnails (CoilError)</string>
+    <string name="logv_filter_downloads">Downloads</string>
+    <string name="logv_filter_network">Network</string>
+    <string name="logv_filter_player">Player</string>
+    <string name="logv_filter_crashes">Crashes</string>
+    <string name="logv_filter_variables">Variables (key=value)</string>
+    <string name="logv_copied">Copied</string>
+    <string name="logv_copy_truncated">Copied the newest part only</string>
+    <string name="logv_saved">Log saved</string>
+    <string name="logv_failed">Action failed: %1$s</string>
+    <string name="logv_status_recording">Recording. Reproduce the problem, then come back here</string>
+    <string name="logv_more">More</string>
+    <string name="logv_advanced">Advanced filters</string>
+    <string name="logv_clear_search">Clear search</string>
+    <string name="crash_kind_java">Java crash</string>
+    <string name="crash_kind_native">Native crash</string>
+    <string name="crash_kind_anr">App not responding (ANR)</string>
+    <string name="crash_kind_unknown">Unclassified crash</string>
+    <string name="crash_unknown_title">A crash was detected during the last run, but no stack trace is available on this device.</string>
+    <string name="crash_native_hint">The stack shows unresolved addresses. Copy the details as well when reporting the issue.</string>
+    <string name="crash_no_detail">(no stack trace)</string>
+    <string name="crash_detail_truncated">… (display truncated because the content is long; tap Copy to get the full content)</string>
+    <string name="crash_detail">Details</string>
+    <string name="crash_thread_label">Thread: %1$s</string>
+    <string name="crash_process_label">Process: %1$s</string>
+    <string name="crash_time_last_session">During the last run</string>
+    <string name="crash_time_just_now">Just now</string>
+    <string name="crash_copy_record">Copy</string>
+    <string name="crash_clear">Clear history</string>
+    <string name="crash_cleared">Cleared</string>
+    <plurals name="crash_count">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
+    <plurals name="crash_time_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="crash_time_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="crash_time_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+
+</resources>

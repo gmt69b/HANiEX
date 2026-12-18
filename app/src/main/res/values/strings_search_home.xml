@@ -1,0 +1,142 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="home_page">首頁</string>
+    <string name="latest_hanime">最新裏番</string>
+    <string name="latest_upload">最新上傳</string>
+    <string name="search">搜尋</string>
+    <string name="sort_option">排序方式</string>
+    <string name="latest_hanime_list_monthly">%s 裏番新番列表</string>
+    <string name="latest_hanime_comment">%s 新番評論區</string>
+    <string name="search_options_tips">Tips:長按某單元可以清除當前你所選單元的所有Tag</string>
+    <string name="search_grid_columns_title">影片網格列數</string>
+    <string name="search_grid_columns_summary">僅在平板模式下生效，可依螢幕寬度調整搜尋、稍後觀看、喜歡影片與訂閱頁的列數</string>
+    <string name="search_grid_columns_dialog_hint">依不同螢幕寬度設定影片網格的列數</string>
+    <string name="search_grid_columns_current_width_hint">目前裝置寬度參考：直向約 %1$ddp，橫向約 %2$ddp</string>
+    <string name="search_grid_columns_current_bucket_hint">目前命中檔位：直向 %1$s = %2$d 欄，橫向 %3$s = %4$d 欄</string>
+    <string name="search_grid_columns_current_portrait">目前直向</string>
+    <string name="search_grid_columns_current_landscape">目前橫向</string>
+    <string name="search_grid_columns_range_compact" translatable="false">≤600dp</string>
+    <string name="search_grid_columns_range_medium" translatable="false">601-900dp</string>
+    <string name="search_grid_columns_range_expanded" translatable="false">901-1200dp</string>
+    <string name="search_grid_columns_range_large" translatable="false">≥1201dp</string>
+    <string name="sort_by_date_ascending">時間正排序</string>
+    <string name="sort_by_date_descending">時間反排序</string>
+    <string name="sort_by_alphabet_ascending">字母正排序</string>
+    <string name="sort_by_alphabet_descending">字母反排序</string>
+    <string name="search_downloaded_hint">搜尋已下載影片…</string>
+    <string name="latest_release">最新上市</string>
+    <string name="sort_by_newest">最新</string>
+    <string name="sort_by_oldest">最早</string>
+    <string name="sort_by_replies">最多回覆</string>
+    <string name="sort_most_likes">最多點讚</string>
+    <string name="sort_most_dislikes">最多點踩</string>
+    <string name="sort_comment">評論排序</string>
+    <string name="search_artist_ignore_video_type">搜尋藝術家忽略影片類型</string>
+    <string name="search_artist_ignore_video_type_summary">開啟後，點選詳細頁頭像搜尋藝術家時，不再附帶影片類型。</string>
+    <string name="search_pagination">分頁載入</string>
+    <string name="search_pagination_summary">開啟後搜尋結果改用分頁導覽，關閉則使用瀑布流無限載入</string>
+    <string name="latest_av">最新AV</string>
+    <string name="search_video_hint">搜尋影片…</string>
+    <string name="search_no_results">沒有搜尋到結果</string>
+    <string name="search_all_results_watched_hidden">目前結果均已觀看，已被隱藏</string>
+    <string name="search_load_failed_with_reason">載入失敗：%1$s</string>
+    <string-array name="search_placeholders">
+        <item>探索深處的秘密…</item>
+        <item>晚風輕拂，尋找那份溫柔</item>
+        <item>今晚，想看點不一樣的？</item>
+        <item>搜一搜，總有你喜歡的</item>
+        <item>別害羞，大方搜搜看</item>
+        <item>聽說最近大家都在搜這個…</item>
+        <item>開車請系好安全帶</item>
+        <item>借一步說話…</item>
+        <item>輸入你不敢說出口的那個詞</item>
+        <item>解鎖你的隱藏欲望</item>
+        <item>臉紅的關鍵詞是什麼？</item>
+        <item>深夜好奇點什麼…</item>
+        <item>噓，這是屬於我們兩個人的秘密…</item>
+        <item>傲嬌的你，其實很想搜那個吧？</item>
+        <item>把持住！這裡的濃度有點高哦？</item>
+        <item>四海皆兄弟，老哥借一步說話？</item>
+        <item>你、你可別輸入什麼奇怪的詞啊！</item>
+        <item>這裡沒有監控，偷偷搜吧~</item>
+        <item>夜深了，該滿足一下好奇心了~</item>
+        <item>好東西，不打算和本蘿莉/看板娘分享嗎？</item>
+        <item>通往新世界的大門，輸入密碼開啟！</item>
+        <item>聽話，讓我看看！</item>
+        <item>搜索框已經洗乾淨了，請享用！</item>
+        <item>你腦子裡在想什麼，搜索框都知道哦？</item>
+        <item>嗶！學生卡/老司機卡，請刷卡搜索！</item>
+        <item>渴望著什麼呢？悄悄告訴我嘛~</item>
+        <item>搜索一下，打開不可以色色的新世界！</item>
+    </string-array>
+    <string name="home_error_dns">無法解析伺服器地址，請檢查網路連線或 DNS 設定後重試。</string>
+    <string name="home_error_timeout">連線逾時，目前網路可能較慢或伺服器暫時無回應，請稍後重試。</string>
+    <string name="home_error_ssl">安全連線失敗，請檢查系統時間是否正確，或切換網路後重試。</string>
+    <string name="home_error_connect">無法連線到伺服器，請檢查網路是否可用，或稍後再試。</string>
+    <string name="home_error_connection_interrupted">連線被中斷，可能是目前網路不穩定或伺服器主動斷開，請切換網路後重試。</string>
+    <string name="home_error_connection_reset">連線被重設，可能是目前網路不穩定或存取被攔截，請切換網路後重試。</string>
+    <string name="home_error_forbidden">伺服器拒絕了本次存取，請稍後重試，或檢查目前站點/網路設定。</string>
+    <string name="home_error_not_found">沒有找到請求的內容，可能是站點內容已變更，請稍後重試。</string>
+    <string name="home_error_server_unavailable">伺服器暫時不可用，請稍後再試。</string>
+    <string name="home_error_generic">頁面載入失敗，請檢查網路連線後重試。</string>
+    <string name="home_category_layout">首頁欄目排序與隱藏</string>
+    <string name="home_category_layout_summary">目前顯示 %1$d / %2$d 個欄目</string>
+    <string name="home_category_layout_dialog_summary">長按並拖動欄目可調整順序，關閉開關即可隱藏欄目。</string>
+    <string name="hub_pages_title">頁面</string>
+    <string name="hub_gif_downloads">GIF／短影片下載</string>
+    <string name="hub_gif_downloads_desc">依網站與創作者整理的已儲存 GIF 與短影片</string>
+    <string name="home_greeting_morning">早安</string>
+    <string name="home_greeting_afternoon">午安</string>
+    <string name="home_greeting_evening">晚上好</string>
+    <string name="home_greeting_night">夜深了</string>
+    <string name="home_welcome_subtitle">今天想在 %1$s 看點什麼？</string>
+    <string name="hub_update_desc">檢查並安裝應用程式更新</string>
+    <string name="hub_image_downloads">圖片下載</string>
+    <string name="hub_image_downloads_desc">從相簿與貼文儲存的圖片</string>
+    <string name="hub_section_quick_actions">快速操作</string>
+    <string name="hub_site_settings_title">%1$s 設定</string>
+    <string name="hub_site_settings_desc">此站點專屬的設定</string>
+    <string name="hub_check_in_desc">每日簽到</string>
+    <string name="hub_switch_site_desc">切換到其他站點</string>
+    <string name="hub_all_history_desc">所有站點的觀看紀錄</string>
+    <string name="hub_offline_playlist">離線播放清單</string>
+    <string name="hub_offline_playlist_desc">儲存在此裝置上的播放清單</string>
+    <string name="hub_downloads">下載</string>
+    <string name="hub_downloads_desc">已下載的影片</string>
+    <string name="hub_section_on_device">此裝置</string>
+    <string name="hub_section_history">紀錄</string>
+    <string name="hub_video_grid_columns_desc">首頁與列表中垂直影片網格的欄數</string>
+    <string name="hub_scroll_to_top">回到頂部</string>
+    <string name="hub_xhamster_home_sections">首頁區塊</string>
+    <string name="hub_xhamster_show_channels">顯示頻道</string>
+    <string name="hub_xhamster_show_channels_desc">在首頁顯示頻道區塊</string>
+    <string name="hub_xhamster_show_top_creators">顯示熱門創作者</string>
+    <string name="hub_xhamster_show_top_creators_desc">在首頁顯示熱門創作者區塊</string>
+    <string name="drawer_home_categories">首頁欄目</string>
+    <string name="drawer_host_mirror">網域 / 鏡像站</string>
+    <string name="drawer_recent_episodes">最新集數</string>
+    <string name="drawer_upcoming">即將上線</string>
+    <string name="drawer_video_card_size">影片與卡片大小</string>
+    <string name="drawer_cookies_sign_in">Cookies 與登入</string>
+    <string name="drawer_account_session">帳號、網域與工作階段</string>
+    <string name="drawer_tags">標籤</string>
+    <string name="drawer_chat">聊天室</string>
+    <string name="drawer_pictures">圖片</string>
+    <string name="drawer_search_history">搜尋歷史</string>
+    <string name="drawer_followed_communities">已追蹤社群</string>
+    <string name="drawer_watch_history_all">全站觀看歷史</string>
+    <string name="drawer_video_resolution">影片解析度</string>
+    <string name="drawer_downloaded_photos">已下載的圖片</string>
+    <string name="card_playlist_title">長按卡片加入播放清單</string>
+    <string name="card_playlist_summary">長按影片卡片即可加入本機播放清單。</string>
+    <string name="card_playlist_site_summary">長按 %1$s 的影片卡片時的行為。</string>
+    <string name="card_playlist_message">選擇長按影片卡片時要做什麼。</string>
+    <string name="card_playlist_ask">每次詢問（顯示播放清單選擇視窗）</string>
+    <string name="card_playlist_ask_short">每次詢問</string>
+    <string name="card_playlist_off">關閉</string>
+    <string name="card_playlist_follow_app">跟隨應用程式設定</string>
+    <string name="card_playlist_add_to">直接加入「%1$s」</string>
+    <string name="card_playlist_added_to">已加入「%1$s」</string>
+    <string name="card_playlist_already_in">已在「%1$s」中</string>
+
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+
+    <!-- Balbums -->
+    <string name="site_balbums_description">写真アルバムと動画</string>
+    <string name="balbums_history_title">履歴</string>
+    <string name="balbums_history_summary">Balbums で開いた項目</string>
+    <string name="balbums_search_hint">Balbums を検索</string>
+    <string name="balbums_search_prompt">キーワードを入力するか、Bunkr のアルバム／ファイルのリンクを貼り付け</string>
+    <string name="balbums_no_results">結果なし</string>
+    <string name="balbums_no_history">まだ何も開いていません</string>
+    <string name="balbums_nothing_here">ここには何もありません</string>
+    <string name="balbums_album">アルバム</string>
+    <string name="balbums_file">ファイル</string>
+    <string name="balbums_load_more_failed">読み込みに失敗しました。タップして再試行</string>
+    <string name="balbums_more_in_album">このアルバムの他のファイル</string>
+    <string name="balbums_open_in_browser">ブラウザで開く</string>
+    <string name="balbums_no_preview">このファイルはプレビューできません</string>
+    <string name="balbums_no_images">保存できる写真がありません</string>
+    <string name="balbums_photos_download_started">写真を保存中…</string>
+
+</resources>

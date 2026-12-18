@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.login
 
+import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -65,6 +66,9 @@ class HentaiMamaLoginActivity : AppCompatActivity() {
 
     private val progressState = mutableIntStateOf(0)
     private var finished = false
+    private val autofill = WebLoginAutofill("hentaimama") { host ->
+        host == HentaiMamaNetwork.get().baseUrl.toHttpUrlOrNull()?.host
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -119,10 +123,12 @@ class HentaiMamaLoginActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     val host = url?.toHttpUrlOrNull()?.host ?: return
+                    if (mode == HentaiMamaLoginMode.LOGIN) autofill.onPageFinished(view, url)
                     if (mode == HentaiMamaLoginMode.ACCOUNT || siteHost == null || host != siteHost || finished) return
                     val header = cookies.getCookie(baseUrl).orEmpty()
                     if (header.contains(HentaiMamaCookieJar.SESSION_COOKIE_PREFIX)) {
                         finished = true
+                        if (mode == HentaiMamaLoginMode.LOGIN) autofill.commit()
                         cookies.flush()
                         HentaiMamaAuth.instance().onWebLoginFinished(header)
                         setResult(Activity.RESULT_OK)
@@ -137,6 +143,7 @@ class HentaiMamaLoginActivity : AppCompatActivity() {
                 }
             }
 
+            if (mode == HentaiMamaLoginMode.LOGIN) autofill.install(this)
             loadUrl(urlFor(mode))
         }
     }
@@ -203,9 +210,15 @@ fun rememberHentaiMamaLoginLauncher(
         HentaiMamaAuth.instance().reload()
         onFinished(HentaiMamaAuth.instance().isLoggedIn)
     }
+    // A double tap used to open two login screens (and then two logins racing each other).
+    val lastLaunch = remember { longArrayOf(0L) }
     return remember(launcher, context) {
         { mode: HentaiMamaLoginMode ->
-            launcher.launch(HentaiMamaLoginActivity.intent(context, mode))
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastLaunch[0] >= 1500L) {
+                lastLaunch[0] = now
+                launcher.launch(HentaiMamaLoginActivity.intent(context, mode))
+            }
         }
     }
 }

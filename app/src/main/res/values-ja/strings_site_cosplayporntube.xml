@@ -1,0 +1,32 @@
+<resources>
+
+    <!-- CosplayPornTube -->
+    <string name="site_cosplayporntube_description">カテゴリ・作品・キャラクターで探せる無料のコスプレ成人向け動画サイト。直接ストリーミング再生</string>
+    <string name="cosplayporntube_settings_playback_title">サイトオプション</string>
+    <string name="cosplayporntube_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="cosplayporntube_history_title">視聴履歴</string>
+    <string name="cosplayporntube_history_summary">CosplayPornTube で視聴した動画</string>
+    <string name="cosplayporntube_search_hint">CosplayPornTube を検索</string>
+    <string name="cosplayporntube_search_prompt">キーワードを入力、または CosplayPornTube の動画リンクを貼り付け</string>
+    <string name="cosplayporntube_search_videos">動画</string>
+    <string name="cosplayporntube_no_results">結果なし</string>
+    <string name="cosplayporntube_no_history">視聴履歴はまだありません</string>
+    <string name="cosplayporntube_nothing_here">ここには何もありません</string>
+    <string name="cosplayporntube_troubleshooting">トラブルシューティング</string>
+    <string name="cosplayporntube_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="cosplayporntube_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="cosplayporntube_reset_defaults">初期設定に戻す</string>
+    <string name="cosplayporntube_quality_header">画質</string>
+    <string name="cosplayporntube_related">関連動画</string>
+    <string name="cosplayporntube_subtitles">字幕</string>
+    <string name="cosplayporntube_subtitle_show">表示（%1$d 行）</string>
+    <string name="cosplayporntube_subtitle_none">字幕が読み込まれていません</string>
+    <string name="cosplayporntube_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="cosplayporntube_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="cosplayporntube_home_sections">ホームのタブ</string>
+    <string name="cosplayporntube_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+    <string name="cosplayporntube_views">%1$s 回視聴</string>
+    <string name="cosplayporntube_media">作品</string>
+    <string name="cosplayporntube_characters">キャラクター</string>
+
+</resources>

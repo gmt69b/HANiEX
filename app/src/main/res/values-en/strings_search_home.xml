@@ -1,0 +1,138 @@
+<resources>
+
+    <string name="home_page">Home Page</string>
+    <string name="latest_hanime">Latest H Anime</string>
+    <string name="latest_upload">Latest Upload</string>
+    <string name="search">Search</string>
+    <string name="sort_option">Sort Option</string>
+    <string name="latest_hanime_list_monthly">%s New Anime List</string>
+    <string name="latest_hanime_comment">%s Anime Comments</string>
+    <string name="search_options_tips">Tips:Long press a unit to clear all tags of the selected unit</string>
+    <string name="search_grid_columns_title">Video Grid Columns</string>
+    <string name="search_grid_columns_summary">Only effective in tablet mode, adjust the number of columns on search, watch later, liked videos and subscription pages based on screen width</string>
+    <string name="search_grid_columns_dialog_hint">Set the number of video grid columns for different screen widths</string>
+    <string name="search_grid_columns_current_width_hint">Current device width reference: portrait ~%1$ddp, landscape ~%2$ddp</string>
+    <string name="search_grid_columns_current_bucket_hint">Current hit bucket: portrait %1$s = %2$d columns, landscape %3$s = %4$d columns</string>
+    <string name="search_grid_columns_current_portrait">Current Portrait</string>
+    <string name="search_grid_columns_current_landscape">Current Landscape</string>
+    <string name="sort_by_date_ascending">Sort by Date Ascending</string>
+    <string name="sort_by_date_descending">Sort by Date Descending</string>
+    <string name="sort_by_alphabet_ascending">Sort by Alphabet Ascending</string>
+    <string name="sort_by_alphabet_descending">Sort by Alphabet Descending</string>
+    <string name="search_downloaded_hint">Search downloaded videos…</string>
+    <string name="latest_release">Latest Release</string>
+    <string name="sort_by_newest">Newest</string>
+    <string name="sort_by_oldest">Oldest</string>
+    <string name="sort_by_replies">Most replies</string>
+    <string name="sort_most_likes">Most likes</string>
+    <string name="sort_most_dislikes">Most dislikes</string>
+    <string name="sort_comment">Sorting</string>
+    <string name="search_artist_ignore_video_type">Search Artist Ignore Video Type</string>
+    <string name="search_artist_ignore_video_type_summary">When enabled, clicking avatar on details page to search artist will not include video type.</string>
+    <string name="search_pagination">Pagination Loading</string>
+    <string name="search_pagination_summary">When enabled, search results use pagination navigation; when disabled, waterfall infinite loading is used</string>
+    <string name="latest_av">Latest AV</string>
+    <string name="search_video_hint">Search videos…</string>
+    <string name="search_no_results">No results found</string>
+    <string name="search_all_results_watched_hidden">All current results are watched and hidden</string>
+    <string name="search_load_failed_with_reason">Load failed: %1$s</string>
+    <string-array name="search_placeholders">
+        <item>Explore the secrets deep within…</item>
+        <item>Drift with the night wind, find your solace</item>
+        <item>Looking for something different tonight?</item>
+        <item>Search for what you truly love</item>
+        <item>Don\'t be shy, take a look</item>
+        <item>Trending now: Everyone is searching for…</item>
+        <item>Fasten your seatbelt, let\'s go</item>
+        <item>Can we have a private word?</item>
+        <item>Enter the word you dare not speak</item>
+        <item>Unlock your hidden desires</item>
+        <item>What\'s the keyword that makes you blush?</item>
+        <item>Midnight curiosity starts here…</item>
+        <item>Shh, this is a secret between just the two of us…</item>
+        <item>Tsundere as you are, you really want to search for *that*, right?</item>
+        <item>Hold on tight! Things are getting pretty intense here~</item>
+        <item>Bro, mind stepping over here for a quick chat?</item>
+        <item>D-Don\'t go typing anything weird, okay?!</item>
+        <item>No cameras here, feel free to search secretly~</item>
+        <item>It\'s late… time to satisfy your curiosity~</item>
+        <item>Got something good? Care to share it with me?</item>
+        <item>The gateway to a new world. Enter the password to open!</item>
+        <item>Be good now, let me see what you\'re looking for~</item>
+        <item>The search bar is all cleaned up, please enjoy~</item>
+        <item>The search bar knows exactly what\'s on your mind…</item>
+        <item>Beep! Student card / culture card, please swipe to search!</item>
+        <item>What are you longing for? Whisper it to me…</item>
+        <item>Search now, and open the gate to an ecchi new world!</item>
+    </string-array>
+    <string name="home_error_dns">Unable to resolve the server address. Please check your network connection or DNS settings and try again.</string>
+    <string name="home_error_timeout">The connection timed out. Your network may be slow or the server may not be responding. Please try again later.</string>
+    <string name="home_error_ssl">Secure connection failed. Please check that your system time is correct, or switch networks and try again.</string>
+    <string name="home_error_connect">Unable to connect to the server. Please check whether your network is available, or try again later.</string>
+    <string name="home_error_connection_interrupted">The connection was interrupted. The current network may be unstable or the server may have disconnected. Please switch networks and try again.</string>
+    <string name="home_error_connection_reset">The connection was reset. The current network may be unstable or access may be blocked. Please switch networks and try again.</string>
+    <string name="home_error_forbidden">The server refused this request. Please try again later, or check your current site/network settings.</string>
+    <string name="home_error_not_found">The requested content was not found. The site content may have changed. Please try again later.</string>
+    <string name="home_error_server_unavailable">The server is temporarily unavailable. Please try again later.</string>
+    <string name="home_error_generic">Failed to load the page. Please check your network connection and try again.</string>
+    <string name="home_category_layout">Home Section Order and Visibility</string>
+    <string name="home_category_layout_summary">Showing %1$d / %2$d sections</string>
+    <string name="home_category_layout_dialog_summary">Long press and drag a section to reorder it. Turn off the switch to hide a section.</string>
+    <string name="hub_pages_title">Pages</string>
+    <string name="hub_gif_downloads">Gif / short downloads</string>
+    <string name="hub_gif_downloads_desc">Saved gifs and shorts, by site and creator</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_night">Up late?</string>
+    <string name="home_welcome_subtitle">What would you like to watch on %1$s today?</string>
+    <string name="hub_update_desc">Check for and install app updates</string>
+    <string name="hub_image_downloads">Image downloads</string>
+    <string name="hub_image_downloads_desc">Photos saved from albums and posts</string>
+    <string name="hub_section_quick_actions">Quick actions</string>
+    <string name="hub_site_settings_title">%1$s settings</string>
+    <string name="hub_site_settings_desc">Settings specific to this site</string>
+    <string name="hub_check_in_desc">Daily check-in</string>
+    <string name="hub_switch_site_desc">Switch to another site</string>
+    <string name="hub_all_history_desc">Watch history across every site</string>
+    <string name="hub_offline_playlist">Offline playlists</string>
+    <string name="hub_offline_playlist_desc">Playlists stored on this device</string>
+    <string name="hub_downloads">Downloads</string>
+    <string name="hub_downloads_desc">Downloaded videos</string>
+    <string name="hub_section_on_device">On this device</string>
+    <string name="hub_section_history">History</string>
+    <string name="hub_video_grid_columns_desc">Columns used by vertical video grids on home and list pages</string>
+    <string name="hub_scroll_to_top">Back to top</string>
+    <string name="hub_xhamster_home_sections">Home sections</string>
+    <string name="hub_xhamster_show_channels">Show channels</string>
+    <string name="hub_xhamster_show_channels_desc">Show the Channels strip on the home page</string>
+    <string name="hub_xhamster_show_top_creators">Show top creators</string>
+    <string name="hub_xhamster_show_top_creators_desc">Show the Top Creators strip on the home page</string>
+    <string name="drawer_home_categories">Home categories</string>
+    <string name="drawer_host_mirror">Host / Mirror</string>
+    <string name="drawer_recent_episodes">Recent episodes</string>
+    <string name="drawer_upcoming">Upcoming</string>
+    <string name="drawer_video_card_size">Video &amp; card size</string>
+    <string name="drawer_cookies_sign_in">Cookies &amp; sign in</string>
+    <string name="drawer_account_session">Account, host &amp; session</string>
+    <string name="drawer_tags">Tags</string>
+    <string name="drawer_chat">Chat</string>
+    <string name="drawer_pictures">Pictures</string>
+    <string name="drawer_search_history">Search history</string>
+    <string name="drawer_followed_communities">Followed communities</string>
+    <string name="drawer_watch_history_all">Watch history (all sites)</string>
+    <string name="drawer_video_resolution">Video Resolution</string>
+    <string name="drawer_downloaded_photos">Downloaded photos</string>
+    <string name="card_playlist_title">Long-press card to add to playlist</string>
+    <string name="card_playlist_summary">Long-press a video card to add it to a local playlist.</string>
+    <string name="card_playlist_site_summary">What happens when you long-press a video card on %1$s.</string>
+    <string name="card_playlist_message">Choose what a long-press on a video card does.</string>
+    <string name="card_playlist_ask">Ask me every time (show playlist pop-up)</string>
+    <string name="card_playlist_ask_short">Ask me</string>
+    <string name="card_playlist_off">Off</string>
+    <string name="card_playlist_follow_app">Follow app setting</string>
+    <string name="card_playlist_add_to">Add straight to “%1$s”</string>
+    <string name="card_playlist_added_to">Added to “%1$s”</string>
+    <string name="card_playlist_already_in">Already in “%1$s”</string>
+
+</resources>

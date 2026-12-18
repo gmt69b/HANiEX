@@ -1,0 +1,33 @@
+<resources>
+
+    <string name="site_aznude_description">名人视频与图片目录，收录电影和剧集中的裸露/性感场景，可按名人、电影、播放列表和标签浏览并直接在线播放</string>
+    <string name="aznude_settings_playback_title">网站选项</string>
+    <string name="aznude_settings_playback_summary">首页分页与疑难排解</string>
+    <string name="aznude_history_title">观看记录</string>
+    <string name="aznude_history_summary">你在 AZNude 观看过的视频</string>
+    <string name="aznude_search_hint">搜索 AZNude</string>
+    <string name="aznude_search_prompt">输入标签关键字，或粘贴 AZNude 视频链接</string>
+    <string name="aznude_no_results">没有结果</string>
+    <string name="aznude_no_history">暂无观看记录</string>
+    <string name="aznude_troubleshooting">疑难排解</string>
+    <string name="aznude_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="aznude_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="aznude_reset_defaults">恢复为默认值</string>
+    <string name="aznude_quality_header">画质</string>
+    <string name="aznude_related">相关视频</string>
+    <string name="aznude_tags">标签</string>
+    <string name="aznude_mirrors">备用链接（用浏览器打开）</string>
+    <string name="aznude_subtitles">字幕</string>
+    <string name="aznude_subtitle_show">显示（%1$d 行）</string>
+    <string name="aznude_subtitle_none">尚未加载字幕</string>
+    <string name="aznude_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="aznude_nothing_here">这里没有内容</string>
+    <string name="aznude_err_no_link">找不到可直接播放的链接，可试试下方的备用链接</string>
+    <string name="aznude_home_sections">首页分页</string>
+    <string name="aznude_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+    <string name="aznude_categories">标签</string>
+    <string name="aznude_movie">电影</string>
+    <string name="aznude_search_web">在网站上搜索</string>
+    <string name="aznude_search_web_hint">本站的搜索只能在网页上使用，这里可搜索标签</string>
+
+</resources>

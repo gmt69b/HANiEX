@@ -1,0 +1,41 @@
+<resources>
+
+    <string name="site_strawberryfields_description">写真セット・動画・モデル</string>
+    <string name="strawberryfields_search_hint">Strawberry Fields を検索</string>
+    <string name="strawberryfields_search_prompt">モデル名・スタジオ・タイトルを入力するか、Strawberry Fields のリンクを貼り付け</string>
+    <string name="strawberryfields_no_results">結果がありません</string>
+    <string name="strawberryfields_no_history">履歴はまだありません</string>
+    <string name="strawberryfields_nothing_here">何もありません</string>
+    <string name="strawberryfields_badge_photos">%1$d 枚</string>
+    <string name="strawberryfields_badge_video">動画</string>
+    <string name="strawberryfields_section_video">動画</string>
+    <string name="strawberryfields_section_photos">写真（%1$d）</string>
+    <string name="strawberryfields_image_host">画像ホスト</string>
+    <string name="strawberryfields_image_sets">画像セット</string>
+    <string name="strawberryfields_videos">動画</string>
+    <string name="strawberryfields_related">関連</string>
+    <string name="strawberryfields_err_no_stream">この動画の再生リンクを取得できませんでした</string>
+    <string name="strawberryfields_history_title">履歴</string>
+    <string name="strawberryfields_history_summary">Strawberry Fields で開いた投稿</string>
+    <string name="strawberryfields_settings_title">写真</string>
+    <string name="strawberryfields_settings_summary">写真グリッドとビューア</string>
+    <string name="strawberryfields_photo_columns">写真グリッドの列数</string>
+    <string name="strawberryfields_photo_columns_hint">写真一覧で使う列数です。</string>
+    <string name="strawberryfields_viewer_tap">端をタップして切り替え</string>
+    <string name="strawberryfields_viewer_tap_summary">写真の左右の端をタップして前後に移動します</string>
+    <string name="strawberryfields_reset_defaults">初期設定に戻す</string>
+    <string name="strawberryfields_drawer_trending_sets">急上昇の画像</string>
+    <string name="strawberryfields_pages_trending_sets_desc">急上昇の画像を見る</string>
+    <string name="strawberryfields_drawer_trending_videos">急上昇の動画</string>
+    <string name="strawberryfields_pages_trending_videos_desc">急上昇の動画を見る</string>
+    <string name="strawberryfields_drawer_top_sets">高評価の画像</string>
+    <string name="strawberryfields_pages_top_sets_desc">高評価の画像を見る</string>
+    <string name="strawberryfields_drawer_top_videos">高評価の動画</string>
+    <string name="strawberryfields_pages_top_videos_desc">高評価の動画を見る</string>
+    <string name="strawberryfields_drawer_models">モデル</string>
+    <string name="strawberryfields_pages_models_desc">モデルを見る</string>
+    <string name="strawberryfields_drawer_top_models">高評価のモデル</string>
+    <string name="strawberryfields_pages_top_models_desc">高評価のモデルを見る</string>
+    <string name="strawberryfields_drawer_videos">動画</string>
+
+</resources>

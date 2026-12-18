@@ -167,7 +167,8 @@ fun XHamsterLibraryScreen(
 ) {
     var tabName by rememberSaveable { mutableStateOf(initialTab) }
 
-    val loggedIn = remember { XHamsterAuth.instance().isLoggedIn }
+    val sessionEpoch by com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(sessionEpoch) { XHamsterAuth.instance().isLoggedIn }
     val ctx = LocalContext.current
     val tab = XHamsterLibraryTab.entries.firstOrNull { it.name == tabName } ?: XHamsterLibraryTab.HISTORY
     Scaffold(

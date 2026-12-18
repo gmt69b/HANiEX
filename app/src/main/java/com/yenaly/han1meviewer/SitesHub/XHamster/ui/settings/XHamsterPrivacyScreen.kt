@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.settings
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,7 +29,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun XHamsterPrivacyScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val loggedIn = XHamsterAuth.instance().isLoggedIn
+    val sessionEpoch by com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().epoch.collectAsState()
+    val loggedIn = remember(sessionEpoch) { XHamsterAuth.instance().isLoggedIn }
     var historyActive by remember { mutableStateOf(true) }
     var translation by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }

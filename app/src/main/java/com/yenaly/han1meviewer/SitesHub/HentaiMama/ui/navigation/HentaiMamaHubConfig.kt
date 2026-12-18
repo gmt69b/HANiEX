@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
@@ -26,7 +28,8 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 
 @Composable
 fun hentaiMamaHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
-    val loggedIn = HentaiMamaAuth.instance().isLoggedIn
+    val hmAuth by HentaiMamaAuth.instance().state.collectAsState()
+    val loggedIn = hmAuth.loggedIn
     val onLogin = { navigator.navigateSafely(HentaiMamaAccountRoute) }
     fun library(tab: HentaiMamaLibraryTab) =
         { navigator.navigateSafely(HentaiMamaLibraryRoute(tab.name)) }

@@ -1,0 +1,36 @@
+<resources>
+
+    <!-- X-Fetish -->
+    <string name="site_xfetish_description">免费恋物成人视频站，收录视频、相册和演员，直接流式播放</string>
+    <string name="xfetish_settings_playback_title">网站选项</string>
+    <string name="xfetish_settings_playback_summary">首页分页与疑难排解</string>
+    <string name="xfetish_history_title">观看记录</string>
+    <string name="xfetish_history_summary">你在 X-Fetish 观看过的视频</string>
+    <string name="xfetish_search_hint">搜索 X-Fetish</string>
+    <string name="xfetish_search_prompt">输入关键词，或粘贴 X-Fetish 视频链接</string>
+    <string name="xfetish_search_videos">视频</string>
+    <string name="xfetish_models">演员</string>
+    <string name="xfetish_categories">分类</string>
+    <string name="xfetish_no_results">没有结果</string>
+    <string name="xfetish_no_history">暂无观看记录</string>
+    <string name="xfetish_nothing_here">这里没有内容</string>
+    <string name="xfetish_troubleshooting">疑难排解</string>
+    <string name="xfetish_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="xfetish_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="xfetish_reset_defaults">恢复默认值</string>
+    <string name="xfetish_quality_header">画质</string>
+    <string name="xfetish_related">相关视频</string>
+    <string name="xfetish_tags">标签</string>
+    <string name="xfetish_subtitles">字幕</string>
+    <string name="xfetish_subtitle_show">显示（%1$d 行）</string>
+    <string name="xfetish_subtitle_none">尚未加载字幕</string>
+    <string name="xfetish_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="xfetish_err_no_link">找不到可直接播放的链接，请稍后重试</string>
+    <string name="xfetish_home_sections">首页分页</string>
+    <string name="xfetish_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+    <string name="xfetish_views">%1$s 次观看</string>
+    <string name="xfetish_albums">相册</string>
+    <string name="xfetish_photos_count">%1$d 张照片</string>
+    <string name="xfetish_related_albums">相关相册</string>
+
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+
+    <string name="hanime_list">新番列表</string>
+    <string name="app_lang">语言</string>
+    <string name="app_lang_sum">选择应用语言</string>
+    <string name="app_font_scale">字体大小</string>
+    <string name="app_font_scale_summary">跟随系统时最高放大至 120%，避免布局错乱；也可在此固定应用内字体大小</string>
+    <string name="app_name_fake_calc">计算器</string>
+    <string name="app_name_fake_xxt">学不通</string>
+    <string name="app_tampered">本应用已被恶意篡改！请注意信息安全！</string>
+
+</resources>

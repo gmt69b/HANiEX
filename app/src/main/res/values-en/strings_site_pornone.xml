@@ -1,0 +1,33 @@
+<resources>
+
+    <string name="site_pornone_description">Free tube with categories, pornstars and shorts, direct MP4 streaming</string>
+    <string name="pornone_settings_playback_title">Site options</string>
+    <string name="pornone_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="pornone_history_title">Watch history</string>
+    <string name="pornone_history_summary">Videos you watched on PornOne</string>
+    <string name="pornone_search_hint">Search PornOne</string>
+    <string name="pornone_search_prompt">Type a keyword, or paste a PornOne video link</string>
+    <string name="pornone_search_videos">Videos</string>
+    <string name="pornone_models">Pornstars</string>
+    <string name="pornone_categories">Categories</string>
+    <string name="pornone_no_results">No results</string>
+    <string name="pornone_no_history">No watch history yet</string>
+    <string name="pornone_nothing_here">Nothing here</string>
+    <string name="pornone_troubleshooting">Troubleshooting</string>
+    <string name="pornone_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="pornone_cf_clear">Clear Cloudflare cookies</string>
+    <string name="pornone_reset_defaults">Reset to defaults</string>
+    <string name="pornone_quality_header">Quality</string>
+    <string name="pornone_related">Related videos</string>
+    <string name="pornone_tags">Tags</string>
+    <string name="pornone_subtitles">Subtitles</string>
+    <string name="pornone_subtitle_show">Show (%1$d lines)</string>
+    <string name="pornone_subtitle_none">No subtitle loaded</string>
+    <string name="pornone_subtitle_load_srt">Load .srt file</string>
+    <string name="pornone_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="pornone_home_sections">Home sections</string>
+    <string name="pornone_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="pornone_views">%1$s views</string>
+    <string name="pornone_shorts">Shorts</string>
+
+</resources>

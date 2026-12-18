@@ -1,0 +1,12 @@
+<resources>
+
+    <string name="site_player_pin_video_title">動画をフローティング表示</string>
+    <string name="site_player_pin_video_summary">再生中に動画ページを下へスクロールすると、閉じるボタン付きの小さなフローティングプレーヤーになります。一時停止中は動作しません。初期設定はオフ</string>
+    <string name="site_player_auto_pip_title">自動ピクチャインピクチャ</string>
+    <string name="site_player_auto_pip_summary">再生中の動画ページからホームに戻るとピクチャインピクチャに切り替えます（ピクチャインピクチャ権限が必要）。初期設定はオフ</string>
+    <string name="site_player_pinch_zoom_title">ピンチでズーム</string>
+    <string name="site_player_pinch_zoom_summary">全画面で動画をピンチ操作で拡大できます。拡大位置は記憶されません。初期設定はオフ</string>
+    <string name="site_player_swipe_up_fullscreen_title">上スワイプで全画面</string>
+    <string name="site_player_swipe_up_fullscreen_summary">小さいプレーヤー上で上にスワイプすると全画面になります。初期設定はオン。オン中は小さいプレーヤーでの明るさ／音量スワイプは無効になります（全画面では有効）</string>
+
+</resources>

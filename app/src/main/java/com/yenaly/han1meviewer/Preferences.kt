@@ -582,6 +582,10 @@ class Preferences @Inject constructor(
     val hideAppPreview: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.HIDE_APP_PREVIEW, false)
 
+    /** Auto-fill (and remember) the last successful login of every site. On by default. */
+    val autofillLoginEnabled: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTOFILL_LOGIN, true)
+
     val downloadWifiOnly: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.DOWNLOAD_WIFI_ONLY, false)
 
@@ -1066,6 +1070,9 @@ class Preferences @Inject constructor(
 
         val hideAppPreview: Boolean
             get() = get().hideAppPreview
+
+        val autofillLoginEnabled: Boolean
+            get() = get().autofillLoginEnabled
 
         val downloadWifiOnly: Boolean
             get() = get().downloadWifiOnly

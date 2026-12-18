@@ -54,6 +54,7 @@ fun HomeSettingsScreen(
     onUseAnalyticsChange: (Boolean) -> Unit,
     onUseLockScreenChange: (Boolean) -> Unit,
     onHideAppPreviewChange: (Boolean) -> Unit,
+    onAutofillLoginChange: (Boolean) -> Unit,
     onThemeColorChange: (String) -> Unit,
     onPureBlackDarkModeChange: (Boolean) -> Unit,
     onAutoHideBottomNavBarChange: (Boolean) -> Unit,
@@ -288,6 +289,7 @@ fun HomeSettingsScreen(
                     onUseAnalyticsChange = onUseAnalyticsChange,
                     onUseLockScreenChange = onUseLockScreenChange,
                     onHideAppPreviewChange = onHideAppPreviewChange,
+                    onAutofillLoginChange = onAutofillLoginChange,
                 )
             }
 

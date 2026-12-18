@@ -1,0 +1,30 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_camcaps_description">免費成人影片站，收錄大量網路主播與付費平台外流影片，可依分類、標籤與搜尋找片並直接串流播放</string>
+    <string name="camcaps_settings_playback_title">網站選項</string>
+    <string name="camcaps_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="camcaps_history_title">觀看紀錄</string>
+    <string name="camcaps_history_summary">你在 CamCaps 觀看過的影片</string>
+    <string name="camcaps_search_hint">搜尋 CamCaps</string>
+    <string name="camcaps_search_prompt">輸入關鍵字，或貼上 CamCaps 影片連結</string>
+    <string name="camcaps_no_results">沒有結果</string>
+    <string name="camcaps_no_history">尚無觀看紀錄</string>
+    <string name="camcaps_troubleshooting">疑難排解</string>
+    <string name="camcaps_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="camcaps_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="camcaps_reset_defaults">還原為預設值</string>
+    <string name="camcaps_quality_header">畫質</string>
+    <string name="camcaps_related">相關影片</string>
+    <string name="camcaps_tags">標籤</string>
+    <string name="camcaps_mirrors">備用連結（用瀏覽器開啟）</string>
+    <string name="camcaps_subtitles">字幕</string>
+    <string name="camcaps_subtitle_show">顯示（%1$d 行）</string>
+    <string name="camcaps_subtitle_none">尚未載入字幕</string>
+    <string name="camcaps_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="camcaps_nothing_here">這裡沒有內容</string>
+    <string name="camcaps_err_no_link">找不到可直接播放的連結，可試試下方的備用連結</string>
+    <string name="camcaps_home_sections">首頁分頁</string>
+    <string name="camcaps_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="camcaps_categories">分類</string>
+
+</resources>

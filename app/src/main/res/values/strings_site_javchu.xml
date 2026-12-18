@@ -1,0 +1,5 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_javchu_uses_a_fixed_url">Javchu 使用固定網址</string>
+
+</resources>

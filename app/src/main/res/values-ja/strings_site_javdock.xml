@@ -1,0 +1,32 @@
+<resources>
+
+    <string name="site_javdock_description">カテゴリ・女優・メーカー別に探せる JAV 動画サイト。直接ストリーミング再生</string>
+    <string name="javdock_settings_playback_title">サイトオプション</string>
+    <string name="javdock_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="javdock_history_title">視聴履歴</string>
+    <string name="javdock_history_summary">JavDock で視聴した動画</string>
+    <string name="javdock_search_hint">JavDock を検索</string>
+    <string name="javdock_search_prompt">キーワードまたは品番を入力、または JavDock の動画リンクを貼り付け</string>
+    <string name="javdock_pornstars">女優</string>
+    <string name="javdock_studios">メーカー</string>
+    <string name="javdock_categories">カテゴリ</string>
+    <string name="javdock_code">品番</string>
+    <string name="javdock_resolving">再生リンクを取得中…</string>
+    <string name="javdock_no_results">結果なし</string>
+    <string name="javdock_no_history">視聴履歴はまだありません</string>
+    <string name="javdock_nothing_here">ここには何もありません</string>
+    <string name="javdock_troubleshooting">トラブルシューティング</string>
+    <string name="javdock_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="javdock_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="javdock_reset_defaults">初期設定に戻す</string>
+    <string name="javdock_quality_header">画質</string>
+    <string name="javdock_related">関連動画</string>
+    <string name="javdock_subtitles">字幕</string>
+    <string name="javdock_subtitle_show">表示（%1$d 行）</string>
+    <string name="javdock_subtitle_none">字幕が読み込まれていません</string>
+    <string name="javdock_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="javdock_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="javdock_home_sections">ホームのタブ</string>
+    <string name="javdock_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+
+</resources>

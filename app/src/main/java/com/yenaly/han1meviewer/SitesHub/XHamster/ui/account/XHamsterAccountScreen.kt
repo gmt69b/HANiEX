@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.account
 
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -51,9 +52,9 @@ fun XHamsterAccountScreen(
 ) {
     val scope = rememberCoroutineScope()
     var user by remember { mutableStateOf(XHamsterAuth.instance().cachedUser()) }
-    var username by rememberSaveable { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf(LoginAutofill.username("xhamster")) }
 
-    var password by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf(LoginAutofill.password("xhamster")) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -77,6 +78,7 @@ fun XHamsterAccountScreen(
         scope.launch {
             XHamsterAuth.instance().login(username.trim(), password)
                 .onSuccess {
+                    LoginAutofill.save("xhamster", username, password)
                     user = it
                     password = ""
                 }

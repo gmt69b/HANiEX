@@ -1,0 +1,41 @@
+<resources>
+
+    <string name="profile_check_in_desc">毎日チェックインして報酬を獲得</string>
+    <string name="profile_creator_center_desc">投稿と創作データを管理</string>
+    <string name="profile_settings_desc">プレイヤー、ネットワーク、ダウンロード設定</string>
+    <string name="login">ログイン</string>
+    <string name="login_first">まずログインしてください</string>
+    <string name="login_failed">ログイン失敗</string>
+    <string name="login_success">ログイン成功</string>
+    <string name="creator_center">クリエイターセンター</string>
+    <string name="creator_center_help">下に引いて更新し、下端までスクロールすると続きを読み込みます。審査中の動画には現在の審査状態が表示されます。アプリでの動画アップロード機能は提供していません。ウェブからアップロードしてください。アップロード前に重複がないか確認し、動画メタデータを正しく入力してください。</string>
+    <string name="creator_uploaded_empty_title">公開済みの動画はまだありません</string>
+    <string name="creator_uploaded_empty_description">審査を通過して公開された動画がここに表示されます。</string>
+    <string name="creator_uploaded_load_failed">公開済み動画の読み込みに失敗しました。タップして再試行してください。</string>
+    <string name="creator_uploading_empty_title">審査中の動画はありません</string>
+    <string name="creator_uploading_empty_description">キュー中、処理待ち、変換中の動画がここに表示されます。</string>
+    <string name="creator_uploading_load_failed">審査中動画の読み込みに失敗しました。タップして再試行してください。</string>
+    <string name="creator_status_uploaded">公開済み</string>
+    <string name="creator_status_queued">キュー中</string>
+    <string name="creator_status_pending">処理待ち</string>
+    <string name="creator_status_transcoding">変換中</string>
+    <string name="login_state_expired">ログイン状態の有効期限が切れたため、自動的にログアウトしました。再度ログインしてください。</string>
+    <string name="forgot_password">パスワードをお忘れですか？</string>
+    <string name="checkin_calendar">チェックインカレンダー</string>
+    <string name="checkin">チェックイン</string>
+    <string name="checkin_tip">日付を長押しでチェックインをクリア</string>
+    <string name="forgot_title">チェックイン忘れた？</string>
+    <string name="forgot_message">%1$s は空っぽ…\nオナニーするの忘れたの？🥺</string>
+    <string name="forgot_confirm">今すぐ追加</string>
+    <string name="forgot_dismiss">いいえ</string>
+    <string name="checkin_type_masturbation">自慰</string>
+    <string name="checkin_type_wet_dream">夢精</string>
+    <string name="checkin_type_sex">セックス</string>
+    <string name="checkin_type_oral">オーラル</string>
+    <string name="checkin_type_other">その他</string>
+    <string name="checkin_report">チェックインレポート</string>
+    <string name="profile_fast">パフォーマンス優先 (fast)</string>
+    <string name="profile_gpu_hq">画質優先 (gpu-hq)</string>
+    <string name="login_status_no_account">ログイン不要</string>
+
+</resources>

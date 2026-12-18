@@ -30,6 +30,10 @@ import com.yenaly.han1meviewer.login
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login.LoginDialog
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login.LoginScreen
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login.HANIME1_AUTOFILL_KEY
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
+import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import com.yenaly.han1meviewer.util.HAnalytics
 import kotlinx.coroutines.launch
@@ -96,6 +100,11 @@ class LoginActivity : BaseActivity() {
 
     private var webView: WebView? = null
 
+    private val webAutofill = WebLoginAutofill(HANIME1_AUTOFILL_KEY) { host ->
+        val site = HANIME_LOGIN_URL.toHttpUrlOrNull()?.host
+        site != null && (host == site || host.endsWith(".$site") || site.endsWith(".$host"))
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun createWebView(): WebView {
         return WebView(this).apply {
@@ -109,6 +118,7 @@ class LoginActivity : BaseActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     isRefreshing = false
+                    webAutofill.onPageFinished(view, url)
                 }
 
                 override fun shouldOverrideUrlLoading(
@@ -126,6 +136,7 @@ class LoginActivity : BaseActivity() {
                             FirebaseConstants.PARAM_METHOD to "webview_cookie",
                             FirebaseConstants.PARAM_RESULT to "success",
                         )
+                        webAutofill.commit()
                         login(cookieManager)
                         setResult(RESULT_OK)
                         finish()
@@ -152,6 +163,7 @@ class LoginActivity : BaseActivity() {
                     }
                 }
             }
+            webAutofill.install(this)
             loadUrl(HANIME_LOGIN_URL)
         }
     }
@@ -199,6 +211,7 @@ class LoginActivity : BaseActivity() {
                     }
 
                     is WebsiteState.Success -> {
+                        LoginAutofill.save(HANIME1_AUTOFILL_KEY, username, password)
 
                         HAnalytics.logEvent(
                             FirebaseAnalytics.Event.LOGIN,

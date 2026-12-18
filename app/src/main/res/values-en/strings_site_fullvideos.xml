@@ -1,0 +1,32 @@
+<resources>
+
+    <string name="site_fullvideos_description">Free adult videos with direct MP4 in several qualities</string>
+    <string name="fullvideos_settings_playback_title">Playback &amp; quality</string>
+    <string name="fullvideos_settings_playback_summary">Preferred quality</string>
+    <string name="fullvideos_history_title">Watch history</string>
+    <string name="fullvideos_history_summary">Videos you watched on FullVideos</string>
+    <string name="fullvideos_search_hint">Search FullVideos</string>
+    <string name="fullvideos_search_prompt">Type a keyword, or paste a FullVideos link / id:12345</string>
+    <string name="fullvideos_no_results">No results</string>
+    <string name="fullvideos_no_history">No watch history yet</string>
+    <string name="fullvideos_pref_quality">Preferred quality</string>
+    <string name="fullvideos_pref_quality_hint">The video closest to this resolution (never above it if possible) starts first. You can still switch quality from the player.</string>
+    <string name="fullvideos_troubleshooting">Troubleshooting</string>
+    <string name="fullvideos_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="fullvideos_cf_clear">Clear Cloudflare cookies</string>
+    <string name="fullvideos_reset_defaults">Reset to defaults</string>
+    <string name="fullvideos_quality_header">Quality</string>
+    <string name="fullvideos_categories">Categories</string>
+    <string name="fullvideos_models">Pornstars</string>
+    <string name="fullvideos_sites">Sites</string>
+    <string name="fullvideos_related">Related videos</string>
+    <string name="fullvideos_subtitles">Subtitles</string>
+    <string name="fullvideos_subtitle_show">Show (%1$d lines)</string>
+    <string name="fullvideos_subtitle_none">No subtitle loaded</string>
+    <string name="fullvideos_subtitle_load_srt">Load .srt file</string>
+    <string name="fullvideos_nothing_here">Nothing here</string>
+    <string name="fullvideos_err_no_link">No playable link found for this video</string>
+    <string name="fullvideos_home_sections">Home sections</string>
+    <string name="fullvideos_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+
+</resources>

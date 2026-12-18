@@ -1,0 +1,41 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_strawberryfields_description">寫真圖集、影片與模特兒</string>
+    <string name="strawberryfields_search_hint">搜尋 Strawberry Fields</string>
+    <string name="strawberryfields_search_prompt">輸入模特兒、工作室或標題，或貼上 Strawberry Fields 連結</string>
+    <string name="strawberryfields_no_results">沒有結果</string>
+    <string name="strawberryfields_no_history">尚無觀看紀錄</string>
+    <string name="strawberryfields_nothing_here">這裡沒有內容</string>
+    <string name="strawberryfields_badge_photos">%1$d 張</string>
+    <string name="strawberryfields_badge_video">影片</string>
+    <string name="strawberryfields_section_video">影片</string>
+    <string name="strawberryfields_section_photos">照片（%1$d）</string>
+    <string name="strawberryfields_image_host">圖片主機</string>
+    <string name="strawberryfields_image_sets">圖集</string>
+    <string name="strawberryfields_videos">影片</string>
+    <string name="strawberryfields_related">相關內容</string>
+    <string name="strawberryfields_err_no_stream">無法取得此影片的可播放連結</string>
+    <string name="strawberryfields_history_title">瀏覽紀錄</string>
+    <string name="strawberryfields_history_summary">你在 Strawberry Fields 開啟過的內容</string>
+    <string name="strawberryfields_settings_title">照片</string>
+    <string name="strawberryfields_settings_summary">照片網格與檢視器</string>
+    <string name="strawberryfields_photo_columns">照片網格欄數</string>
+    <string name="strawberryfields_photo_columns_hint">照片區使用的欄數。</string>
+    <string name="strawberryfields_viewer_tap">點擊邊緣翻頁</string>
+    <string name="strawberryfields_viewer_tap_summary">點擊照片左側或右側邊緣即可切換上一張或下一張</string>
+    <string name="strawberryfields_reset_defaults">還原為預設值</string>
+    <string name="strawberryfields_drawer_trending_sets">熱門圖集</string>
+    <string name="strawberryfields_pages_trending_sets_desc">瀏覽熱門圖集</string>
+    <string name="strawberryfields_drawer_trending_videos">熱門影片</string>
+    <string name="strawberryfields_pages_trending_videos_desc">瀏覽熱門影片</string>
+    <string name="strawberryfields_drawer_top_sets">高票圖集</string>
+    <string name="strawberryfields_pages_top_sets_desc">瀏覽高票圖集</string>
+    <string name="strawberryfields_drawer_top_videos">高票影片</string>
+    <string name="strawberryfields_pages_top_videos_desc">瀏覽高票影片</string>
+    <string name="strawberryfields_drawer_models">模特兒</string>
+    <string name="strawberryfields_pages_models_desc">瀏覽模特兒</string>
+    <string name="strawberryfields_drawer_top_models">高票模特兒</string>
+    <string name="strawberryfields_pages_top_models_desc">瀏覽高票模特兒</string>
+    <string name="strawberryfields_drawer_videos">影片</string>
+
+</resources>

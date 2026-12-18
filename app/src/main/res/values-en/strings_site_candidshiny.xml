@@ -1,0 +1,30 @@
+<resources>
+
+    <string name="site_candidshiny_description">Free adult video tube with thumbnail grids, browse by category and stream directly</string>
+    <string name="candidshiny_settings_playback_title">Site options</string>
+    <string name="candidshiny_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="candidshiny_history_title">Watch history</string>
+    <string name="candidshiny_history_summary">Videos you watched on CandidShiny</string>
+    <string name="candidshiny_search_hint">Search CandidShiny</string>
+    <string name="candidshiny_search_prompt">Type a keyword, or paste a CandidShiny video link</string>
+    <string name="candidshiny_no_results">No results</string>
+    <string name="candidshiny_no_history">No watch history yet</string>
+    <string name="candidshiny_troubleshooting">Troubleshooting</string>
+    <string name="candidshiny_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="candidshiny_cf_clear">Clear Cloudflare cookies</string>
+    <string name="candidshiny_reset_defaults">Reset to defaults</string>
+    <string name="candidshiny_quality_header">Quality</string>
+    <string name="candidshiny_related">Related videos</string>
+    <string name="candidshiny_tags">Tags</string>
+    <string name="candidshiny_mirrors">Mirrors (open in browser)</string>
+    <string name="candidshiny_subtitles">Subtitles</string>
+    <string name="candidshiny_subtitle_show">Show (%1$d lines)</string>
+    <string name="candidshiny_subtitle_none">No subtitle loaded</string>
+    <string name="candidshiny_subtitle_load_srt">Load .srt file</string>
+    <string name="candidshiny_nothing_here">Nothing here</string>
+    <string name="candidshiny_err_no_link">No directly playable link found. Try one of the mirrors below.</string>
+    <string name="candidshiny_home_sections">Home sections</string>
+    <string name="candidshiny_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="candidshiny_categories">Categories</string>
+
+</resources>

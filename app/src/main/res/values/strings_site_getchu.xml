@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="getchu_preview">Getchu 新番預告</string>
+    <string name="getchu_preview_title">Getchu %s 新番預告</string>
+    <string name="getchu_preview_detail">Getchu 新番詳情</string>
+    <string name="getchu_series">系列商品</string>
+    <string name="getchu_product_intro">商品介紹</string>
+    <string name="getchu_story">故事</string>
+    <string name="getchu_staff">製作人員</string>
+
+</resources>

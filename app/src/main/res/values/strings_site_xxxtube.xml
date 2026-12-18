@@ -1,0 +1,32 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_xxxtube_description">免費成人影片站，收錄大量模特兒與分類，直接串流播放</string>
+    <string name="xxxtube_settings_playback_title">網站選項</string>
+    <string name="xxxtube_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="xxxtube_history_title">觀看紀錄</string>
+    <string name="xxxtube_history_summary">你在 X-X-X.tube 觀看過的影片</string>
+    <string name="xxxtube_search_hint">搜尋 X-X-X.tube</string>
+    <string name="xxxtube_search_prompt">輸入關鍵字，或貼上 X-X-X.tube 影片連結</string>
+    <string name="xxxtube_search_videos">影片</string>
+    <string name="xxxtube_models">模特兒</string>
+    <string name="xxxtube_categories">分類</string>
+    <string name="xxxtube_no_results">沒有結果</string>
+    <string name="xxxtube_no_history">尚無觀看紀錄</string>
+    <string name="xxxtube_nothing_here">這裡沒有內容</string>
+    <string name="xxxtube_troubleshooting">疑難排解</string>
+    <string name="xxxtube_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="xxxtube_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="xxxtube_reset_defaults">還原為預設值</string>
+    <string name="xxxtube_quality_header">畫質</string>
+    <string name="xxxtube_related">相關影片</string>
+    <string name="xxxtube_tags">標籤</string>
+    <string name="xxxtube_subtitles">字幕</string>
+    <string name="xxxtube_subtitle_show">顯示（%1$d 行）</string>
+    <string name="xxxtube_subtitle_none">尚未載入字幕</string>
+    <string name="xxxtube_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="xxxtube_err_no_link">找不到可直接播放的連結，請稍後重試</string>
+    <string name="xxxtube_home_sections">首頁分頁</string>
+    <string name="xxxtube_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="xxxtube_views">%1$s 次觀看</string>
+
+</resources>

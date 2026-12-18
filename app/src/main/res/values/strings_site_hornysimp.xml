@@ -1,0 +1,46 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_hornysimp_description">免費 HD 成人影片與 JAV，含獨家外流、演員與熱門影片，直接串流播放</string>
+    <string name="hornysimp_settings_playback_title">網站選項</string>
+    <string name="hornysimp_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="hornysimp_history_title">觀看紀錄</string>
+    <string name="hornysimp_history_summary">你在 HornySimp 觀看過的影片</string>
+    <string name="hornysimp_search_hint">搜尋 HornySimp</string>
+    <string name="hornysimp_search_prompt">輸入關鍵字，或貼上 HornySimp 影片連結</string>
+    <string name="hornysimp_no_results">沒有結果</string>
+    <string name="hornysimp_no_history">尚無觀看紀錄</string>
+    <string name="hornysimp_troubleshooting">疑難排解</string>
+    <string name="hornysimp_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="hornysimp_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="hornysimp_reset_defaults">還原為預設值</string>
+    <string name="hornysimp_quality_header">伺服器與畫質</string>
+    <string name="hornysimp_related">相關影片</string>
+    <string name="hornysimp_tags">標籤</string>
+    <string name="hornysimp_models">演員</string>
+    <string name="hornysimp_models_title">演員</string>
+    <string name="hornysimp_models_search_hint">搜尋演員</string>
+    <string name="hornysimp_show_more">顯示更多</string>
+    <string name="hornysimp_show_less">收合</string>
+    <string name="hornysimp_subtitles">字幕</string>
+    <string name="hornysimp_subtitle_show">顯示（%1$d 行）</string>
+    <string name="hornysimp_subtitle_none">尚未載入字幕</string>
+    <string name="hornysimp_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="hornysimp_nothing_here">這裡沒有內容</string>
+    <string name="hornysimp_err_no_link">所有伺服器都找不到可直接播放的連結，請稍後再試</string>
+    <string name="hornysimp_home_sections">首頁分頁</string>
+    <string name="hornysimp_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="hornysimp_search_for">搜尋「%1$s」</string>
+    <string name="hornysimp_search_results_for">「%1$s」的搜尋結果</string>
+    <string name="hornysimp_search_related">相關演員與標籤</string>
+    <string name="hornysimp_video_count">%1$d 部影片</string>
+    <string name="hornysimp_models_all">全部</string>
+    <string name="hornysimp_like">喜歡</string>
+    <string name="hornysimp_dislike">不喜歡</string>
+    <string name="hornysimp_rating">評分</string>
+    <string name="hornysimp_vote_failed">無法送出評分，請稍後再試</string>
+    <string name="hornysimp_views_fmt">%1$s 次觀看</string>
+    <string name="hornysimp_about">簡介</string>
+    <string name="hornysimp_copy_link">複製連結</string>
+    <string name="hornysimp_link_copied">已複製連結</string>
+
+</resources>

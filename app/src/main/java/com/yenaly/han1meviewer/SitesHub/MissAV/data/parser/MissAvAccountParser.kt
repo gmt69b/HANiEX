@@ -188,6 +188,13 @@ object MissAvAccountParser {
         o.optString("message").takeIf { it.isNotBlank() }
     }.getOrNull()
 
+    /** Null when the body could not be parsed (must not be treated as "logged out"). */
+    fun parseViewStateOrNull(json: String): MissAvSavedState? =
+        runCatching {
+            val r = HJson.decodeFromString<MissAvViewResponse>(json)
+            MissAvSavedState(loggedIn = r.user != null, saved = r.saved)
+        }.getOrNull()
+
     fun parseViewState(json: String): MissAvSavedState =
         runCatching {
             val r = HJson.decodeFromString<MissAvViewResponse>(json)

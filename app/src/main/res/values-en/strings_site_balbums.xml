@@ -1,0 +1,21 @@
+<resources>
+
+    <!-- Balbums -->
+    <string name="site_balbums_description">Photo albums and videos (listed on Balbums, hosted on Bunkr)</string>
+    <string name="balbums_history_title">History</string>
+    <string name="balbums_history_summary">Albums and files you opened on Balbums</string>
+    <string name="balbums_search_hint">Search Balbums</string>
+    <string name="balbums_search_prompt">Type a keyword, or paste a Bunkr album or file link</string>
+    <string name="balbums_no_results">No results</string>
+    <string name="balbums_no_history">Nothing opened yet</string>
+    <string name="balbums_nothing_here">Nothing here</string>
+    <string name="balbums_album">Album</string>
+    <string name="balbums_file">File</string>
+    <string name="balbums_load_more_failed">Failed to load more, tap to retry</string>
+    <string name="balbums_more_in_album">More files in this album</string>
+    <string name="balbums_open_in_browser">Open in browser</string>
+    <string name="balbums_no_preview">This file cannot be previewed</string>
+    <string name="balbums_no_images">This album has no photos to save</string>
+    <string name="balbums_photos_download_started">Saving photos…</string>
+
+</resources>

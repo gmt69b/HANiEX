@@ -1,0 +1,32 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="about_app_subtitle">Han1meViewer · 使用 Kotlin 開發的 Android 客戶端，用於瀏覽、搜尋、播放和管理 hanime 公開影片內容。</string>
+    <string name="about_disclaimer_title">說明與免責聲明</string>
+    <string name="about_disclaimer_origin_title">專案來源與許可</string>
+    <string name="about_disclaimer_origin">本應用無官方網站，GitHub Release 與 CI 建置產物是唯一下載及更新管道；與 hanime1.me 及其關聯方無任何隸屬、合作或授權關係。專案 Fork 自 YenalyLiew/Han1meViewer，原專案採用 Apache License 2.0。</string>
+    <string name="about_disclaimer_data_title">資料與版權</string>
+    <string name="about_disclaimer_data">本應用僅透過一般網路請求與 HTML DOM 解析取得公開頁面資訊，不存取網站後端資料庫，不進行注入攻擊、繞過授權或取得非公開使用者資料。影片、圖文及相關內容版權歸原網站或原始製作、發行方所有。</string>
+    <string name="about_disclaimer_region_title">使用限制與地區說明</string>
+    <string name="about_disclaimer_region">本應用不向中國大陸使用者提供服務，也不提供任何翻牆、破解或突破網路限制的功能。本應用僅用於技術研究、學習交流與行動端體驗最佳化，不提供商業化服務；使用者應自行遵守所在地區法律法規及目標網站規則。</string>
+    <string name="about_last_updated">最後更新：%1$s</string>
+    <string name="about_last_updated_date" translatable="false">2026-11-05</string>
+    <string name="about_support_original">建議透過官方管道支持原站內容。</string>
+    <string name="about_app_info">應用資訊</string>
+    <string name="about_build_type">建置類型</string>
+    <string name="about_build_commit">提交</string>
+    <string name="about_package_name">套件名稱</string>
+    <string name="about_current_site">目前站點</string>
+    <string name="about_android_version">Android 版本</string>
+    <string name="about_device_model">裝置型號</string>
+    <string name="about_project_support">專案與支援</string>
+    <string name="about_github_repo">GitHub 儲存庫</string>
+    <string name="about_github_repo_summary">查看原始碼與版本發佈</string>
+    <string name="about_easter_egg_toast">彩蛋正在孵化中，敬請期待</string>
+    <string name="about_thanks">感謝所有貢獻者與使用者的支持</string>
+    <string name="about">關於</string>
+    <string name="about_analytics_summary">您同意讓開發者收集您的裝置資訊與使用方式嗎？這對開發有很大幫助。&lt;br&gt;&lt;br&gt;資料統計服務由 Google Analytics for Firebase 提供，其隱私政策可在 &lt;a href=&quot;https://www.google.com/policies/privacy/&quot;&gt;https://www.google.com/policies/privacy/&lt;/a&gt; 檢視。&lt;br&gt;&lt;br&gt;若您同意參與資料統計，您的裝置資訊與應用使用情況將會被記錄，其包括但不限於：Android API 版本、裝置型號、語言所在地、本應用版本號、會話時長、應用功能使用次數。開發者承諾以下資訊並不會被記錄：電話號碼、電子郵件地址、IMEI。&lt;br&gt;&lt;br&gt;在您同意參與資料統計之前，您的資訊不會被記錄。&lt;br&gt;&lt;br&gt;被記錄的資料會由 Google Analytics for Firebase 進行分析，分析報表僅由此應用程式開發者存取。</string>
+    <string name="about_analytics">關於使用情況統計</string>
+    <string name="about_recent_crashes">最近當機</string>
+    <string name="about_recent_crashes_none">太好了！最近未發生任何當機！</string>
+
+</resources>

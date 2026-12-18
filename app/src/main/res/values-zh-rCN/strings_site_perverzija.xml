@@ -1,0 +1,33 @@
+<resources>
+
+    <!-- PerverZija -->
+    <string name="site_perverzija_description">免费成人视频站，提供场景、完整电影与 VR，可按厂商、演员和标签浏览</string>
+    <string name="perverzija_settings_playback_title">播放与画质</string>
+    <string name="perverzija_settings_playback_summary">偏好画质</string>
+    <string name="perverzija_history_title">观看记录</string>
+    <string name="perverzija_history_summary">你在 PerverZija 观看过的视频</string>
+    <string name="perverzija_search_hint">搜索 PerverZija</string>
+    <string name="perverzija_search_prompt">输入关键词，或粘贴 PerverZija 视频链接 / id:视频网址代称</string>
+    <string name="perverzija_no_results">没有结果</string>
+    <string name="perverzija_no_history">暂无观看记录</string>
+    <string name="perverzija_pref_quality">偏好画质</string>
+    <string name="perverzija_pref_quality_hint">优先播放最接近此分辨率的流（尽量不超过）。你仍可在播放器中切换画质。</string>
+    <string name="perverzija_troubleshooting">疑难排解</string>
+    <string name="perverzija_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="perverzija_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="perverzija_reset_defaults">恢复默认值</string>
+    <string name="perverzija_quality_header">画质</string>
+    <string name="perverzija_studios">厂商</string>
+    <string name="perverzija_stars">演员</string>
+    <string name="perverzija_tags">标签</string>
+    <string name="perverzija_related">相关视频</string>
+    <string name="perverzija_subtitles">字幕</string>
+    <string name="perverzija_subtitle_show">显示（%1$d 行）</string>
+    <string name="perverzija_subtitle_none">尚未加载字幕</string>
+    <string name="perverzija_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="perverzija_nothing_here">这里没有内容</string>
+    <string name="perverzija_err_no_link">无法获取此视频的可播放链接</string>
+    <string name="perverzija_home_sections">首页分页</string>
+    <string name="perverzija_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+
+</resources>

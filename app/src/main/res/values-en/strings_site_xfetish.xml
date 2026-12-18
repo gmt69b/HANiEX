@@ -1,0 +1,36 @@
+<resources>
+
+    <!-- X-Fetish -->
+    <string name="site_xfetish_description">Free fetish tube with videos, photo albums and models, streamed directly</string>
+    <string name="xfetish_settings_playback_title">Site options</string>
+    <string name="xfetish_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="xfetish_history_title">Watch history</string>
+    <string name="xfetish_history_summary">Videos you watched on X-Fetish</string>
+    <string name="xfetish_search_hint">Search X-Fetish</string>
+    <string name="xfetish_search_prompt">Type a keyword, or paste an X-Fetish video link</string>
+    <string name="xfetish_search_videos">Videos</string>
+    <string name="xfetish_models">Models</string>
+    <string name="xfetish_categories">Categories</string>
+    <string name="xfetish_no_results">No results</string>
+    <string name="xfetish_no_history">No watch history yet</string>
+    <string name="xfetish_nothing_here">Nothing here</string>
+    <string name="xfetish_troubleshooting">Troubleshooting</string>
+    <string name="xfetish_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="xfetish_cf_clear">Clear Cloudflare cookies</string>
+    <string name="xfetish_reset_defaults">Reset to defaults</string>
+    <string name="xfetish_quality_header">Quality</string>
+    <string name="xfetish_related">Related videos</string>
+    <string name="xfetish_tags">Tags</string>
+    <string name="xfetish_subtitles">Subtitles</string>
+    <string name="xfetish_subtitle_show">Show (%1$d lines)</string>
+    <string name="xfetish_subtitle_none">No subtitle loaded</string>
+    <string name="xfetish_subtitle_load_srt">Load .srt file</string>
+    <string name="xfetish_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="xfetish_home_sections">Home sections</string>
+    <string name="xfetish_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="xfetish_views">%1$s views</string>
+    <string name="xfetish_albums">Albums</string>
+    <string name="xfetish_photos_count">%1$d photos</string>
+    <string name="xfetish_related_albums">Related albums</string>
+
+</resources>

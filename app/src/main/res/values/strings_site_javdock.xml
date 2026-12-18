@@ -1,0 +1,32 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_javdock_description">日本 JAV 影片站，依分類、女優與片商瀏覽，直接串流播放</string>
+    <string name="javdock_settings_playback_title">網站選項</string>
+    <string name="javdock_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="javdock_history_title">觀看紀錄</string>
+    <string name="javdock_history_summary">你在 JavDock 觀看過的影片</string>
+    <string name="javdock_search_hint">搜尋 JavDock</string>
+    <string name="javdock_search_prompt">輸入關鍵字或番號，或貼上 JavDock 影片連結</string>
+    <string name="javdock_pornstars">女優</string>
+    <string name="javdock_studios">片商</string>
+    <string name="javdock_categories">分類</string>
+    <string name="javdock_code">番號</string>
+    <string name="javdock_resolving">正在取得播放連結…</string>
+    <string name="javdock_no_results">沒有結果</string>
+    <string name="javdock_no_history">尚無觀看紀錄</string>
+    <string name="javdock_nothing_here">這裡沒有內容</string>
+    <string name="javdock_troubleshooting">疑難排解</string>
+    <string name="javdock_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="javdock_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="javdock_reset_defaults">還原為預設值</string>
+    <string name="javdock_quality_header">畫質</string>
+    <string name="javdock_related">相關影片</string>
+    <string name="javdock_subtitles">字幕</string>
+    <string name="javdock_subtitle_show">顯示（%1$d 行）</string>
+    <string name="javdock_subtitle_none">尚未載入字幕</string>
+    <string name="javdock_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="javdock_err_no_link">找不到可直接播放的連結，請稍後重試</string>
+    <string name="javdock_home_sections">首頁分頁</string>
+    <string name="javdock_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+
+</resources>

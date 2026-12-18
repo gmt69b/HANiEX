@@ -330,6 +330,7 @@ internal fun AnimatedLazyListScope.privacySettings(
     onUseAnalyticsChange: (Boolean) -> Unit,
     onUseLockScreenChange: (Boolean) -> Unit,
     onHideAppPreviewChange: (Boolean) -> Unit,
+    onAutofillLoginChange: (Boolean) -> Unit,
 ) {
         item { SettingsGroupTitle(stringResource(R.string.privacy)) }
         item {
@@ -357,6 +358,15 @@ internal fun AnimatedLazyListScope.privacySettings(
                 checked = state.hideAppPreview,
                 iconRes = R.drawable.ic_setting_applock,
                 onCheckedChange = onHideAppPreviewChange,
+            )
+        }
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.autofill_login_title),
+                summary = stringResource(R.string.autofill_login_summary),
+                checked = state.autofillLogin,
+                iconRes = R.drawable.ic_setting_applock,
+                onCheckedChange = onAutofillLoginChange,
             )
         }
         item {

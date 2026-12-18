@@ -1,0 +1,9 @@
+<resources>
+
+    <string name="hornysimp_search_for">搜索“%1$s”</string>
+    <string name="hornysimp_search_results_for">“%1$s”的搜索结果</string>
+    <string name="hornysimp_search_related">相关演员与标签</string>
+    <string name="hornysimp_video_count">%1$d 部视频</string>
+    <string name="hornysimp_models_all">全部</string>
+
+</resources>

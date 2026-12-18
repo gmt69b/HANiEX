@@ -11,6 +11,7 @@ import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
+import com.yenaly.han1meviewer.logic.network.interceptor.IoSafetyInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
@@ -119,6 +120,7 @@ class StrawberryNetwork @Inject constructor(
                     maxRequestsPerHost = 3
                 }
             )
+            .addInterceptor(IoSafetyInterceptor)
             .addInterceptor(StrawberryRateLimitInterceptor())
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())

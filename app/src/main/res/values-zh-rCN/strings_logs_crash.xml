@@ -1,0 +1,90 @@
+<resources>
+
+    <string name="report_reason_hint">请先选择一个举报理由</string>
+    <string name="report_failed">举报失败，原因：%s，请联系开发者</string>
+    <string name="report_success">举报成功</string>
+    <string name="report_year">年度</string>
+    <string name="report_month">月度</string>
+    <string name="report_total">总次数</string>
+    <string name="report_days">打卡天数</string>
+    <string name="report_max_day">单日最高</string>
+    <string name="report_no_data">暂无打卡记录</string>
+    <string name="report_legend_less">少</string>
+    <string name="report_legend_more">多</string>
+    <string name="report_landscape">横屏</string>
+    <string name="report_portrait">竖屏</string>
+    <string name="report_year_format">%1$d年</string>
+    <string name="report_month_format">%1$d月</string>
+    <string name="report_year_month_format">%1$d年%2$d月</string>
+    <string name="crash_title">出了点小问题…</string>
+    <string name="crash_message">程序遇到了意外状况，可能是太兴奋了🥵\n请重新启动，或是回报给开发者～</string>
+    <string name="crash_restart">重新启动！</string>
+    <string name="crash_close">先休息一下</string>
+    <string name="crash_details">看看哪里出错了</string>
+    <string name="crash_report">回报错误</string>
+    <string name="crash_copy">复制错误信息</string>
+    <string name="logv_title">日志查看器</string>
+    <string name="logv_summary">记录、筛选和分享应用日志</string>
+    <string name="logv_record">记录日志</string>
+    <string name="logv_record_summary">默认关闭。开启后重现问题，再回到此页。</string>
+    <string name="logv_search">只显示包含文字的行</string>
+    <string name="logv_exclude">隐藏包含文字的行</string>
+    <string name="logv_tag">标签：%1$s</string>
+    <string name="logv_tag_all">所有标签</string>
+    <string name="logv_share">分享</string>
+    <string name="logv_copy">复制</string>
+    <string name="logv_save">保存</string>
+    <string name="logv_clear">清除日志</string>
+    <string name="logv_refresh">刷新</string>
+    <string name="logv_count">显示 %1$d／%2$d 行（最新在前）</string>
+    <string name="logv_empty_off">未开启记录。</string>
+    <string name="logv_empty">没有匹配的日志。</string>
+    <string name="logv_clear_confirm">要删除所有已记录的日志吗？</string>
+    <string name="logv_privacy">分享前请先检查；日志可能包含标题或搜索词。</string>
+    <string name="logv_filter_errors">错误</string>
+    <string name="logv_filter_warnings">警告</string>
+    <string name="logv_filter_failed">失败</string>
+    <string name="logv_filter_thumbnails">缩略图（CoilError）</string>
+    <string name="logv_filter_downloads">下载</string>
+    <string name="logv_filter_network">网络</string>
+    <string name="logv_filter_player">播放器</string>
+    <string name="logv_filter_crashes">崩溃</string>
+    <string name="logv_filter_variables">变量（key=value）</string>
+    <string name="logv_copied">已复制</string>
+    <string name="logv_copy_truncated">仅复制最新部分</string>
+    <string name="logv_saved">日志已保存</string>
+    <string name="logv_failed">操作失败：%1$s</string>
+    <string name="logv_status_recording">记录中，重现问题后再回到此页</string>
+    <string name="logv_more">更多</string>
+    <string name="logv_advanced">高级筛选</string>
+    <string name="logv_clear_search">清除搜索</string>
+    <string name="crash_kind_java">Java 崩溃</string>
+    <string name="crash_kind_native">Native 崩溃</string>
+    <string name="crash_kind_anr">应用无响应（ANR）</string>
+    <string name="crash_kind_unknown">未分类崩溃</string>
+    <string name="crash_unknown_title">检测到上次运行期间发生了崩溃，但本机没有可用的堆栈信息。</string>
+    <string name="crash_native_hint">堆栈是未解析的地址，反馈问题时请把详细信息一起复制。</string>
+    <string name="crash_no_detail">（没有堆栈信息）</string>
+    <string name="crash_detail_truncated">……（内容过长，显示已截断；点「复制」可获得完整内容）</string>
+    <string name="crash_detail">详细信息</string>
+    <string name="crash_thread_label">线程：%1$s</string>
+    <string name="crash_process_label">进程：%1$s</string>
+    <string name="crash_time_last_session">上次运行期间</string>
+    <string name="crash_time_just_now">刚刚</string>
+    <string name="crash_copy_record">复制</string>
+    <string name="crash_clear">清除记录</string>
+    <string name="crash_cleared">已清除</string>
+    <plurals name="crash_count">
+        <item quantity="other">共 %1$d 条</item>
+    </plurals>
+    <plurals name="crash_time_minutes_ago">
+        <item quantity="other">%1$d 分钟前</item>
+    </plurals>
+    <plurals name="crash_time_hours_ago">
+        <item quantity="other">%1$d 小时前</item>
+    </plurals>
+    <plurals name="crash_time_days_ago">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+
+</resources>

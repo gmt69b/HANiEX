@@ -80,6 +80,7 @@ internal fun buildHomeSettingsUiState(
         useAnalytics = Preferences.isAnalyticsEnabled,
         useLockScreen = Preferences.preferenceSp.getBoolean(SettingsPreferenceKeys.USE_LOCK_SCREEN, false),
         hideAppPreview = Preferences.hideAppPreview,
+        autofillLogin = Preferences.autofillLoginEnabled,
         fakeLauncherIconName = currentItem.name,
         updateSummary = updateSummary,
         cacheSummary = cacheSummary,

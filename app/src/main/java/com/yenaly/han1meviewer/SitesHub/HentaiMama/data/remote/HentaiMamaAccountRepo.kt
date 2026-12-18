@@ -17,6 +17,9 @@ import okhttp3.FormBody
 import okhttp3.Request
 import org.json.JSONObject
 import dagger.Lazy
+import java.io.IOException
+
+class HentaiMamaAjaxRejectedException : IOException("Request rejected")
 
 @Singleton
 class HentaiMamaAccountRepo @Inject constructor(
@@ -80,7 +83,8 @@ class HentaiMamaAccountRepo @Inject constructor(
         hentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             val text = resp.body.string()
             if (resp.code == 403 || text.trim() == "-1" || text.trim() == "0") {
-                throw HentaiMamaNotSignedInException()
+                // Rejected: expired nonce / block. Says nothing about the login by itself.
+                throw HentaiMamaAjaxRejectedException()
             }
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             return JSONObject(text)
@@ -92,10 +96,15 @@ class HentaiMamaAccountRepo @Inject constructor(
             var info = cached ?: loadAccount() ?: throw HentaiMamaNotSignedInException()
             var json = runCatching { postAjax(action, info.nonce, params) }
             if (json.isFailure || json.getOrNull()?.optBoolean("success") != true) {
+                // The account page loads, so the user is still signed in. Only a missing account
+                // page means signed out; a rejected request after a fresh nonce is just an error.
                 info = loadAccount() ?: throw HentaiMamaNotSignedInException()
                 json = runCatching { postAjax(action, info.nonce, params) }
             }
-            json.getOrThrow().also {
+            json.getOrElse { e ->
+                if (e is HentaiMamaAjaxRejectedException) throw IOException("Request was rejected, please try again", e)
+                throw e
+            }.also {
                 if (!it.optBoolean("success")) {
                     error(it.optString("data").ifBlank { "Request failed" })
                 }

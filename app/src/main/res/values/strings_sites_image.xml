@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_image_section">圖片</string>
+    <string name="site_image_retries_title">圖片載入失敗重試</string>
+    <string name="site_image_retries_summary">載入失敗時自動重試的次數</string>
+    <string name="site_image_retries_message">選擇 %1$s 圖片載入失敗後自動重試的次數。</string>
+    <string name="site_image_retries_off">關閉</string>
+    <string name="site_image_retries_standard">標準（2 次）</string>
+    <string name="site_image_retries_more">較多（4 次）</string>
+    <string name="site_image_fade_title">圖片淡入</string>
+    <string name="site_image_fade_summary">圖片載入時使用淡入動畫</string>
+    <string name="site_image_reduced_title">較小圖片</string>
+    <string name="site_image_reduced_summary">縮圖以較低解析度解碼以節省記憶體（全尺寸檢視器不受影響）</string>
+    <string name="site_image_cards_section">圖片卡片</string>
+    <string name="site_image_card_show_badges">圖片數量標籤</string>
+    <string name="site_image_card_show_subtitle">作者／附加資訊</string>
+
+</resources>

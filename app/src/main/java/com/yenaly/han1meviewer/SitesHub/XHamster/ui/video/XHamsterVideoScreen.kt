@@ -535,7 +535,8 @@ private fun XHamsterVideoDetailsPage(
     val context = LocalContext.current
     val imageLoader = XHamsterImageLoader.get(context)
     val engagement by viewModel.engagement.collectAsStateWithLifecycle()
-    val loggedIn = XHamsterAuth.instance().isLoggedIn
+    val sessionEpoch by com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(sessionEpoch) { XHamsterAuth.instance().isLoggedIn }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),

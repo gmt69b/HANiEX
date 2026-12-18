@@ -1,0 +1,32 @@
+<resources>
+
+    <!-- CosplayPornTube -->
+    <string name="site_cosplayporntube_description">Free cosplay video site with category, media and character pages, streamed directly</string>
+    <string name="cosplayporntube_settings_playback_title">Site options</string>
+    <string name="cosplayporntube_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="cosplayporntube_history_title">Watch history</string>
+    <string name="cosplayporntube_history_summary">Videos you watched on CosplayPornTube</string>
+    <string name="cosplayporntube_search_hint">Search CosplayPornTube</string>
+    <string name="cosplayporntube_search_prompt">Type a keyword, or paste a CosplayPornTube video link</string>
+    <string name="cosplayporntube_search_videos">Videos</string>
+    <string name="cosplayporntube_no_results">No results</string>
+    <string name="cosplayporntube_no_history">No watch history yet</string>
+    <string name="cosplayporntube_nothing_here">Nothing here</string>
+    <string name="cosplayporntube_troubleshooting">Troubleshooting</string>
+    <string name="cosplayporntube_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="cosplayporntube_cf_clear">Clear Cloudflare cookies</string>
+    <string name="cosplayporntube_reset_defaults">Reset to defaults</string>
+    <string name="cosplayporntube_quality_header">Quality</string>
+    <string name="cosplayporntube_related">Related videos</string>
+    <string name="cosplayporntube_subtitles">Subtitles</string>
+    <string name="cosplayporntube_subtitle_show">Show (%1$d lines)</string>
+    <string name="cosplayporntube_subtitle_none">No subtitle loaded</string>
+    <string name="cosplayporntube_subtitle_load_srt">Load .srt file</string>
+    <string name="cosplayporntube_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="cosplayporntube_home_sections">Home sections</string>
+    <string name="cosplayporntube_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="cosplayporntube_views">%1$s views</string>
+    <string name="cosplayporntube_media">Media</string>
+    <string name="cosplayporntube_characters">Characters</string>
+
+</resources>

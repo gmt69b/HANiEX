@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.account
 
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -106,8 +107,8 @@ private fun SignInForm() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var registerMode by rememberSaveable { mutableStateOf(false) }
-    var userName by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    var userName by rememberSaveable { mutableStateOf(LoginAutofill.username("wumaobi")) }
+    var password by rememberSaveable { mutableStateOf(LoginAutofill.password("wumaobi")) }
     var mail by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
 
@@ -125,6 +126,7 @@ private fun SignInForm() {
                 WumaobiAuth.instance().login(userName, password)
             }
             busy = false
+            if (!registerMode && result.isSuccess) LoginAutofill.save("wumaobi", userName, password)
             result.onFailure {
                 Toast.makeText(
                     context,

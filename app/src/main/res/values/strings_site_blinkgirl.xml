@@ -1,0 +1,19 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Blinkgirl -->
+    <string name="site_blinkgirl_description">寫真圖集（僅圖片）</string>
+    <string name="blinkgirl_history_title">圖集記錄</string>
+    <string name="blinkgirl_history_summary">你在 Blinkgirl 開啟過的圖集</string>
+    <string name="blinkgirl_search_hint">搜尋 Blinkgirl</string>
+    <string name="blinkgirl_search_prompt">輸入關鍵字，或貼上 Blinkgirl 圖集連結</string>
+    <string name="blinkgirl_no_results">沒有結果</string>
+    <string name="blinkgirl_no_history">尚未開啟任何圖集</string>
+    <string name="blinkgirl_nothing_here">這裡沒有內容</string>
+    <string name="blinkgirl_album">圖集</string>
+    <string name="blinkgirl_section_photos">照片</string>
+    <string name="blinkgirl_section_related">相關圖集</string>
+    <string name="blinkgirl_photos_count">%d 張照片</string>
+    <string name="blinkgirl_drawer_categories">分類</string>
+    <string name="blinkgirl_photos_download_started">正在儲存照片…</string>
+
+</resources>

@@ -1,0 +1,47 @@
+<resources>
+
+    <!-- JavGuru -->
+    <string name="site_javguru_description">JAV streaming with multiple servers, browse by actress, tag, maker and an English-subbed section</string>
+    <string name="javguru_settings_playback_title">Playback options</string>
+    <string name="javguru_settings_playback_summary">Preferred quality, server fallback and subtitles</string>
+    <string name="javguru_history_title">Watch history</string>
+    <string name="javguru_history_summary">Videos you watched on JavGuru</string>
+    <string name="javguru_search_hint">Search JavGuru</string>
+    <string name="javguru_search_prompt">Type a code, title or actress name, or paste a JavGuru link / id:1086721</string>
+    <string name="javguru_no_results">No results</string>
+    <string name="javguru_no_history">No watch history yet</string>
+    <string name="javguru_pref_quality">Preferred quality</string>
+    <string name="javguru_pref_quality_hint">The stream closest to this resolution (never above it if possible) starts first. You can still switch quality from the player.</string>
+    <string name="javguru_auto_fallback">Try the next server automatically</string>
+    <string name="javguru_auto_fallback_summary">If a server cannot be played, move on to the next one</string>
+    <string name="javguru_subtitles">Subtitles</string>
+    <string name="javguru_subtitles_hint">Subtitles are searched by the video\'s JAV code and shown over the player. Pick where they come from and in which language.</string>
+    <string name="javguru_subtitle_language">Subtitle language</string>
+    <string name="javguru_subtitle_translate">Translate when missing</string>
+    <string name="javguru_subtitle_translate_summary">If the chosen language is not available, translate the original subtitle with Google Translate</string>
+    <string name="javguru_troubleshooting">Troubleshooting</string>
+    <string name="javguru_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="javguru_cf_clear">Clear Cloudflare cookies</string>
+    <string name="javguru_reset_defaults">Reset to defaults</string>
+    <string name="javguru_servers_header">Servers</string>
+    <string name="javguru_maker">Studio</string>
+    <string name="javguru_cast">Cast</string>
+    <string name="javguru_director">Director</string>
+    <string name="javguru_genres">Genres</string>
+    <string name="javguru_subtitle_show">Show (%1$d lines)</string>
+    <string name="javguru_subtitle_none">No subtitle loaded</string>
+    <string name="javguru_subtitle_load_srt">Load .srt file</string>
+    <string name="javguru_related">Related videos</string>
+    <string name="javguru_nothing_here">Nothing here</string>
+    <string name="javguru_err_no_server">No server available for this video</string>
+    <string name="javguru_err_no_link">Could not get a playable link from the available servers</string>
+    <string name="javguru_actor">Actor</string>
+    <string name="javguru_label">Label</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">Name</string>
+    <string name="javguru_comment_email">Email (optional)</string>
+    <string name="javguru_comment_name_title">Post as</string>
+    <string name="javguru_comment_post_failed">Couldn\'t post comment</string>
+    <string name="javguru_comment_pending">Comment sent. It may appear after moderation.</string>
+
+</resources>

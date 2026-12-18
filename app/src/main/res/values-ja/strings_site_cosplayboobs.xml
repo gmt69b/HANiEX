@@ -1,0 +1,7 @@
+<resources>
+
+    <!-- Cosplayboobs -->
+    <string name="site_cosplayboobs_description">コスプレの写真とビデオ</string>
+    <string name="cosplayboobs_badge_posts">%d 件</string>
+
+</resources>

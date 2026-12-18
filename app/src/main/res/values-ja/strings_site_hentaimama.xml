@@ -1,0 +1,44 @@
+<resources>
+
+    <!-- HentaiMama account -->
+    <string name="hm_acc_title">HentaiMama アカウント</string>
+    <string name="hm_acc_sign_in">ログイン</string>
+    <string name="hm_acc_sign_up">新規登録</string>
+    <string name="hm_acc_forgot_password">パスワードを忘れた</string>
+    <string name="hm_acc_forgot_tip">ユーザー名またはメールを入力して認証を完了すると、リセット用リンクが届きます。</string>
+    <string name="hm_acc_signup_tip">登録後、ログインしてください。</string>
+    <string name="hm_acc_login_tip">このページでログインしてください。成功すると自動で閉じます。</string>
+    <string name="hm_acc_manage_on_site">サイトでアカウントを管理</string>
+    <string name="hm_acc_manage_tip">ここでパスワードや表示名の変更、アカウント削除ができます。</string>
+    <string name="hm_acc_signed_out_title">ログインしていません</string>
+    <string name="hm_acc_signed_out_desc">ログインするとお気に入り、プレイリスト、視聴履歴を利用できます。</string>
+    <string name="hm_acc_session_expired">セッションが切れました。再度ログインしてください</string>
+    <string name="hm_acc_logout_done">ログアウトしました</string>
+    <string name="hm_acc_logout">ログアウト</string>
+    <string name="hm_acc_signed_in_as">%1$s としてログイン中</string>
+    <string name="hm_acc_joined">登録 %1$s</string>
+    <string name="hm_acc_fav_series">お気に入りシリーズ</string>
+    <string name="hm_acc_fav_episodes">お気に入りエピソード</string>
+    <string name="hm_acc_my_playlists">マイプレイリスト</string>
+    <string name="hm_acc_cloud_history">オンライン視聴履歴</string>
+    <string name="hm_acc_series_public">お気に入りシリーズを公開</string>
+    <string name="hm_acc_episodes_public">お気に入りエピソードを公開</string>
+    <string name="hm_acc_library_title">マイライブラリ</string>
+    <string name="hm_acc_empty_series">お気に入りシリーズはまだありません</string>
+    <string name="hm_acc_empty_episodes">お気に入りエピソードはまだありません</string>
+    <string name="hm_acc_empty_history">視聴履歴はまだありません</string>
+    <string name="hm_acc_empty_playlists">プレイリストはまだありません</string>
+    <string name="hm_acc_history_pause">履歴を一時停止</string>
+    <string name="hm_acc_history_resume">履歴を再開</string>
+    <string name="hm_acc_history_clear">履歴を消去</string>
+    <string name="hm_acc_history_clear_confirm">オンライン視聴履歴を消去しますか？</string>
+    <string name="hm_acc_tab_series">シリーズ</string>
+    <string name="hm_acc_tab_episodes">エピソード</string>
+    <string name="hm_acc_tab_playlists">プレイリスト</string>
+    <string name="hm_acc_tab_history">履歴</string>
+    <string name="hm_acc_sort_recent">最新</string>
+    <string name="hm_acc_sort_az">A-Z</string>
+    <string name="hm_acc_sort_views">再生数</string>
+    <string name="hm_acc_remove_favorite">お気に入りから削除</string>
+
+</resources>

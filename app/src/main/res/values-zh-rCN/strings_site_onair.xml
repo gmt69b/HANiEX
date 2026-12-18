@@ -1,0 +1,17 @@
+<resources>
+
+    <string name="onair_page_only">第 %1$d 页</string>
+    <string name="onair_page_of">第 %1$d / %2$d 页</string>
+    <string name="onair_go_to_page">跳转到页面</string>
+    <string name="onair_page_number">页码</string>
+    <string name="onair_page_hint">输入 1 到 %1$d 之间的页码</string>
+    <string name="onair_page_invalid">页码必须介于 1 到 %1$d 之间</string>
+    <string name="onair_page_invalid_any">请输入有效的页码</string>
+    <string name="onair_go">前往</string>
+    <string name="onair_page_empty">第 %1$d 页没有视频</string>
+    <string name="onair_added_to_github_queue">已加入 links_haniex.txt（GitHub 下载器）</string>
+    <string name="onair_already_in_github_queue">已在 GitHub 下载列表或已下载</string>
+    <string name="onair_github_downloader_title">GitHub 下载器</string>
+    <string name="onair_github_downloader_subtitle">仅限开发者 · 通过 GitHub 工作流下载</string>
+
+</resources>

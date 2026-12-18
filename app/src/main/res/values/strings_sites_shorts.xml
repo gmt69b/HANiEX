@@ -1,0 +1,27 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_shorts_download">下載</string>
+    <string name="site_shorts_download_saved">已儲存</string>
+    <string name="site_shorts_download_started">開始下載…</string>
+    <string name="site_shorts_cards_section">GIF／短影片卡片</string>
+    <string name="site_shorts_card_gif_badge">GIF 標籤</string>
+    <string name="site_shorts_play_failed">無法播放此影片</string>
+    <string name="site_shorts_login_required">請先登入才能繼續</string>
+    <string name="site_shorts_action_failed">操作失敗</string>
+    <string name="site_shorts_n_views">%1$s 次觀看</string>
+    <string name="site_shorts_gif_badge">GIF</string>
+    <string name="site_shorts_like">喜歡</string>
+    <string name="site_shorts_dislike">不喜歡</string>
+    <string name="site_shorts_favorite">收藏</string>
+    <string name="site_shorts_mute">靜音</string>
+    <string name="site_shorts_unmute">取消靜音</string>
+    <string name="site_shorts_subtitles">字幕</string>
+    <string name="site_shorts_subtitles_off">關閉</string>
+    <string name="site_shorts_report_title">檢舉此影片</string>
+    <string name="site_shorts_report_message">網站的檢舉表單將在瀏覽器中開啟，並已預先填入此影片。</string>
+    <string name="site_shorts_report_open">開啟檢舉表單</string>
+    <string name="site_shorts_loading">載入中</string>
+    <string name="site_shorts_play">播放</string>
+    <string name="site_shorts_pause">暫停</string>
+
+</resources>

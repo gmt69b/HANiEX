@@ -1,0 +1,33 @@
+<resources>
+
+    <!-- PerverZija -->
+    <string name="site_perverzija_description">Free streaming porn tube with scenes, full movies and VR, browsable by studio, star and tag</string>
+    <string name="perverzija_settings_playback_title">Playback &amp; quality</string>
+    <string name="perverzija_settings_playback_summary">Preferred quality</string>
+    <string name="perverzija_history_title">Watch history</string>
+    <string name="perverzija_history_summary">Videos you watched on PerverZija</string>
+    <string name="perverzija_search_hint">Search PerverZija</string>
+    <string name="perverzija_search_prompt">Type a keyword, or paste a PerverZija video link / id:video-slug</string>
+    <string name="perverzija_no_results">No results</string>
+    <string name="perverzija_no_history">No watch history yet</string>
+    <string name="perverzija_pref_quality">Preferred quality</string>
+    <string name="perverzija_pref_quality_hint">The stream closest to this resolution (never above it if possible) starts first. You can still switch quality from the player.</string>
+    <string name="perverzija_troubleshooting">Troubleshooting</string>
+    <string name="perverzija_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="perverzija_cf_clear">Clear Cloudflare cookies</string>
+    <string name="perverzija_reset_defaults">Reset to defaults</string>
+    <string name="perverzija_quality_header">Quality</string>
+    <string name="perverzija_studios">Studios</string>
+    <string name="perverzija_stars">Porn stars</string>
+    <string name="perverzija_tags">Tags</string>
+    <string name="perverzija_related">Related videos</string>
+    <string name="perverzija_subtitles">Subtitles</string>
+    <string name="perverzija_subtitle_show">Show (%1$d lines)</string>
+    <string name="perverzija_subtitle_none">No subtitle loaded</string>
+    <string name="perverzija_subtitle_load_srt">Load .srt file</string>
+    <string name="perverzija_nothing_here">Nothing here</string>
+    <string name="perverzija_err_no_link">Could not get a playable link for this video</string>
+    <string name="perverzija_home_sections">Home sections</string>
+    <string name="perverzija_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+
+</resources>

@@ -1,0 +1,21 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Balbums -->
+    <string name="site_balbums_description">寫真圖集與影片</string>
+    <string name="balbums_history_title">圖集記錄</string>
+    <string name="balbums_history_summary">你在 Balbums 開啟過的項目</string>
+    <string name="balbums_search_hint">搜尋 Balbums</string>
+    <string name="balbums_search_prompt">輸入關鍵字，或貼上 Bunkr 圖集／檔案連結</string>
+    <string name="balbums_no_results">沒有結果</string>
+    <string name="balbums_no_history">尚未開啟任何項目</string>
+    <string name="balbums_nothing_here">這裡沒有內容</string>
+    <string name="balbums_album">圖集</string>
+    <string name="balbums_file">檔案</string>
+    <string name="balbums_load_more_failed">載入更多失敗，點此重試</string>
+    <string name="balbums_more_in_album">圖集內更多檔案</string>
+    <string name="balbums_open_in_browser">在瀏覽器開啟</string>
+    <string name="balbums_no_preview">此檔案無法預覽</string>
+    <string name="balbums_no_images">此圖集沒有可儲存的照片</string>
+    <string name="balbums_photos_download_started">正在儲存照片…</string>
+
+</resources>

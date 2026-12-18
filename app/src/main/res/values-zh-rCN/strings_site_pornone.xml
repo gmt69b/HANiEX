@@ -1,0 +1,33 @@
+<resources>
+
+    <string name="site_pornone_description">免费成人视频站，提供分类、色情明星与短视频，直接串流播放</string>
+    <string name="pornone_settings_playback_title">网站选项</string>
+    <string name="pornone_settings_playback_summary">首页分页与疑难排解</string>
+    <string name="pornone_history_title">观看记录</string>
+    <string name="pornone_history_summary">你在 PornOne 观看过的视频</string>
+    <string name="pornone_search_hint">搜索 PornOne</string>
+    <string name="pornone_search_prompt">输入关键词，或粘贴 PornOne 视频链接</string>
+    <string name="pornone_search_videos">视频</string>
+    <string name="pornone_models">色情明星</string>
+    <string name="pornone_categories">分类</string>
+    <string name="pornone_no_results">没有结果</string>
+    <string name="pornone_no_history">暂无观看记录</string>
+    <string name="pornone_nothing_here">这里没有内容</string>
+    <string name="pornone_troubleshooting">疑难排解</string>
+    <string name="pornone_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="pornone_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="pornone_reset_defaults">恢复默认值</string>
+    <string name="pornone_quality_header">画质</string>
+    <string name="pornone_related">相关视频</string>
+    <string name="pornone_tags">标签</string>
+    <string name="pornone_subtitles">字幕</string>
+    <string name="pornone_subtitle_show">显示（%1$d 行）</string>
+    <string name="pornone_subtitle_none">尚未加载字幕</string>
+    <string name="pornone_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="pornone_err_no_link">找不到可直接播放的链接，请稍后重试</string>
+    <string name="pornone_home_sections">首页分页</string>
+    <string name="pornone_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+    <string name="pornone_views">%1$s 次观看</string>
+    <string name="pornone_shorts">短视频</string>
+
+</resources>

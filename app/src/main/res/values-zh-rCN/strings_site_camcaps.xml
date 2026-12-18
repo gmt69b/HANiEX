@@ -1,0 +1,30 @@
+<resources>
+
+    <string name="site_camcaps_description">免费成人视频站，收录大量网络主播与付费平台外流视频，可按分类、标签与搜索找片并直接串流播放</string>
+    <string name="camcaps_settings_playback_title">网站选项</string>
+    <string name="camcaps_settings_playback_summary">首页分页与疑难排解</string>
+    <string name="camcaps_history_title">观看记录</string>
+    <string name="camcaps_history_summary">你在 CamCaps 观看过的视频</string>
+    <string name="camcaps_search_hint">搜索 CamCaps</string>
+    <string name="camcaps_search_prompt">输入关键字，或粘贴 CamCaps 视频链接</string>
+    <string name="camcaps_no_results">没有结果</string>
+    <string name="camcaps_no_history">暂无观看记录</string>
+    <string name="camcaps_troubleshooting">疑难排解</string>
+    <string name="camcaps_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="camcaps_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="camcaps_reset_defaults">恢复为默认值</string>
+    <string name="camcaps_quality_header">画质</string>
+    <string name="camcaps_related">相关视频</string>
+    <string name="camcaps_tags">标签</string>
+    <string name="camcaps_mirrors">备用链接（用浏览器打开）</string>
+    <string name="camcaps_subtitles">字幕</string>
+    <string name="camcaps_subtitle_show">显示（%1$d 行）</string>
+    <string name="camcaps_subtitle_none">尚未加载字幕</string>
+    <string name="camcaps_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="camcaps_nothing_here">这里没有内容</string>
+    <string name="camcaps_err_no_link">找不到可直接播放的链接，可试试下方的备用链接</string>
+    <string name="camcaps_home_sections">首页分页</string>
+    <string name="camcaps_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+    <string name="camcaps_categories">分类</string>
+
+</resources>

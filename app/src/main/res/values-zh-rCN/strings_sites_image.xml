@@ -1,0 +1,15 @@
+<resources>
+
+    <string name="site_image_section">图片</string>
+    <string name="site_image_retries_title">图片加载失败重试</string>
+    <string name="site_image_retries_summary">加载失败时自动重试的次数</string>
+    <string name="site_image_retries_message">选择 %1$s 图片加载失败后自动重试的次数。</string>
+    <string name="site_image_retries_off">关闭</string>
+    <string name="site_image_retries_standard">标准（2 次）</string>
+    <string name="site_image_retries_more">较多（4 次）</string>
+    <string name="site_image_fade_title">图片淡入</string>
+    <string name="site_image_fade_summary">图片加载时使用淡入动画</string>
+    <string name="site_image_reduced_title">较小图片</string>
+    <string name="site_image_reduced_summary">缩略图以较低分辨率解码以节省内存（全尺寸查看器不受影响）</string>
+
+</resources>

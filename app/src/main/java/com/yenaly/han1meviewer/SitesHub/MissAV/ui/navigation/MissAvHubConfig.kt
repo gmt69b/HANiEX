@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
@@ -28,7 +30,8 @@ fun missAvHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig
         navigator = navigator,
         activity = activity,
     )
-    val loggedIn = MissAvAuth.instance().currentUser() != null
+    val missAvUser by MissAvAuth.instance().user.collectAsState()
+    val loggedIn = missAvUser != null
     val onLogin = { navigator.navigateSafely(MissAvLoginRoute) }
     val account = SiteHubEntry(
         key = "account",

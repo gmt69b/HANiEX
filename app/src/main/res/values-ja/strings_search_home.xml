@@ -1,0 +1,123 @@
+<resources>
+
+    <string name="home_page">ホーム</string>
+    <string name="latest_hanime">最新裏アニメ</string>
+    <string name="latest_upload">最新アップロード</string>
+    <string name="search">検索</string>
+    <string name="sort_option">並び順</string>
+    <string name="latest_hanime_list_monthly">%s 裏アニメ新作リスト</string>
+    <string name="latest_hanime_comment">%s 新作コメント欄</string>
+    <string name="search_options_tips">ヒント：ユニットを長押しすると、そのユニットで選択したすべてのタグをクリアできます</string>
+    <string name="search_grid_columns_title">ビデオグリッド列数</string>
+    <string name="search_grid_columns_summary">タブレットモードのみ有効。画面幅に応じて検索、後で見る、お気に入り動画、チャンネル登録ページの列数を調整します</string>
+    <string name="search_grid_columns_dialog_hint">画面幅に応じてビデオグリッドの列数を設定</string>
+    <string name="search_grid_columns_current_width_hint">現在のデバイス幅参考：縦向き約 %1$ddp、横向き約 %2$ddp</string>
+    <string name="search_grid_columns_current_bucket_hint">現在のヒットバケット：縦向き %1$s = %2$d 列、横向き %3$s = %4$d 列</string>
+    <string name="search_grid_columns_current_portrait">現在の縦向き</string>
+    <string name="search_grid_columns_current_landscape">現在の横向き</string>
+    <string name="sort_by_date_ascending">日付順（古い順）</string>
+    <string name="sort_by_date_descending">日付順（新しい順）</string>
+    <string name="sort_by_alphabet_ascending">アルファベット順（A-Z）</string>
+    <string name="sort_by_alphabet_descending">アルファベット順（Z-A）</string>
+    <string name="search_downloaded_hint">ダウンロード済みを検索…</string>
+    <string name="latest_release">最新作</string>
+    <string name="sort_by_newest">最新</string>
+    <string name="sort_by_oldest">最古</string>
+    <string name="sort_by_replies">返信数順</string>
+    <string name="sort_most_likes">高評価順</string>
+    <string name="sort_most_dislikes">低評価順</string>
+    <string name="sort_comment">コメント並び順</string>
+    <string name="search_artist_ignore_video_type">アーティスト検索で動画タイプを無視</string>
+    <string name="search_artist_ignore_video_type_summary">有効にすると、詳細ページのアバターをクリックしてアーティストを検索する際、動画タイプが含まれなくなります。</string>
+    <string name="search_pagination">ページネーション読み込み</string>
+    <string name="search_pagination_summary">有効にすると検索結果をページナビゲーションに切り替え、無効ならウォーターフォール無限読み込みを使用します</string>
+    <string name="latest_av">最新AV</string>
+    <string name="search_video_hint">動画を検索…</string>
+    <string name="search_no_results">検索結果が見つかりません</string>
+    <string name="search_all_results_watched_hidden">現在の検索結果はすべて視聴済みのため非表示にしました</string>
+    <string name="search_load_failed_with_reason">読み込み失敗：%1$s</string>
+    <string-array name="search_placeholders">
+        <item>奥底に眠る秘密を探索…</item>
+        <item>夜風に吹かれ、癒やしを探して</item>
+        <item>今夜は、いつもと違う気分？</item>
+        <item>お気に入りが見つかるはず</item>
+        <item>恥ずかしがらずに、検索してみて</item>
+        <item>みんなが今、気になっているのは…</item>
+        <item>出発進行、シートベルトをお忘れなく</item>
+        <item>内緒の話をしましょう…</item>
+        <item>口に出せないあの言葉を入力</item>
+        <item>秘められた欲望を解き放つ</item>
+        <item>顔が赤くなるキーワードは？</item>
+        <item>真夜中の好奇心を満たす…</item>
+        <item>しーっ、これは二人だけの秘密だよ…</item>
+        <item>ツンデレなあなた、本当は「あれ」を検索したいんでしょ？</item>
+        <item>ちょっと待って！ここの濃度、高すぎるかも？</item>
+        <item>ちょっとそこの紳士、こちらへ一歩お進みください…</item>
+        <item>変、変なワードは入力しちゃダメなんだからね！</item>
+        <item>ここには誰も見てないよ、こっそり検索しちゃえ〜</item>
+        <item>夜も更けてきたし、好奇心を満たしちゃおうよ〜</item>
+        <item>いいもの持ってるの？私にもシェアしてよ〜</item>
+        <item>新世界への扉。パスワードを入力して開門！</item>
+        <item>いい子だから、何を探してるのか見せてごらん？</item>
+        <item>検索ボックスはピカピカにしておいたよ、どうぞ召し上がれ！</item>
+        <item>頭の中で何を考えてるか、検索ボックスにはお見通しだよ？</item>
+        <item>ピッ！学生証、または紳士のカードを提示して検索！</item>
+        <item>何を求めてるの？こっそり教えて…</item>
+        <item>検索して、ちょっとハレンチな新世界を開いちゃおう！</item>
+    </string-array>
+    <string name="home_error_dns">サーバーアドレスを解決できません。ネットワーク接続または DNS 設定を確認してから再試行してください。</string>
+    <string name="home_error_timeout">接続がタイムアウトしました。現在のネットワークが遅いか、サーバーが応答していない可能性があります。しばらくしてから再試行してください。</string>
+    <string name="home_error_ssl">安全な接続に失敗しました。システム時刻が正しいか確認するか、ネットワークを切り替えて再試行してください。</string>
+    <string name="home_error_connect">サーバーに接続できません。ネットワークが利用可能か確認するか、しばらくしてから再試行してください。</string>
+    <string name="home_error_connection_interrupted">接続が中断されました。現在のネットワークが不安定、またはサーバー側で切断された可能性があります。ネットワークを切り替えて再試行してください。</string>
+    <string name="home_error_connection_reset">接続がリセットされました。現在のネットワークが不安定、またはアクセスがブロックされている可能性があります。ネットワークを切り替えて再試行してください。</string>
+    <string name="home_error_forbidden">サーバーがこのアクセスを拒否しました。しばらくしてから再試行するか、現在のサイト/ネットワーク設定を確認してください。</string>
+    <string name="home_error_not_found">要求されたコンテンツが見つかりません。サイト内容が変更された可能性があります。しばらくしてから再試行してください。</string>
+    <string name="home_error_server_unavailable">サーバーは一時的に利用できません。しばらくしてから再試行してください。</string>
+    <string name="home_error_generic">ページの読み込みに失敗しました。ネットワーク接続を確認してから再試行してください。</string>
+    <string name="home_category_layout">ホーム欄の並び替えと表示</string>
+    <string name="home_category_layout_summary">%1$d / %2$d 件を表示中</string>
+    <string name="home_category_layout_dialog_summary">項目を長押ししてドラッグすると順序を変更できます。スイッチをオフにすると非表示になります。</string>
+    <string name="hub_pages_title">ページ</string>
+    <string name="hub_gif_downloads">GIF／ショート動画のダウンロード</string>
+    <string name="hub_gif_downloads_desc">サイトとクリエイター別の保存済み GIF とショート動画</string>
+    <string name="home_greeting_morning">おはようございます</string>
+    <string name="home_greeting_afternoon">こんにちは</string>
+    <string name="home_greeting_evening">こんばんは</string>
+    <string name="home_greeting_night">夜更かしですね</string>
+    <string name="home_welcome_subtitle">今日は %1$s で何を観ますか？</string>
+    <string name="hub_update_desc">アプリの更新を確認してインストール</string>
+    <string name="hub_image_downloads">画像ダウンロード</string>
+    <string name="hub_image_downloads_desc">アルバムや投稿から保存した画像</string>
+    <string name="hub_section_quick_actions">クイック操作</string>
+    <string name="hub_site_settings_title">%1$s の設定</string>
+    <string name="hub_site_settings_desc">このサイト専用の設定</string>
+    <string name="hub_check_in_desc">毎日のチェックイン</string>
+    <string name="hub_switch_site_desc">別のサイトに切り替える</string>
+    <string name="hub_all_history_desc">すべてのサイトの視聴履歴</string>
+    <string name="hub_offline_playlist">オフラインプレイリスト</string>
+    <string name="hub_offline_playlist_desc">この端末に保存されたプレイリスト</string>
+    <string name="hub_downloads">ダウンロード</string>
+    <string name="hub_downloads_desc">ダウンロード済みの動画</string>
+    <string name="hub_section_on_device">この端末</string>
+    <string name="hub_section_history">履歴</string>
+    <string name="hub_video_grid_columns_desc">ホームや一覧の縦型動画グリッドの列数</string>
+    <string name="hub_scroll_to_top">先頭へ戻る</string>
+    <string name="hub_xhamster_home_sections">ホームのセクション</string>
+    <string name="hub_xhamster_show_channels">チャンネルを表示</string>
+    <string name="hub_xhamster_show_channels_desc">ホームにチャンネル欄を表示</string>
+    <string name="hub_xhamster_show_top_creators">人気クリエイターを表示</string>
+    <string name="hub_xhamster_show_top_creators_desc">ホームに人気クリエイター欄を表示</string>
+    <string name="card_playlist_title">カード長押しでプレイリストに追加</string>
+    <string name="card_playlist_summary">動画カードを長押しするとローカルプレイリストに追加できます。</string>
+    <string name="card_playlist_site_summary">%1$s の動画カードを長押ししたときの動作。</string>
+    <string name="card_playlist_message">動画カードを長押ししたときの動作を選択します。</string>
+    <string name="card_playlist_ask">毎回確認（プレイリスト選択ダイアログを表示）</string>
+    <string name="card_playlist_ask_short">毎回確認</string>
+    <string name="card_playlist_off">オフ</string>
+    <string name="card_playlist_follow_app">アプリの設定に従う</string>
+    <string name="card_playlist_add_to">「%1$s」に直接追加</string>
+    <string name="card_playlist_added_to">「%1$s」に追加しました</string>
+    <string name="card_playlist_already_in">すでに「%1$s」にあります</string>
+
+</resources>

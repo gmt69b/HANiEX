@@ -1,0 +1,10 @@
+<resources>
+
+    <string name="egg_three">3 times! Are you a demon? 👹</string>
+    <string name="egg_four">4 times! You\'ve reached enlightenment! 🧘</string>
+    <string name="egg_round">%1$d times! You are a legend! 👑</string>
+    <string name="egg_god">%1$d times… You\'ve surpassed human limits 🫠</string>
+    <string name="egg_nice">%1$d times! Nice~ 😏</string>
+    <string name="egg_singles">Happy Singles\' Day… not fapping today? 😢</string>
+
+</resources>

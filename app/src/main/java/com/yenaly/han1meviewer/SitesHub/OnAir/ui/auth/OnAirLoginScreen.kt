@@ -57,7 +57,10 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.screen.RetryableImage
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import kotlinx.coroutines.launch
+
+private const val AUTOFILL_KEY = "onair"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +72,8 @@ fun OnAirLoginScreen(
     val scope = rememberCoroutineScope()
     var challenge by remember { mutableStateOf<OnAirAuthRepo.CaptchaChallenge?>(null) }
     var captchaLoading by remember { mutableStateOf(true) }
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf(LoginAutofill.username(AUTOFILL_KEY)) }
+    var password by remember { mutableStateOf(LoginAutofill.password(AUTOFILL_KEY)) }
     var captchaAnswer by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -114,6 +117,7 @@ fun OnAirLoginScreen(
                 submitting = false
                 when (result) {
                     is OnAirAuthRepo.AuthResult.Success -> {
+                        LoginAutofill.save(AUTOFILL_KEY, username, password)
                         GlobalToasts.show(
                             applicationContext.getString(R.string.onair_logged_in_successfully),
                             level = GlobalToasts.ToastLevel.SUCCESS,

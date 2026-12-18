@@ -1,0 +1,33 @@
+<resources>
+
+    <string name="site_aznude_description">映画やドラマのシーンを集めたセレブの動画・画像カタログ。セレブ、映画、プレイリスト、タグから探してそのままストリーミング再生できます</string>
+    <string name="aznude_settings_playback_title">サイトオプション</string>
+    <string name="aznude_settings_playback_summary">ホームのセクションとトラブルシューティング</string>
+    <string name="aznude_history_title">視聴履歴</string>
+    <string name="aznude_history_summary">AZNude で視聴した動画</string>
+    <string name="aznude_search_hint">AZNude を検索</string>
+    <string name="aznude_search_prompt">タグを入力、または AZNude の動画リンクを貼り付け</string>
+    <string name="aznude_no_results">結果がありません</string>
+    <string name="aznude_no_history">視聴履歴はまだありません</string>
+    <string name="aznude_troubleshooting">トラブルシューティング</string>
+    <string name="aznude_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="aznude_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="aznude_reset_defaults">初期設定に戻す</string>
+    <string name="aznude_quality_header">画質</string>
+    <string name="aznude_related">関連動画</string>
+    <string name="aznude_tags">タグ</string>
+    <string name="aznude_mirrors">代替リンク（ブラウザで開く）</string>
+    <string name="aznude_subtitles">字幕</string>
+    <string name="aznude_subtitle_show">表示（%1$d 行）</string>
+    <string name="aznude_subtitle_none">字幕が読み込まれていません</string>
+    <string name="aznude_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="aznude_nothing_here">ここには何もありません</string>
+    <string name="aznude_err_no_link">直接再生できるリンクが見つかりません。下のミラーをお試しください</string>
+    <string name="aznude_home_sections">ホームのセクション</string>
+    <string name="aznude_home_sections_hint">ホームのセクションの順序を変更したり、不要なものを非表示にできます。</string>
+    <string name="aznude_categories">タグ</string>
+    <string name="aznude_movie">映画</string>
+    <string name="aznude_search_web">ウェブで検索</string>
+    <string name="aznude_search_web_hint">自由検索はサイト上のみ対応。ここではタグを検索できます</string>
+
+</resources>

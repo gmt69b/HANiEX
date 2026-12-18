@@ -461,7 +461,7 @@ HANiEX/                          Repository root
 │   ├── src/main/java/.../shizuku  Shizuku update installer
 │   ├── src/main/aidl              IShellInterface (Shizuku)
 │   ├── src/main/assets            h_keyframes, search options, per-site option JSON, Anime4K shaders
-│   └── src/main/res               Resources (values, values-en, values-ja, values-zh-rCN), icons, widget
+│   └── src/main/res               Resources (values split per category as strings_*.xml in values, values-en, values-ja, values-zh-rCN; drawables in res-split/<category>/), icons, widget
 ├── HanimeAnnouncementManagerWebUI/  Announcement admin page and admin-claim script
 ├── buildSrc/                    Gradle build helper code
 ├── gradle/libs.versions.toml    Dependency version catalog

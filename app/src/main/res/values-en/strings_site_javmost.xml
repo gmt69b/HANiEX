@@ -1,0 +1,39 @@
+<resources>
+
+    <!-- JavMost -->
+    <string name="site_javmost_description">JAV streaming with multiple servers, browse by actress, genre and maker</string>
+    <string name="javmost_settings_playback_title">Playback options</string>
+    <string name="javmost_settings_playback_summary">Preferred quality, server fallback and subtitles</string>
+    <string name="javmost_history_title">Watch history</string>
+    <string name="javmost_history_summary">Videos you watched on JavMost</string>
+    <string name="javmost_search_hint">Search JavMost</string>
+    <string name="javmost_search_prompt">Type a code, title or actress name, or paste a JavMost link / id:PBD-428</string>
+    <string name="javmost_no_results">No results</string>
+    <string name="javmost_no_history">No watch history yet</string>
+    <string name="javmost_pref_quality">Preferred quality</string>
+    <string name="javmost_pref_quality_hint">The stream closest to this resolution (never above it if possible) starts first. You can still switch quality from the player.</string>
+    <string name="javmost_auto_fallback">Try the next server automatically</string>
+    <string name="javmost_auto_fallback_summary">If a server cannot be played, move on to the next one</string>
+    <string name="javmost_subtitles">Subtitles</string>
+    <string name="javmost_subtitles_hint">Subtitles are searched by the video\'s JAV code and shown over the player. Pick where they come from and in which language.</string>
+    <string name="javmost_subtitle_language">Subtitle language</string>
+    <string name="javmost_subtitle_translate">Translate when missing</string>
+    <string name="javmost_subtitle_translate_summary">If the chosen language is not available, translate the original subtitle with Google Translate</string>
+    <string name="javmost_troubleshooting">Troubleshooting</string>
+    <string name="javmost_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="javmost_cf_clear">Clear Cloudflare cookies</string>
+    <string name="javmost_reset_defaults">Reset to defaults</string>
+    <string name="javmost_servers_header">Servers</string>
+    <string name="javmost_maker">Maker</string>
+    <string name="javmost_cast">Cast</string>
+    <string name="javmost_director">Director</string>
+    <string name="javmost_genres">Genres</string>
+    <string name="javmost_subtitle_show">Show (%1$d lines)</string>
+    <string name="javmost_subtitle_none">No subtitle loaded</string>
+    <string name="javmost_subtitle_load_srt">Load .srt file</string>
+    <string name="javmost_related">Related videos</string>
+    <string name="javmost_nothing_here">Nothing here</string>
+    <string name="javmost_err_no_server">No server available for this video</string>
+    <string name="javmost_err_no_link">Could not get a playable link from the available servers</string>
+
+</resources>

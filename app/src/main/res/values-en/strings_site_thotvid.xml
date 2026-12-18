@@ -1,0 +1,33 @@
+<resources>
+
+    <!-- Thotvid -->
+    <string name="site_thotvid_description">Free adult tube with many actors and categories, streamed directly</string>
+    <string name="thotvid_settings_playback_title">Site options</string>
+    <string name="thotvid_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="thotvid_history_title">Watch history</string>
+    <string name="thotvid_history_summary">Videos you watched on Thotvid</string>
+    <string name="thotvid_search_hint">Search Thotvid</string>
+    <string name="thotvid_search_prompt">Type a keyword, or paste an Thotvid video link</string>
+    <string name="thotvid_search_videos">Videos</string>
+    <string name="thotvid_models">Actors</string>
+    <string name="thotvid_categories">Categories</string>
+    <string name="thotvid_no_results">No results</string>
+    <string name="thotvid_no_history">No watch history yet</string>
+    <string name="thotvid_nothing_here">Nothing here</string>
+    <string name="thotvid_troubleshooting">Troubleshooting</string>
+    <string name="thotvid_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="thotvid_cf_clear">Clear Cloudflare cookies</string>
+    <string name="thotvid_reset_defaults">Reset to defaults</string>
+    <string name="thotvid_quality_header">Quality</string>
+    <string name="thotvid_related">Related videos</string>
+    <string name="thotvid_tags">Tags</string>
+    <string name="thotvid_subtitles">Subtitles</string>
+    <string name="thotvid_subtitle_show">Show (%1$d lines)</string>
+    <string name="thotvid_subtitle_none">No subtitle loaded</string>
+    <string name="thotvid_subtitle_load_srt">Load .srt file</string>
+    <string name="thotvid_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="thotvid_home_sections">Home sections</string>
+    <string name="thotvid_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="thotvid_views">%1$s views</string>
+
+</resources>

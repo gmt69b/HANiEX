@@ -1,0 +1,30 @@
+<resources>
+
+    <string name="site_candidshiny_description">サムネイル一覧とカテゴリ閲覧に対応した無料のアダルト動画サイト。直接ストリーミング再生</string>
+    <string name="candidshiny_settings_playback_title">サイトオプション</string>
+    <string name="candidshiny_settings_playback_summary">ホームのセクションとトラブルシューティング</string>
+    <string name="candidshiny_history_title">視聴履歴</string>
+    <string name="candidshiny_history_summary">CandidShiny で視聴した動画</string>
+    <string name="candidshiny_search_hint">CandidShiny を検索</string>
+    <string name="candidshiny_search_prompt">キーワードを入力するか、CandidShiny の動画リンクを貼り付けてください</string>
+    <string name="candidshiny_no_results">結果がありません</string>
+    <string name="candidshiny_no_history">視聴履歴はまだありません</string>
+    <string name="candidshiny_troubleshooting">トラブルシューティング</string>
+    <string name="candidshiny_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="candidshiny_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="candidshiny_reset_defaults">初期設定に戻す</string>
+    <string name="candidshiny_quality_header">画質</string>
+    <string name="candidshiny_related">関連動画</string>
+    <string name="candidshiny_tags">タグ</string>
+    <string name="candidshiny_mirrors">ミラー（ブラウザで開く）</string>
+    <string name="candidshiny_subtitles">字幕</string>
+    <string name="candidshiny_subtitle_show">表示（%1$d 行）</string>
+    <string name="candidshiny_subtitle_none">字幕が読み込まれていません</string>
+    <string name="candidshiny_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="candidshiny_nothing_here">ここには何もありません</string>
+    <string name="candidshiny_err_no_link">直接再生できるリンクが見つかりません。下のミラーをお試しください</string>
+    <string name="candidshiny_home_sections">ホームのセクション</string>
+    <string name="candidshiny_home_sections_hint">ホームのセクションの順序を変更したり、不要なものを非表示にできます。</string>
+    <string name="candidshiny_categories">カテゴリ</string>
+
+</resources>

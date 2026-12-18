@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="hanime_app_name" translatable="false">HANiEX</string>
+    <string name="app_launcher_name" translatable="false" tools:ignore="Typos">HANiEX</string>
+    <string name="hanime_list">新番列表</string>
+    <string name="app_lang">語言</string>
+    <string name="app_lang_sum">選擇應用程式語言</string>
+    <string name="app_font_scale">字體大小</string>
+    <string name="app_font_scale_summary">跟隨系統時最高放大至 120%，避免版面錯亂；也可在此固定應用內字體大小</string>
+    <string name="app_name_fake_calc">計算機</string>
+    <string name="app_name_fake_xxt">學不通</string>
+    <string name="app_name_fake_cornhub" translatable="false">Cornhub</string>
+    <string name="app_tampered">本應用已被惡意篡改！請注意資訊安全！</string>
+
+</resources>

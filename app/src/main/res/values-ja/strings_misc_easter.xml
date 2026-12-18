@@ -1,0 +1,10 @@
+<resources>
+
+    <string name="egg_three">3回！あなたは悪魔ですか？👹</string>
+    <string name="egg_four">9回！悟りを開きました！🧘</string>
+    <string name="egg_round">%1$d回達成！あなたは伝説です！👑</string>
+    <string name="egg_god">%1$d回…もう人間の限界を超えた 🫠</string>
+    <string name="egg_nice">%1$d回！ナイス～ 😏</string>
+    <string name="egg_singles">独身の日おめでとう…今日はシコらないの？😢</string>
+
+</resources>

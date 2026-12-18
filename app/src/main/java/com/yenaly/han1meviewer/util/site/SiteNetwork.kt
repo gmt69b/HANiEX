@@ -5,6 +5,7 @@ import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
+import com.yenaly.han1meviewer.logic.network.interceptor.IoSafetyInterceptor
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareCookieStore
@@ -73,6 +74,7 @@ open class SiteNetwork<S : Any>(
             .writeTimeout(20, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .addInterceptor(IoSafetyInterceptor)
             .apply {
                 val ua = userAgent
                 if (ua == null) addInterceptor(UserAgentInterceptor)

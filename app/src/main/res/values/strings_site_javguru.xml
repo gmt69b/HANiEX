@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- JavGuru -->
+    <string name="site_javguru_description">JAV 串流站，多伺服器，可依女優、分類、標籤與片商瀏覽，含英文字幕專區</string>
+    <string name="javguru_settings_playback_title">播放選項</string>
+    <string name="javguru_settings_playback_summary">偏好畫質、自動切換伺服器與字幕</string>
+    <string name="javguru_history_title">觀看紀錄</string>
+    <string name="javguru_history_summary">你在 JavGuru 觀看過的影片</string>
+    <string name="javguru_search_hint">搜尋 JavGuru</string>
+    <string name="javguru_search_prompt">輸入番號、標題或女優名稱，或貼上 JavGuru 連結 / id:1086721</string>
+    <string name="javguru_no_results">沒有結果</string>
+    <string name="javguru_no_history">尚無觀看紀錄</string>
+    <string name="javguru_pref_quality">偏好畫質</string>
+    <string name="javguru_pref_quality_hint">優先播放最接近此解析度的串流（盡量不超過）。你仍可在播放器中切換畫質。</string>
+    <string name="javguru_auto_fallback">自動嘗試下一個伺服器</string>
+    <string name="javguru_auto_fallback_summary">若伺服器無法播放，自動切換到下一個伺服器</string>
+    <string name="javguru_subtitles">字幕</string>
+    <string name="javguru_subtitles_hint">系統會依影片的 JAV 番號搜尋字幕並顯示在播放器上。請選擇字幕來源與語言。</string>
+    <string name="javguru_subtitle_language">字幕語言</string>
+    <string name="javguru_subtitle_translate">缺少時自動翻譯</string>
+    <string name="javguru_subtitle_translate_summary">若沒有所選語言的字幕，將以 Google 翻譯翻譯原始字幕</string>
+    <string name="javguru_troubleshooting">疑難排解</string>
+    <string name="javguru_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="javguru_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="javguru_reset_defaults">還原為預設值</string>
+    <string name="javguru_servers_header">伺服器</string>
+    <string name="javguru_maker">片商</string>
+    <string name="javguru_cast">演員</string>
+    <string name="javguru_director">導演</string>
+    <string name="javguru_genres">類型</string>
+    <string name="javguru_subtitle_show">顯示（%1$d 行）</string>
+    <string name="javguru_subtitle_none">尚未載入字幕</string>
+    <string name="javguru_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="javguru_related">相關影片</string>
+    <string name="javguru_nothing_here">這裡沒有內容</string>
+    <string name="javguru_err_no_server">此影片沒有可用的伺服器</string>
+    <string name="javguru_err_no_link">無法從可用的伺服器取得可播放的連結</string>
+    <string name="javguru_actor">男優</string>
+    <string name="javguru_label">廠牌</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">名稱</string>
+    <string name="javguru_comment_email">電子郵件（選填）</string>
+    <string name="javguru_comment_name_title">以此名稱發表</string>
+    <string name="javguru_comment_post_failed">無法發表留言</string>
+    <string name="javguru_comment_pending">留言已送出，審核後可能才會顯示。</string>
+
+</resources>

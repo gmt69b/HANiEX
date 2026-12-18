@@ -1,0 +1,31 @@
+<resources>
+
+    <string name="about_app_subtitle">Han1meViewer · A Kotlin Android client for browsing, searching, playing and managing public hanime video content.</string>
+    <string name="about_disclaimer_title">Notes &amp; disclaimer</string>
+    <string name="about_disclaimer_origin_title">Project source &amp; license</string>
+    <string name="about_disclaimer_origin">This app has no official website. GitHub Releases and CI builds are the only download and update channels. It is not affiliated with, endorsed by, or authorized by hanime1.me or its affiliates. This project is forked from YenalyLiew/Han1meViewer under the Apache License 2.0.</string>
+    <string name="about_disclaimer_data_title">Data &amp; copyright</string>
+    <string name="about_disclaimer_data">This app only retrieves publicly available page information through regular network requests and HTML DOM parsing. It does not access the site\'s backend database, perform injection attacks, bypass authorization, or obtain non-public user data. All videos, images, text and related content remain the property of the original site or their respective creators and distributors.</string>
+    <string name="about_disclaimer_region_title">Usage limits &amp; region</string>
+    <string name="about_disclaimer_region">This app is not provided for users in mainland China, and does not provide any VPN, cracking, or network-restriction circumvention features. It is intended only for technical research, learning, and mobile experience optimization, and is not a commercial service. Users must comply with their local laws and the target site\'s rules.</string>
+    <string name="about_last_updated">Last updated: %1$s</string>
+    <string name="about_support_original">Please support the original site through official channels.</string>
+    <string name="about_app_info">App info</string>
+    <string name="about_build_type">Build type</string>
+    <string name="about_build_commit">Commit</string>
+    <string name="about_package_name">Package name</string>
+    <string name="about_current_site">Current site</string>
+    <string name="about_android_version">Android version</string>
+    <string name="about_device_model">Device model</string>
+    <string name="about_project_support">Project &amp; support</string>
+    <string name="about_github_repo">GitHub repository</string>
+    <string name="about_github_repo_summary">View source and releases</string>
+    <string name="about_easter_egg_toast">The easter egg is still hatching, stay tuned</string>
+    <string name="about_thanks">Thanks to all contributors and users</string>
+    <string name="about">About</string>
+    <string name="about_analytics_summary">Would you mind if the developer collected your device information and your usage? It will help the developer a lot.&lt;br&gt;&lt;br&gt;Data analysis service is provided by Google Analytics for Firebase. Its privacy policy can be found at &lt;a href=&quot;https://www.google.com/policies/privacy/&quot;&gt;https://www.google.com/policies/privacy/&lt;/a&gt;.&lt;br&gt;&lt;br&gt;If you agree to join data analysis, your device information and your usage will be collected, including but not limited to Android API version, equipment model, language residence, the application version, conversion time, function times. The developer promise that these information will NOT be collected, including phone number, e-mail address, IMEI.&lt;br&gt;&lt;br&gt;Your information will not be collected until you agree to join data analysis.&lt;br&gt;&lt;br&gt;The collected information will be analyzed by Google Analytics for Firebase. The analysis report can only be viewed by the developer of this application.</string>
+    <string name="about_analytics">About Analytics</string>
+    <string name="about_recent_crashes">Recent crashes</string>
+    <string name="about_recent_crashes_none">Great! No crashes recently!</string>
+
+</resources>

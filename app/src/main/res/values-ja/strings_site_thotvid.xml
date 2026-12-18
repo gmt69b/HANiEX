@@ -1,0 +1,33 @@
+<resources>
+
+    <!-- Thotvid -->
+    <string name="site_thotvid_description">多数の出演者とカテゴリを揃えた無料の成人向け動画サイト。直接ストリーミング再生</string>
+    <string name="thotvid_settings_playback_title">サイトオプション</string>
+    <string name="thotvid_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="thotvid_history_title">視聴履歴</string>
+    <string name="thotvid_history_summary">Thotvid で視聴した動画</string>
+    <string name="thotvid_search_hint">Thotvid を検索</string>
+    <string name="thotvid_search_prompt">キーワードを入力、または Thotvid の動画リンクを貼り付け</string>
+    <string name="thotvid_search_videos">動画</string>
+    <string name="thotvid_models">出演者</string>
+    <string name="thotvid_categories">カテゴリ</string>
+    <string name="thotvid_no_results">結果なし</string>
+    <string name="thotvid_no_history">視聴履歴はまだありません</string>
+    <string name="thotvid_nothing_here">ここには何もありません</string>
+    <string name="thotvid_troubleshooting">トラブルシューティング</string>
+    <string name="thotvid_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="thotvid_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="thotvid_reset_defaults">初期設定に戻す</string>
+    <string name="thotvid_quality_header">画質</string>
+    <string name="thotvid_related">関連動画</string>
+    <string name="thotvid_tags">タグ</string>
+    <string name="thotvid_subtitles">字幕</string>
+    <string name="thotvid_subtitle_show">表示（%1$d 行）</string>
+    <string name="thotvid_subtitle_none">字幕が読み込まれていません</string>
+    <string name="thotvid_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="thotvid_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="thotvid_home_sections">ホームのタブ</string>
+    <string name="thotvid_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+    <string name="thotvid_views">%1$s 回視聴</string>
+
+</resources>

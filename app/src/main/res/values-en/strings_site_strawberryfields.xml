@@ -1,0 +1,41 @@
+<resources>
+
+    <string name="site_strawberryfields_description">Photo sets, videos and models</string>
+    <string name="strawberryfields_search_hint">Search Strawberry Fields</string>
+    <string name="strawberryfields_search_prompt">Enter a model, studio or title, or paste a Strawberry Fields link</string>
+    <string name="strawberryfields_no_results">No results</string>
+    <string name="strawberryfields_no_history">No history yet</string>
+    <string name="strawberryfields_nothing_here">Nothing here</string>
+    <string name="strawberryfields_badge_photos">%1$d photos</string>
+    <string name="strawberryfields_badge_video">Video</string>
+    <string name="strawberryfields_section_video">Video</string>
+    <string name="strawberryfields_section_photos">Photos (%1$d)</string>
+    <string name="strawberryfields_image_host">Image host</string>
+    <string name="strawberryfields_image_sets">Image Sets</string>
+    <string name="strawberryfields_videos">Videos</string>
+    <string name="strawberryfields_related">Related</string>
+    <string name="strawberryfields_err_no_stream">Couldn’t get a playable link for this video</string>
+    <string name="strawberryfields_history_title">History</string>
+    <string name="strawberryfields_history_summary">Posts you opened on Strawberry Fields</string>
+    <string name="strawberryfields_settings_title">Photos</string>
+    <string name="strawberryfields_settings_summary">Photo grid and viewer</string>
+    <string name="strawberryfields_photo_columns">Photo grid columns</string>
+    <string name="strawberryfields_photo_columns_hint">Columns used in the photo grid.</string>
+    <string name="strawberryfields_viewer_tap">Tap edges to flip</string>
+    <string name="strawberryfields_viewer_tap_summary">Tap the left or right edge of a photo to go to the previous or next one</string>
+    <string name="strawberryfields_reset_defaults">Reset to defaults</string>
+    <string name="strawberryfields_drawer_trending_sets">Trending sets</string>
+    <string name="strawberryfields_pages_trending_sets_desc">Browse trending sets</string>
+    <string name="strawberryfields_drawer_trending_videos">Trending videos</string>
+    <string name="strawberryfields_pages_trending_videos_desc">Browse trending videos</string>
+    <string name="strawberryfields_drawer_top_sets">Top voted sets</string>
+    <string name="strawberryfields_pages_top_sets_desc">Browse top voted sets</string>
+    <string name="strawberryfields_drawer_top_videos">Top voted videos</string>
+    <string name="strawberryfields_pages_top_videos_desc">Browse top voted videos</string>
+    <string name="strawberryfields_drawer_models">Models</string>
+    <string name="strawberryfields_pages_models_desc">Browse models</string>
+    <string name="strawberryfields_drawer_top_models">Top voted models</string>
+    <string name="strawberryfields_pages_top_models_desc">Browse top voted models</string>
+    <string name="strawberryfields_drawer_videos">Videos</string>
+
+</resources>

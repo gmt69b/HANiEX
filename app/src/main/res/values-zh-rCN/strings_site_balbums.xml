@@ -1,0 +1,21 @@
+<resources>
+
+    <!-- Balbums -->
+    <string name="site_balbums_description">写真图集与视频</string>
+    <string name="balbums_history_title">历史记录</string>
+    <string name="balbums_history_summary">你在 Balbums 打开过的项目</string>
+    <string name="balbums_search_hint">搜索 Balbums</string>
+    <string name="balbums_search_prompt">输入关键字，或粘贴 Bunkr 图集/文件链接</string>
+    <string name="balbums_no_results">没有结果</string>
+    <string name="balbums_no_history">尚未打开任何项目</string>
+    <string name="balbums_nothing_here">这里没有内容</string>
+    <string name="balbums_album">图集</string>
+    <string name="balbums_file">文件</string>
+    <string name="balbums_load_more_failed">加载更多失败，点击重试</string>
+    <string name="balbums_more_in_album">图集内更多文件</string>
+    <string name="balbums_open_in_browser">在浏览器中打开</string>
+    <string name="balbums_no_preview">此文件无法预览</string>
+    <string name="balbums_no_images">此图集没有可保存的照片</string>
+    <string name="balbums_photos_download_started">正在保存照片…</string>
+
+</resources>

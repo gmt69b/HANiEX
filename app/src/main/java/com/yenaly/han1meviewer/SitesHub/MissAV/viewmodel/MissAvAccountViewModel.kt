@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.viewmodel
 
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvActress
@@ -103,7 +104,10 @@ class MissAvAccountViewModel @Inject constructor(
             _login.value = LoginUiState(loading = true)
             val r = missAvAuth.get().login(login.trim(), password, remember)
             _login.value = LoginUiState(error = r.exceptionOrNull()?.message)
-            if (r.isSuccess) onSuccess()
+            if (r.isSuccess) {
+                LoginAutofill.save("missav", login, password)
+                onSuccess()
+            }
         }
     }
 

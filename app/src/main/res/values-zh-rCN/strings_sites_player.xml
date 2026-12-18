@@ -1,0 +1,12 @@
+<resources>
+
+    <string name="site_player_pin_video_title">视频置顶悬浮</string>
+    <string name="site_player_pin_video_summary">播放时在视频页向下滚动，视频会变成带关闭按钮的悬浮小窗口；暂停时不会触发。默认关闭</string>
+    <string name="site_player_auto_pip_title">自动画中画</string>
+    <string name="site_player_auto_pip_summary">播放时从视频页退到桌面，自动进入画中画（需要开启画中画权限）。默认关闭</string>
+    <string name="site_player_pinch_zoom_title">双指缩放画面</string>
+    <string name="site_player_pinch_zoom_summary">全屏时可用双指缩放视频画面，不会记住缩放位置。默认关闭</string>
+    <string name="site_player_swipe_up_fullscreen_title">向上滑动进入全屏</string>
+    <string name="site_player_swipe_up_fullscreen_summary">在小窗播放器上向上滑动即可进入全屏。默认开启。开启时，小窗内的亮度/音量滑动手势会停用，全屏内不受影响</string>
+
+</resources>

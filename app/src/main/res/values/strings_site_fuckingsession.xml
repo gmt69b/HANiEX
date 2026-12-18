@@ -1,0 +1,35 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_fuckingsession_description">免費成人影片站，每日更新的 HD 影片，直接串流播放</string>
+    <string name="fuckingsession_settings_playback_title">網站選項</string>
+    <string name="fuckingsession_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="fuckingsession_history_title">觀看紀錄</string>
+    <string name="fuckingsession_history_summary">你在 FuckingSession 觀看過的影片</string>
+    <string name="fuckingsession_search_hint">搜尋 FuckingSession</string>
+    <string name="fuckingsession_search_prompt">輸入關鍵字，或貼上 FuckingSession 影片連結</string>
+    <string name="fuckingsession_no_results">沒有結果</string>
+    <string name="fuckingsession_no_history">尚無觀看紀錄</string>
+    <string name="fuckingsession_troubleshooting">疑難排解</string>
+    <string name="fuckingsession_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="fuckingsession_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="fuckingsession_reset_defaults">還原為預設值</string>
+    <string name="fuckingsession_servers">影片伺服器</string>
+    <string name="fuckingsession_default_server">預設影片伺服器</string>
+    <string name="fuckingsession_default_server_hint">若所選伺服器無法播放影片，會自動改用其他伺服器。</string>
+    <string name="fuckingsession_server_auto">自動</string>
+    <string name="fuckingsession_trying_server">正在嘗試 %1$s…</string>
+    <string name="fuckingsession_err_all_servers">所有伺服器都無法播放此影片，可試試下方的連結</string>
+    <string name="fuckingsession_quality_header">畫質</string>
+    <string name="fuckingsession_related">相關影片</string>
+    <string name="fuckingsession_tags">標籤</string>
+    <string name="fuckingsession_mirrors">備用連結（用瀏覽器開啟）</string>
+    <string name="fuckingsession_subtitles">字幕</string>
+    <string name="fuckingsession_subtitle_show">顯示（%1$d 行）</string>
+    <string name="fuckingsession_subtitle_none">尚未載入字幕</string>
+    <string name="fuckingsession_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="fuckingsession_nothing_here">這裡沒有內容</string>
+    <string name="fuckingsession_err_no_link">找不到可直接播放的連結，可試試下方的備用連結</string>
+    <string name="fuckingsession_home_sections">首頁分頁</string>
+    <string name="fuckingsession_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+
+</resources>

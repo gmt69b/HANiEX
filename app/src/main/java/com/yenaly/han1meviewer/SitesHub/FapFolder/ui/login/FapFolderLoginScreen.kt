@@ -54,9 +54,12 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderAuthRepo
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderAuthResult
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderCredentialStore
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+
+private const val AUTOFILL_KEY = "fapfolder"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +72,8 @@ fun FapFolderLoginScreen(
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
 
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf(LoginAutofill.username(AUTOFILL_KEY)) }
+    var password by remember { mutableStateOf(LoginAutofill.password(AUTOFILL_KEY)) }
     var remember by remember { mutableStateOf(true) }
     var passwordVisible by remember { mutableStateOf(false) }
     var isSubmitting by remember { mutableStateOf(false) }
@@ -97,6 +100,7 @@ fun FapFolderLoginScreen(
                     is FapFolderAuthResult.Success -> {
                         isSubmitting = false
 
+                        LoginAutofill.save(AUTOFILL_KEY, user, password)
                         if (remember) {
                             FapFolderCredentialStore.instance().save(user, password)
                         } else {

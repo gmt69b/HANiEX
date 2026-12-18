@@ -1,0 +1,12 @@
+<resources>
+
+    <string name="hanime_list">New Anime List</string>
+    <string name="app_lang">Language</string>
+    <string name="app_lang_sum">Select the application language</string>
+    <string name="app_font_scale">Font size</string>
+    <string name="app_font_scale_summary">Follows the system up to 120% to keep layouts intact, or pin a fixed size for this app</string>
+    <string name="app_name_fake_calc">Calculator</string>
+    <string name="app_name_fake_xxt">学不通</string>
+    <string name="app_tampered">This app has been maliciously tampered with! Please pay attention to information security!</string>
+
+</resources>

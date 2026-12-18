@@ -1,0 +1,52 @@
+<resources>
+
+    <string name="site_wumaobi_description">Free JAV / FC2 videos with account and favorites</string>
+    <string name="wumaobi_settings_playback_title">Playback &amp; line</string>
+    <string name="wumaobi_settings_playback_summary">Preferred quality</string>
+    <string name="wumaobi_history_title">Watch history</string>
+    <string name="wumaobi_history_summary">Videos you watched on Wumaobi</string>
+    <string name="wumaobi_search_hint">Search Wumaobi</string>
+    <string name="wumaobi_search_prompt">Type a keyword, or paste a Wumaobi link / id:8437</string>
+    <string name="wumaobi_no_results">No results</string>
+    <string name="wumaobi_no_history">No watch history yet</string>
+    <string name="wumaobi_pref_quality">Preferred quality</string>
+    <string name="wumaobi_pref_quality_hint">\"High\" starts on a high-quality (VIP) line when your account can play one, otherwise the standard line. You can still switch lines on the video page.</string>
+    <string name="wumaobi_troubleshooting">Troubleshooting</string>
+    <string name="wumaobi_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="wumaobi_cf_clear">Clear Cloudflare cookies</string>
+    <string name="wumaobi_reset_defaults">Reset to defaults</string>
+    <string name="wumaobi_quality_header">Quality / line</string>
+    <string name="wumaobi_tags">Tags</string>
+    <string name="wumaobi_models">Actresses</string>
+    <string name="wumaobi_series">Series</string>
+    <string name="wumaobi_related">Related videos</string>
+    <string name="wumaobi_subtitles">Subtitles</string>
+    <string name="wumaobi_subtitle_show">Show (%1$d lines)</string>
+    <string name="wumaobi_subtitle_none">No subtitle loaded</string>
+    <string name="wumaobi_subtitle_load_srt">Load .srt file</string>
+    <string name="wumaobi_nothing_here">Nothing here</string>
+    <string name="wumaobi_err_no_link">No playable link found (you may need to sign in or have VIP)</string>
+    <string name="wumaobi_home_sections">Home sections</string>
+    <string name="wumaobi_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="wumaobi_account_title">Account</string>
+    <string name="wumaobi_account_signed_in">Signed in</string>
+    <string name="wumaobi_account_sign_in">Sign in</string>
+    <string name="wumaobi_account_register">Register</string>
+    <string name="wumaobi_account_username">Username</string>
+    <string name="wumaobi_account_password">Password</string>
+    <string name="wumaobi_account_mail_optional">Email (optional)</string>
+    <string name="wumaobi_account_have_account">Have an account? Sign in</string>
+    <string name="wumaobi_account_no_account">No account? Register</string>
+    <string name="wumaobi_account_fill_in">Enter a username and password</string>
+    <string name="wumaobi_account_hint">Sign in to use favorites.</string>
+    <string name="wumaobi_sign_out">Sign out</string>
+    <string name="wumaobi_favorites">My favorites</string>
+    <string name="wumaobi_favorites_summary">Your Wumaobi collections</string>
+    <string name="wumaobi_fav_edit">Edit favorites</string>
+    <string name="wumaobi_fav_sign_in">Sign in to favorite</string>
+    <string name="wumaobi_fav_saved">Favorites updated</string>
+    <string name="wumaobi_fav_no_collections">No collections yet</string>
+    <string name="wumaobi_fav_create">New collection</string>
+    <string name="wumaobi_fav_collection_name">Collection name</string>
+
+</resources>

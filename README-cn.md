@@ -461,7 +461,7 @@ HANiEX/                          仓库根目录
 │   ├── src/main/java/.../shizuku  Shizuku 更新安装器
 │   ├── src/main/aidl              IShellInterface（Shizuku）
 │   ├── src/main/assets            h_keyframes、搜索选项、各站点选项 JSON、Anime4K shader
-│   └── src/main/res               资源（values、values-en、values-ja、values-zh-rCN）、图标、小组件
+│   └── src/main/res               资源（values、values-en、values-ja、values-zh-rCN，字符串按类别拆分为 strings_*.xml；图片在 res-split/<分类>/）、图标、小组件
 ├── HanimeAnnouncementManagerWebUI/  公告管理页与管理员声明脚本
 ├── buildSrc/                    Gradle 构建辅助代码
 ├── gradle/libs.versions.toml    依赖版本目录

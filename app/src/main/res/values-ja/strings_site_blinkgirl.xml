@@ -1,0 +1,7 @@
+<resources>
+
+    <string name="site_blinkgirl_description">フォトアルバム（写真のみ）</string>
+    <string name="blinkgirl_drawer_categories">カテゴリ</string>
+    <string name="blinkgirl_photos_count">%d 枚の写真</string>
+
+</resources>

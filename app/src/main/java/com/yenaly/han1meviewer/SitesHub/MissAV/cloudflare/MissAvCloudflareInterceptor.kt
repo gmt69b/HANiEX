@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.yenaly.han1meviewer.R
+import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
 
@@ -45,4 +46,9 @@ class MissAvCloudflareInterceptor(
     }
 }
 
-class CloudflareChallengeException(val url: String) : Exception("Cloudflare challenge required for $url")
+/**
+ * Must extend [IOException]: OkHttp only reports IOExceptions thrown by an interceptor through
+ * onFailure / the caller. Any other exception type escapes on the OkHttp Dispatcher thread
+ * (async Call.enqueue, Coil, Retrofit) and crashes the whole app.
+ */
+class CloudflareChallengeException(val url: String) : IOException("Cloudflare challenge required for $url")

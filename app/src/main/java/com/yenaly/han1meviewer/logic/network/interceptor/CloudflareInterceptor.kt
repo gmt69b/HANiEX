@@ -11,6 +11,7 @@ import com.yenaly.han1meviewer.util.HAnalytics
 import com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard
 import okhttp3.Interceptor
 import okhttp3.Response
+import java.io.InterruptedIOException
 import java.util.concurrent.CountDownLatch
 
 class CloudflareInterceptor(
@@ -49,7 +50,13 @@ class CloudflareInterceptor(
                 CloudflareActivity.onFinished?.invoke()
             }
 
-            latch.await()
+            try {
+                latch.await()
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                CloudflareActivity.onFinished = null
+                throw InterruptedIOException("Cloudflare verification interrupted").also { it.initCause(e) }
+            }
             return chain.proceed(request)
         }
         return response

@@ -1,0 +1,35 @@
+<resources>
+
+    <!-- Coomer -->
+    <string name="site_coomer_description">OnlyFans・Fansly などのクリエイターの写真と動画</string>
+    <string name="coomer_search_hint">Coomer を検索</string>
+    <string name="coomer_search_prompt">クリエイター名または投稿内容を入力、もしくは coomerfans.com の投稿リンクを貼り付け</string>
+    <string name="coomer_search_creators">クリエイター</string>
+    <string name="coomer_search_posts">投稿</string>
+    <string name="coomer_no_results">結果なし</string>
+    <string name="coomer_no_history">履歴はまだありません</string>
+    <string name="coomer_nothing_here">何もありません</string>
+    <string name="coomer_section_video">動画（%1$d）</string>
+    <string name="coomer_section_photos">写真（%1$d）</string>
+    <string name="coomer_video_n">動画 %1$d</string>
+    <string name="coomer_related">他のクリエイター</string>
+    <string name="coomer_history_title">履歴</string>
+    <string name="coomer_history_summary">Coomer で開いた投稿</string>
+    <string name="coomer_settings_title">写真</string>
+    <string name="coomer_settings_summary">写真グリッドとビューア</string>
+    <string name="coomer_photo_columns">写真グリッドの列数</string>
+    <string name="coomer_photo_columns_hint">投稿の写真セクションで使う列数。</string>
+    <string name="coomer_viewer_tap">端をタップでめくる</string>
+    <string name="coomer_viewer_tap_summary">写真の左端または右端をタップして前後の写真に移動します</string>
+    <string name="coomer_troubleshooting">トラブルシューティング</string>
+    <string name="coomer_cookies_clear">Cookie を消去</string>
+    <string name="coomer_cookies_cleared">Cookie を消去しました</string>
+    <string name="coomer_reset_defaults">初期設定に戻す</string>
+    <string name="coomer_drawer_creators">クリエイター</string>
+    <string name="coomer_drawer_favorited">お気に入り</string>
+    <string name="coomer_drawer_posts">投稿</string>
+    <string name="coomer_pages_creators_desc">すべてのクリエイターを新着順に閲覧</string>
+    <string name="coomer_pages_favorited_desc">サイトが選んだクリエイター</string>
+    <string name="coomer_pages_posts_desc">全クリエイターの最新投稿</string>
+
+</resources>

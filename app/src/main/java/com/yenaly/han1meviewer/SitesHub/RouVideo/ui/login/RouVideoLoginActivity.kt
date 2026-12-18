@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.login
 
+import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -59,6 +60,10 @@ class RouVideoLoginActivity : AppCompatActivity() {
     private val progressState = mutableIntStateOf(0)
     private var finished = false
     private var registerClicked = false
+    private val autofill = WebLoginAutofill("rouvideo") { host ->
+        host == RouVideoConstants.AUTH_HOST ||
+            host == RouVideoConstants.BASE_URL.toHttpUrlOrNull()?.host
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -113,6 +118,7 @@ class RouVideoLoginActivity : AppCompatActivity() {
                     val host = url?.toHttpUrlOrNull()?.host ?: return
 
                     if (host == RouVideoConstants.AUTH_HOST) {
+                        if (!wantRegister) autofill.onPageFinished(view, url)
 
                         if (wantRegister && !registerClicked && url.contains("openid-connect/auth")) {
                             registerClicked = true
@@ -125,6 +131,7 @@ class RouVideoLoginActivity : AppCompatActivity() {
                         val header = cookies.getCookie(baseUrl).orEmpty()
                         if (header.contains("${RouVideoCookieJar.SESSION_COOKIE}=")) {
                             finished = true
+                            if (!wantRegister) autofill.commit()
                             cookies.flush()
                             RouVideoAuth.instance().onWebLoginFinished(header)
                             setResult(Activity.RESULT_OK)
@@ -140,6 +147,7 @@ class RouVideoLoginActivity : AppCompatActivity() {
                 }
             }
 
+            if (!wantRegister) autofill.install(this)
             loadUrl(RouVideoConstants.signInUrl())
         }
     }
@@ -203,7 +211,15 @@ fun rememberRouVideoLoginLauncher(onFinished: (Boolean) -> Unit = {}): (register
         RouVideoAuth.instance().reload()
         onFinished(RouVideoAuth.instance().isLoggedIn)
     }
+    // A double tap used to open two login screens (and then two logins racing each other).
+    val lastLaunch = remember { longArrayOf(0L) }
     return remember(launcher, context) {
-        { register: Boolean -> launcher.launch(RouVideoLoginActivity.intent(context, register)) }
+        { register: Boolean ->
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastLaunch[0] >= 1500L) {
+                lastLaunch[0] = now
+                launcher.launch(RouVideoLoginActivity.intent(context, register))
+            }
+        }
     }
 }

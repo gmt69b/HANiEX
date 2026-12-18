@@ -1,0 +1,15 @@
+<resources>
+
+    <string name="site_image_section">画像</string>
+    <string name="site_image_retries_title">読み込み失敗時の再試行</string>
+    <string name="site_image_retries_summary">画像の読み込みに失敗したときに再試行する回数</string>
+    <string name="site_image_retries_message">%1$s で画像の読み込みに失敗したときの再試行回数を選びます。</string>
+    <string name="site_image_retries_off">オフ</string>
+    <string name="site_image_retries_standard">標準（2回）</string>
+    <string name="site_image_retries_more">多め（4回）</string>
+    <string name="site_image_fade_title">画像のフェードイン</string>
+    <string name="site_image_fade_summary">画像の読み込み時にフェードアニメーションを使います</string>
+    <string name="site_image_reduced_title">小さい画像</string>
+    <string name="site_image_reduced_summary">サムネイルを低い解像度でデコードしてメモリを節約します（フルサイズ表示は対象外）</string>
+
+</resources>

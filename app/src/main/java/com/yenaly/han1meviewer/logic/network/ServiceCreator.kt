@@ -11,6 +11,7 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.interceptor.Getchu
 import com.yenaly.han1meviewer.logic.network.interceptor.SpeedLimitInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
+import com.yenaly.han1meviewer.logic.network.interceptor.IoSafetyInterceptor
 import android.content.Context
 import com.yenaly.han1meviewer.di.NetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
@@ -122,6 +123,7 @@ class ServiceCreator @Inject constructor(
     private fun buildHClient(): OkHttpClient {
         return OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor(IoSafetyInterceptor)
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .addInterceptor(CloudflareInterceptor(context))

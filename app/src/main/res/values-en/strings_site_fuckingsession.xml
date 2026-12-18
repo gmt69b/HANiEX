@@ -1,0 +1,35 @@
+<resources>
+
+    <string name="site_fuckingsession_description">Free adult HD videos, updated daily, streamed directly</string>
+    <string name="fuckingsession_settings_playback_title">Site options</string>
+    <string name="fuckingsession_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="fuckingsession_history_title">Watch history</string>
+    <string name="fuckingsession_history_summary">Videos you watched on FuckingSession</string>
+    <string name="fuckingsession_search_hint">Search FuckingSession</string>
+    <string name="fuckingsession_search_prompt">Type a keyword, or paste a FuckingSession video link</string>
+    <string name="fuckingsession_no_results">No results</string>
+    <string name="fuckingsession_no_history">No watch history yet</string>
+    <string name="fuckingsession_troubleshooting">Troubleshooting</string>
+    <string name="fuckingsession_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="fuckingsession_cf_clear">Clear Cloudflare cookies</string>
+    <string name="fuckingsession_reset_defaults">Reset to defaults</string>
+    <string name="fuckingsession_servers">Video server</string>
+    <string name="fuckingsession_default_server">Default video server</string>
+    <string name="fuckingsession_default_server_hint">If the chosen server is not available for a video, the app switches to another one.</string>
+    <string name="fuckingsession_server_auto">Automatic</string>
+    <string name="fuckingsession_trying_server">Trying %1$s…</string>
+    <string name="fuckingsession_err_all_servers">None of the servers could play this video. Try one of the links below.</string>
+    <string name="fuckingsession_quality_header">Quality</string>
+    <string name="fuckingsession_related">Related videos</string>
+    <string name="fuckingsession_tags">Tags</string>
+    <string name="fuckingsession_mirrors">Mirrors (open in browser)</string>
+    <string name="fuckingsession_subtitles">Subtitles</string>
+    <string name="fuckingsession_subtitle_show">Show (%1$d lines)</string>
+    <string name="fuckingsession_subtitle_none">No subtitle loaded</string>
+    <string name="fuckingsession_subtitle_load_srt">Load .srt file</string>
+    <string name="fuckingsession_nothing_here">Nothing here</string>
+    <string name="fuckingsession_err_no_link">No directly playable link found. Try one of the mirrors below.</string>
+    <string name="fuckingsession_home_sections">Home sections</string>
+    <string name="fuckingsession_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+
+</resources>

@@ -5,6 +5,8 @@ import android.util.Log
 import kotlinx.coroutines.runBlocking
 import com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard
 import okhttp3.Interceptor
+import java.io.IOException
+import java.io.InterruptedIOException
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -42,8 +44,20 @@ open class CloudflareChallengeInterceptor(
             cookieStore.markCurrentCookieRejected(host)
         }
 
-        val solved = runBlocking {
-            manager.handleChallenge(context, request.url.toString())
+        val solved = try {
+            runBlocking {
+                manager.handleChallenge(context, request.url.toString())
+            }
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException("Cloudflare verification interrupted").also { it.initCause(e) }
+        } catch (e: IOException) {
+            throw e
+        } catch (e: Exception) {
+            // Anything else (e.g. cancellation, activity launch failure) must not crash the
+            // OkHttp dispatcher thread; treat it as "not solved".
+            Log.e(tag, "Cloudflare verification failed: ${e.javaClass.simpleName}", e)
+            false
         }
 
         if (solved) {

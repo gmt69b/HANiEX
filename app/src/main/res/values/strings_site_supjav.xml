@@ -1,0 +1,41 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_supjav_description">多伺服器 JAV 串流站</string>
+    <string name="supjav_settings_playback_title">播放與伺服器</string>
+    <string name="supjav_settings_playback_summary">偏好畫質、伺服器順序與語言</string>
+    <string name="supjav_history_title">觀看紀錄</string>
+    <string name="supjav_history_summary">你在 SupJav 觀看過的影片</string>
+    <string name="supjav_search_hint">搜尋 SupJav</string>
+    <string name="supjav_search_prompt">輸入標題、番號或女優名稱，或貼上 SupJav 連結 / id:12345</string>
+    <string name="supjav_no_results">沒有結果</string>
+    <string name="supjav_no_history">尚無觀看紀錄</string>
+    <string name="supjav_pref_quality">偏好畫質</string>
+    <string name="supjav_pref_quality_hint">優先播放最接近此解析度的串流（盡量不超過）。你仍可在播放器中切換畫質。</string>
+    <string name="supjav_servers">伺服器</string>
+    <string name="supjav_servers_hint">伺服器會由上至下依序嘗試。關閉伺服器即可自動略過；仍可在影片頁手動選擇。</string>
+    <string name="supjav_auto_fallback">自動嘗試下一個伺服器</string>
+    <string name="supjav_auto_fallback_summary">若伺服器無法播放，自動切換到下一個已啟用的伺服器</string>
+    <string name="supjav_site_language">網站語言</string>
+    <string name="supjav_site_language_hint">SupJav 列表與搜尋結果使用的語言。</string>
+    <string name="supjav_subtitles">字幕</string>
+    <string name="supjav_subtitles_hint">系統會依影片頁的 JAV 番號搜尋字幕並顯示在播放器上。請選擇字幕來源與語言。</string>
+    <string name="supjav_subtitle_language">字幕語言</string>
+    <string name="supjav_subtitle_translate">缺少時自動翻譯</string>
+    <string name="supjav_subtitle_translate_summary">若沒有所選語言的字幕，將以 Google 翻譯翻譯原始字幕</string>
+    <string name="supjav_troubleshooting">疑難排解</string>
+    <string name="supjav_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="supjav_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="supjav_reset_defaults">還原為預設值</string>
+    <string name="supjav_servers_header">伺服器</string>
+    <string name="supjav_maker">製作商：%1$s</string>
+    <string name="supjav_cast">演員：%1$s</string>
+    <string name="supjav_subtitle_show">顯示（%1$d 行）</string>
+    <string name="supjav_subtitle_none">尚未載入字幕</string>
+    <string name="supjav_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="supjav_related">你可能也喜歡</string>
+    <string name="supjav_nothing_here">這裡沒有內容</string>
+    <string name="supjav_err_no_server">此影片沒有可用的伺服器</string>
+    <string name="supjav_err_no_link">無法從可用的伺服器取得可播放的連結</string>
+    <string name="supjav_err_unsupported_server">暫不支援 %1$s，請改用其他伺服器</string>
+
+</resources>

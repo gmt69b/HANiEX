@@ -92,6 +92,18 @@ android {
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_debug"
         }
     }
+    sourceSets {
+        // 资源按类别分文件夹：app/src/main/res-split/<分类>/drawable[-xxx]/...
+        // 新增分类文件夹时无需再改这里，会被自动扫描。
+        getByName("main") {
+            val splitRoot = file("src/main/res-split")
+            val splitDirs = splitRoot.listFiles { f -> f.isDirectory }
+                ?.sortedBy { it.name }
+                ?.map { it.path }
+                .orEmpty()
+            res.setSrcDirs(listOf("src/main/res") + splitDirs)
+        }
+    }
     buildFeatures {
         buildConfig = true
         compose  =  true

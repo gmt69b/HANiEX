@@ -1,0 +1,39 @@
+<resources>
+
+    <!-- JavMost -->
+    <string name="site_javmost_description">JAV 流媒体站，多服务器，可按女优、分类和厂商浏览</string>
+    <string name="javmost_settings_playback_title">播放选项</string>
+    <string name="javmost_settings_playback_summary">偏好画质、自动切换服务器与字幕</string>
+    <string name="javmost_history_title">观看记录</string>
+    <string name="javmost_history_summary">你在 JavMost 观看过的视频</string>
+    <string name="javmost_search_hint">搜索 JavMost</string>
+    <string name="javmost_search_prompt">输入番号、标题或女优名称，或粘贴 JavMost 链接 / id:PBD-428</string>
+    <string name="javmost_no_results">没有结果</string>
+    <string name="javmost_no_history">暂无观看记录</string>
+    <string name="javmost_pref_quality">偏好画质</string>
+    <string name="javmost_pref_quality_hint">优先播放最接近此分辨率的流（尽量不超过）。你仍可在播放器中切换画质。</string>
+    <string name="javmost_auto_fallback">自动尝试下一个服务器</string>
+    <string name="javmost_auto_fallback_summary">若服务器无法播放，自动切换到下一个服务器</string>
+    <string name="javmost_subtitles">字幕</string>
+    <string name="javmost_subtitles_hint">系统会按视频的 JAV 番号搜索字幕并显示在播放器上。请选择字幕来源和语言。</string>
+    <string name="javmost_subtitle_language">字幕语言</string>
+    <string name="javmost_subtitle_translate">缺少时自动翻译</string>
+    <string name="javmost_subtitle_translate_summary">若没有所选语言的字幕，将用 Google 翻译翻译原始字幕</string>
+    <string name="javmost_troubleshooting">疑难排解</string>
+    <string name="javmost_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="javmost_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="javmost_reset_defaults">恢复默认值</string>
+    <string name="javmost_servers_header">服务器</string>
+    <string name="javmost_maker">厂商</string>
+    <string name="javmost_cast">演员</string>
+    <string name="javmost_director">导演</string>
+    <string name="javmost_genres">类型</string>
+    <string name="javmost_subtitle_show">显示（%1$d 行）</string>
+    <string name="javmost_subtitle_none">尚未加载字幕</string>
+    <string name="javmost_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="javmost_related">相关视频</string>
+    <string name="javmost_nothing_here">这里没有内容</string>
+    <string name="javmost_err_no_server">此视频没有可用的服务器</string>
+    <string name="javmost_err_no_link">无法从可用的服务器获取可播放的链接</string>
+
+</resources>

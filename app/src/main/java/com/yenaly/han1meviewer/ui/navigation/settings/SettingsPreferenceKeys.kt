@@ -93,6 +93,7 @@ object SettingsPreferenceKeys {
     const val DISABLE_COMMENTS = "disable_comments"
     const val USE_LOCK_SCREEN = "use_lock_screen"
     const val HIDE_APP_PREVIEW = "hide_app_preview"
+    const val AUTOFILL_LOGIN = "autofill_login_enabled"
     const val DOWNLOAD_WIFI_ONLY = "download_wifi_only"
     const val CARD_LONG_PRESS_PLAYLIST = "card_long_press_playlist"
 

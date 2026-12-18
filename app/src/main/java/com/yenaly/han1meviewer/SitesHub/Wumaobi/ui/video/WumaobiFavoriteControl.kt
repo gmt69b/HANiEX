@@ -40,6 +40,14 @@ internal fun WumaobiFavoriteControl(
     val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
     val message by viewModel.favMessage.collectAsStateWithLifecycle()
+    val auth by com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.instance()
+        .state.collectAsStateWithLifecycle()
+    val loggedIn = info.loggedIn || auth.loggedIn
+    // The page was fetched as a guest (cached before login / session changed): reload it once
+    // so the favourite folders appear.
+    LaunchedEffect(auth.loggedIn, info.code) {
+        if (auth.loggedIn && !info.loggedIn) viewModel.retry()
+    }
 
     LaunchedEffect(message) {
         val text = message ?: return@LaunchedEffect
@@ -49,11 +57,11 @@ internal fun WumaobiFavoriteControl(
 
     val isFavorite = info.favCollections.any { it.checked }
     AssistChip(
-        onClick = { if (info.loggedIn) showDialog = true else onNavigateToAccount() },
+        onClick = { if (loggedIn) showDialog = true else onNavigateToAccount() },
         label = {
             Text(
                 stringResource(
-                    if (info.loggedIn) R.string.wumaobi_fav_edit else R.string.wumaobi_fav_sign_in
+                    if (loggedIn) R.string.wumaobi_fav_edit else R.string.wumaobi_fav_sign_in
                 )
             )
         },

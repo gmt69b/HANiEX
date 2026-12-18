@@ -1,0 +1,73 @@
+<resources>
+
+    <string name="backup_export_title">Export Data Backup</string>
+    <string name="backup_export_summary">Export settings, watch history, download groups and video info, H keyframes, and check-in records for device migration</string>
+    <string name="backup_import_title">Import Data Backup</string>
+    <string name="backup_import_summary">Restore settings, watch history, download groups and video info, H keyframes, and check-in records from a backup file</string>
+    <string name="backup_import_confirm_message">Importing will overwrite current settings, watch history, download groups and video info, H keyframes, and check-in records. The backup does not include video files. Continue?</string>
+    <string name="backup_export_success">Data backup exported</string>
+    <string name="backup_export_failed">Failed to export data backup</string>
+    <string name="backup_import_success">Data backup imported</string>
+    <string name="backup_import_failed">Failed to import data backup. Please check whether the file is valid.</string>
+    <string name="backup_section_supjav_history">SupJav watch history</string>
+    <string name="backup_section_rouvideo_history">RouVideo watch history</string>
+    <string name="backup_section_xhamster_history">xHamster watch history</string>
+    <string name="backup_section_buondua_history">Buondua history</string>
+    <string name="backup_section_blinkgirl_history">Blinkgirl history</string>
+    <string name="backup_section_local_playlists">Local playlists</string>
+    <string name="backup_section_cookies_rouvideo">RouVideo login</string>
+    <string name="backup_section_cookies_xhamster">xHamster login</string>
+    <string name="backup_section_cosplaytele_history">Cosplaytele history</string>
+    <string name="backup_section_coser_history">Coser history</string>
+    <string name="backup_section_fullvideos_history">FullVideos watch history</string>
+    <string name="backup_section_fuckingsession_history">FuckingSession watch history</string>
+    <string name="backup_group_data">Data</string>
+    <string name="backup_group_cookies">Cookies (per site)</string>
+    <string name="backup_choose_export">Choose what to export</string>
+    <string name="backup_choose_import">Choose what to import</string>
+    <string name="backup_action_export">Export</string>
+    <string name="backup_section_settings">App settings (all sites)</string>
+    <string name="backup_section_check_in">Check-in records &amp; dishes</string>
+    <string name="backup_section_keyframes">H keyframes</string>
+    <string name="backup_section_hanime_history">Hanime / Javchu watch history</string>
+    <string name="backup_section_downloads">Download list</string>
+    <string name="backup_section_missav_history">MissAV watch history</string>
+    <string name="backup_section_hentaimama_history">HentaiMama watch history</string>
+    <string name="backup_section_onair_history">OnAir watch history</string>
+    <string name="backup_section_fapfolder_history">FapFolder watch history</string>
+    <string name="backup_section_cookies_hanime">Hanime / Javchu cookies</string>
+    <string name="backup_section_cookies_missav">MissAV cookies</string>
+    <string name="backup_section_cookies_hentaimama">HentaiMama cookies</string>
+    <string name="backup_section_cookies_onair">OnAir cookies</string>
+    <string name="backup_section_cookies_fapfolder">FapFolder cookies</string>
+    <string name="backup_section_wumaobi_history">Wumaobi watch history</string>
+    <string name="backup_section_xxxtube_history">X-X-X.tube watch history</string>
+    <string name="backup_section_coomer_history">Coomer history</string>
+    <string name="backup_section_leakgallery_history">LeakGallery history</string>
+    <string name="backup_section_strawberry_history">Strawberry history</string>
+    <string name="backup_section_cookies_strawberry">Strawberry cookies</string>
+    <string name="backup_section_strawberryfields_history">Strawberry Fields history</string>
+    <string name="backup_section_cosplayboobs_history">Cosplayboobs history</string>
+    <!-- HornySimp -->
+    <string name="backup_section_hornysimp_history">HornySimp watch history</string>
+    <string name="backup_section_thotvid_history">Thotvid watch history</string>
+    <string name="backup_section_javmost_history">JavMost watch history</string>
+    <string name="backup_section_perverzija_history">PerverZija watch history</string>
+    <string name="backup_section_javdock_history">JavDock watch history</string>
+    <string name="backup_section_javguru_history">JavGuru watch history</string>
+    <string name="backup_section_cosplayporntube_history">CosplayPornTube watch history</string>
+    <string name="backup_section_site_histories">Other sites\' watch history</string>
+    <string name="backup_section_balbums_history">Balbums history</string>
+    <!-- BestBondageVideos -->
+    <string name="backup_section_bestbondagevideos_history">BestBondageVideos watch history</string>
+    <string name="backup_section_xfetish_history">X-Fetish watch history</string>
+    <!-- CandidShiny -->
+    <string name="backup_section_candidshiny_history">CandidShiny watch history</string>
+    <string name="backup_section_pornone_history">PornOne watch history</string>
+    <!-- CamCaps -->
+    <string name="backup_section_camcaps_history">CamCaps watch history</string>
+    <!-- AZNude -->
+    <string name="backup_section_aznude_history">AZNude watch history</string>
+    <string name="backup_section_pornhub_history">Pornhub watch history</string>
+
+</resources>

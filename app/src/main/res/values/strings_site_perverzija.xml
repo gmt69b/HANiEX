@@ -1,0 +1,33 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- PerverZija -->
+    <string name="site_perverzija_description">免費成人影片站，提供場景、完整電影與 VR，可依片商、演員與標籤瀏覽</string>
+    <string name="perverzija_settings_playback_title">播放與畫質</string>
+    <string name="perverzija_settings_playback_summary">偏好畫質</string>
+    <string name="perverzija_history_title">觀看紀錄</string>
+    <string name="perverzija_history_summary">你在 PerverZija 觀看過的影片</string>
+    <string name="perverzija_search_hint">搜尋 PerverZija</string>
+    <string name="perverzija_search_prompt">輸入關鍵字，或貼上 PerverZija 影片連結 / id:影片網址代稱</string>
+    <string name="perverzija_no_results">沒有結果</string>
+    <string name="perverzija_no_history">尚無觀看紀錄</string>
+    <string name="perverzija_pref_quality">偏好畫質</string>
+    <string name="perverzija_pref_quality_hint">優先播放最接近此解析度的串流（盡量不超過）。你仍可在播放器中切換畫質。</string>
+    <string name="perverzija_troubleshooting">疑難排解</string>
+    <string name="perverzija_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="perverzija_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="perverzija_reset_defaults">還原為預設值</string>
+    <string name="perverzija_quality_header">畫質</string>
+    <string name="perverzija_studios">片商</string>
+    <string name="perverzija_stars">演員</string>
+    <string name="perverzija_tags">標籤</string>
+    <string name="perverzija_related">相關影片</string>
+    <string name="perverzija_subtitles">字幕</string>
+    <string name="perverzija_subtitle_show">顯示（%1$d 行）</string>
+    <string name="perverzija_subtitle_none">尚未載入字幕</string>
+    <string name="perverzija_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="perverzija_nothing_here">這裡沒有內容</string>
+    <string name="perverzija_err_no_link">無法取得此影片的可播放連結</string>
+    <string name="perverzija_home_sections">首頁分頁</string>
+    <string name="perverzija_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+
+</resources>

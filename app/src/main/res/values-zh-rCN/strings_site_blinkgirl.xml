@@ -1,0 +1,7 @@
+<resources>
+
+    <string name="site_blinkgirl_description">写真图集（仅图片）</string>
+    <string name="blinkgirl_drawer_categories">分类</string>
+    <string name="blinkgirl_photos_count">%d 张照片</string>
+
+</resources>

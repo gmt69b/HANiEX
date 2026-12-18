@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.PornHub.ui.login
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -47,8 +49,9 @@ import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Signs in on Pornhub's own login page. The app never sees the password: once the site sets
- * its login cookie, the cookies are copied to [PornHubAuth] and the screen closes.
+ * Signs in on Pornhub's own login page. Once the site sets its login cookie, the cookies are
+ * copied to [PornHubAuth] and the screen closes. The last successful login is filled in again
+ * next time unless auto-fill is turned off in settings.
  */
 @AndroidEntryPoint
 class PornHubLoginActivity : AppCompatActivity() {
@@ -59,6 +62,10 @@ class PornHubLoginActivity : AppCompatActivity() {
 
     private val progressState = mutableIntStateOf(0)
     private var finished = false
+    private val autofill = WebLoginAutofill("pornhub") { host ->
+        val site = PornHubConstants.BASE_URL.toHttpUrlOrNull()?.host
+        site != null && (host == site || host.endsWith(".$site") || site.endsWith(".$host"))
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -95,6 +102,7 @@ class PornHubLoginActivity : AppCompatActivity() {
             return false
         }
         finished = true
+        autofill.commit()
         CookieManager.getInstance().flush()
         PornHubAuth.onWebLoginFinished(header)
         setResult(Activity.RESULT_OK)
@@ -129,7 +137,7 @@ class PornHubLoginActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                tryFinish()
+                if (!tryFinish()) autofill.onPageFinished(view, url)
             }
         }
         webChromeClient = object : WebChromeClient() {
@@ -137,6 +145,7 @@ class PornHubLoginActivity : AppCompatActivity() {
                 progressState.intValue = newProgress
             }
         }
+        autofill.install(this)
         loadUrl(PornHubConstants.loginUrl())
     }
 }

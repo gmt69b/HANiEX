@@ -1,0 +1,54 @@
+<resources>
+
+    <string name="backup_export_title">导出数据备份</string>
+    <string name="backup_export_summary">导出设置、观看历史、下载分组与影片信息、H 关键帧与打卡记录，方便换机还原</string>
+    <string name="backup_import_title">导入数据备份</string>
+    <string name="backup_import_summary">从备份文件还原设置、观看历史、下载分组与影片信息、H 关键帧与打卡记录</string>
+    <string name="backup_import_confirm_message">导入后将覆盖当前的设置、观看历史、下载分组与影片信息、H 关键帧与打卡记录。备份不包含影片文件本体，确定要继续吗？</string>
+    <string name="backup_export_success">数据备份已导出</string>
+    <string name="backup_export_failed">数据备份导出失败</string>
+    <string name="backup_import_success">数据备份已导入</string>
+    <string name="backup_import_failed">数据备份导入失败，请确认文件是否正确</string>
+    <string name="backup_section_supjav_history">SupJav 观看历史</string>
+    <string name="backup_section_rouvideo_history">RouVideo 观看历史</string>
+    <string name="backup_section_xhamster_history">xHamster 观看历史</string>
+    <string name="backup_section_buondua_history">Buondua 浏览历史</string>
+    <string name="backup_section_blinkgirl_history">Blinkgirl 浏览历史</string>
+    <string name="backup_section_local_playlists">本地播放列表</string>
+    <string name="backup_section_cookies_rouvideo">RouVideo 登录信息</string>
+    <string name="backup_section_cookies_xhamster">xHamster 登录信息</string>
+    <string name="backup_section_cosplaytele_history">Cosplaytele 浏览历史</string>
+    <string name="backup_section_coser_history">Coser 浏览历史</string>
+    <string name="backup_section_fullvideos_history">FullVideos 观看历史</string>
+    <string name="backup_section_fuckingsession_history">FuckingSession 观看历史</string>
+    <string name="backup_section_wumaobi_history">Wumaobi 观看历史</string>
+    <string name="backup_section_xxxtube_history">X-X-X.tube 观看历史</string>
+    <string name="backup_section_coomer_history">Coomer 浏览历史</string>
+    <string name="backup_section_leakgallery_history">LeakGallery 浏览历史</string>
+    <string name="backup_section_strawberry_history">Strawberry history</string>
+    <string name="backup_section_cookies_strawberry">Strawberry cookies</string>
+    <string name="backup_section_strawberryfields_history">Strawberry Fields 浏览历史</string>
+    <string name="backup_section_cosplayboobs_history">Cosplayboobs 浏览历史</string>
+    <!-- HornySimp -->
+    <string name="backup_section_hornysimp_history">HornySimp 观看历史</string>
+    <string name="backup_section_thotvid_history">Thotvid 观看历史</string>
+    <string name="backup_section_javmost_history">JavMost 观看历史</string>
+    <string name="backup_section_perverzija_history">PerverZija 观看历史</string>
+    <string name="backup_section_javdock_history">JavDock 观看历史</string>
+    <string name="backup_section_javguru_history">JavGuru 观看历史</string>
+    <string name="backup_section_cosplayporntube_history">CosplayPornTube 观看历史</string>
+    <string name="backup_section_site_histories">其他站点观看历史</string>
+    <string name="backup_section_balbums_history">Balbums 浏览历史</string>
+    <!-- BestBondageVideos -->
+    <string name="backup_section_bestbondagevideos_history">BestBondageVideos 观看历史</string>
+    <string name="backup_section_xfetish_history">X-Fetish 观看历史</string>
+    <!-- CandidShiny -->
+    <string name="backup_section_candidshiny_history">CandidShiny 观看历史</string>
+    <string name="backup_section_pornone_history">PornOne 观看历史</string>
+    <!-- CamCaps -->
+    <string name="backup_section_camcaps_history">CamCaps 观看历史</string>
+    <!-- AZNude -->
+    <string name="backup_section_aznude_history">AZNude 观看历史</string>
+    <string name="backup_section_pornhub_history">Pornhub 观看历史</string>
+
+</resources>

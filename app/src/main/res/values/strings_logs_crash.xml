@@ -1,0 +1,90 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="report_year">年度</string>
+    <string name="report_month">月度</string>
+    <string name="report_total">总次数</string>
+    <string name="report_days">打卡天数</string>
+    <string name="report_max_day">单日最高</string>
+    <string name="report_no_data">暂无打卡记录</string>
+    <string name="report_legend_less">少</string>
+    <string name="report_legend_more">多</string>
+    <string name="report_landscape">横屏</string>
+    <string name="report_portrait">竖屏</string>
+    <string name="report_year_format">%1$d年</string>
+    <string name="report_month_format">%1$d月</string>
+    <string name="report_year_month_format">%1$d年%2$d月</string>
+    <string name="report_reason_hint">請先選擇一個檢舉理由</string>
+    <string name="report_failed">舉報失敗，原因：%s，請聯繫開發者</string>
+    <string name="report_success">檢舉成功</string>
+    <string name="crash_title">出了點小問題…</string>
+    <string name="crash_message">程式遇到了意外狀況，可能是太興奮了🥵\n請重新啟動，或是回報給開發者～</string>
+    <string name="crash_restart">重新啟動！</string>
+    <string name="crash_close">先休息一下</string>
+    <string name="crash_details">看看哪裡出錯了</string>
+    <string name="crash_report">回報錯誤</string>
+    <string name="crash_copy">複製錯誤訊息</string>
+    <string name="logv_title">日誌檢視器</string>
+    <string name="logv_summary">記錄、篩選與分享應用程式日誌</string>
+    <string name="logv_record">記錄日誌</string>
+    <string name="logv_record_summary">預設關閉。開啟後重現問題，再回到此頁。</string>
+    <string name="logv_search">只顯示包含文字的行</string>
+    <string name="logv_exclude">隱藏包含文字的行</string>
+    <string name="logv_tag">標籤：%1$s</string>
+    <string name="logv_tag_all">所有標籤</string>
+    <string name="logv_share">分享</string>
+    <string name="logv_copy">複製</string>
+    <string name="logv_save">儲存</string>
+    <string name="logv_clear">清除日誌</string>
+    <string name="logv_refresh">重新整理</string>
+    <string name="logv_count">顯示 %1$d／%2$d 行（最新在前）</string>
+    <string name="logv_empty_off">未開啟記錄。</string>
+    <string name="logv_empty">沒有符合的日誌。</string>
+    <string name="logv_clear_confirm">要刪除所有已記錄的日誌嗎？</string>
+    <string name="logv_privacy">分享前請先檢查；日誌可能含標題或搜尋字詞。</string>
+    <string name="logv_filter_errors">錯誤</string>
+    <string name="logv_filter_warnings">警告</string>
+    <string name="logv_filter_failed">失敗</string>
+    <string name="logv_filter_thumbnails">縮圖（CoilError）</string>
+    <string name="logv_filter_downloads">下載</string>
+    <string name="logv_filter_network">網路</string>
+    <string name="logv_filter_player">播放器</string>
+    <string name="logv_filter_crashes">當機</string>
+    <string name="logv_filter_variables">變數（key=value）</string>
+    <string name="logv_copied">已複製</string>
+    <string name="logv_copy_truncated">僅複製最新部分</string>
+    <string name="logv_saved">日誌已儲存</string>
+    <string name="logv_failed">操作失敗：%1$s</string>
+    <string name="logv_status_recording">記錄中，重現問題後再回到此頁</string>
+    <string name="logv_more">更多</string>
+    <string name="logv_advanced">進階篩選</string>
+    <string name="logv_clear_search">清除搜尋</string>
+    <string name="crash_kind_java">Java 當機</string>
+    <string name="crash_kind_native">Native 當機</string>
+    <string name="crash_kind_anr">應用程式無回應（ANR）</string>
+    <string name="crash_kind_unknown">未分類當機</string>
+    <string name="crash_unknown_title">偵測到上次執行期間發生了當機，但本機沒有可用的堆疊資訊。</string>
+    <string name="crash_native_hint">堆疊是未解析的位址，回報問題時請把詳細資訊一起複製。</string>
+    <string name="crash_no_detail">（沒有堆疊資訊）</string>
+    <string name="crash_detail_truncated">……（內容過長，顯示已截斷；點「複製」可取得完整內容）</string>
+    <string name="crash_detail">詳細資訊</string>
+    <string name="crash_thread_label">執行緒：%1$s</string>
+    <string name="crash_process_label">處理程序：%1$s</string>
+    <string name="crash_time_last_session">上次執行期間</string>
+    <string name="crash_time_just_now">剛剛</string>
+    <string name="crash_copy_record">複製</string>
+    <string name="crash_clear">清除記錄</string>
+    <string name="crash_cleared">已清除</string>
+    <plurals name="crash_count">
+        <item quantity="other">共 %1$d 筆</item>
+    </plurals>
+    <plurals name="crash_time_minutes_ago">
+        <item quantity="other">%1$d 分鐘前</item>
+    </plurals>
+    <plurals name="crash_time_hours_ago">
+        <item quantity="other">%1$d 小時前</item>
+    </plurals>
+    <plurals name="crash_time_days_ago">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+
+</resources>

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login
 
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Column
@@ -80,14 +81,17 @@ fun LoginScreen(
     }
 }
 
+/** Shared with [com.yenaly.han1meviewer.ui.activity.LoginActivity], which saves after a successful login. */
+const val HANIME1_AUTOFILL_KEY = "hanime1"
+
 @Composable
 fun LoginDialog(
     isLoggingIn: Boolean,
     onDismiss: () -> Unit,
     onLogin: (username: String, password: String) -> Unit,
 ) {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf(LoginAutofill.username(HANIME1_AUTOFILL_KEY)) }
+    var password by remember { mutableStateOf(LoginAutofill.password(HANIME1_AUTOFILL_KEY)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

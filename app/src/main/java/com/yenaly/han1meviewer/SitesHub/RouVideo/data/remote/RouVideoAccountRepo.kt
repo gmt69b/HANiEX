@@ -43,7 +43,8 @@ class RouVideoAccountRepo @Inject constructor(
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = rouVideoNetwork.get().service.get(url)
-        if (response.code() == 401 || response.code() == 403) throw RouVideoNotSignedInException()
+        // Only 401 means "signed out". 403 is usually a Cloudflare/rate-limit block and must not wipe the login.
+        if (response.code() == 401) throw RouVideoNotSignedInException()
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -70,7 +71,7 @@ class RouVideoAccountRepo @Inject constructor(
     }
 
     private fun Reply.requireOk() {
-        if (code == 401 || code == 403) throw RouVideoNotSignedInException()
+        if (code == 401) throw RouVideoNotSignedInException()
         if (code !in 200..299) throw IOException("HTTP $code")
     }
 
@@ -92,7 +93,7 @@ class RouVideoAccountRepo @Inject constructor(
         return try {
             val reply = send(RouVideoConstants.followIdsApiUrl(), "GET")
             when {
-                reply.code == 401 || reply.code == 403 -> RouVideoSessionCheck.LoggedOut
+                reply.code == 401 -> RouVideoSessionCheck.LoggedOut
                 reply.code in 200..299 -> RouVideoSessionCheck.LoggedIn(null)
                 else -> RouVideoSessionCheck.Unknown(IOException("HTTP ${reply.code}"))
             }
@@ -114,7 +115,7 @@ class RouVideoAccountRepo @Inject constructor(
             })
         }.toString()
         val reply = send(RouVideoConstants.profileApiUrl(user.id), "PUT", body)
-        if (reply.code == 401 || reply.code == 403) throw RouVideoNotSignedInException()
+        if (reply.code == 401) throw RouVideoNotSignedInException()
         if (reply.code != 200) {
             val message = parseObject(reply.body)?.get("error")?.let { it as? JsonPrimitive }
                 ?.contentOrNull

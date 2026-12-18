@@ -1,0 +1,19 @@
+<resources>
+
+    <!-- Blinkgirl -->
+    <string name="site_blinkgirl_description">Photo albums (photos only)</string>
+    <string name="blinkgirl_history_title">Album history</string>
+    <string name="blinkgirl_history_summary">Albums you opened on Blinkgirl</string>
+    <string name="blinkgirl_search_hint">Search Blinkgirl</string>
+    <string name="blinkgirl_search_prompt">Type a keyword, or paste a Blinkgirl album link</string>
+    <string name="blinkgirl_no_results">No results</string>
+    <string name="blinkgirl_no_history">No albums opened yet</string>
+    <string name="blinkgirl_nothing_here">Nothing here</string>
+    <string name="blinkgirl_album">Album</string>
+    <string name="blinkgirl_section_photos">Photos</string>
+    <string name="blinkgirl_section_related">Related albums</string>
+    <string name="blinkgirl_photos_count">%d photos</string>
+    <string name="blinkgirl_drawer_categories">Categories</string>
+    <string name="blinkgirl_photos_download_started">Saving photos…</string>
+
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+
+    <string name="egg_three">3 次！你是魔鬼吗？👹</string>
+    <string name="egg_four">4 次！功力大成！🧘</string>
+    <string name="egg_round">%1$d 次达成！你是传说！👑</string>
+    <string name="egg_god">%1$d 次…你已经超越人类极限了 🫠</string>
+    <string name="egg_nice">%1$d 次！Nice～ 😏</string>
+    <string name="egg_singles">光棍节快乐…今天不冲吗？😢</string>
+
+</resources>

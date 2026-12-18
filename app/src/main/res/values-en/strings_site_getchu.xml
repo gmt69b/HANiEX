@@ -1,0 +1,11 @@
+<resources>
+
+    <string name="getchu_preview">Getchu Preview</string>
+    <string name="getchu_preview_title">Getchu %s Preview</string>
+    <string name="getchu_preview_detail">Getchu Preview Detail</string>
+    <string name="getchu_series">Series Items</string>
+    <string name="getchu_product_intro">Product Introduction</string>
+    <string name="getchu_story">Story</string>
+    <string name="getchu_staff">Staff</string>
+
+</resources>

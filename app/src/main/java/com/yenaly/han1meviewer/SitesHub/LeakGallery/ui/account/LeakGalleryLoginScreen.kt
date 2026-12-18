@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.account
 
+import com.yenaly.han1meviewer.util.autofill.LoginAutofill
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -43,6 +44,8 @@ import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import kotlinx.coroutines.launch
 
+private const val AUTOFILL_KEY = "leakgallery"
+
 @Composable
 fun LeakGalleryLoginScreen(
     onBack: () -> Unit,
@@ -53,9 +56,9 @@ fun LeakGalleryLoginScreen(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     var register by rememberSaveable { mutableStateOf(startOnRegister) }
-    var username by rememberSaveable { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf(LoginAutofill.username(AUTOFILL_KEY)) }
     var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf(LoginAutofill.password(AUTOFILL_KEY)) }
     var confirm by rememberSaveable { mutableStateOf("") }
     var captcha by remember { mutableStateOf("") }
     var captchaKey by remember { mutableIntStateOf(0) }
@@ -106,6 +109,7 @@ fun LeakGalleryLoginScreen(
     fun handle(r: LeakGalleryLoginResult, second: Boolean = false) {
         when (r) {
             is LeakGalleryLoginResult.Success -> {
+                if (!register) LoginAutofill.save(AUTOFILL_KEY, username, password)
                 scope.launch {
                     LeakGalleryRepo.instance().me()
                     LeakGalleryRepo.instance().premium()
