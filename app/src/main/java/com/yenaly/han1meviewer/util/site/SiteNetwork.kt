@@ -21,6 +21,7 @@ open class SiteNetwork<S : Any>(
     private val cloudflareInterceptor: ((Context) -> CloudflareChallengeInterceptor)? = null,
     private val defaultStreamReferer: () -> String = { baseUrlProvider() + "/" },
     private val defaultHeaders: Map<String, String> = emptyMap(),
+    private val userAgent: String? = null,
 ) {
 
     @Volatile private var _service: S? = null
@@ -72,7 +73,13 @@ open class SiteNetwork<S : Any>(
             .writeTimeout(20, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
-            .addInterceptor(UserAgentInterceptor)
+            .apply {
+                val ua = userAgent
+                if (ua == null) addInterceptor(UserAgentInterceptor)
+                else addInterceptor { chain ->
+                    chain.proceed(chain.request().newBuilder().header("User-Agent", ua).build())
+                }
+            }
             .apply {
                 if (defaultHeaders.isNotEmpty()) addInterceptor { chain ->
                     val rb = chain.request().newBuilder()

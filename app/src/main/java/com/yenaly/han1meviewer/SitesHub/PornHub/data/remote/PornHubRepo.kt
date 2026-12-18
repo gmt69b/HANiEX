@@ -23,12 +23,65 @@ class PornHubRepo @Inject constructor(
     private val pornHubNetwork: Lazy<PornHubNetwork>,
 ) {
 
-    private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
+    /**
+     * One GET with the site cookies applied. If the first attempt fails at the network level
+     * (blocked DNS, reset connection) it is repeated once over DNS-over-HTTPS; the original
+     * error is reported if that fails too.
+     */
+    private suspend fun send(
+        url: String,
+        headers: Map<String, String>,
+    ): retrofit2.Response<okhttp3.ResponseBody> {
         val network = pornHubNetwork.get()
         network.ensureCookies()
-        val response = network.service.get(url)
-        if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
-        response.body()?.string().orEmpty()
+        return try {
+            network.service.getWithHeaders(url, headers)
+        } catch (e: IOException) {
+            try {
+                network.fallbackService().getWithHeaders(url, headers)
+            } catch (second: IOException) {
+                e.addSuppressed(second)
+                throw IOException(describeNetworkError(e), e)
+            }
+        }
+    }
+
+    private fun describeNetworkError(e: IOException): String = when (e) {
+        is java.net.UnknownHostException ->
+            "Cannot reach Pornhub (DNS lookup failed). The site may be blocked on this network; " +
+                "try a VPN, another mirror in the site settings, or private DNS."
+        is java.net.SocketTimeoutException ->
+            "Pornhub did not answer in time. Check the connection or try another mirror."
+        else -> e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
+    }
+
+    private fun describeHttp(code: Int): String = when (code) {
+        403 -> "HTTP 403: Pornhub refused the request. It may be blocked for your region or IP; try a VPN or another mirror."
+        404 -> "HTTP 404: page not found"
+        429 -> "HTTP 429: too many requests, wait a moment and retry"
+        in 500..599 -> "HTTP $code: Pornhub is having trouble, try again shortly"
+        else -> "HTTP $code"
+    }
+
+    private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
+        var lastCode = 0
+        for (attempt in 0..1) {
+            val response = send(url, PornHubConstants.DOCUMENT_HEADERS)
+            val code = response.code()
+            if (response.isSuccessful) {
+                val html = response.body()?.string().orEmpty()
+                val finalUrl = response.raw().request.url.toString()
+                PornHubParser.detectBlock(html, finalUrl)?.let { throw IOException(it) }
+                pornHubNetwork.get().persistSession()
+                return@withContext html
+            }
+            response.errorBody()?.close()
+            lastCode = code
+            val transient = code == 429 || code in 500..599
+            if (!transient) break
+            if (attempt == 0) kotlinx.coroutines.delay(700)
+        }
+        throw IOException(describeHttp(lastCode))
     }
 
     suspend fun videos(url: String): Result<PornHubListPage> = runCatching {
@@ -75,13 +128,11 @@ class PornHubRepo @Inject constructor(
                     "&page=$page&what=video&token=$token"
             )
             val body = withContext(Dispatchers.IO) {
-                val network = pornHubNetwork.get()
-                network.ensureCookies()
-                val response = network.service.getWithHeaders(
+                val response = send(
                     url,
                     mapOf("Referer" to detail.pageUrl, "X-Requested-With" to "XMLHttpRequest"),
                 )
-                if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+                if (!response.isSuccessful) throw IOException(describeHttp(response.code()))
                 response.body()?.string().orEmpty()
             }
             withContext(Dispatchers.Default) { PornHubParser.parseCommentsHtml(body) }
@@ -91,10 +142,8 @@ class PornHubRepo @Inject constructor(
     suspend fun captions(detail: PornHubDetail): Result<List<SubtitleCue>> = runCatching {
         if (detail.captionsUrl.isBlank()) return@runCatching emptyList()
         val raw = withContext(Dispatchers.IO) {
-            val network = pornHubNetwork.get()
-            network.ensureCookies()
-            val response = network.service.getWithHeaders(detail.captionsUrl, mapOf("Referer" to detail.pageUrl))
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+            val response = send(detail.captionsUrl, mapOf("Referer" to detail.pageUrl))
+            if (!response.isSuccessful) throw IOException(describeHttp(response.code()))
             response.body()?.string().orEmpty()
         }
         withContext(Dispatchers.Default) { PornHubParser.parseCaptions(raw) }
@@ -107,7 +156,7 @@ class PornHubRepo @Inject constructor(
         referer: String,
     ) = runCatching {
         withContext(Dispatchers.IO) {
-            val response = pornHubNetwork.get().service.getWithHeaders(
+            val response = send(
                 mediaUrl,
                 mapOf(
                     "Referer" to pageUrl,
@@ -115,7 +164,7 @@ class PornHubRepo @Inject constructor(
                     "X-Requested-With" to "XMLHttpRequest",
                 ),
             )
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+            if (!response.isSuccessful) throw IOException(describeHttp(response.code()))
             val body = response.body()?.string().orEmpty()
             val array = Json.parseToJsonElement(body) as? JsonArray ?: throw IOException("Bad media list")
             PornHubParser.parseDefinitions(array, referer).sources

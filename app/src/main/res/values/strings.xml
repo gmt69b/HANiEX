@@ -5015,6 +5015,15 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="pornhub_nothing_here">這裡沒有內容</string>
     <string name="pornhub_troubleshooting">疑難排解</string>
     <string name="pornhub_cookies_cleared">已清除 Cookies</string>
+    <string name="pornhub_account_title">Pornhub 帳號</string>
+    <string name="pornhub_account_signed_in">已登入 Pornhub</string>
+    <string name="pornhub_account_signed_out">尚未登入</string>
+    <string name="pornhub_account_hint">請在 Pornhub 官方頁面登入，登入資料只會保存在此裝置上。</string>
+    <string name="pornhub_sign_in">登入</string>
+    <string name="pornhub_sign_out">登出</string>
+    <string name="pornhub_login_done">完成</string>
+    <string name="pornhub_login_tip">請在 Pornhub 官方頁面完成登入，成功後會自動返回 App。</string>
+    <string name="pornhub_login_not_detected">尚未偵測到登入，請先完成登入。</string>
     <string name="pornhub_clear_cookies">清除網站 Cookies</string>
     <string name="pornhub_reset_defaults">還原為預設值</string>
     <string name="pornhub_quality_header">畫質</string>

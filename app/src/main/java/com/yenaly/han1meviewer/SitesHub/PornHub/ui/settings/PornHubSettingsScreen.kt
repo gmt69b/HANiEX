@@ -110,7 +110,8 @@ fun PornHubSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.pornhub_clear_cookies),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        PornHubNetwork.get().clearCookies()
+                        com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubAuth.signOut()
+                        PornHubNetwork.get().ensureCookies()
                         cookiesCleared = true
                     },
                 )

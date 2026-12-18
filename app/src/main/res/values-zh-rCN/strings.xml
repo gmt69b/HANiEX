@@ -2782,6 +2782,15 @@
     <string name="pornhub_nothing_here">这里没有内容</string>
     <string name="pornhub_troubleshooting">疑难排解</string>
     <string name="pornhub_cookies_cleared">已清除 Cookies</string>
+    <string name="pornhub_account_title">Pornhub 账号</string>
+    <string name="pornhub_account_signed_in">已登录 Pornhub</string>
+    <string name="pornhub_account_signed_out">尚未登录</string>
+    <string name="pornhub_account_hint">请在 Pornhub 官方页面登录，登录信息只会保存在此设备上。</string>
+    <string name="pornhub_sign_in">登录</string>
+    <string name="pornhub_sign_out">退出登录</string>
+    <string name="pornhub_login_done">完成</string>
+    <string name="pornhub_login_tip">请在 Pornhub 官方页面完成登录，成功后会自动返回 App。</string>
+    <string name="pornhub_login_not_detected">尚未检测到登录，请先完成登录。</string>
     <string name="pornhub_clear_cookies">清除网站 Cookies</string>
     <string name="pornhub_reset_defaults">恢复默认值</string>
     <string name="pornhub_quality_header">画质</string>

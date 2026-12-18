@@ -121,6 +121,7 @@ fun siteAccountRows(site: SiteType, contentAvailable: Boolean): List<SiteSetting
         SiteType.HENTAIMAMA -> listOf(account(R.string.hm_acc_title, R.string.login_status_tap_account, HentaiMamaAccountRoute))
         SiteType.ROUVIDEO -> listOf(account(R.string.rouvideo_account_title, R.string.rouvideo_account_summary, RouVideoAccountRoute))
         SiteType.REDGIFS -> listOf(account(R.string.redgifs_account, R.string.redgifs_account_summary, RedGifsAccountRoute))
+        SiteType.PORNHUB -> listOf(account(R.string.pornhub_account_title, R.string.login_status_tap_account, com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubAccountRoute))
         SiteType.WUMAOBI -> listOf(account(R.string.wumaobi_account_title, null, WumaobiAccountRoute))
         SiteType.LEAKGALLERY -> listOf(account(R.string.leakgallery_account, R.string.leakgallery_account_summary, LeakGalleryAccountRoute))
         SiteType.XHAMSTER -> listOf(

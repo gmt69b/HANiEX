@@ -2782,6 +2782,15 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="pornhub_nothing_here">ここには何もありません</string>
     <string name="pornhub_troubleshooting">トラブルシューティング</string>
     <string name="pornhub_cookies_cleared">Cookie を消去しました</string>
+    <string name="pornhub_account_title">Pornhub アカウント</string>
+    <string name="pornhub_account_signed_in">Pornhub にログイン済み</string>
+    <string name="pornhub_account_signed_out">未ログイン</string>
+    <string name="pornhub_account_hint">Pornhub の公式ページでログインしてください。セッションはこの端末にのみ保存されます。</string>
+    <string name="pornhub_sign_in">ログイン</string>
+    <string name="pornhub_sign_out">ログアウト</string>
+    <string name="pornhub_login_done">完了</string>
+    <string name="pornhub_login_tip">Pornhub の公式ページでログインしてください。完了すると自動でアプリに戻ります。</string>
+    <string name="pornhub_login_not_detected">ログインがまだ確認できません。ログインを完了してください。</string>
     <string name="pornhub_clear_cookies">サイトの Cookie を消去</string>
     <string name="pornhub_reset_defaults">初期設定に戻す</string>
     <string name="pornhub_quality_header">画質</string>

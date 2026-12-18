@@ -48,7 +48,7 @@ object PornHubParser {
     fun parseListPage(html: String, currentUrl: String): PornHubListPage {
         val doc = Jsoup.parse(html, PornHubConstants.BASE_URL)
         val scope: Element = doc.selectFirst("ul#videoCategory, ul#videoSearchResult") ?: doc.body()
-        val items = parseCards(scope)
+        val items = parseCards(scope).ifEmpty { parseCards(doc.body()) }.ifEmpty { parseLooseCards(doc) }
         val hasNextLink = doc.selectFirst("li.page_next, a.orangeButton.page_next, .pagination3 .page_next") != null
         val hasNext = items.isNotEmpty() && (hasNextLink || items.size >= FULL_PAGE_HINT)
         val next = if (hasNext) {
@@ -71,6 +71,7 @@ object PornHubParser {
         val link = el.selectFirst("a[title]")
         val title = link?.attr("title").orEmpty().trim()
             .ifBlank { el.selectFirst("img[alt]")?.attr("alt").orEmpty().trim() }
+            .ifBlank { el.selectFirst("span.title a, a.linkVideoThumb")?.text().orEmpty().trim() }
         if (title.isBlank()) return null
         return HanimeInfo(
             title = title,
@@ -84,9 +85,56 @@ object PornHubParser {
         )
     }
 
+    /**
+     * Last resort when the site's card markup changes: build cards from the watch-page links
+     * themselves (`/view_video.php?viewkey=...`) and the image next to them.
+     */
+    private fun parseLooseCards(doc: Document): List<HanimeInfo> =
+        doc.select("a[href*=view_video.php?viewkey=]").mapNotNull { a ->
+            val code = Regex("""viewkey=([A-Za-z0-9]{6,32})""").find(a.attr("href"))
+                ?.groupValues?.get(1) ?: return@mapNotNull null
+            if (a.parents().any { it.id() in MENU_IDS }) return@mapNotNull null
+            val holder = a.parents().firstOrNull { it.selectFirst("img") != null } ?: a
+            val title = a.attr("title").trim()
+                .ifBlank { a.selectFirst("img[alt]")?.attr("alt").orEmpty().trim() }
+                .ifBlank { a.text().trim() }
+            if (title.isBlank()) return@mapNotNull null
+            HanimeInfo(
+                title = title,
+                coverUrl = coverOf(holder),
+                videoCode = code,
+                duration = holder.selectFirst("var.duration, .duration")?.text()?.trim()?.ifBlank { null },
+                views = holder.selectFirst("span.views var")?.text()?.trim()?.ifBlank { null },
+                uploadTime = holder.selectFirst("var.added")?.text()?.trim()?.ifBlank { null },
+                itemType = HanimeInfo.NORMAL,
+                currentArtist = holder.selectFirst(".usernameWrap")?.text()?.trim().orEmpty(),
+            )
+        }.distinctBy { it.videoCode }
+
+    /**
+     * Describes why a response is a gate rather than a real page, or null when it looks fine.
+     * Pornhub answers with an age check or a bot check in some regions instead of content.
+     */
+    fun detectBlock(html: String, finalUrl: String): String? {
+        val url = finalUrl.lowercase()
+        if ("age-verification" in url || "ageverification" in url) {
+            return "Pornhub is asking for age verification for your region, which the app cannot complete. " +
+                "Try another mirror or region in the site settings."
+        }
+        val head = html.take(4000)
+        if (head.contains("<title>Just a moment", ignoreCase = true) ||
+            head.contains("<title>Attention Required", ignoreCase = true) ||
+            head.contains("cf-browser-verification", ignoreCase = true)
+        ) {
+            return "Pornhub showed a security check instead of the page. Wait a moment and retry, " +
+                "or switch mirror in the site settings."
+        }
+        return null
+    }
+
     private fun coverOf(el: Element): String {
         val img = el.selectFirst("img") ?: return ""
-        for (attr in listOf("data-mediumthumb", "data-thumb_url", "data-src", "src")) {
+        for (attr in listOf("data-mediumthumb", "data-thumb_url", "data-image", "data-src", "src")) {
             val v = img.absUrl(attr)
             if (v.isNotBlank() && !v.startsWith("data:")) return v
         }

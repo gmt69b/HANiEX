@@ -222,6 +222,11 @@
             android:exported="false"/>
 
         <activity
+            android:name=".SitesHub.PornHub.ui.login.PornHubLoginActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"/>
+
+        <activity
             android:name=".SitesHub.XHamster.cloudflare.XHamsterCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"

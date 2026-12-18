@@ -310,6 +310,27 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         }
     }
 
+    SiteType.PORNHUB -> {
+        val route = com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubAccountRoute
+        if (com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubAuth.isLoggedIn) {
+            SiteLoginStatus(
+                title = context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.PORNHUB)),
+                subtitle = context.getString(R.string.login_status_tap_account),
+                avatarUrl = null,
+                loggedIn = true,
+                onClick = { it.navigateSafely(route) },
+            )
+        } else {
+            SiteLoginStatus(
+                title = context.getString(R.string.not_logged_in),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.PORNHUB)),
+                avatarUrl = null,
+                loggedIn = false,
+                onClick = { it.navigateSafely(route) },
+            )
+        }
+    }
+
     SiteType.HANIME, SiteType.JAVCHU -> SiteLoginStatus(
         title = context.getString(R.string.not_logged_in),
         subtitle = "",

@@ -14,6 +14,35 @@ object PornHubConstants {
     /** Cookie that skips the age gate. */
     const val AGE_COOKIE = "accessAgeDisclaimerPH"
 
+    /**
+     * Cookies Pornhub's own site sets once the age notice / cookie banner is dismissed. Without
+     * `platform=pc` the site may answer with the mobile layout, which the parser does not read.
+     */
+    val GATE_COOKIES: List<Pair<String, String>> = listOf(
+        AGE_COOKIE to "1",
+        "accessAgeDisclaimerUK" to "1",
+        "accessPH" to "1",
+        "hasVisited" to "1",
+        "cookiesBannerSeen" to "1",
+        "platform" to "pc",
+    )
+
+    /** Cookie set by Pornhub once an account is signed in. */
+    const val LOGIN_COOKIE = "il"
+
+    /** Headers a normal browser sends when it opens a page; sent for HTML requests only. */
+    val DOCUMENT_HEADERS: Map<String, String> = mapOf(
+        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language" to "en-US,en;q=0.9",
+        "Upgrade-Insecure-Requests" to "1",
+        "Sec-Fetch-Dest" to "document",
+        "Sec-Fetch-Mode" to "navigate",
+        "Sec-Fetch-Site" to "none",
+        "Sec-Fetch-User" to "?1",
+    )
+
+    fun loginUrl(): String = "$BASE_URL/login"
+
     /** Domains whose media (CDN) requests need the site Referer. */
     val MEDIA_HOSTS: List<String> = listOf("phncdn.com", "pornhub.com")
 

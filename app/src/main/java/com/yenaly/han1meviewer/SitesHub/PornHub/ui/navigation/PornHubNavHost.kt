@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.account.PornHubAccountScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.history.PornHubHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubCategoriesScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubHomeScreen
@@ -58,6 +59,9 @@ data class PornHubListRoute(val title: String, val path: String) : NavKey
 
 @Serializable
 object PornHubCategoriesRoute : NavKey
+
+@Serializable
+object PornHubAccountRoute : NavKey
 
 @Composable
 fun PornHubNavHost(
@@ -120,6 +124,10 @@ fun PornHubNavHost(
                     navigator.navigateSafely(PornHubListRoute(title, path))
                 },
             )
+        }
+
+        screen<PornHubAccountRoute> {
+            PornHubAccountScreen(onBack = { navigator.goBack() })
         }
 
         screen<PornHubCategoriesRoute> {
