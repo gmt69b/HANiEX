@@ -46,11 +46,20 @@ class CandidShinyStreamResolver @Inject constructor(
     private val candidShinyNetwork: Lazy<CandidShinyNetwork>,
 ) {
 
+    private val peePlayer by lazy {
+        CandidShinyPeePlayer { candidShinyNetwork.get().sharedOkHttpClient }
+    }
+
     private val PCR_REGEX = Regex("""window\.__PCr\s*=\s*['"]([A-Za-z0-9+/=_\-\s]+)['"]""")
     private val MEDIA_REGEX = Regex(
-        """https?://[^\s"'<>\\]+?\.(?:m3u8|mp4)(?:\?[^\s"'<>\\]*)?""",
+        """https?://[^\s"'<>\\]+?\.(?:m3u8|mp4|mkv|webm|m4v|mov)(?:\?[^\s"'<>\\]*)?""",
         RegexOption.IGNORE_CASE,
     )
+    private val CONFIG_URL_REGEX = Regex(
+        """["']?(?:file|src|source|url|stream|hls|video_url|videoUrl|contentUrl)["']?\s*[:=]\s*["'](https?:(?://|\\?/\\?/)[^"'\s<>]+)["']""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val ATOB_REGEX = Regex("""atob\(\s*["']([A-Za-z0-9+/=_\-]{16,})["']\s*\)""")
     private val HEIGHT_REGEX = Regex("""(\d{3,4})\s*p""", RegexOption.IGNORE_CASE)
     private val PACKED_REGEX = Regex(
         """\}\('((?:[^'\\]|\\.)*)',\s*(\d+),\s*(\d+),\s*'((?:[^'\\]|\\.)*)'\.split\('\|'\)""",
@@ -201,7 +210,16 @@ class CandidShinyStreamResolver @Inject constructor(
         }
     }
 
-    private fun resolveExternal(inputUrl: String, pageUrl: String): ResolvedEmbed {
+    private fun resolvePee(embedUrl: String, pageUrl: String, html: String? = null): ResolvedEmbed {
+        val result = peePlayer.resolve(embedUrl, pageUrl, html)
+        return ResolvedEmbed(result.sources, result.title.trim())
+    }
+
+    private fun resolveExternal(inputUrl: String, pageUrl: String, depth: Int = 0): ResolvedEmbed {
+        // PeePlayer first serves a "just a moment" placeholder, so it fetches its own page.
+        if (CandidShinyConstants.isAnyPathPlayerHost(CandidShinyConstants.hostOf(inputUrl))) {
+            return resolvePee(inputUrl, pageUrl)
+        }
         val (html, landedUrl) = fetchTextWithUrl(
             inputUrl,
             mapOf("Referer" to pageUrl, "Accept-Language" to "en-US,en;q=0.9"),
@@ -211,6 +229,10 @@ class CandidShinyStreamResolver @Inject constructor(
         val embedUrl = landedUrl
         val host = CandidShinyConstants.hostOf(embedUrl)
         val referer = originOf(embedUrl)
+
+        if (html.contains("PeeStream") || html.contains("window.__PPK")) {
+            return resolvePee(embedUrl, pageUrl, html)
+        }
 
         if (html.contains("Byse Frontend", ignoreCase = true) ||
             html.contains("video-embed-mode")
@@ -236,15 +258,58 @@ class CandidShinyStreamResolver @Inject constructor(
         val texts = ArrayList<String>()
         texts += html
         texts.addAll(unpackAll(html))
+        ATOB_REGEX.findAll(html).forEach { m ->
+            runCatching { String(Base64.decode(m.groupValues[1], Base64.DEFAULT), Charsets.UTF_8) }
+                .getOrNull()?.takeIf { it.contains("http") }?.let(texts::add)
+        }
 
         val urls = LinkedHashSet<String>()
         texts.forEach { raw ->
-            MEDIA_REGEX.findAll(raw.replace("\\/", "/").replace("&amp;", "&")).forEach { m ->
+            val clean = raw.replace("\\/", "/").replace("&amp;", "&")
+            MEDIA_REGEX.findAll(clean).forEach { m ->
                 if (!isIgnored(m.value)) urls.add(m.value)
             }
+            // Players that put an extension-less stream URL in their config (file:"...", src:"...").
+            if (urls.isEmpty()) {
+                CONFIG_URL_REGEX.findAll(clean).forEach { m ->
+                    val u = m.groupValues[1].replace("\\/", "/")
+                    if (u.startsWith("http") && !isIgnored(u) &&
+                        !Regex("\\.(?:jpe?g|png|webp|gif|vtt|srt|css|js)(?:\\?|$)", RegexOption.IGNORE_CASE)
+                            .containsMatchIn(u.substringBefore('#'))
+                    ) urls.add(u)
+                }
+            }
         }
-        if (urls.isEmpty()) return ResolvedEmbed(emptyList())
-        return ResolvedEmbed(toSources(urls.toList(), referer))
+        if (urls.isNotEmpty()) return ResolvedEmbed(toSources(urls.toList(), referer))
+
+        // Wrapper player: the real stream lives in a nested iframe on another host.
+        if (depth < MAX_EMBED_DEPTH) {
+            val nested = LinkedHashSet<String>()
+            runCatching {
+                Jsoup.parse(html, embedUrl).select("iframe[src]").forEach { f ->
+                    val src = f.absUrl("src")
+                    if (src.startsWith("http") && !isIgnored(src) &&
+                        CandidShinyConstants.hostOf(src) != host &&
+                        !CandidShinyConstants.isSiteUrl(src)
+                    ) nested += src
+                }
+            }
+            CandidShinyConstants.findExternalEmbedUrls(html).forEach { u ->
+                if (CandidShinyConstants.hostOf(u) != host) nested += u
+            }
+            for (inner in nested.take(2)) {
+                val found = runCatching {
+                    if (CandidShinyConstants.streamIdOf(inner) != null) {
+                        ResolvedEmbed(resolveStreamcash(inner, embedUrl))
+                    } else {
+                        resolveExternal(CandidShinyConstants.toEmbedPath(inner), embedUrl, depth + 1)
+                    }
+                }.onFailure { Log.w(TAG, "nested embed failed for ${inner.logHost()}", it) }
+                    .getOrNull()
+                if (found != null && found.sources.isNotEmpty()) return found
+            }
+        }
+        return ResolvedEmbed(emptyList())
     }
 
     private fun resolveByse(embedUrl: String, code: String, pageUrl: String): List<CandidShinySource> {
@@ -407,6 +472,7 @@ class CandidShinyStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "CandidShinyResolver"
         private const val MAX_EMBEDS = 3
+        private const val MAX_EMBED_DEPTH = 2
         private const val DOOD_ATTEMPTS = 2
         private const val DOOD_ALPHABET =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"

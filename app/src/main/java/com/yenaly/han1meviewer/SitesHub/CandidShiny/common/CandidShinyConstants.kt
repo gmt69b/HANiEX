@@ -150,12 +150,24 @@ object CandidShinyConstants {
         return IGNORED_MEDIA_HOSTS.any { host.contains(it) }
     }
 
+    // Player hosts that don't follow the /e/<id> style path, so any URL on them is an embed.
+    private val ANY_PATH_PLAYER_KEYS = listOf("peeplayer")
+
+    fun isAnyPathPlayerHost(host: String): Boolean {
+        val h = host.lowercase()
+        return h.isNotEmpty() && ANY_PATH_PLAYER_KEYS.any { h.contains(it) }
+    }
+
     fun isExternalEmbedUrl(url: String): Boolean {
         val text = url.trim()
         if (!(text.startsWith("http://") || text.startsWith("https://"))) return false
         val host = hostOf(text)
         if (host.isEmpty() || isSiteUrl(text) || isIgnoredMediaHost(text)) return false
         if (host == EMBED_HOST || host.endsWith(".$EMBED_HOST")) return false
+        if (isAnyPathPlayerHost(host)) {
+            val p = runCatching { java.net.URI(text).rawPath }.getOrNull().orEmpty()
+            return p.trim('/').isNotEmpty()
+        }
         val path = runCatching { java.net.URI(text).rawPath }.getOrNull().orEmpty()
         return EXTERNAL_EMBED_PATH_REGEX.containsMatchIn(path)
     }
@@ -181,6 +193,10 @@ object CandidShinyConstants {
         """https?://([A-Za-z0-9.-]+)/(?:e|d)/([A-Za-z0-9]{6,})""",
         RegexOption.IGNORE_CASE,
     )
+    private val ANY_PATH_PLAYER_REGEX = Regex(
+        """https?://[A-Za-z0-9.-]*(?:${ANY_PATH_PLAYER_KEYS.joinToString("|")})[A-Za-z0-9.-]*/[^\s"'<>\\)]+""",
+        RegexOption.IGNORE_CASE,
+    )
     private val META_REFRESH_REGEX = Regex(
         """<meta[^>]+http-equiv=["']?refresh["']?[^>]*content=["'][^"']*?url=([^"'>\s]+)""",
         RegexOption.IGNORE_CASE,
@@ -203,6 +219,10 @@ object CandidShinyConstants {
             if (isDoodHost(m.groupValues[1])) {
                 urls.add("https://${m.groupValues[1].lowercase()}/e/${m.groupValues[2]}")
             }
+        }
+        ANY_PATH_PLAYER_REGEX.findAll(text).forEach { m ->
+            val u = m.value.trimEnd('.', ',', ';')
+            if (isExternalEmbedUrl(u)) urls.add(u)
         }
         META_REFRESH_REGEX.findAll(text).forEach { m ->
             val u = m.groupValues[1].trim()

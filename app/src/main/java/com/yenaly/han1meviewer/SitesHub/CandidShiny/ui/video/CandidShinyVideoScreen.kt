@@ -110,6 +110,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.remote.PeePlayerSession
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -167,6 +168,9 @@ private fun buildCandidShinyMediaSource(context: Context, url: String, referer: 
                     builder.header("Cookie", webViewCookies)
                 }
             }
+            if (request.header("Cookie").isNullOrBlank()) {
+                PeePlayerSession.cookieHeader(request.url.host)?.let { builder.header("Cookie", it) }
+            }
             val response = chain.proceed(builder.build())
             Log.d(PLAYER_TAG, "Stream HTTP ${response.code} ${request.url.host}${request.url.encodedPath}")
             response
@@ -179,7 +183,9 @@ private fun buildCandidShinyMediaSource(context: Context, url: String, referer: 
         )
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()
-    return if (url.substringBefore('?').contains(".m3u8", ignoreCase = true)) {
+    return if (url.contains("m3u8", ignoreCase = true) ||
+        url.startsWith("data:application/vnd.apple.mpegurl", ignoreCase = true)
+    ) {
         HlsMediaSource.Factory(dsFactory).createMediaSource(mediaItem)
     } else {
         ProgressiveMediaSource.Factory(dsFactory).createMediaSource(mediaItem)

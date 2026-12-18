@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
@@ -131,13 +132,22 @@ fun SiteVideoPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 Log.e(playerTag, "onPlayerError code=${error.errorCodeName}", error)
                 playbackError = error
-                if (mpvEnabled && error.isDecoderProblem()) {
+                if (mpvEnabled && error.needsMpvFallback()) {
 
                     resumeAtMs = exo?.currentPosition ?: 0L
                     exo?.pause()
                     StreamFallback.instance().markMpv(state.url)
                     useMpv = true
                 }
+            }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                if (!mpvEnabled || useMpv || !tracks.hasUnplayableTrack()) return
+                Log.w(playerTag, "unsupported track in stream, switching to mpv")
+                resumeAtMs = exo?.currentPosition ?: 0L
+                exo?.pause()
+                StreamFallback.instance().markMpv(state.url)
+                useMpv = true
             }
 
             override fun onRenderedFirstFrame() {
@@ -160,9 +170,9 @@ fun SiteVideoPlayer(
         exoPlayer?.setPlaybackSpeed(tempSpeed ?: state.speed)
     }
 
-    LaunchedEffect(state.isPlaying, isExoReady, surfaceReady, exoPlayer) {
+    LaunchedEffect(state.isPlaying, isExoReady, surfaceReady, exoPlayer, useMpv) {
         val exo = exoPlayer ?: return@LaunchedEffect
-        val shouldPlay = state.isPlaying && surfaceReady
+        val shouldPlay = state.isPlaying && surfaceReady && !useMpv
         if (exo.playWhenReady != shouldPlay) {
             exo.playWhenReady = shouldPlay
         }
@@ -325,7 +335,7 @@ fun SiteVideoPlayer(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = if (err.isDecoderProblem())
+                        text = if (err.isDecoderProblem() || err.isContainerProblem())
                             stringResource(R.string.site_decode_unsupported)
                         else stringResource(R.string.site_playback_failed, err.errorCodeName),
                         color = Color.White,

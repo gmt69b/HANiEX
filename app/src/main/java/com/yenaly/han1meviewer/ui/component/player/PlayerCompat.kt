@@ -10,7 +10,9 @@ import android.content.ContextWrapper
 import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
+import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -56,6 +58,45 @@ fun PlaybackException.isDecoderProblem(): Boolean = when (errorCode) {
     PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
     PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> true
     else -> false
+}
+
+/**
+ * Container-level failures (mkv/avi/ts variants ExoPlayer's extractors reject or choke on).
+ * mpv demuxes these, so they are worth the same fallback as a decoder failure.
+ */
+fun PlaybackException.isContainerProblem(): Boolean = when (errorCode) {
+    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+    PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> true
+    else -> false
+}
+
+/** True when ExoPlayer is allowed to hand the stream to the mpv kernel instead of failing. */
+fun PlaybackException.needsMpvFallback(): Boolean = isDecoderProblem() || isContainerProblem()
+
+/**
+ * ExoPlayer does not raise an error when a file's only video track (HEVC/AV1/10-bit on a device
+ * without a decoder) or only audio track (DTS/TrueHD/E-AC3 in mkv) is unsupported: it silently
+ * plays audio-only (black screen) or video-only (no sound). Detect that so we can switch to mpv.
+ */
+fun Tracks.hasUnplayableTrack(): Boolean {
+    var video = false
+    var videoOk = false
+    var audio = false
+    var audioOk = false
+    for (group in groups) {
+        when (group.type) {
+            C.TRACK_TYPE_VIDEO -> {
+                video = true
+                if (group.isSupported(false)) videoOk = true
+            }
+            C.TRACK_TYPE_AUDIO -> {
+                audio = true
+                if (group.isSupported(false)) audioOk = true
+            }
+        }
+    }
+    return (video && !videoOk) || (audio && !audioOk)
 }
 
 @Singleton
