@@ -121,6 +121,7 @@ interface SiteObjectsEntryPoint {
     fun candidShinyRepo(): com.yenaly.han1meviewer.SitesHub.CandidShiny.data.remote.CandidShinyRepo
     fun camCapsRepo(): com.yenaly.han1meviewer.SitesHub.CamCaps.data.remote.CamCapsRepo
     fun azNudeRepo(): com.yenaly.han1meviewer.SitesHub.AzNude.data.remote.AzNudeRepo
+    fun pornHubRepo(): com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubRepo
     fun fullVideosRepo(): com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo
     fun thotvidRepo(): com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo
     fun fuckingSessionRepo(): com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionRepo

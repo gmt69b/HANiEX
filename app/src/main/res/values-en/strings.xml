@@ -4966,4 +4966,44 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <!-- ===== pornhub ===== -->
+    <string name="site_pornhub_description">Large free adult tube: browse trending, newest and top-rated videos, search, and stream in multiple qualities</string>
+    <string name="backup_section_pornhub_history">Pornhub watch history</string>
+    <string name="pornhub_settings_playback_title">Site options</string>
+    <string name="pornhub_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="pornhub_history_title">Watch history</string>
+    <string name="pornhub_history_summary">Videos you watched on Pornhub</string>
+    <string name="pornhub_search_hint">Search Pornhub</string>
+    <string name="pornhub_search_prompt">Type a keyword, or paste a Pornhub video link</string>
+    <string name="pornhub_models">Performers</string>
+    <string name="pornhub_categories">Categories</string>
+    <string name="pornhub_no_results">No results</string>
+    <string name="pornhub_no_history">No watch history yet</string>
+    <string name="pornhub_nothing_here">Nothing here</string>
+    <string name="pornhub_troubleshooting">Troubleshooting</string>
+    <string name="pornhub_cookies_cleared">Cookies cleared</string>
+    <string name="pornhub_clear_cookies">Clear site cookies</string>
+    <string name="pornhub_reset_defaults">Reset to defaults</string>
+    <string name="pornhub_quality_header">Quality</string>
+    <string name="pornhub_related">Related videos</string>
+    <string name="pornhub_subtitles">Subtitles</string>
+    <string name="pornhub_subtitle_show">Show (%1$d lines)</string>
+    <string name="pornhub_subtitle_none">No subtitle loaded</string>
+    <string name="pornhub_subtitle_load_srt">Load .srt file</string>
+    <string name="pornhub_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="pornhub_home_sections">Home sections</string>
+    <string name="pornhub_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="pornhub_views">%1$s views</string>
+    <string name="pornhub_country_title">Hottest region</string>
+    <string name="pornhub_country_hint">Changes which country's trending list the Hottest tab shows. Clears site cookies.</string>
+    <string name="pornhub_most_replayed">Most replayed</string>
+    <string name="pornhub_chapters">Chapters</string>
+    <string name="pornhub_comments">Comments</string>
+    <string name="pornhub_comments_popular">Popular</string>
+    <string name="pornhub_comments_newest">Newest</string>
+    <string name="pornhub_comments_more">Load more comments</string>
+    <string name="pornhub_comments_failed">Could not load comments. Tap to retry</string>
+    <string name="pornhub_comments_loading">Loading comments…</string>
+    <string name="pornhub_comments_none">No comments</string>
+    <string name="pornhub_captions_official">Official captions</string>
 </resources>

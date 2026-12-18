@@ -2766,4 +2766,44 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <plurals name="crash_time_days_ago">
         <item quantity="other">%1$d 日前</item>
     </plurals>
+    <!-- ===== pornhub ===== -->
+    <string name="site_pornhub_description">人気・新着・高評価の動画を閲覧でき、検索や複数画質のストリーミング再生に対応した大手の無料成人向け動画サイト</string>
+    <string name="backup_section_pornhub_history">Pornhub 視聴履歴</string>
+    <string name="pornhub_settings_playback_title">サイトオプション</string>
+    <string name="pornhub_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="pornhub_history_title">視聴履歴</string>
+    <string name="pornhub_history_summary">Pornhub で視聴した動画</string>
+    <string name="pornhub_search_hint">Pornhub を検索</string>
+    <string name="pornhub_search_prompt">キーワードを入力、または Pornhub の動画リンクを貼り付け</string>
+    <string name="pornhub_models">出演者</string>
+    <string name="pornhub_categories">カテゴリ</string>
+    <string name="pornhub_no_results">結果なし</string>
+    <string name="pornhub_no_history">視聴履歴はまだありません</string>
+    <string name="pornhub_nothing_here">ここには何もありません</string>
+    <string name="pornhub_troubleshooting">トラブルシューティング</string>
+    <string name="pornhub_cookies_cleared">Cookie を消去しました</string>
+    <string name="pornhub_clear_cookies">サイトの Cookie を消去</string>
+    <string name="pornhub_reset_defaults">初期設定に戻す</string>
+    <string name="pornhub_quality_header">画質</string>
+    <string name="pornhub_related">関連動画</string>
+    <string name="pornhub_subtitles">字幕</string>
+    <string name="pornhub_subtitle_show">表示（%1$d 行）</string>
+    <string name="pornhub_subtitle_none">字幕が読み込まれていません</string>
+    <string name="pornhub_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="pornhub_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="pornhub_home_sections">ホームのタブ</string>
+    <string name="pornhub_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+    <string name="pornhub_views">%1$s 回視聴</string>
+    <string name="pornhub_country_title">急上昇の地域</string>
+    <string name="pornhub_country_hint">「急上昇」タブに表示する国のランキングを変更します。サイトの Cookie も消去されます。</string>
+    <string name="pornhub_most_replayed">最も再生された部分</string>
+    <string name="pornhub_chapters">チャプター</string>
+    <string name="pornhub_comments">コメント</string>
+    <string name="pornhub_comments_popular">人気</string>
+    <string name="pornhub_comments_newest">新着</string>
+    <string name="pornhub_comments_more">さらにコメントを読み込む</string>
+    <string name="pornhub_comments_failed">コメントを読み込めません。タップして再試行</string>
+    <string name="pornhub_comments_loading">コメントを読み込み中…</string>
+    <string name="pornhub_comments_none">コメントはありません</string>
+    <string name="pornhub_captions_official">公式字幕</string>
 </resources>

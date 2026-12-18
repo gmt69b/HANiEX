@@ -518,6 +518,9 @@
                 <!-- AZNude (explicit hosts: cdn*.aznude.com are media hosts, not pages) -->
                 <data android:host="aznude.com" />
                 <data android:host="www.aznude.com" />
+                <!-- Pornhub -->
+                <data android:host="pornhub.com" />
+                <data android:host="*.pornhub.com" />
                 <!-- BestBondageVideos -->
                 <data android:host="bestbondagevideos.com" />
                 <data android:host="*.bestbondagevideos.com" />

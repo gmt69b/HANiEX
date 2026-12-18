@@ -149,6 +149,7 @@ interface SiteNetworkEntryPoint {
     fun candidShinyNetwork(): CandidShinyNetwork
     fun camCapsNetwork(): CamCapsNetwork
     fun azNudeNetwork(): AzNudeNetwork
+    fun pornHubNetwork(): com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubNetwork
     fun blinkgirlCloudflareManager(): BlinkgirlCloudflareManager
     fun buonduaCloudflareManager(): BuonduaCloudflareManager
     fun coserCloudflareManager(): CoserCloudflareManager

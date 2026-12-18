@@ -66,6 +66,7 @@ object SettingsKeys {
         "candidshiny_section_order", "candidshiny_sections_hidden",
         "camcaps_section_order", "camcaps_sections_hidden",
         "aznude_section_order", "aznude_sections_hidden",
+        "pornhub_section_order", "pornhub_sections_hidden", "pornhub_country",
         SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR,
     )
 

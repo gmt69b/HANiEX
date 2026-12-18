@@ -71,6 +71,7 @@ interface SiteImageLoaderEntryPoint {
     fun candidShinyImageLoader(): CandidShinyImageLoader
     fun camCapsImageLoader(): CamCapsImageLoader
     fun azNudeImageLoader(): AzNudeImageLoader
+    fun pornHubImageLoader(): com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubImageLoader
 
     companion object {
         fun get(context: Context): SiteImageLoaderEntryPoint =
