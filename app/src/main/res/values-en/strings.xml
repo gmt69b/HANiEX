@@ -4995,7 +4995,7 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="pornhub_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
     <string name="pornhub_views">%1$s views</string>
     <string name="pornhub_country_title">Hottest region</string>
-    <string name="pornhub_country_hint">Changes which country's trending list the Hottest tab shows. Clears site cookies.</string>
+    <string name="pornhub_country_hint">Changes which country\'s trending list the Hottest tab shows. Clears site cookies.</string>
     <string name="pornhub_most_replayed">Most replayed</string>
     <string name="pornhub_chapters">Chapters</string>
     <string name="pornhub_comments">Comments</string>
