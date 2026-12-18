@@ -836,6 +836,8 @@ class Preferences @Inject constructor(
             get() = get().xxxTubeBaseUrl
         val pornOneBaseUrl: String
             get() = get().pornOneBaseUrl
+        val pornHubBaseUrl: String
+            get() = get().pornHubBaseUrl
 
         val cosplayPornTubeBaseUrl: String
             get() = get().cosplayPornTubeBaseUrl
