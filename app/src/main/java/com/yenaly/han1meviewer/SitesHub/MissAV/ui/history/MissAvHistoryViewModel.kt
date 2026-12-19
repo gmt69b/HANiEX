@@ -6,6 +6,8 @@ import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -21,6 +23,7 @@ import javax.inject.Inject
 import com.yenaly.han1meviewer.util.offline.LocalWatchStore
 import dagger.Lazy
 import com.yenaly.han1meviewer.util.ignoreErrors
+import com.yenaly.han1meviewer.ui.component.SiteHistoryEntry
 data class MissAvHistoryItem(
     val videoInfo: HanimeInfo,
     val watchDate: Long,
@@ -60,6 +63,28 @@ class MissAvHistoryViewModel @Inject constructor(
     private val dao: MissAvHistoryDao,
     private val localWatchStore: Lazy<LocalWatchStore>,
 ) : ViewModel() {
+
+    /** Feeds the shared site history screen (same UI as every other video site). */
+    val entries: Flow<List<SiteHistoryEntry>> = repo.loadAll().map { list ->
+        list.map { h ->
+            SiteHistoryEntry(
+                videoCode = h.videoCode,
+                title = h.title,
+                coverUrl = h.coverUrl,
+                progress = if (h.totalDuration > 0L) h.lastPosition.toFloat() / h.totalDuration else null,
+                positionMs = h.lastPosition,
+                durationMs = h.totalDuration,
+                watchDate = h.watchDate,
+                watchDurationMs = h.watchDuration,
+                played = h.isPlayed || h.playCount > 0 || h.lastPosition > 0L || h.watchDuration > 0L,
+            )
+        }
+    }
+
+    suspend fun deleteAllNow() = withContext(Dispatchers.IO) { repo.deleteAll() }
+
+    suspend fun deleteOneNow(videoCode: String) =
+        withContext(Dispatchers.IO) { repo.deleteByVideoCode(videoCode) }
 
     private val _historyState =
         MutableStateFlow<PageLoadingState<List<MissAvHistoryItem>>>(PageLoadingState.NoMoreData)

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.PornHub.common
 
+import android.webkit.CookieManager
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubNetwork
 import okhttp3.Cookie
@@ -27,8 +28,11 @@ object PornHubAuth {
 
     val isLoggedIn: Boolean get() = _loggedIn.value
 
+    private fun savedHeader(): String =
+        runCatching { sp.getString(KEY_COOKIES, null) }.getOrNull().orEmpty()
+
     private fun readLoggedIn(): Boolean = runCatching {
-        sp.getBoolean(KEY_LOGGED_IN, false) && !sp.getString(KEY_COOKIES, null).isNullOrBlank()
+        sp.getBoolean(KEY_LOGGED_IN, false) && hasLoginCookie(savedHeader())
     }.getOrDefault(false)
 
     fun reload() {
@@ -44,6 +48,27 @@ object PornHubAuth {
             if (name.isEmpty()) null else name to value
         }
 
+    private fun decode(header: String): LinkedHashMap<String, String> {
+        val map = LinkedHashMap<String, String>()
+        parseHeader(header).forEach { (n, v) -> map[n] = v }
+        return map
+    }
+
+    private fun encode(map: Map<String, String>): String =
+        map.entries.joinToString("; ") { "${it.key}=${it.value}" }
+
+    private fun cookiesFrom(header: String, domain: String): List<Cookie> {
+        val expires = System.currentTimeMillis() + SESSION_LIFETIME_MS
+        return parseHeader(header)
+            .filter { it.first !in PornHubConstants.NEVER_PERSIST_NAMES && it.second.isNotBlank() }
+            .mapNotNull { (name, value) ->
+                runCatching {
+                    Cookie.Builder().name(name).value(value).domain(domain).path("/")
+                        .expiresAt(expires).build()
+                }.getOrNull()
+            }
+    }
+
     /** Cookie header string from the WebView, e.g. `a=1; b=2`. */
     fun hasLoginCookie(header: String): Boolean =
         parseHeader(header).any { it.first == PornHubConstants.LOGIN_COOKIE && it.second.isNotBlank() }
@@ -51,39 +76,50 @@ object PornHubAuth {
     /** Stores the cookies of a finished WebView sign-in and applies them right away. */
     fun onWebLoginFinished(header: String) {
         val pairs = parseHeader(header)
+            .filter { it.first !in PornHubConstants.NEVER_PERSIST_NAMES && it.second.isNotBlank() }
         if (pairs.isEmpty()) return
+        val merged = decode(savedHeader())
+        pairs.forEach { (n, v) -> merged[n] = v }
         sp.edit()
-            .putString(KEY_COOKIES, pairs.joinToString("; ") { "${it.first}=${it.second}" })
+            .putString(KEY_COOKIES, encode(merged))
             .putBoolean(KEY_LOGGED_IN, true)
             .apply()
         _loggedIn.value = true
-        runCatching { PornHubNetwork.get().ensureCookies() }
+        // The WebView now holds the fresh account session: make it replace whatever anonymous
+        // cookies the app collected before signing in.
+        runCatching { PornHubNetwork.get().applyBrowserCookies() }
     }
 
-    /** The saved session as OkHttp cookies for [domain] (host without `www.`). */
-    fun savedCookies(domain: String): List<Cookie> {
-        if (!readLoggedIn()) return emptyList()
-        val header = runCatching { sp.getString(KEY_COOKIES, null) }.getOrNull().orEmpty()
-        val expires = System.currentTimeMillis() + SESSION_LIFETIME_MS
-        return parseHeader(header).mapNotNull { (name, value) ->
-            runCatching {
-                Cookie.Builder().name(name).value(value).domain(domain).path("/")
-                    .expiresAt(expires).build()
-            }.getOrNull()
-        }
+    /**
+     * The saved cookies as OkHttp cookies for [domain] (host without `www.`). This covers the
+     * signed-in session and the browser cookies of anonymous visitors alike, so neither has to
+     * start from scratch after the app is restarted.
+     */
+    fun savedCookies(domain: String): List<Cookie> = cookiesFrom(savedHeader(), domain)
+
+    /** Pornhub cookies currently held by the WebView store (kept across restarts by Android). */
+    fun webViewCookies(domain: String): List<Cookie> {
+        val header = runCatching {
+            CookieManager.getInstance().getCookie(PornHubConstants.BASE_URL)
+        }.getOrNull().orEmpty()
+        return cookiesFrom(header, domain)
     }
 
-    /** Keeps the saved copy fresh when the site rotates session cookies. */
+    /**
+     * Keeps the saved copy fresh. Every cookie the site hands out is kept (not only the ones that
+     * existed at sign-in), so rotated and newly issued session cookies survive a restart.
+     */
     fun refreshFrom(current: List<Cookie>) {
-        if (!readLoggedIn()) return
-        val saved = runCatching { sp.getString(KEY_COOKIES, null) }.getOrNull().orEmpty()
-        val names = parseHeader(saved).map { it.first }.toSet()
-        if (names.isEmpty()) return
-        val latest = current.filter { it.name in names }.associate { it.name to it.value }
-        if (latest.isEmpty()) return
-        val merged = parseHeader(saved).map { (n, v) -> n to (latest[n] ?: v) }
-            .joinToString("; ") { "${it.first}=${it.second}" }
-        if (merged != saved) sp.edit().putString(KEY_COOKIES, merged).apply()
+        val now = System.currentTimeMillis()
+        val fresh = current.filter {
+            it.name !in PornHubConstants.NEVER_PERSIST_NAMES && it.value.isNotBlank() && it.expiresAt > now
+        }
+        if (fresh.isEmpty()) return
+        val saved = savedHeader()
+        val merged = decode(saved)
+        fresh.forEach { merged[it.name] = it.value }
+        val out = encode(merged)
+        if (out != saved) sp.edit().putString(KEY_COOKIES, out).apply()
     }
 
     fun signOut() {

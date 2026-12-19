@@ -39,6 +39,7 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.ui.navigation.settings.HomeSettingsRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.GifDownloadsRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.ImageDownloadsRoute
+import com.yenaly.han1meviewer.ui.navigation.settings.MediaHistoryRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.UnifiedHistoryRoute
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -165,6 +166,7 @@ private fun appEntries(context: Context): List<SiteDrawerEntry> = listOf(
     entry(context.getString(R.string.hub_gif_downloads), R.drawable.ic_baseline_image_24, GifDownloadsRoute),
     entry(context.getString(R.string.settings), R.drawable.ic_baseline_settings_24, HomeSettingsRoute),
     entry(context.getString(R.string.drawer_watch_history_all), R.drawable.ic_drawer_library, UnifiedHistoryRoute),
+    entry(context.getString(R.string.drawer_media_history), R.drawable.ic_drawer_library, MediaHistoryRoute),
 )
 
 @Composable

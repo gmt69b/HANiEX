@@ -94,6 +94,7 @@ fun MissAvVideoScreen(
     modifier: Modifier = Modifier,
 ) {
     val videoState by viewModel.videoFlow.collectAsStateWithLifecycle()
+    val loadedPath by viewModel.videoPath.collectAsStateWithLifecycle()
     val relatedState by viewModel.relatedFlow.collectAsStateWithLifecycle()
     val historyViewModel: MissAvHistoryViewModel = hiltViewModel()
     val normalizedPath = if (path.startsWith("/")) path else "/$path"
@@ -147,7 +148,8 @@ fun MissAvVideoScreen(
 
     fun startExtraction() {
         extractionFailed = false
-        val direct = (videoState as? VideoLoadingState.Success)?.info?.videoUrl
+        val direct = (videoState as? VideoLoadingState.Success)?.info
+            ?.takeIf { loadedPath == normalizedPath }?.videoUrl
         if (!direct.isNullOrBlank() && capturedUrl.isBlank()) {
             capturedUrl = MissAvStreamResolver.instance().toMasterUrl(direct)
         }
@@ -167,8 +169,10 @@ fun MissAvVideoScreen(
         }
     }
 
-    val currentVideoInfo = remember(videoState) {
-        (videoState as? VideoLoadingState.Success)?.info
+    // The view model is shared between all video pages: only trust info that was loaded for THIS page,
+    // otherwise another video's title / cover would be saved under this page's video code.
+    val currentVideoInfo = remember(videoState, loadedPath, normalizedPath) {
+        if (loadedPath == normalizedPath) (videoState as? VideoLoadingState.Success)?.info else null
     }
 
     val playerListener = remember {
@@ -450,8 +454,8 @@ fun MissAvVideoScreen(
         }
     }
 
-    LaunchedEffect(videoState) {
-        val info = (videoState as? VideoLoadingState.Success)?.info
+    LaunchedEffect(currentVideoInfo) {
+        val info = currentVideoInfo
         if (info != null && info.title.isNotBlank() && !historyInitialized) {
             historyInitialized = true
             historyViewModel.updateWatchHistory(

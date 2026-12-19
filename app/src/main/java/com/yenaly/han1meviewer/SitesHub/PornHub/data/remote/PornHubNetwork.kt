@@ -41,8 +41,8 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
      *
      * Gate cookies are only written when the store does not have them yet: the site refreshes
      * them itself, and forcing our value on every request is what used to push signed-in
-     * sessions back to the age gate. A saved session never restores gate cookies (the copy taken
-     * at sign-in may hold stale values); it only brings back the account cookies.
+     * sessions back to the age gate. Saved copies never restore gate cookies; they bring back
+     * the session and browser cookies (also for visitors who never signed in).
      */
     fun ensureCookies() {
         val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
@@ -51,24 +51,38 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
         fun cookie(name: String, value: String) = Cookie.Builder()
             .name(name).value(value).domain(domain).path("/").expiresAt(expires).build()
         val jar = SiteCookieJar(COOKIE_KEY)
-        val present = jar.loadForRequest(url).map { it.name }.toSet()
+        val known = jar.loadForRequest(url).map { it.name }.toHashSet()
         val cookies = mutableListOf<Cookie>()
-        PornHubConstants.GATE_COOKIES.forEach { (n, v) ->
-            if (n !in present) cookies += cookie(n, v)
+        fun addIfMissing(c: Cookie) {
+            if (known.add(c.name)) cookies += c
         }
+        PornHubConstants.GATE_COOKIES.forEach { (n, v) -> addIfMissing(cookie(n, v)) }
         // The region is a user setting, so it always follows the setting.
         PornHubSettings.country.takeIf { it.isNotBlank() }
-            ?.let { cookies += cookie(COUNTRY_COOKIE, it) }
-        // Never overwrite a session cookie the site has already refreshed.
-        cookies += PornHubAuth.savedCookies(domain).filter {
-            it.name !in present && it.name !in PornHubConstants.GATE_COOKIE_NAMES
-        }
+            ?.let { cookies += cookie(PornHubConstants.COUNTRY_COOKIE, it) }
+        // Session and browser cookies kept from earlier runs (anonymous visitors included), then
+        // whatever the WebView store holds. Never overwrite a cookie the site already refreshed.
+        PornHubAuth.savedCookies(domain).forEach(::addIfMissing)
+        PornHubAuth.webViewCookies(domain).forEach(::addIfMissing)
         if (cookies.isNotEmpty()) jar.saveFromResponse(url, cookies)
     }
 
-    /** Copies refreshed session cookies back to storage so the sign-in outlives rotations. */
+    /**
+     * Copies the WebView's Pornhub cookies into the site's cookie store, replacing the values that
+     * are there. Used right after a sign-in and after a browser warm-up, when the WebView holds
+     * the freshest session.
+     */
+    fun applyBrowserCookies() {
+        val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
+        val domain = url.host.removePrefix("www.")
+        val fromBrowser = PornHubAuth.webViewCookies(domain)
+        if (fromBrowser.isNotEmpty()) SiteCookieJar(COOKIE_KEY).saveFromResponse(url, fromBrowser)
+        ensureCookies()
+        persistSession()
+    }
+
+    /** Copies refreshed cookies back to storage so sessions (signed in or not) outlive restarts. */
     fun persistSession() {
-        if (!PornHubAuth.isLoggedIn) return
         val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
         PornHubAuth.refreshFrom(SiteCookieJar(COOKIE_KEY).loadForRequest(url))
     }
@@ -120,7 +134,6 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
 
     companion object {
         private const val COOKIE_KEY = "pornhub"
-        private const val COUNTRY_COOKIE = "overwriteCCVal"
         private const val ONE_YEAR_MS = 365L * 24 * 60 * 60 * 1000
 
         fun get(): PornHubNetwork = SiteNetworkEntryPoint.get(applicationContext).pornHubNetwork()

@@ -40,4 +40,6 @@ private fun XFetishHistoryEntity.toEntry() = SiteHistoryEntry(
     positionMs = lastPosition,
     durationMs = totalDuration,
     watchDate = watchDate,
+    watchDurationMs = watchDuration,
+    played = isPlayed || playCount > 0 || lastPosition > 0L || watchDuration > 0L,
 )

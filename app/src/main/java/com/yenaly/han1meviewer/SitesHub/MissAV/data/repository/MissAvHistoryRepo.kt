@@ -55,7 +55,16 @@ class MissAvHistoryRepo @Inject constructor(
             val existing = dao.getByVideoCode(videoCode)
             val now = System.currentTimeMillis()
 
-            val history = if (existing != null) {
+            // Opening the page ("viewed") must not wipe the saved progress of an already played video.
+            val isViewPing = !isPlaying && !wasPlayed && currentPosition == 0L && totalDuration == 0L
+
+            val history = if (existing != null && isViewPing) {
+                existing.copy(
+                    title = title.ifBlank { existing.title },
+                    coverUrl = coverUrl.ifBlank { existing.coverUrl },
+                    watchDate = now,
+                )
+            } else if (existing != null) {
                 val newWatchCount =
                     if (wasPlayed) existing.watchCount + 1 else existing.watchCount
                 val newPlayCount =
@@ -66,6 +75,8 @@ class MissAvHistoryRepo @Inject constructor(
                 } else existing.watchDuration
 
                 existing.copy(
+                    title = title.ifBlank { existing.title },
+                    coverUrl = coverUrl.ifBlank { existing.coverUrl },
                     watchDate = now,
                     watchDuration = newWatchDuration,
                     lastPosition = currentPosition,

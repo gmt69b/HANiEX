@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_filter_played">已播放</string>
+    <string name="hist_filter_viewed">已瀏覽</string>
+    <string name="hist_filter_completed">已看完</string>
+    <string name="hist_empty_filtered">沒有符合此篩選的項目</string>
+    <string name="hist_clear_site_confirm">要移除此站點的所有觀看歷史嗎？</string>
+    <string name="hist_all_sites_only_played">只顯示實際播放過的影片；僅瀏覽的影片請到各站點的觀看歷史查看。</string>
+
+    <string name="media_history_title">相簿、短片與 GIF 歷史</string>
+    <string name="media_history_tab_albums">相簿</string>
+    <string name="media_history_tab_shorts">短片與 GIF</string>
+    <string name="media_history_empty_albums">還沒有瀏覽過的相簿</string>
+    <string name="media_history_empty_shorts">還沒有看過的短片或 GIF</string>
+    <string name="media_history_clear_albums">要清除所有相簿歷史嗎？</string>
+    <string name="media_history_clear_shorts">要清除所有短片與 GIF 歷史嗎？</string>
+    <string name="media_history_badge_gif">GIF</string>
+    <string name="media_history_badge_short">短片</string>
+    <string name="drawer_media_history">相簿 / 短片 / GIF 歷史</string>
+</resources>

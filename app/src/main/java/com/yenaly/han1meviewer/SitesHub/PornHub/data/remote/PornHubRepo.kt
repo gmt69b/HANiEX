@@ -5,6 +5,7 @@ import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubConstants
+import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubSessionWarmup
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.video.SubtitleCue
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubCategory
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubComment
@@ -67,6 +68,8 @@ class PornHubRepo @Inject constructor(
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
+        // Anonymous installs get the browser cookies once, so no account is needed.
+        PornHubSessionWarmup.warmUpIfFirstRun()
         var lastCode = 0
         for (attempt in 0..1) {
             val response = send(url, PornHubConstants.DOCUMENT_HEADERS)
@@ -143,19 +146,38 @@ class PornHubRepo @Inject constructor(
         }
     }
 
-    suspend fun detail(code: String): Result<PornHubDetail> = runCatching {
-        val pageUrl = PornHubConstants.videoUrl(code)
+    private suspend fun loadDetail(code: String, pageUrl: String): PornHubDetail {
         val html = fetchHtml(pageUrl)
         val parsed = withContext(Dispatchers.Default) {
             PornHubParser.parseDetail(html, code) ?: throw IOException("Could not read video page")
         }
-        val withRemote = if (parsed.remoteMediaUrls.isEmpty()) parsed else {
+        return if (parsed.remoteMediaUrls.isEmpty()) parsed else {
             val referer = PornHubConstants.BASE_URL + "/"
             val extra = parsed.remoteMediaUrls.flatMap { fetchRemoteSources(it, pageUrl, referer) }
             parsed.copy(sources = PornHubParser.mergeSources(parsed.sources + extra))
         }
+    }
+
+    suspend fun detail(code: String): Result<PornHubDetail> = runCatching {
+        val pageUrl = PornHubConstants.videoUrl(code)
+        val first = runCatching { loadDetail(code, pageUrl) }
+        val firstDetail = first.getOrNull()
+        // A page without playable sources (or one that cannot be read) is what the site serves
+        // when browser cookies are missing. Take over a real browser session and try once more.
+        val unreadable = first.exceptionOrNull()?.message?.contains("read video page") == true
+        var retried: PornHubDetail? = null
+        if ((firstDetail != null && firstDetail.sources.isEmpty()) || unreadable) {
+            if (PornHubSessionWarmup.refresh(pageUrl)) {
+                retried = runCatching { loadDetail(code, pageUrl) }.getOrNull()
+            }
+        }
+        val result = when {
+            retried != null && (retried.sources.isNotEmpty() || firstDetail == null) -> retried
+            firstDetail != null -> firstDetail
+            else -> throw (first.exceptionOrNull() ?: IOException("Could not read video page"))
+        }
         pornHubNetwork.get().rememberStreamReferer(code, PornHubConstants.BASE_URL + "/")
-        withRemote
+        result
     }
 
     /** Performer / channel pages list under `/videos`; fall back to the bare profile if that 404s. */

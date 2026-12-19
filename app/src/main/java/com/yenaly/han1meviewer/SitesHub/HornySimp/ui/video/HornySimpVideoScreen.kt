@@ -370,6 +370,13 @@ fun HornySimpVideoScreen(
         }
     }
 
+    LaunchedEffect(videoCode, detailState) {
+        val viewed = (detailState as? HornySimpDetailState.Success)?.detail ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
+        }
+    }
+
     LaunchedEffect(playerState.isPlaying, detailState) {
         val detail = (detailState as? HornySimpDetailState.Success)?.detail ?: return@LaunchedEffect
         if (!playerState.isPlaying) return@LaunchedEffect

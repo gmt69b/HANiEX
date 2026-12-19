@@ -228,6 +228,13 @@ fun SiteShortsPlayer(
 
     val activeId = shorts.getOrNull(pagerState.currentPage)?.id
     val itemState = remember(activeId) { ShortItemState(activeId) }
+
+    // Shorts and GIFs get their own history (separate from the video watch history).
+    LaunchedEffect(activeId) {
+        val id = activeId ?: return@LaunchedEffect
+        delay(1_500)
+        currentItems.firstOrNull { it.id == id }?.let { MediaHistoryStore.record(source.site, it) }
+    }
     val itemStateRef = rememberUpdatedState(itemState)
 
     val audioAttributes = remember {

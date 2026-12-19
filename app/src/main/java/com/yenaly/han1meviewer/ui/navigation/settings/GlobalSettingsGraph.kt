@@ -13,6 +13,7 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main.DownloadRoute
 import com.yenaly.han1meviewer.ui.navigation.main.VideoRoute
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main.VideoRouteScreen
 import com.yenaly.han1meviewer.ui.navigation.screen
+import com.yenaly.han1meviewer.ui.screen.history.MediaHistoryScreen
 import com.yenaly.han1meviewer.ui.screen.history.UnifiedHistoryScreen
 import com.yenaly.han1meviewer.ui.screen.library.GifDownloadsScreen
 import com.yenaly.han1meviewer.ui.screen.library.ImageDownloadsScreen
@@ -21,6 +22,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 object UnifiedHistoryRoute : NavKey
+
+@Serializable
+object MediaHistoryRoute : NavKey
 
 @Serializable
 object LocalPlaylistsRoute : NavKey
@@ -90,6 +94,12 @@ fun EntryProviderScope<NavKey>.unifiedHistoryEntries(
 ) {
     screen<UnifiedHistoryRoute> {
         UnifiedHistoryScreen(
+            activity = activity,
+            onBack = { navigator.goBack() },
+        )
+    }
+    screen<MediaHistoryRoute> {
+        MediaHistoryScreen(
             activity = activity,
             onBack = { navigator.goBack() },
         )

@@ -35,6 +35,12 @@ object PornHubConstants {
     /** Names of [GATE_COOKIES]; a saved session must never bring back stale values for these. */
     val GATE_COOKIE_NAMES: Set<String> = GATE_COOKIES.mapTo(HashSet()) { it.first }
 
+    /** Hottest-region cookie; it follows the app setting and is never restored from a saved copy. */
+    const val COUNTRY_COOKIE = "overwriteCCVal"
+
+    /** Cookies that are never saved or replayed: gate values and the region follow the app. */
+    val NEVER_PERSIST_NAMES: Set<String> = GATE_COOKIE_NAMES + COUNTRY_COOKIE
+
     /** Cookie set by Pornhub once an account is signed in. */
     const val LOGIN_COOKIE = "il"
 

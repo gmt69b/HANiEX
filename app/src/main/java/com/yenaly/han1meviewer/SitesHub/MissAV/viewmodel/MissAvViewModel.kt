@@ -46,6 +46,13 @@ class MissAvViewModel @Inject constructor(
         MutableStateFlow<VideoLoadingState<MissAvVideoInfo>>(VideoLoadingState.Loading)
     val videoFlow = _videoFlow.asStateFlow()
 
+    /**
+     * The path [videoFlow] was last requested for. The view model is shared by every video page on
+     * the back stack, so a page must compare this with its own path before trusting [videoFlow].
+     */
+    private val _videoPath = MutableStateFlow<String?>(null)
+    val videoPath = _videoPath.asStateFlow()
+
     private val _relatedFlow =
         MutableStateFlow<WebsiteState<List<HanimeInfo>>>(WebsiteState.Loading)
     val relatedFlow = _relatedFlow.asStateFlow()
@@ -276,6 +283,7 @@ class MissAvViewModel @Inject constructor(
     }
 
     fun getVideoDetail(path: String) {
+        _videoPath.value = path
         viewModelScope.launch {
             runCatching {
                 _videoFlow.value = VideoLoadingState.Loading

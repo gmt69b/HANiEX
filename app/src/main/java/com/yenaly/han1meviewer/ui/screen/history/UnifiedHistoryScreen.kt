@@ -25,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material3.AlertDialog
@@ -109,6 +111,9 @@ data class UnifiedHistoryItem(
     val autoPlay: Boolean = false,
 ) {
     val key: String get() = "${site.name}:$code"
+
+    /** Only videos that were really played belong to the all-sites watch history. */
+    val played: Boolean get() = positionMs > 0L || completed
 
     val progress: Float?
         get() = if (durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else null
@@ -254,7 +259,8 @@ class UnifiedHistoryViewModel @Inject constructor(
             )
         }).sortedByDescending { it.watchDate }
     }.combine(localWatchStore.get().entries) { base, local ->
-        mergeHistory(base, local)
+        // Pages that were only opened ("viewed") and albums stay in the per-site / album histories.
+        mergeHistory(base, local).filter { it.played }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun WatchHistoryEntity.toItem() = UnifiedHistoryItem(
@@ -351,15 +357,6 @@ private fun mergeHistory(
     return byKey.values.sortedByDescending { it.watchDate }
 }
 
-private val filterSites = listOf(
-    SiteType.HANIME,
-    SiteType.MISSAV,
-    SiteType.HENTAIMAMA,
-    SiteType.ONAIR,
-    SiteType.STRAWBERRY,
-    SiteType.FAPFOLDER,
-)
-
 private fun siteBadge(site: SiteType): String = when (site) {
     SiteType.HANIME, SiteType.JAVCHU -> "Hanime / Javchu"
     else -> CrossSiteNavigator.instance().siteLabel(site)
@@ -381,8 +378,13 @@ fun UnifiedHistoryScreen(
     val scope = rememberCoroutineScope()
     val appContext = LocalContext.current
 
-    val visible = remember(items, filter) {
-        items?.filter { filter == null || it.site == filter }
+    val allItems = items.orEmpty()
+    val siteCounts = remember(allItems) {
+        allItems.groupingBy { it.site }.eachCount().entries.sortedByDescending { it.value }
+    }
+    val effectiveFilter = filter?.takeIf { f -> siteCounts.any { it.key == f } }
+    val visible = remember(items, effectiveFilter) {
+        items?.filter { effectiveFilter == null || it.site == effectiveFilter }
     }
 
     Scaffold(
@@ -395,6 +397,15 @@ fun UnifiedHistoryScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        com.yenaly.han1meviewer.ui.navigation.NavigationManager.getNavigator()
+                            ?.navigateSafely(com.yenaly.han1meviewer.ui.navigation.settings.MediaHistoryRoute)
+                    }) {
+                        Icon(
+                            Icons.Default.PhotoLibrary,
+                            contentDescription = stringResource(R.string.media_history_title),
+                        )
+                    }
                     IconButton(
                         onClick = { showClearConfirm = true },
                         enabled = !visible.isNullOrEmpty(),
@@ -410,24 +421,33 @@ fun UnifiedHistoryScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilterChip(
-                    selected = filter == null,
-                    onClick = { filter = null },
-                    label = { Text(stringResource(R.string.site_all)) },
-                )
-                (filterSites + com.yenaly.han1meviewer.sites.SiteRegistry.historySites()).forEach { site ->
+            if (allItems.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     FilterChip(
-                        selected = filter == site,
-                        onClick = { filter = if (filter == site) null else site },
-                        label = { Text(siteBadge(site)) },
+                        selected = effectiveFilter == null,
+                        onClick = { filter = null },
+                        label = { Text("${stringResource(R.string.site_all)} · ${allItems.size}") },
+                        leadingIcon = if (effectiveFilter == null) {
+                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                        } else null,
                     )
+                    siteCounts.forEach { (site, count) ->
+                        val selected = effectiveFilter == site
+                        FilterChip(
+                            selected = selected,
+                            onClick = { filter = if (selected) null else site },
+                            label = { Text("${siteBadge(site)} · $count") },
+                            leadingIcon = if (selected) {
+                                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            } else null,
+                        )
+                    }
                 }
             }
 
@@ -435,14 +455,24 @@ fun UnifiedHistoryScreen(
                 visible == null -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
                 visible.isEmpty() -> Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        stringResource(R.string.site_nothing_watched_yet),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            stringResource(R.string.site_nothing_watched_yet),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            stringResource(R.string.hist_all_sites_only_played),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                 }
 
                 else -> LazyVerticalGrid(
@@ -532,13 +562,13 @@ fun UnifiedHistoryScreen(
             title = { Text(stringResource(R.string.site_clear_history_2)) },
             text = {
                 Text(
-                    if (filter == null) stringResource(R.string.site_this_removes_the_watch_history_of)
-                    else stringResource(R.string.site_this_removes_the_watch_history_of_2, siteBadge(filter!!))
+                    if (effectiveFilter == null) stringResource(R.string.site_this_removes_the_watch_history_of)
+                    else stringResource(R.string.site_this_removes_the_watch_history_of_2, siteBadge(effectiveFilter))
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.clear(filter)
+                    viewModel.clear(effectiveFilter)
                     showClearConfirm = false
                 }) { Text(stringResource(R.string.site_clear)) }
             },

@@ -352,6 +352,13 @@ fun PornHubVideoScreen(
         }
     }
 
+    LaunchedEffect(videoCode, detailState) {
+        val viewed = (detailState as? PornHubDetailState.Success)?.detail ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
+        }
+    }
+
     LaunchedEffect(playerState.isPlaying, detailState) {
         val detail = (detailState as? PornHubDetailState.Success)?.detail ?: return@LaunchedEffect
         if (!playerState.isPlaying) return@LaunchedEffect

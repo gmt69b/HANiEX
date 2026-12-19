@@ -355,6 +355,13 @@ fun FullVideosVideoScreen(
         }
     }
 
+    LaunchedEffect(videoCode, detailState) {
+        val viewed = (detailState as? FullVideosDetailState.Success)?.detail ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
+        }
+    }
+
     LaunchedEffect(playerState.isPlaying, detailState) {
         val detail = (detailState as? FullVideosDetailState.Success)?.detail ?: return@LaunchedEffect
         if (!playerState.isPlaying) return@LaunchedEffect

@@ -95,4 +95,28 @@ class XFetishHistoryRepo @Inject constructor(
         }
     }
 
+    /**
+     * Records that the video page was opened ("viewed") without touching playback progress.
+     * A row that was already played keeps its position, durations and counters.
+     */
+    suspend fun recordView(videoCode: String, title: String, coverUrl: String) =
+        withContext(Dispatchers.IO) {
+            writeMutex.withLock {
+                val existing = dao.getByVideoCode(videoCode)
+                val now = System.currentTimeMillis()
+                dao.insertOrUpdate(
+                    existing?.copy(
+                        title = title.ifBlank { existing.title },
+                        coverUrl = coverUrl.ifBlank { existing.coverUrl },
+                        watchDate = now,
+                    ) ?: XFetishHistoryEntity(
+                        videoCode = videoCode,
+                        title = title,
+                        coverUrl = coverUrl,
+                        watchDate = now,
+                        watchCount = 0,
+                    )
+                )
+            }
+        }
 }

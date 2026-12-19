@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_filter_played">Played</string>
+    <string name="hist_filter_viewed">Viewed</string>
+    <string name="hist_filter_completed">Finished</string>
+    <string name="hist_empty_filtered">Nothing matches this filter</string>
+    <string name="hist_clear_site_confirm">Remove everything from this site\'s watch history?</string>
+    <string name="hist_all_sites_only_played">Only videos you actually played are listed here. Videos you only opened are in each site\'s own watch history.</string>
+
+    <string name="media_history_title">Albums, shorts &amp; GIFs history</string>
+    <string name="media_history_tab_albums">Albums</string>
+    <string name="media_history_tab_shorts">Shorts &amp; GIFs</string>
+    <string name="media_history_empty_albums">No albums opened yet</string>
+    <string name="media_history_empty_shorts">No shorts or GIFs watched yet</string>
+    <string name="media_history_clear_albums">Clear the whole album history?</string>
+    <string name="media_history_clear_shorts">Clear the whole shorts &amp; GIFs history?</string>
+    <string name="media_history_badge_gif">GIF</string>
+    <string name="media_history_badge_short">Short</string>
+    <string name="drawer_media_history">Albums / shorts / GIFs history</string>
+</resources>
