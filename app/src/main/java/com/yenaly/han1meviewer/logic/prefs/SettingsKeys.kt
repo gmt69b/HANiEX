@@ -67,6 +67,8 @@ object SettingsKeys {
         "camcaps_section_order", "camcaps_sections_hidden",
         "aznude_section_order", "aznude_sections_hidden",
         "pornhub_section_order", "pornhub_sections_hidden", "pornhub_country",
+        "pornhub_show_most_replayed", "pornhub_show_chapters", "pornhub_show_subtitles",
+        "pornhub_show_comments", "pornhub_show_related",
         SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR,
     )
 

@@ -47,5 +47,14 @@
     <string name="pornhub_comments_loading">コメントを読み込み中…</string>
     <string name="pornhub_comments_none">コメントはありません</string>
     <string name="pornhub_captions_official">公式字幕</string>
+    <string name="pornhub_video_page_title">動画ページ</string>
+    <string name="pornhub_video_page_hint">動画ページに表示する項目を選びます。</string>
+    <string name="pornhub_show_most_replayed">最もリプレイされた部分</string>
+    <string name="pornhub_show_most_replayed_summary">動画ページに「最もリプレイされた部分」のグラフ（ピーク時間）を表示</string>
+    <string name="pornhub_show_chapters">チャプターとピーク時間</string>
+    <string name="pornhub_show_chapters_summary">チャプター／ピーク時間のタイムラインを表示</string>
+    <string name="pornhub_show_subtitles">字幕セクションを表示</string>
+    <string name="pornhub_show_comments">コメントタブを表示</string>
+    <string name="pornhub_show_related">関連動画を表示</string>
 
 </resources>

@@ -47,5 +47,14 @@
     <string name="pornhub_comments_loading">正在載入留言…</string>
     <string name="pornhub_comments_none">沒有留言</string>
     <string name="pornhub_captions_official">官方字幕</string>
+    <string name="pornhub_video_page_title">影片頁面</string>
+    <string name="pornhub_video_page_hint">選擇影片頁面要顯示的區塊。</string>
+    <string name="pornhub_show_most_replayed">最多重播</string>
+    <string name="pornhub_show_most_replayed_summary">在影片頁面顯示「最多重播」熱度圖（高峰時段）</string>
+    <string name="pornhub_show_chapters">章節與高峰時間</string>
+    <string name="pornhub_show_chapters_summary">顯示章節與高峰時間的時間軸</string>
+    <string name="pornhub_show_subtitles">顯示字幕區塊</string>
+    <string name="pornhub_show_comments">顯示留言分頁</string>
+    <string name="pornhub_show_related">顯示相關影片</string>
 
 </resources>

@@ -40,10 +40,15 @@ import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
 /** "Most replayed" curve (tap to seek) plus chapter / peak chips. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PornHubReplayCard(info: PornHubDetail, onSeekMs: (Long) -> Unit) {
+fun PornHubReplayCard(
+    info: PornHubDetail,
+    onSeekMs: (Long) -> Unit,
+    showGraph: Boolean = true,
+    showChapters: Boolean = true,
+) {
     val bars = info.hotspots
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (bars.size >= 10 && info.durationSeconds > 0) {
+        if (showGraph && bars.size >= 10 && info.durationSeconds > 0) {
             SiteVideoSectionHeader(title = stringResource(R.string.pornhub_most_replayed))
             val color = MaterialTheme.colorScheme.primary
             val track = MaterialTheme.colorScheme.surfaceVariant
@@ -77,7 +82,7 @@ fun PornHubReplayCard(info: PornHubDetail, onSeekMs: (Long) -> Unit) {
                 }
             }
         }
-        if (info.chapters.isNotEmpty()) {
+        if (showChapters && info.chapters.isNotEmpty()) {
             SiteVideoSectionHeader(title = stringResource(R.string.pornhub_chapters))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

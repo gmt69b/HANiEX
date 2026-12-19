@@ -129,6 +129,10 @@ import com.yenaly.han1meviewer.ui.screen.rememberCardResponsiveWidth
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabItem
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabKind
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabsContent
+import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubSettings
 
 private const val PLAYER_TAG = "PornHubPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -495,7 +499,7 @@ fun PornHubVideoScreen(
                     content = {
                         PornHubVideoContent(
                             info = info,
-                            listState = listState,
+                            introListState = listState,
                             streamState = streamState,
                             playerState = playerState,
                             videoCode = videoCode,
@@ -522,7 +526,7 @@ fun PornHubVideoScreen(
 @Composable
 private fun PornHubVideoContent(
     info: PornHubDetail,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    introListState: androidx.compose.foundation.lazy.LazyListState,
     streamState: PornHubStreamState,
     playerState: PornHubPlayerState,
     videoCode: String,
@@ -539,6 +543,104 @@ private fun PornHubVideoContent(
     onRemoveSubtitle: () -> Unit,
 ) {
     val commentsState by viewModel.comments.collectAsStateWithLifecycle()
+    val showComments = PornHubSettings.showComments &&
+            (info.commentId.isNotBlank() || commentsState.items.isNotEmpty())
+    var selectedTab by remember(videoCode) { mutableStateOf(0) }
+
+    // Hanime layout: Introduction / Comment tabs; related videos close the introduction.
+    val tabs = remember(showComments, commentsState.items.size) {
+        buildList {
+            add(VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction))
+            if (showComments) {
+                add(
+                    VideoTabItem(
+                        VideoTabKind.COMMENT,
+                        R.string.comment,
+                        badgeCount = commentsState.items.size,
+                    )
+                )
+            }
+        }
+    }
+
+    val introduction: @Composable () -> Unit = {
+        PornHubIntroduction(
+            info = info,
+            listState = introListState,
+            streamState = streamState,
+            playerState = playerState,
+            videoCode = videoCode,
+            viewModel = viewModel,
+            onNavigateToVideo = onNavigateToVideo,
+            onNavigateToSearch = onNavigateToSearch,
+            onNavigateToProfile = onNavigateToProfile,
+            onSeekMs = onSeekMs,
+            onLoadOfficialCaptions = onLoadOfficialCaptions,
+            subtitleCount = subtitleCount,
+            subtitlesVisible = subtitlesVisible,
+            onToggleSubtitles = onToggleSubtitles,
+            onPickSubtitleFile = onPickSubtitleFile,
+            onRemoveSubtitle = onRemoveSubtitle,
+        )
+    }
+
+    if (tabs.size <= 1) {
+        introduction()
+        return
+    }
+    VideoTabsContent(
+        tabs = tabs,
+        selectedTabIndex = selectedTab,
+        onSelectedTabChange = { selectedTab = it },
+        modifier = Modifier.fillMaxSize(),
+    ) { page ->
+        when (tabs.getOrNull(page)?.kind) {
+            VideoTabKind.COMMENT -> LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    top = 12.dp,
+                    end = 12.dp,
+                    bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues()
+                        .calculateBottomPadding(),
+                ),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                pornHubComments(
+                    state = commentsState,
+                    onSort = { viewModel.setCommentsSort(it) },
+                    onLoadMore = { viewModel.loadMoreComments() },
+                )
+            }
+
+            else -> introduction()
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PornHubIntroduction(
+    info: PornHubDetail,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    streamState: PornHubStreamState,
+    playerState: PornHubPlayerState,
+    videoCode: String,
+    viewModel: PornHubVideoViewModel,
+    onNavigateToVideo: (String) -> Unit,
+    onNavigateToSearch: (String?) -> Unit,
+    onNavigateToProfile: (String, String) -> Unit,
+    onSeekMs: (Long) -> Unit,
+    onLoadOfficialCaptions: () -> Unit,
+    subtitleCount: Int,
+    subtitlesVisible: Boolean,
+    onToggleSubtitles: (Boolean) -> Unit,
+    onPickSubtitleFile: () -> Unit,
+    onRemoveSubtitle: () -> Unit,
+) {
+    val showGraph = PornHubSettings.showMostReplayed &&
+            info.hotspots.size >= 10 && info.durationSeconds > 0
+    val showChapterChips = PornHubSettings.showChapters && info.chapters.isNotEmpty()
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -550,6 +652,7 @@ private fun PornHubVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // 1-2. title + meta row
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoTitle(title = info.title)
@@ -567,6 +670,7 @@ private fun PornHubVideoContent(
             }
         }
 
+        // 4. actions
         item(key = "actions") {
             SiteVideoActionBar(
                 site = SiteType.PORNHUB,
@@ -585,37 +689,40 @@ private fun PornHubVideoContent(
             )
         }
 
-        item(key = "quality") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (playerState.qualityOptions.isNotEmpty()) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.pornhub_quality_header))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        playerState.qualityOptions.keys.forEach { label ->
-                            FilterChip(
-                                selected = label == playerState.quality,
-                                onClick = { viewModel.setQuality(label) },
-                                label = { Text(label) },
-                            )
+        // player controls: quality + stream error
+        if (playerState.qualityOptions.isNotEmpty() || streamState is PornHubStreamState.Failed) {
+            item(key = "quality") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (playerState.qualityOptions.isNotEmpty()) {
+                        SiteVideoSectionHeader(title = stringResource(R.string.pornhub_quality_header))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            playerState.qualityOptions.keys.forEach { label ->
+                                FilterChip(
+                                    selected = label == playerState.quality,
+                                    onClick = { viewModel.setQuality(label) },
+                                    label = { Text(label) },
+                                )
+                            }
                         }
                     }
-                }
-                if (streamState is PornHubStreamState.Failed) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = streamState.reason,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            TextButton(onClick = { viewModel.retry() }) {
-                                Text(stringResource(R.string.retry))
+                    if (streamState is PornHubStreamState.Failed) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = streamState.reason,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                                TextButton(onClick = { viewModel.retry() }) {
+                                    Text(stringResource(R.string.retry))
+                                }
                             }
                         }
                     }
@@ -623,49 +730,71 @@ private fun PornHubVideoContent(
             }
         }
 
-        if (info.chapters.isNotEmpty() || info.hotspots.size >= 10) {
+        if (showGraph || showChapterChips) {
             item(key = "replay") {
-                PornHubReplayCard(info = info, onSeekMs = onSeekMs)
+                PornHubReplayCard(
+                    info = info,
+                    onSeekMs = onSeekMs,
+                    showGraph = showGraph,
+                    showChapters = showChapterChips,
+                )
             }
         }
 
-        item(key = "subtitles") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SiteVideoSectionHeader(title = stringResource(R.string.pornhub_subtitles))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    FilterChip(
-                        selected = subtitlesVisible && subtitleCount > 0,
-                        onClick = { onToggleSubtitles(!subtitlesVisible) },
-                        enabled = subtitleCount > 0,
-                        label = { Text(if (subtitleCount > 0) stringResource(R.string.pornhub_subtitle_show, subtitleCount) else stringResource(R.string.pornhub_subtitle_none)) },
-                    )
-                    if (info.captionsUrl.isNotBlank()) {
-                        AssistChip(onClick = onLoadOfficialCaptions, label = { Text(stringResource(R.string.pornhub_captions_official)) })
-                    }
-                    AssistChip(onClick = onPickSubtitleFile, label = { Text(stringResource(R.string.pornhub_subtitle_load_srt)) })
-                    if (subtitleCount > 0) {
-                        AssistChip(onClick = onRemoveSubtitle, label = { Text(stringResource(R.string.remove)) })
+        if (PornHubSettings.showSubtitles) {
+            item(key = "subtitles") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteVideoSectionHeader(title = stringResource(R.string.pornhub_subtitles))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        FilterChip(
+                            selected = subtitlesVisible && subtitleCount > 0,
+                            onClick = { onToggleSubtitles(!subtitlesVisible) },
+                            enabled = subtitleCount > 0,
+                            label = {
+                                Text(
+                                    if (subtitleCount > 0) stringResource(R.string.pornhub_subtitle_show, subtitleCount)
+                                    else stringResource(R.string.pornhub_subtitle_none)
+                                )
+                            },
+                        )
+                        if (info.captionsUrl.isNotBlank()) {
+                            AssistChip(
+                                onClick = onLoadOfficialCaptions,
+                                label = { Text(stringResource(R.string.pornhub_captions_official)) },
+                            )
+                        }
+                        AssistChip(
+                            onClick = onPickSubtitleFile,
+                            label = { Text(stringResource(R.string.pornhub_subtitle_load_srt)) },
+                        )
+                        if (subtitleCount > 0) {
+                            AssistChip(
+                                onClick = onRemoveSubtitle,
+                                label = { Text(stringResource(R.string.remove)) },
+                            )
+                        }
                     }
                 }
             }
         }
 
-        info.uploader?.let { uploader ->
-            item(key = "uploader") {
-                AssistChip(
-                    onClick = { onNavigateToProfile(uploader.title, uploader.profilePath) },
-                    label = { Text(uploader.title) },
-                )
-            }
-        }
-
-        if (info.models.isNotEmpty() || info.categories.isNotEmpty()) {
+        // 5. one info box: uploader, models, categories
+        if (info.uploader != null || info.models.isNotEmpty() || info.categories.isNotEmpty()) {
             item(key = "info") {
                 SiteVideoInfoBox(
                     rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_uploader),
+                            values = listOfNotNull(info.uploader).map { uploader ->
+                                SiteInfoValue(
+                                    text = uploader.title,
+                                    onClick = { onNavigateToProfile(uploader.title, uploader.profilePath) },
+                                )
+                            },
+                        ),
                         SiteInfoRow(
                             label = stringResource(R.string.pornhub_models),
                             values = info.models.map { model ->
@@ -692,6 +821,7 @@ private fun PornHubVideoContent(
             }
         }
 
+        // 6. tags
         if (info.tags.isNotEmpty()) {
             item(key = "tags") {
                 SiteVideoTags(
@@ -704,15 +834,8 @@ private fun PornHubVideoContent(
             }
         }
 
-        if (info.commentId.isNotBlank() || commentsState.items.isNotEmpty()) {
-            pornHubComments(
-                state = commentsState,
-                onSort = { viewModel.setCommentsSort(it) },
-                onLoadMore = { viewModel.loadMoreComments() },
-            )
-        }
-
-        if (info.related.isNotEmpty()) {
+        // 7. related, always last
+        if (PornHubSettings.showRelated && info.related.isNotEmpty()) {
             item(key = "related_header") {
                 SiteVideoSectionHeader(title = stringResource(R.string.pornhub_related))
             }

@@ -7,6 +7,11 @@ object PornHubSettings {
     private const val KEY_SECTION_ORDER = "pornhub_section_order"
     private const val KEY_SECTION_HIDDEN = "pornhub_sections_hidden"
     private const val KEY_COUNTRY = "pornhub_country"
+    private const val KEY_SHOW_MOST_REPLAYED = "pornhub_show_most_replayed"
+    private const val KEY_SHOW_CHAPTERS = "pornhub_show_chapters"
+    private const val KEY_SHOW_SUBTITLES = "pornhub_show_subtitles"
+    private const val KEY_SHOW_COMMENTS = "pornhub_show_comments"
+    private const val KEY_SHOW_RELATED = "pornhub_show_related"
 
     private val sp get() = SettingsStore.preferences
 
@@ -46,7 +51,34 @@ object PornHubSettings {
             sp.edit().putString(KEY_COUNTRY, value).apply()
         }
 
+    /** "Most replayed" peak graph on the video page. */
+    var showMostReplayed: Boolean
+        get() = sp.getBoolean(KEY_SHOW_MOST_REPLAYED, true)
+        set(value) { sp.edit().putBoolean(KEY_SHOW_MOST_REPLAYED, value).apply() }
+
+    /** Chapter / peak-time timeline chips on the video page. */
+    var showChapters: Boolean
+        get() = sp.getBoolean(KEY_SHOW_CHAPTERS, true)
+        set(value) { sp.edit().putBoolean(KEY_SHOW_CHAPTERS, value).apply() }
+
+    /** Subtitles section on the video page. */
+    var showSubtitles: Boolean
+        get() = sp.getBoolean(KEY_SHOW_SUBTITLES, true)
+        set(value) { sp.edit().putBoolean(KEY_SHOW_SUBTITLES, value).apply() }
+
+    /** Comments tab on the video page. */
+    var showComments: Boolean
+        get() = sp.getBoolean(KEY_SHOW_COMMENTS, true)
+        set(value) { sp.edit().putBoolean(KEY_SHOW_COMMENTS, value).apply() }
+
+    /** Related videos at the bottom of the video page. */
+    var showRelated: Boolean
+        get() = sp.getBoolean(KEY_SHOW_RELATED, true)
+        set(value) { sp.edit().putBoolean(KEY_SHOW_RELATED, value).apply() }
+
     fun resetToDefaults() {
-        sp.edit().remove(KEY_SECTION_ORDER).remove(KEY_SECTION_HIDDEN).remove(KEY_COUNTRY).apply()
+        sp.edit().remove(KEY_SECTION_ORDER).remove(KEY_SECTION_HIDDEN).remove(KEY_COUNTRY)
+            .remove(KEY_SHOW_MOST_REPLAYED).remove(KEY_SHOW_CHAPTERS).remove(KEY_SHOW_SUBTITLES)
+            .remove(KEY_SHOW_COMMENTS).remove(KEY_SHOW_RELATED).apply()
     }
 }

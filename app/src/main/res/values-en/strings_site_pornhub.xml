@@ -47,5 +47,14 @@
     <string name="pornhub_comments_loading">Loading comments…</string>
     <string name="pornhub_comments_none">No comments</string>
     <string name="pornhub_captions_official">Official captions</string>
+    <string name="pornhub_video_page_title">Video page</string>
+    <string name="pornhub_video_page_hint">Choose which blocks the video page shows.</string>
+    <string name="pornhub_show_most_replayed">Most replayed graph</string>
+    <string name="pornhub_show_most_replayed_summary">Show the "Most replayed" heat graph (peak times) on the video page</string>
+    <string name="pornhub_show_chapters">Chapters and peak times</string>
+    <string name="pornhub_show_chapters_summary">Show the chapter / peak-time timeline</string>
+    <string name="pornhub_show_subtitles">Show subtitles section</string>
+    <string name="pornhub_show_comments">Show comments tab</string>
+    <string name="pornhub_show_related">Show related videos</string>
 
 </resources>
