@@ -38,6 +38,11 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
      * store is shared by [COOKIE_KEY], so a second [SiteCookieJar] on the same key writes into
      * the one the client reads from. Cheap to call before every request, and it re-seeds after
      * `clearCookies()`.
+     *
+     * Gate cookies are only written when the store does not have them yet: the site refreshes
+     * them itself, and forcing our value on every request is what used to push signed-in
+     * sessions back to the age gate. A saved session never restores gate cookies (the copy taken
+     * at sign-in may hold stale values); it only brings back the account cookies.
      */
     fun ensureCookies() {
         val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
@@ -45,14 +50,20 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
         val expires = System.currentTimeMillis() + ONE_YEAR_MS
         fun cookie(name: String, value: String) = Cookie.Builder()
             .name(name).value(value).domain(domain).path("/").expiresAt(expires).build()
-        val cookies = PornHubConstants.GATE_COOKIES.mapTo(mutableListOf()) { (n, v) -> cookie(n, v) }
-        PornHubSettings.country.takeIf { it.isNotBlank() }
-            ?.let { cookies += cookie(COUNTRY_COOKIE, it) }
         val jar = SiteCookieJar(COOKIE_KEY)
         val present = jar.loadForRequest(url).map { it.name }.toSet()
+        val cookies = mutableListOf<Cookie>()
+        PornHubConstants.GATE_COOKIES.forEach { (n, v) ->
+            if (n !in present) cookies += cookie(n, v)
+        }
+        // The region is a user setting, so it always follows the setting.
+        PornHubSettings.country.takeIf { it.isNotBlank() }
+            ?.let { cookies += cookie(COUNTRY_COOKIE, it) }
         // Never overwrite a session cookie the site has already refreshed.
-        cookies += PornHubAuth.savedCookies(domain).filter { it.name !in present }
-        jar.saveFromResponse(url, cookies)
+        cookies += PornHubAuth.savedCookies(domain).filter {
+            it.name !in present && it.name !in PornHubConstants.GATE_COOKIE_NAMES
+        }
+        if (cookies.isNotEmpty()) jar.saveFromResponse(url, cookies)
     }
 
     /** Copies refreshed session cookies back to storage so the sign-in outlives rotations. */

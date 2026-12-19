@@ -5,10 +5,14 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubRepo
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubLibraryKind
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubAccountRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubCategoriesRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubHomeRoute
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubLibraryRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubNavHost
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubNotificationsRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubSearchRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubVideoRoute
@@ -69,7 +73,37 @@ object PornHubDescriptor {
                     ),
                     SiteDrawerSection(
                         d.libraryTitle,
-                        listOf(d.entry(d.str(R.string.watch_history), d.historyIcon, PornHubHistoryRoute)),
+                        listOf(
+                            d.entry(d.str(R.string.watch_history), d.historyIcon, PornHubHistoryRoute),
+                            d.gatedEntry(
+                                d.str(R.string.pornhub_liked_videos),
+                                R.drawable.ic_baseline_thumb_up_alt_24,
+                                PornHubLibraryRoute(PornHubLibraryKind.LIKED.name),
+                                d.loggedIn,
+                                PornHubAccountRoute,
+                            ),
+                            d.gatedEntry(
+                                d.str(R.string.pornhub_favorites),
+                                R.drawable.ic_baseline_favorite_24,
+                                PornHubLibraryRoute(PornHubLibraryKind.FAVORITES.name),
+                                d.loggedIn,
+                                PornHubAccountRoute,
+                            ),
+                            d.gatedEntry(
+                                d.str(R.string.pornhub_subscriptions),
+                                R.drawable.ic_subscribtion,
+                                PornHubLibraryRoute(PornHubLibraryKind.SUBSCRIPTIONS.name),
+                                d.loggedIn,
+                                PornHubAccountRoute,
+                            ),
+                            d.gatedEntry(
+                                d.str(R.string.pornhub_notifications),
+                                R.drawable.ic_video_notifications_24,
+                                PornHubNotificationsRoute,
+                                d.loggedIn,
+                                PornHubAccountRoute,
+                            ),
+                        ),
                     ),
                 )
             },

@@ -60,8 +60,8 @@ object PornHubParser {
     }
 
     private fun parseCards(scope: Element): List<HanimeInfo> =
-        scope.select("li[data-video-vkey]")
-            .filter { li -> li.parents().none { it.id() in MENU_IDS } }
+        scope.select("li[data-video-vkey], div[data-video-vkey], article[data-video-vkey]")
+            .filter { el -> el.parents().none { it.id() in MENU_IDS } }
             .mapNotNull(::parseCard)
             .distinctBy { it.videoCode }
 
@@ -90,7 +90,7 @@ object PornHubParser {
      * themselves (`/view_video.php?viewkey=...`) and the image next to them.
      */
     private fun parseLooseCards(doc: Document): List<HanimeInfo> =
-        doc.select("a[href*=view_video.php?viewkey=]").mapNotNull { a ->
+        doc.select("a[href*=\"view_video.php?viewkey=\"]").mapNotNull { a ->
             val code = Regex("""viewkey=([A-Za-z0-9]{6,32})""").find(a.attr("href"))
                 ?.groupValues?.get(1) ?: return@mapNotNull null
             if (a.parents().any { it.id() in MENU_IDS }) return@mapNotNull null
@@ -117,7 +117,7 @@ object PornHubParser {
      */
     fun detectBlock(html: String, finalUrl: String): String? {
         val url = finalUrl.lowercase()
-        if ("age-verification" in url || "ageverification" in url) {
+        if ("age-verification" in url || "ageverification" in url || "age_verification" in url) {
             return "Pornhub is asking for age verification for your region, which the app cannot complete. " +
                 "Try another mirror or region in the site settings."
         }
@@ -132,13 +132,46 @@ object PornHubParser {
         return null
     }
 
-    private fun coverOf(el: Element): String {
-        val img = el.selectFirst("img") ?: return ""
-        for (attr in listOf("data-mediumthumb", "data-thumb_url", "data-image", "data-src", "src")) {
-            val v = img.absUrl(attr)
-            if (v.isNotBlank() && !v.startsWith("data:")) return v
+    /** Elements that exist on a real listing page even when it holds no videos. */
+    private const val LISTING_MARKERS =
+        "ul.videoList, ul#videoCategory, ul#videoSearchResult, ul#videosListSection, ul.nf-videos, " +
+            "#videoSearchResult, #videoCategory, .noVideosFound, .noResultsFound, #noResultsFound"
+
+    /**
+     * Called when a listing page produced no cards. Returns null when the page is a genuine empty
+     * listing (a search without results, an empty favourites list), otherwise a message that says
+     * what the page was, so the screen shows an error with a retry instead of "Nothing here".
+     */
+    fun explainEmpty(html: String): String? {
+        val doc = Jsoup.parse(html, PornHubConstants.BASE_URL)
+        if (doc.selectFirst(LISTING_MARKERS) != null) return null
+        val title = doc.title().trim()
+        val text = (title + " " + doc.body().text().take(4000)).lowercase()
+        return when {
+            "age verification" in text || "verify your age" in text || "verify you are" in text ->
+                "Pornhub is asking for age verification for your region, which the app cannot " +
+                    "complete. Try another mirror or region in the site settings."
+            doc.selectFirst("input[type=password]") != null ->
+                "Pornhub is asking you to sign in to see this page. Sign in from the site's " +
+                    "account settings, then pull down to retry."
+            else ->
+                "Pornhub answered with a page that has no videos" +
+                    (if (title.isNotBlank()) " (\"$title\")" else "") +
+                    ". It may be a region or age check. Pull down to retry, or sign in again."
         }
-        return ""
+    }
+
+    private fun coverOf(el: Element): String {
+        val img = el.selectFirst("img")
+        if (img != null) {
+            for (attr in listOf("data-mediumthumb", "data-thumb_url", "data-image", "data-src", "data-path", "src")) {
+                val v = img.absUrl(attr)
+                if (v.isNotBlank() && !v.startsWith("data:")) return v
+            }
+        }
+        // Lazy thumbnails keep a placeholder in `src`; the link carries the real poster.
+        val poster = el.selectFirst("a[data-poster]")?.absUrl("data-poster").orEmpty()
+        return if (poster.isNotBlank() && !poster.startsWith("data:")) poster else ""
     }
 
     // ---- watch page -----------------------------------------------------------------------

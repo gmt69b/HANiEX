@@ -25,6 +25,9 @@ import com.yenaly.han1meviewer.SitesHub.PornHub.ui.history.PornHubHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubCategoriesScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubHomeScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubListScreen
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubLibraryKind
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubLibraryScreen
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubNotificationsScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.search.PornHubSearchScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.settings.PornHubSettingsScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.video.PornHubVideoScreen
@@ -62,6 +65,13 @@ object PornHubCategoriesRoute : NavKey
 
 @Serializable
 object PornHubAccountRoute : NavKey
+
+/** Liked videos, subscription feed or favourites; [kind] is a `PornHubLibraryKind` name. */
+@Serializable
+data class PornHubLibraryRoute(val kind: String) : NavKey
+
+@Serializable
+object PornHubNotificationsRoute : NavKey
 
 @Composable
 fun PornHubNavHost(
@@ -128,6 +138,29 @@ fun PornHubNavHost(
 
         screen<PornHubAccountRoute> {
             PornHubAccountScreen(onBack = { navigator.goBack() })
+        }
+
+        screen<PornHubLibraryRoute> {
+            val route = it
+            PornHubLibraryScreen(
+                kind = PornHubLibraryKind.from(route.kind),
+                onBack = { navigator.goBack() },
+                onNavigateToVideo = { code ->
+                    navigator.navigateSafely(PornHubVideoRoute(code))
+                },
+            )
+        }
+
+        screen<PornHubNotificationsRoute> {
+            PornHubNotificationsScreen(
+                onBack = { navigator.goBack() },
+                onNavigateToVideo = { code ->
+                    navigator.navigateSafely(PornHubVideoRoute(code))
+                },
+                onNavigateToProfile = { title, path ->
+                    navigator.navigateSafely(PornHubListRoute(title, path))
+                },
+            )
         }
 
         screen<PornHubCategoriesRoute> {

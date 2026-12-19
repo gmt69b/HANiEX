@@ -10,6 +10,8 @@ import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubCategory
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubComment
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubDetail
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubListPage
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubNotification
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.parser.PornHubAccountParser
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.parser.PornHubParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import java.io.IOException
 import dagger.Lazy
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @Singleton
 class PornHubRepo @Inject constructor(
@@ -86,7 +89,58 @@ class PornHubRepo @Inject constructor(
 
     suspend fun videos(url: String): Result<PornHubListPage> = runCatching {
         val html = fetchHtml(url)
-        withContext(Dispatchers.Default) { PornHubParser.parseListPage(html, url) }
+        withContext(Dispatchers.Default) {
+            val page = PornHubParser.parseListPage(html, url)
+            if (page.items.isEmpty()) {
+                // A gate or a changed layout is not an empty list: report it instead of "Nothing here".
+                PornHubParser.explainEmpty(html)?.let { throw IOException(it) }
+            }
+            page
+        }
+    }
+
+    // ---- signed-in account pages -------------------------------------------------------------
+
+    /** Profile name and the session it was read for, so a different sign-in is not mixed up. */
+    @Volatile
+    private var usernameCache: Pair<String, String>? = null
+
+    private fun sessionMarker(): String {
+        val network = pornHubNetwork.get()
+        network.ensureCookies()
+        val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return ""
+        return network.cookiesFor(url)
+            .firstOrNull { it.name == PornHubConstants.LOGIN_COOKIE }?.value.orEmpty()
+    }
+
+    /** The signed-in user's profile name (needed for the favourites URL). */
+    suspend fun accountUsername(): Result<String> = runCatching {
+        val marker = sessionMarker()
+        usernameCache?.takeIf { marker.isNotEmpty() && it.first == marker }
+            ?.let { return@runCatching it.second }
+        val html = fetchHtml(PornHubConstants.absUrl("/notifications"))
+        val name = withContext(Dispatchers.Default) { PornHubAccountParser.parseUsername(html) }
+            ?: throw IOException(
+                "Pornhub did not recognise your session. Sign out and sign in again from the " +
+                    "account page, then retry."
+            )
+        usernameCache = marker to name
+        name
+    }
+
+    /** Path of the signed-in user's favourites list. */
+    suspend fun favoritesPath(): Result<String> =
+        accountUsername().map { "/users/$it/videos/favorites" }
+
+    suspend fun notifications(): Result<List<PornHubNotification>> = runCatching {
+        val html = fetchHtml(PornHubConstants.absUrl("/notifications"))
+        withContext(Dispatchers.Default) {
+            val items = PornHubAccountParser.parseNotifications(html)
+            if (items.isEmpty()) {
+                PornHubAccountParser.explainNoFeed(html)?.let { throw IOException(it) }
+            }
+            items
+        }
     }
 
     suspend fun detail(code: String): Result<PornHubDetail> = runCatching {

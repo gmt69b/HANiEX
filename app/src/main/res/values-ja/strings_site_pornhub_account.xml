@@ -1,0 +1,14 @@
+<resources>
+
+    <string name="pornhub_liked_videos">高評価した動画</string>
+    <string name="pornhub_liked_videos_summary">Pornhubで高評価した動画</string>
+    <string name="pornhub_favorites">お気に入り</string>
+    <string name="pornhub_favorites_summary">お気に入りに保存した動画</string>
+    <string name="pornhub_subscriptions">登録チャンネル</string>
+    <string name="pornhub_subscriptions_summary">フォロー中のチャンネルとユーザーの新着動画</string>
+    <string name="pornhub_notifications">通知</string>
+    <string name="pornhub_notifications_summary">アカウントへの投稿とアクティビティ</string>
+    <string name="pornhub_library_empty">まだ何もありません</string>
+    <string name="pornhub_notifications_empty">通知はありません</string>
+
+</resources>

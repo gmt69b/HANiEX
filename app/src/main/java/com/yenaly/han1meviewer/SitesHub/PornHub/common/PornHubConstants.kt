@@ -17,15 +17,23 @@ object PornHubConstants {
     /**
      * Cookies Pornhub's own site sets once the age notice / cookie banner is dismissed. Without
      * `platform=pc` the site may answer with the mobile layout, which the parser does not read.
+     *
+     * The values match what a real browser holds after accepting the notice (`accessAgeDisclaimerPH=2`,
+     * `cookieConsent=3`); the old value `1` is no longer accepted everywhere and made the site show
+     * the age gate (a page without any videos) instead of the listing.
      */
     val GATE_COOKIES: List<Pair<String, String>> = listOf(
-        AGE_COOKIE to "1",
+        AGE_COOKIE to "2",
         "accessAgeDisclaimerUK" to "1",
         "accessPH" to "1",
         "hasVisited" to "1",
         "cookiesBannerSeen" to "1",
+        "cookieConsent" to "3",
         "platform" to "pc",
     )
+
+    /** Names of [GATE_COOKIES]; a saved session must never bring back stale values for these. */
+    val GATE_COOKIE_NAMES: Set<String> = GATE_COOKIES.mapTo(HashSet()) { it.first }
 
     /** Cookie set by Pornhub once an account is signed in. */
     const val LOGIN_COOKIE = "il"

@@ -1,0 +1,14 @@
+<resources>
+
+    <string name="pornhub_liked_videos">Liked videos</string>
+    <string name="pornhub_liked_videos_summary">Videos you liked on Pornhub</string>
+    <string name="pornhub_favorites">Favorites</string>
+    <string name="pornhub_favorites_summary">Videos you saved to your favorites</string>
+    <string name="pornhub_subscriptions">Subscriptions</string>
+    <string name="pornhub_subscriptions_summary">New videos from channels and users you follow</string>
+    <string name="pornhub_notifications">Notifications</string>
+    <string name="pornhub_notifications_summary">Posts and activity on your account</string>
+    <string name="pornhub_library_empty">Nothing here yet</string>
+    <string name="pornhub_notifications_empty">No notifications</string>
+
+</resources>

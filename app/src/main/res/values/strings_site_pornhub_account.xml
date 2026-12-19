@@ -1,0 +1,14 @@
+<resources>
+
+    <string name="pornhub_liked_videos">按讚的影片</string>
+    <string name="pornhub_liked_videos_summary">你在 Pornhub 按讚的影片</string>
+    <string name="pornhub_favorites">我的收藏</string>
+    <string name="pornhub_favorites_summary">你收藏到 Pornhub 的影片</string>
+    <string name="pornhub_subscriptions">訂閱</string>
+    <string name="pornhub_subscriptions_summary">你追蹤的頻道和用戶的新影片</string>
+    <string name="pornhub_notifications">通知</string>
+    <string name="pornhub_notifications_summary">你帳號上的貼文和動態</string>
+    <string name="pornhub_library_empty">這裡還沒有內容</string>
+    <string name="pornhub_notifications_empty">沒有通知</string>
+
+</resources>
