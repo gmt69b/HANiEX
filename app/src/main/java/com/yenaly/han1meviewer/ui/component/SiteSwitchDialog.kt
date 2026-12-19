@@ -139,6 +139,7 @@ fun SiteSwitchDialog(
     var layout by remember { mutableStateOf(Preferences.siteSwitchLayout) }
     var menuFor by remember { mutableStateOf<SiteSwitchOption?>(null) }
     var pinTick by remember { mutableStateOf(0) }
+    var showHidden by remember { mutableStateOf(false) }
     val currentSiteMessage = stringResource(R.string.site_visibility_current_site)
 
     val visible = options.filter { it.siteType == currentSite || it.siteType !in disabled }
@@ -147,6 +148,7 @@ fun SiteSwitchDialog(
     val ordered = pinned.mapNotNull { p -> categoryOrdered.firstOrNull { it.siteType == p } } +
             categoryOrdered.filter { it.siteType !in pinned }
     val currentOption = options.firstOrNull { it.siteType == currentSite }
+    val hiddenOptions = options.filter { it.siteType in disabled && it.siteType != currentSite }
 
     val select: (SiteSwitchOption) -> Unit = { option ->
         if (option.siteType != currentSite) onSiteSelected(option.siteType)
@@ -169,6 +171,7 @@ fun SiteSwitchDialog(
         ) {
             SwitcherHeader(
                 count = ordered.size,
+                onCountClick = { showHidden = true },
                 layout = layout,
                 onToggleLayout = {
                     val next = if (layout == SiteSwitchLayout.GRID) SiteSwitchLayout.LIST else SiteSwitchLayout.GRID
@@ -254,11 +257,106 @@ fun SiteSwitchDialog(
             dismissButton = { TextButton(onClick = { menuFor = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+    if (showHidden) {
+        HiddenSitesDialog(
+            hidden = hiddenOptions,
+            onEnable = { option ->
+                Preferences.setSiteEnabled(option.siteType, true)
+                disabled = Preferences.disabledSites
+                pinTick++
+            },
+            onDismiss = { showHidden = false },
+        )
+    }
+}
+
+/**
+ * Sites turned off for the switcher, grouped by category. Showing one puts it back in the
+ * switcher and removes it from this list, so only still-hidden sites are ever listed.
+ */
+@Composable
+private fun HiddenSitesDialog(
+    hidden: List<SiteSwitchOption>,
+    onEnable: (SiteSwitchOption) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val groups = groupSitesByCategory(hidden)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text(stringResource(R.string.site_visibility_hidden))
+                Text(
+                    text = "${hidden.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        text = {
+            if (groups.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.site_switch_hidden_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    groups.forEach { group ->
+                        item(key = "header-${group.category.name}") {
+                            Row(
+                                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                SiteCategoryTag(group.category)
+                                Text(
+                                    text = "${group.options.size}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        items(group.options, key = { it.siteType.name }) { option ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { onEnable(option) }
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                SiteOptionLogo(option, boxSize = 36.dp, logoSize = 28.dp)
+                                Text(
+                                    text = option.name,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = { onEnable(option) }) {
+                                    Text(stringResource(R.string.site_switch_show))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
+    )
 }
 
 @Composable
 private fun SwitcherHeader(
     count: Int,
+    onCountClick: () -> Unit,
     layout: SiteSwitchLayout,
     onToggleLayout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -291,6 +389,7 @@ private fun SwitcherHeader(
             )
         }
         Surface(
+            onClick = onCountClick,
             shape = RoundedCornerShape(999.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
         ) {

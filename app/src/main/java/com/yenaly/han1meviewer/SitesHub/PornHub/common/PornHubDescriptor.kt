@@ -40,6 +40,8 @@ object PornHubDescriptor {
         cloudflareFronted = false,
         downloadFolder = "Pornhub",
         checkInKey = "pornhub",
+        supportsSubscriptions = true,
+        usesPagesTab = true,
     )
 
     fun create(
