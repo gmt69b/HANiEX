@@ -101,6 +101,13 @@ abstract class HanimeDownloadDao {
     @Query("SELECT state FROM HanimeDownloadEntity WHERE id = :id")
     abstract suspend fun findState(id: Int): Int?
 
+    /**
+     * Only updates the local video URI. The real document URI is stored and used for resume /
+     * playback, the file name is never rebuilt from the title again.
+     */
+    @Query("UPDATE HanimeDownloadEntity SET videoUri = :videoUri WHERE id = :id")
+    abstract suspend fun updateVideoUri(id: Int, videoUri: String): Int
+
     @Query("UPDATE HanimeDownloadEntity SET coverUri = :coverUri WHERE id = :id")
     abstract suspend fun updateCoverUri(id: Int, coverUri: String?)
 

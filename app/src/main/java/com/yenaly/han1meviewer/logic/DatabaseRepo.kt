@@ -324,6 +324,9 @@ class DatabaseRepo @Inject constructor(
         suspend fun updateKeepingGroup(entity: HanimeDownloadEntity) =
             hanimeDownloadDao.updateKeepingGroup(entity)
 
+        suspend fun updateVideoUri(id: Int, videoUri: String) =
+            hanimeDownloadDao.updateVideoUri(id, videoUri)
+
         suspend fun updateCoverUri(id: Int, coverUri: String?) =
             hanimeDownloadDao.updateCoverUri(id, coverUri)
 

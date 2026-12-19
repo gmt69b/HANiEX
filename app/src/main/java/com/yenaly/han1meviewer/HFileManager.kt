@@ -1,14 +1,14 @@
 package com.yenaly.han1meviewer
 import android.content.Context
 import android.os.Environment
-import android.util.Log
+import com.yenaly.han1meviewer.util.DownloadFileNames
 import java.io.File
 
 object HFileManager {
 
     const val HANIME_DOWNLOAD_FOLDER = "hanime_download"
-    const val DEF_VIDEO_TYPE = "mp4"
-    const val DEF_VIDEO_COVER_TYPE = "png"
+    const val DEF_VIDEO_TYPE = DownloadFileNames.DEFAULT_VIDEO_EXTENSION
+    const val DEF_VIDEO_COVER_TYPE = DownloadFileNames.DEFAULT_COVER_EXTENSION
     val illegalCharsRegex = Regex("""["*/:<>?\\|\x00-\x1F\x7F]""")
 
     fun getAppDownloadFolder(context: Context): File {
@@ -31,56 +31,56 @@ object HFileManager {
         return File(getAppDownloadFolder(context), relative)
     }
 
+    /**
+     * Video file of a download. The name is built from videoCode / quality only (see [DownloadFileNames]),
+     * so a very long title can never exceed the file system's file name limit.
+     */
     fun getDownloadVideoFile(
         context: Context,
         videoCode: String,
-        title: String,
         quality: String,
         suffix: String = DEF_VIDEO_TYPE
     ): File {
         return File(
             getDownloadVideoFolder(context, videoCode),
-            createVideoName(title, quality, suffix)
+            createVideoName(videoCode, quality, suffix)
         )
     }
 
+    /** Cover file; all qualities of one video share one fixed-name cover. */
     fun getDownloadVideoCoverFile(
         context: Context,
         videoCode: String,
-        title: String,
         suffix: String = DEF_VIDEO_COVER_TYPE
     ): File {
         return File(
             getDownloadVideoFolder(context, videoCode),
-            createVideoCoverName(title, suffix)
+            createVideoCoverName(suffix)
         )
     }
 
-    private fun String.replaceAllIllegalChars(): String =
-        illegalCharsRegex.replace(this, "_")
+    fun createVideoName(videoCode: String, quality: String, suffix: String): String =
+        DownloadFileNames.videoName(videoCode, quality, suffix)
 
-    fun createVideoName(title: String, quality: String, suffix: String): String =
-        "${title.replaceAllIllegalChars()}_${quality}.$suffix"
-
-    fun createVideoCoverName(title: String, suffix: String): String =
-        "${title.replaceAllIllegalChars()}.$suffix"
+    fun createVideoCoverName(suffix: String): String =
+        DownloadFileNames.coverName(suffix)
 
     @Deprecated("下载工具已经创建了nomedia，没必要重复创建")
     private fun File.makeFolderNoMedia() {
         if (!exists() && !mkdirs()) {
-            Log.w("HFileManager", "⚠️ 目录创建失败: $absolutePath")
+            android.util.Log.w("HFileManager", "⚠️ 目录创建失败: $absolutePath")
             return
         }
 
         if (!isDirectory) {
-            Log.w("HFileManager", "⚠️ 已存在但不是文件夹: $absolutePath")
+            android.util.Log.w("HFileManager", "⚠️ 已存在但不是文件夹: $absolutePath")
             return
         }
 
         val noMedia = File(this, ".nomedia")
         if (!noMedia.exists()) {
             runCatching { noMedia.createNewFile() }
-                .onFailure { Log.w("HFileManager", "⚠️ 创建 .nomedia 失败: ${it.message}") }
+                .onFailure { android.util.Log.w("HFileManager", "⚠️ 创建 .nomedia 失败: ${it.message}") }
         }
     }
 }

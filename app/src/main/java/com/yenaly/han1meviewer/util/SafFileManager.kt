@@ -91,30 +91,32 @@ class SafFileManager @Inject constructor(
     fun getDownloadVideoCoverDoc(
         context: Context,
         videoCode: String,
-        title: String,
         suffix: String = DEF_VIDEO_COVER_TYPE
     ): DocumentFile? {
         val dir = getDownloadVideoFolderSaf(context, videoCode) ?: return null
-        val name = createVideoCoverName(title, suffix)
+        val name = createVideoCoverName(suffix)
         dir.findFile(name)?.let { return it }
-        return dir.createFile(mimeForExt(suffix), name)
+        val created = dir.createFile(mimeForExt(suffix), name) ?: return null
+        if (created.name != name) {
+            Log.w(TAG, "⚠️ DocumentsProvider 改写了封面文件名：requested=$name, actual=${created.name}")
+        }
+        return created
     }
 
     fun openOutputStreamForCover(
         context: Context,
         videoCode: String,
-        title: String,
         suffix: String = DEF_VIDEO_COVER_TYPE
     ): Pair<OutputStream?, Uri?> {
         return if (isSafReady()) {
-            val doc = getDownloadVideoCoverDoc(context, videoCode, title, suffix) ?: return Pair(
+            val doc = getDownloadVideoCoverDoc(context, videoCode, suffix) ?: return Pair(
                 null,
                 null
             )
             val os = context.contentResolver.openOutputStream(doc.uri, "rwt")
             Pair(os, doc.uri)
         } else {
-            val file = getDownloadVideoCoverFile(context, videoCode, title, suffix)
+            val file = getDownloadVideoCoverFile(context, videoCode, suffix)
             file.parentFile?.mkdirs()
             Pair(FileOutputStream(file), file.toUri())
         }
@@ -178,7 +180,10 @@ class SafFileManager @Inject constructor(
         val ext = fileName.substringAfterLast('.', "")
         val target = videoDir.createFile(mimeForExt(ext), fileName) ?: return null
 
-        if (target.name != fileName) ignoreErrors { target.renameTo(fileName) }
+        if (target.name != fileName) {
+            Log.w(TAG, "⚠️ DocumentsProvider 改写了文件名：requested=$fileName, actual=${target.name}")
+            ignoreErrors { target.renameTo(fileName) }
+        }
         return (DocumentFile.fromSingleUri(context, target.uri) ?: target).uri
     }
 

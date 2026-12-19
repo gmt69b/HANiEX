@@ -301,7 +301,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             var safUri: Uri? = null
             try {
 
-                safUri = safFileManager.get().getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
+                safUri = resolveSafUri()
                 Log.i(TAG, "SAF uri resolved: ${safUri != null}")
                 if (safUri != null) {
                     context.contentResolver.openFileDescriptor(safUri, "rw")?.closeQuietly()
@@ -446,6 +446,24 @@ class HanimeDownloadWorker @AssistedInject constructor(
         val uriString: String get() = safUri?.toString() ?: file!!.toUri().toString()
     }
 
+    /**
+     * SAF document of this download. File names only use videoCode / quality (see [DownloadFileNames]),
+     * so a long title can no longer break them. Downloads started with the old title-based name keep
+     * their stored document: it is reused instead of creating a second, empty file next to it.
+     */
+    private suspend fun resolveSafUri(): Uri? {
+        val stored = DatabaseRepo.HanimeDownload.find(videoCode, quality)?.videoUri
+            ?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { it.toUri() }.getOrNull() }
+        if (stored != null && stored.scheme == "content") {
+            val doc = runCatching { DocumentFile.fromSingleUri(context, stored) }.getOrNull()
+            if (doc != null && doc.exists() && doc.isFile) return stored
+        }
+        return safFileManager.get().getDownloadVideoFileUri(
+            context, videoCode, createVideoName(videoCode, quality, videoType)
+        )
+    }
+
     private fun resolveTarget(entityUri: String?, computedFile: File, computedSaf: Uri?): Target {
         val stored = entityUri?.takeIf { it.isNotBlank() }
             ?.let { runCatching { it.toUri() }.getOrNull() }
@@ -510,10 +528,9 @@ class HanimeDownloadWorker @AssistedInject constructor(
     private suspend fun downloadHls(): Result {
         return withContext(Dispatchers.IO) {
             val file = HFileManager.getDownloadVideoFile(
-                context = context, title = hanimeName, quality = quality,
+                context = context, quality = quality,
                 suffix = videoType, videoCode = videoCode
             )
-            val fileName = createVideoName(hanimeName, quality, videoType)
             if (shouldRedownload || shouldDelete) {
                 if (shouldDelete) {
 
@@ -527,7 +544,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             }
             downloadFailureStore.get().clear(context, videoCode)
 
-            val safUri = safFileManager.get().getDownloadVideoFileUri(context, videoCode, fileName)
+            val safUri = resolveSafUri()
             var entity = DatabaseRepo.HanimeDownload.find(videoCode, quality)
                 ?: HanimeDownloadEntity(
                     groupId = groupId.takeIf { it > 0 }
@@ -678,9 +695,9 @@ class HanimeDownloadWorker @AssistedInject constructor(
         if (HlsDownloader.isHls(downloadUrl)) return downloadHls()
         return withContext(Dispatchers.IO) {
             val file = HFileManager.getDownloadVideoFile(
-                context = context, title = hanimeName, quality = quality, suffix = videoType, videoCode = videoCode
+                context = context, quality = quality, suffix = videoType, videoCode = videoCode
             )
-            val safUri = safFileManager.get().getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
+            val safUri = resolveSafUri()
 
             if (shouldRedownload || shouldDelete) {
                 if (shouldDelete) {
@@ -1052,8 +1069,8 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 put("coverUrl", entity.coverUrl)
                 put("quality", quality)
                 put("suffix", videoType)
-                put("videoFile", createVideoName(hanimeName, quality, videoType))
-                put("coverFile", com.yenaly.han1meviewer.HFileManager.createVideoCoverName(hanimeName, HFileManager.DEF_VIDEO_COVER_TYPE))
+                put("videoFile", createVideoName(videoCode, quality, videoType))
+                put("coverFile", HFileManager.createVideoCoverName(HFileManager.DEF_VIDEO_COVER_TYPE))
                 put("addDate", entity.addDate)
                 put("videoUrls", kotlinx.serialization.json.buildJsonObject {
                     put(quality, kotlinx.serialization.json.buildJsonObject { put("link", entity.videoUrl) })
@@ -1069,7 +1086,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 ImageRequest.Builder(context).data(entity.coverUrl).build()
             )
             val (os, uri) = safFileManager.get().openOutputStreamForCover(
-                context, entity.videoCode, entity.title
+                context, entity.videoCode
             )
             val isSuccess = os?.use { out -> imgRes.image?.toBitmap()?.saveTo(out) == true } ?: false
             if (isSuccess && uri != null) {
