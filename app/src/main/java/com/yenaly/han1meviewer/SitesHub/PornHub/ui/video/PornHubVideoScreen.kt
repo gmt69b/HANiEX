@@ -624,7 +624,7 @@ private fun PornHubVideoContent(
                     bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues()
                         .calculateBottomPadding(),
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 pornHubComments(
                     state = commentsState,

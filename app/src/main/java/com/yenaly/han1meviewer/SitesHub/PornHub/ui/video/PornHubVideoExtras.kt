@@ -1,7 +1,15 @@
 package com.yenaly.han1meviewer.SitesHub.PornHub.ui.video
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,10 +22,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -134,63 +138,11 @@ fun LazyListScope.pornHubComments(
         }
     }
     items(state.items, key = { "comment_${it.id}" }) { comment ->
-        val imageLoader = PornHubImageLoader.get(LocalContext.current)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = if (comment.isReply) 28.dp else 0.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (comment.avatarUrl.isNotBlank()) {
-                AsyncImage(
-                    model = comment.avatarUrl,
-                    imageLoader = imageLoader,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp).clip(CircleShape),
-                )
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(comment.username, style = MaterialTheme.typography.labelLarge)
-                    if (comment.date.isNotBlank()) {
-                        Text(
-                            comment.date,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Text(comment.text, style = MaterialTheme.typography.bodyMedium)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onRate(comment, true) }, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            Icons.Default.ThumbUp,
-                            contentDescription = stringResource(R.string.pornhub_act_comment_up),
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    Text(
-                        comment.upvotes.toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    IconButton(onClick = { onRate(comment, false) }, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            Icons.Default.ThumbDown,
-                            contentDescription = stringResource(R.string.pornhub_act_comment_down),
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    IconButton(onClick = { onReport(comment) }, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            Icons.Default.Flag,
-                            contentDescription = stringResource(R.string.pornhub_act_comment_report),
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-            }
-        }
+        PornHubCommentCard(
+            comment = comment,
+            onRate = onRate,
+            onReport = onReport,
+        )
     }
     item(key = "comments_footer") {
         when {
@@ -208,6 +160,109 @@ fun LazyListScope.pornHubComments(
             )
             state.hasMore -> TextButton(onClick = onLoadMore) {
                 Text(stringResource(R.string.pornhub_comments_more))
+            }
+        }
+    }
+}
+
+/**
+ * One comment in the Hanime1 card style: avatar, bold name with the date under it, report button
+ * at the top end, selectable text, then a row of like / dislike buttons. Replies are indented.
+ */
+@Composable
+private fun PornHubCommentCard(
+    comment: PornHubComment,
+    onRate: (PornHubComment, Boolean) -> Unit,
+    onReport: (PornHubComment) -> Unit,
+) {
+    val imageLoader = PornHubImageLoader.get(LocalContext.current)
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = if (comment.isReply) 24.dp else 0.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (comment.avatarUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = comment.avatarUrl,
+                        imageLoader = imageLoader,
+                        contentDescription = comment.username,
+                        modifier = Modifier.size(40.dp).clip(CircleShape),
+                        contentScale = ContentScale.Crop,
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = comment.username.trim().take(1).uppercase(),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = comment.username,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (comment.date.isNotBlank()) {
+                        Text(
+                            text = comment.date,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                IconButton(onClick = { onReport(comment) }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_report_24),
+                        contentDescription = stringResource(R.string.pornhub_act_comment_report),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            SelectionContainer {
+                Text(text = comment.text, style = MaterialTheme.typography.bodyMedium)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { onRate(comment, true) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_thumb_up_off_alt_24),
+                        contentDescription = stringResource(R.string.pornhub_act_comment_up),
+                    )
+                    Text(
+                        text = comment.upvotes.toString(),
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+                TextButton(onClick = { onRate(comment, false) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_thumb_down_off_alt_24),
+                        contentDescription = stringResource(R.string.pornhub_act_comment_down),
+                    )
+                }
             }
         }
     }
