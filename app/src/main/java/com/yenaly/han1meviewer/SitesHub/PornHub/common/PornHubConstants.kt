@@ -94,6 +94,28 @@ object PornHubConstants {
 
     fun isProfilePath(path: String): Boolean = PROFILE_PATH.containsMatchIn(path.substringBefore('?'))
 
+    /** Orderings of the `/pornstars` index (`o` parameter). */
+    val PERFORMER_INDEX_SORTS: List<SortOption> = listOf(
+        SortOption("popular", "Most Popular", ""),
+        SortOption("most-viewed", "Most Viewed", "mv"),
+        SortOption("trending", "Top Trending", "t"),
+        SortOption("subscribed", "Most Subscribed", "ms"),
+        SortOption("alphabetical", "Alphabetical", "a"),
+        SortOption("videos", "No. Of Videos", "nv"),
+    )
+
+    fun performersUrl(orderParam: String): String =
+        absUrl("/pornstars" + if (orderParam.isBlank()) "" else "?o=$orderParam")
+
+    /** Profile root (`/model/name`) without any tab suffix. */
+    fun profileRoot(path: String): String = sanitizeProfilePath(path).ifEmpty { path.substringBefore('?') }
+
+    /** Only performers (not channels / members) have a GIF tab. */
+    fun hasGifTab(path: String): Boolean =
+        profileRoot(path).let { it.startsWith("/model/") || it.startsWith("/pornstar/") }
+
+    fun gifsUrl(path: String): String = absUrl(profileRoot(path) + "/gifs")
+
     private val BROWSE_SORTS = listOf(
         SortOption("hottest", "Hottest", "ht"),
         SortOption("newest", "Newest", "cm"),

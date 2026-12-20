@@ -6,9 +6,16 @@ import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubCategory
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubChapter
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubComment
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubDetail
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubChannel
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubProfile
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubProfileDetail
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubGif
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubGifPage
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubPerformer
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubPerformerPage
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubLink
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubListPage
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubPlaylist
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubSource
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import kotlinx.serialization.json.Json
@@ -35,9 +42,14 @@ object PornHubParser {
     private val SIGNED_INT = Regex("""[+-]?\d+""")
     private val PROFILE_TITLE_TAIL = Regex("""\s+(?:Porn\s+)?Videos.*$""", RegexOption.IGNORE_CASE)
     private val WHITESPACE = Regex("""\s+""")
+    /** Leading number of a count label such as `93.3K Subscribers`. */
+    private val COUNT_TOKEN = Regex("""^\d[\d.,]*(?:\s?[KkMmBb](?![A-Za-z]))?""")
     private val CUE_TIME = Regex(
         """((?:\d{1,2}:)?\d{2}:\d{2}[.,]\d{3})\s*-->\s*((?:\d{1,2}:)?\d{2}:\d{2}[.,]\d{3})"""
     )
+    private val PAGE_TOKEN = Regex("""\btoken\s*=\s*"([A-Za-z0-9_.\-]{20,})"""")
+    private val VIDEO_ID = Regex("""data-video-id="(\d{5,})"|"videoId"\s*:\s*"?(\d{5,})""")
+    private val PLAYLIST_HREF = Regex("""^/playlist/(\d+)""")
     private val TITLE_SUFFIX = Regex("""\s*[-–|]\s*Pornhub.*$""", RegexOption.IGNORE_CASE)
 
     /** Smallest page that still looks like a full listing; used when no "next" link is found. */
@@ -65,23 +77,58 @@ object PornHubParser {
             .mapNotNull(::parseCard)
             .distinctBy { it.videoCode }
 
+    private val DURATION_TEXT = Regex("""\d{1,2}:\d{2}(?::\d{2})?""")
+    private val COUNT_PREFIX = Regex("""^[\d.,]+\s?[KkMmBb]?""")
+
+    private fun durationOf(el: Element): String? =
+        el.selectFirst("var.duration, .duration .time, .duration")?.text()?.trim()
+            ?.let { DURATION_TEXT.find(it)?.value }
+
+    private fun viewsOf(el: Element): String? =
+        el.selectFirst("span.views var, div.views, .views")?.text()?.trim()
+            ?.let { COUNT_PREFIX.find(it)?.value?.trim() }?.ifBlank { null }
+
+    private fun addedOf(el: Element): String? =
+        el.selectFirst("var.added, .added")?.text()?.trim()?.ifBlank { null }
+
+    /**
+     * Channel / performer that uploaded a card. Older markup has `.usernameWrap`; the current
+     * layout only keeps it in the `data-more-action` JSON of the kebab menu.
+     */
+    internal fun channelOf(el: Element): PornHubLink? {
+        el.selectFirst(".usernameWrap a[href], .videoUploaderBlock a[href], a.userLink[href]")?.let { a ->
+            val name = a.text().trim()
+            if (name.isNotBlank()) {
+                return PornHubLink(name, a.absUrl("href"), PornHubConstants.sanitizeProfilePath(a.attr("href")))
+            }
+        }
+        el.selectFirst(".usernameWrap")?.text()?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { return PornHubLink(it) }
+        val raw = el.selectFirst("[data-more-action]")?.attr("data-more-action") ?: return null
+        val obj = runCatching { json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
+        val name = obj["title"].str().trim()
+        if (name.isBlank()) return null
+        val path = PornHubConstants.sanitizeProfilePath(obj["performerUrl"].str())
+        return PornHubLink(name, if (path.isEmpty()) "" else PornHubConstants.absUrl(path), path)
+    }
+
     internal fun parseCard(el: Element): HanimeInfo? {
         val code = el.attr("data-video-vkey").trim()
         if (code.isBlank()) return null
         val link = el.selectFirst("a[title]")
         val title = link?.attr("title").orEmpty().trim()
             .ifBlank { el.selectFirst("img[alt]")?.attr("alt").orEmpty().trim() }
-            .ifBlank { el.selectFirst("span.title a, a.linkVideoThumb")?.text().orEmpty().trim() }
+            .ifBlank { el.selectFirst("span.title a, div.title a, a.linkVideoThumb")?.text().orEmpty().trim() }
         if (title.isBlank()) return null
         return HanimeInfo(
             title = title,
             coverUrl = coverOf(el),
             videoCode = code,
-            duration = el.selectFirst("var.duration")?.text()?.trim()?.ifBlank { null },
-            views = el.selectFirst("span.views var")?.text()?.trim()?.ifBlank { null },
-            uploadTime = el.selectFirst("var.added")?.text()?.trim()?.ifBlank { null },
+            duration = durationOf(el),
+            views = viewsOf(el),
+            uploadTime = addedOf(el),
             itemType = HanimeInfo.NORMAL,
-            currentArtist = el.selectFirst(".usernameWrap")?.text()?.trim().orEmpty(),
+            currentArtist = channelOf(el)?.title.orEmpty(),
         )
     }
 
@@ -103,11 +150,11 @@ object PornHubParser {
                 title = title,
                 coverUrl = coverOf(holder),
                 videoCode = code,
-                duration = holder.selectFirst("var.duration, .duration")?.text()?.trim()?.ifBlank { null },
-                views = holder.selectFirst("span.views var")?.text()?.trim()?.ifBlank { null },
-                uploadTime = holder.selectFirst("var.added")?.text()?.trim()?.ifBlank { null },
+                duration = durationOf(holder),
+                views = viewsOf(holder),
+                uploadTime = addedOf(holder),
                 itemType = HanimeInfo.NORMAL,
-                currentArtist = holder.selectFirst(".usernameWrap")?.text()?.trim().orEmpty(),
+                currentArtist = channelOf(holder)?.title.orEmpty(),
             )
         }.distinctBy { it.videoCode }
 
@@ -294,10 +341,22 @@ object PornHubParser {
         val duration = (fv?.get("video_duration") as? JsonPrimitive)
             ?.let { it.intOrNull ?: it.contentOrNull?.toIntOrNull() }?.toLong() ?: 0L
 
-        val relatedScope = doc.selectFirst("ul#relatedVideosListing")
-            ?: doc.selectFirst("ul#recommendedVideosListing")
-        val related = relatedScope?.let(::parseCards).orEmpty()
+        // Desktop pages call the lists `...Listing`, the mobile layout `relatedVideos` / `recommendedVideos`.
+        val related = doc.selectFirst("ul#relatedVideosListing, ul#relatedVideos")
+            ?.let(::parseCards).orEmpty()
             .filter { it.videoCode != code }
+        val recommended = doc.selectFirst("ul#recommendedVideosListing, ul#recommendedVideos")
+            ?.let(::parseCards).orEmpty()
+            .filter { rec -> rec.videoCode != code && related.none { it.videoCode == rec.videoCode } }
+
+        // `var VIDEO_SHOW = {...}` carries everything the account actions need.
+        val show = extractObject(html, "var VIDEO_SHOW")
+        val videoId = show?.get("videoId").str().ifBlank { show?.get("video_id").str() }
+            .ifBlank {
+                VIDEO_ID.find(html)?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }.orEmpty()
+            }
+        val pageToken = show?.get("token").str().ifBlank { PAGE_TOKEN.find(html)?.groupValues?.get(1).orEmpty() }
+        fun JsonElement?.truthy(): Boolean = str().let { it == "1" || it.equals("true", true) }
 
         val hotspots = (fv?.get("hotspots") as? JsonArray)
             ?.mapNotNull { (it as? JsonPrimitive)?.let { p -> p.intOrNull ?: p.contentOrNull?.toIntOrNull() } }
@@ -312,12 +371,17 @@ object PornHubParser {
 
         val tokenMatch = COMMENT_TOKEN.find(html)
 
-        val uploaderLink = doc.select(".userInfoBlock a[href], a[data-event=video_underplayer][href]")
-            .firstNotNullOfOrNull { a ->
-                val path = PornHubConstants.sanitizeProfilePath(a.attr("href"))
-                val name = a.text().trim()
-                if (path.isNotEmpty() && name.isNotBlank()) PornHubLink(name, a.absUrl("href"), path) else null
-            }
+        // The box under the player (`.userBoxWrapper`) is the current layout; the other two
+        // selectors are older ones.
+        val uploaderLink = doc.select(
+            ".userBoxWrapper .usernameWrapper a[href], .userInfoBlock a[href], " +
+                "a[data-event=video_underplayer][href]"
+        ).firstNotNullOfOrNull { a ->
+            val path = PornHubConstants.sanitizeProfilePath(a.attr("href"))
+            val name = a.text().trim()
+            if (path.isNotEmpty() && name.isNotBlank()) PornHubLink(name, a.absUrl("href"), path) else null
+        }
+        val channel = parseChannel(doc, uploaderLink)
 
         return PornHubDetail(
             code = code,
@@ -341,23 +405,241 @@ object PornHubParser {
                 ?.let { org.jsoup.parser.Parser.unescapeEntities(it, false) }.orEmpty(),
             comments = parseComments(doc),
             related = related,
+            recommended = recommended,
+            videoId = videoId,
+            token = pageToken,
+            likes = show?.get("currentUp").str().toIntOrNull() ?: 0,
+            dislikes = show?.get("currentDown").str().toIntOrNull() ?: 0,
+            userVote = show?.get("userVotedVideoDetail").str().toIntOrNull() ?: -1,
+            isFavourite = show?.get("isFavourite").truthy(),
+            isLoggedIn = show?.get("isUserLogged").truthy() || show?.get("liu").truthy(),
+            channel = channel,
         )
+    }
+
+    /**
+     * The uploader box under the player: name, avatar, counts and the subscribe button
+     * (`button[data-subscribe-url]`, which carries the id, the state and both endpoint URLs).
+     */
+    internal fun parseChannel(doc: Document, uploader: PornHubLink?): PornHubChannel? {
+        val box = doc.selectFirst(".userBoxWrapper")
+        val nameLink = box?.selectFirst(".usernameWrapper a[href]")
+        val name = nameLink?.text()?.trim().orEmpty().ifBlank { uploader?.title.orEmpty() }
+        val path = nameLink?.let { PornHubConstants.sanitizeProfilePath(it.attr("href")) }.orEmpty()
+            .ifBlank { uploader?.profilePath.orEmpty() }
+        if (name.isBlank()) return null
+
+        val avatar = box?.selectFirst("img.userAvatar, .imageContainer img")?.let { img ->
+            listOf("src", "data-src").map { img.absUrl(it) }
+                .firstOrNull { it.isNotBlank() && !it.startsWith("data:") }
+        }.orEmpty()
+        fun count(selector: String): String =
+            box?.selectFirst(selector)?.text()?.trim().orEmpty().let { text ->
+                COUNT_TOKEN.find(text)?.value?.trim() ?: text
+            }
+
+        // Prefer the button of the uploader box; any other subscribe button is the fallback.
+        val button = doc.selectFirst(".videoSubscribeButton button[data-subscribe-url][data-id]")
+            ?: doc.selectFirst("button[data-subscribe-url][data-id]")
+        return PornHubChannel(
+            name = name,
+            profilePath = path,
+            avatarUrl = avatar,
+            subscribers = count(".subscribersCount"),
+            videoCount = count(".videosCount"),
+            subscribeId = button?.attr("data-id")?.trim().orEmpty(),
+            isSubscribed = button?.attr("data-subscribed") == "1",
+            subscribeUrl = button?.absUrl("data-subscribe-url").orEmpty(),
+            unsubscribeUrl = button?.absUrl("data-unsubscribe-url").orEmpty(),
+        )
+    }
+
+    /** Reads the JSON object assigned right after [marker], e.g. `var VIDEO_SHOW = {...}`. */
+    internal fun extractObject(html: String, marker: String): JsonObject? {
+        val from = html.indexOf(marker)
+        if (from == -1) return null
+        val eq = html.indexOf('=', from)
+        if (eq == -1) return null
+        val start = html.indexOf('{', eq)
+        if (start == -1) return null
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var i = start
+        while (i < html.length) {
+            val c = html[i]
+            if (inString) {
+                if (escaped) escaped = false
+                else if (c == '\\') escaped = true
+                else if (c == '"') inString = false
+            } else when (c) {
+                '"' -> inString = true
+                '{' -> depth++
+                '}' -> {
+                    depth--
+                    if (depth == 0) {
+                        return runCatching {
+                            json.parseToJsonElement(html.substring(start, i + 1)) as? JsonObject
+                        }.getOrNull()
+                    }
+                }
+            }
+            i++
+        }
+        return null
+    }
+
+    /** The playlists listed on `/users/<name>/playlists` (id = the number in `/playlist/<id>`). */
+    fun parsePlaylists(html: String): List<PornHubPlaylist> {
+        val doc = Jsoup.parse(html, PornHubConstants.BASE_URL)
+        return doc.select("a[href^=/playlist/]").mapNotNull { a ->
+            val id = PLAYLIST_HREF.find(a.attr("href"))?.groupValues?.get(1) ?: return@mapNotNull null
+            val title = a.attr("title").trim()
+                .ifBlank { a.selectFirst(".title, .playlistTitle")?.text().orEmpty().trim() }
+                .ifBlank { a.text().trim() }
+            if (title.isBlank()) null else PornHubPlaylist(id, title)
+        }.distinctBy { it.id }
     }
 
     // ---- profile / categories ---------------------------------------------------------------
 
+    private val PROFILE_TAB = Regex("""^/(?:model|pornstar|channels|users)/[^/]+/([a-z-]+)/?$""")
+
+    private fun imgUrl(img: Element?): String =
+        img?.let { i ->
+            listOf("src", "data-src", "data-thumb_url").map { i.absUrl(it) }
+                .firstOrNull { it.isNotBlank() && !it.startsWith("data:") }
+        }.orEmpty()
+
     fun parseProfile(doc: Document): PornHubProfile? {
-        val rawName = doc.selectFirst("h1")?.text().orEmpty()
-        val name = rawName.replace(PROFILE_TITLE_TAIL, "").trim()
+        val root = doc.selectFirst("#communityProfileWrapper, .topProfileHeader") ?: doc
+        val h1 = root.selectFirst("h1") ?: doc.selectFirst("h1")
+        val rawName = h1?.selectFirst(".title, [itemprop=name]")?.text().orEmpty()
+            .ifBlank { h1?.text().orEmpty() }
+        val name = rawName.replace(PROFILE_TITLE_TAIL, "").replace(WHITESPACE, " ").trim()
         if (name.isBlank()) return null
-        val avatar = (doc.selectFirst("img#getAvatar") ?: doc.selectFirst(".previewAvatarPicture img"))
-            ?.let { img ->
-                listOf("src", "data-src").map { img.absUrl(it) }
-                    .firstOrNull { it.isNotBlank() && !it.startsWith("data:") }
-            }.orEmpty()
-        val stats = doc.select(".infoPiece").map { it.text().replace(WHITESPACE, " ").trim() }
-            .filter { it.isNotBlank() && it.length < 48 }.distinct().take(4)
-        return PornHubProfile(name, avatar, stats)
+        val avatar = imgUrl(
+            root.selectFirst("img#getAvatar, .avatarWrapper img, .previewAvatarPicture img")
+                ?: doc.selectFirst("img#getAvatar, .previewAvatarPicture img")
+        )
+        val cover = imgUrl(root.selectFirst(".imageWrapper > img"))
+        val counts = root.select(".mobileRanks .rankInfo").mapNotNull { info ->
+            val parts = info.select("span").map { it.text().replace(WHITESPACE, " ").trim() }
+                .filter { it.isNotBlank() }
+            if (parts.size >= 2) parts[0] to parts[1] else null
+        }
+        val stats = counts.map { "${it.first} ${it.second}" }.ifEmpty {
+            doc.select(".infoPiece").map { it.text().replace(WHITESPACE, " ").trim() }
+                .filter { it.isNotBlank() && it.length < 48 }.distinct().take(4)
+        }
+        val bio = (doc.selectFirst(".readMoreDrawerContentText") ?: doc.selectFirst(".profileReadMoreExcerpt"))
+            ?.text()?.replace(WHITESPACE, " ")?.trim().orEmpty()
+        val ranks = doc.select(".readMoreDrawerContentRanks li").mapNotNull { li ->
+            val v = li.selectFirst(".big")?.text()?.trim().orEmpty()
+            val l = li.selectFirst(".title")?.text()?.trim().orEmpty()
+            if (v.isNotBlank() && l.isNotBlank()) PornHubProfileDetail("$l rank", v) else null
+        }
+        val info = doc.select(".infoBlock").mapNotNull { row ->
+            val spans = row.select("span")
+            val label = spans.firstOrNull()?.text()?.trim()?.trimEnd(':')?.trim().orEmpty()
+            val value = row.selectFirst(".smallInfo")?.text()?.replace(WHITESPACE, " ")?.trim().orEmpty()
+            if (label.isBlank() || value.isBlank()) null else PornHubProfileDetail(label, value)
+        }
+        val tabs = doc.select("a[href]").mapNotNull { a ->
+            PROFILE_TAB.find(a.attr("href").substringBefore('?'))?.groupValues?.get(1)
+        }.toSet()
+        val button = root.selectFirst(".subscribeButton button[data-subscribe-url][data-id]")
+            ?: doc.selectFirst(".profileHeader button[data-subscribe-url][data-id]")
+        val path = doc.selectFirst("link[rel=canonical]")?.attr("href")
+            ?.let { PornHubConstants.sanitizeProfilePath(it) }.orEmpty()
+        val channel = button?.let {
+            PornHubChannel(
+                name = name,
+                profilePath = path,
+                avatarUrl = avatar,
+                subscribers = counts.firstOrNull { c -> c.second.startsWith("Subscriber", true) }?.first.orEmpty(),
+                subscribeId = it.attr("data-id").trim(),
+                isSubscribed = it.attr("data-subscribed") == "1",
+                subscribeUrl = it.absUrl("data-subscribe-url"),
+                unsubscribeUrl = it.absUrl("data-unsubscribe-url"),
+            )
+        }
+        return PornHubProfile(
+            name = name,
+            avatarUrl = avatar,
+            stats = stats,
+            coverUrl = cover,
+            bio = bio,
+            verified = root.selectFirst("h1 .verified-icon") != null,
+            counts = counts,
+            details = ranks + info,
+            channel = channel,
+            tabs = tabs,
+        )
+    }
+
+    // ---- gifs / performers ------------------------------------------------------------------
+
+    private fun hasNextPage(doc: Document, itemCount: Int, hint: Int): Boolean =
+        itemCount > 0 && (doc.selectFirst("li.page_next, a.page_next, .pagination3 .page_next") != null ||
+            itemCount >= hint)
+
+    fun parseGifPage(html: String, currentUrl: String): PornHubGifPage {
+        val doc = Jsoup.parse(html, PornHubConstants.BASE_URL)
+        val items = doc.select("li[id^=gif]").mapNotNull { li ->
+            val a = li.selectFirst("a[href*=/gif/]") ?: return@mapNotNull null
+            val id = Regex("""/gif/(\d+)""").find(a.attr("href"))?.groupValues?.get(1) ?: return@mapNotNull null
+            val wrap = li.selectFirst(".gifPreviewWrapper")
+            val img = li.selectFirst("img")
+            val mp4 = wrap?.attr("data-mp4").orEmpty().ifBlank { wrap?.attr("data-fallback").orEmpty() }
+            val webm = wrap?.attr("data-webm").orEmpty()
+            val gif = wrap?.attr("data-gif").orEmpty().ifBlank { img?.attr("data-gif-url").orEmpty() }
+            if (mp4.isBlank() && webm.isBlank() && gif.isBlank()) return@mapNotNull null
+            val still = wrap?.attr("data-jpg").orEmpty()
+                .ifBlank { img?.attr("data-static-url").orEmpty() }
+                .ifBlank { imgUrl(img) }
+            PornHubGif(
+                id = id,
+                title = li.selectFirst(".gifTitle")?.text()?.trim().orEmpty()
+                    .ifBlank { a.attr("title").trim() },
+                pageUrl = a.absUrl("href"),
+                mp4Url = mp4,
+                webmUrl = webm,
+                gifUrl = gif,
+                stillUrl = still,
+            )
+        }.distinctBy { it.id }
+        val next = if (hasNextPage(doc, items.size, 30)) {
+            PornHubConstants.withPage(currentUrl, PornHubConstants.pageOf(currentUrl) + 1)
+        } else null
+        return PornHubGifPage(items, next)
+    }
+
+    fun parsePerformerPage(html: String, currentUrl: String): PornHubPerformerPage {
+        val doc = Jsoup.parse(html, PornHubConstants.BASE_URL)
+        val items = doc.select(".performerCard").mapNotNull { card ->
+            val a = card.selectFirst("a.pornstarLink[href], a[href]") ?: return@mapNotNull null
+            val path = PornHubConstants.sanitizeProfilePath(a.attr("href"))
+            if (path.isEmpty()) return@mapNotNull null
+            val img = card.selectFirst("img")
+            val name = card.selectFirst(".performerNameInfo")?.text()?.replace(WHITESPACE, " ")?.trim().orEmpty()
+                .ifBlank { img?.attr("alt").orEmpty().trim() }
+            if (name.isBlank()) return@mapNotNull null
+            PornHubPerformer(
+                name = name,
+                path = path,
+                avatarUrl = listOf("data-thumb_url", "src").map { img?.absUrl(it).orEmpty() }
+                    .firstOrNull { it.isNotBlank() && !it.startsWith("data:") }.orEmpty(),
+                rank = card.selectFirst(".rank_number")?.text()?.trim().orEmpty(),
+                videos = card.selectFirst(".videos")?.text()?.trim().orEmpty().removeSuffix("Videos").trim(),
+                views = card.selectFirst(".views")?.text()?.trim().orEmpty().removeSuffix("Views").trim(),
+                verified = card.selectFirst(".verified-icon") != null,
+            )
+        }.distinctBy { it.path }
+        val next = if (hasNextPage(doc, items.size, 40)) {
+            PornHubConstants.withPage(currentUrl, PornHubConstants.pageOf(currentUrl) + 1)
+        } else null
+        return PornHubPerformerPage(items, next)
     }
 
     fun parseCategories(html: String): List<PornHubCategory> {

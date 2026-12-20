@@ -25,6 +25,9 @@ import com.yenaly.han1meviewer.SitesHub.PornHub.ui.history.PornHubHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubCategoriesScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubHomeScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.PornHubListScreen
+import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubConstants
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.performers.PornHubPerformersScreen
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.profile.PornHubProfileScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubLibraryKind
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubLibraryScreen
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubNotificationsScreen
@@ -62,6 +65,10 @@ data class PornHubListRoute(val title: String, val path: String) : NavKey
 
 @Serializable
 object PornHubCategoriesRoute : NavKey
+
+/** The `/pornstars` index. */
+@Serializable
+object PornHubPerformersRoute : NavKey
 
 @Serializable
 object PornHubAccountRoute : NavKey
@@ -174,12 +181,33 @@ fun PornHubNavHost(
 
         screen<PornHubListRoute> {
             val route = it
-            PornHubListScreen(
-                title = route.title,
-                path = route.path,
+            if (PornHubConstants.isProfilePath(route.path)) {
+                // Performer / channel / member: cover, counts, subscribe and Videos / GIFs / About tabs.
+                PornHubProfileScreen(
+                    title = route.title,
+                    path = route.path,
+                    onBack = { navigator.goBack() },
+                    onNavigateToVideo = { code ->
+                        navigator.navigateSafely(PornHubVideoRoute(code))
+                    },
+                )
+            } else {
+                PornHubListScreen(
+                    title = route.title,
+                    path = route.path,
+                    onBack = { navigator.goBack() },
+                    onNavigateToVideo = { code ->
+                        navigator.navigateSafely(PornHubVideoRoute(code))
+                    },
+                )
+            }
+        }
+
+        screen<PornHubPerformersRoute> {
+            PornHubPerformersScreen(
                 onBack = { navigator.goBack() },
-                onNavigateToVideo = { code ->
-                    navigator.navigateSafely(PornHubVideoRoute(code))
+                onOpenProfile = { name, path ->
+                    navigator.navigateSafely(PornHubListRoute(name, path))
                 },
             )
         }

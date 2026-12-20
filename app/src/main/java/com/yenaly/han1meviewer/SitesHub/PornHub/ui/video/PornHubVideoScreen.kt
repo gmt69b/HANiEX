@@ -117,6 +117,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.local.PornHubHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubComment
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubDetail
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHub.data.repository.PornHubHistoryRepo
@@ -553,6 +554,18 @@ private fun PornHubVideoContent(
     val showComments = PornHubSettings.showComments &&
             (info.commentId.isNotBlank() || commentsState.items.isNotEmpty())
     var selectedTab by remember(videoCode) { mutableStateOf(0) }
+    var commentToReport by remember(videoCode) { mutableStateOf<PornHubComment?>(null) }
+    PornHubActionMessages(viewModel)
+    commentToReport?.let { target ->
+        PornHubCommentReportDialog(
+            comment = target,
+            onDismiss = { commentToReport = null },
+            onConfirm = {
+                commentToReport = null
+                viewModel.reportComment(target)
+            },
+        )
+    }
 
     // Hanime layout: Introduction / Comment tabs; related videos close the introduction.
     val tabs = remember(showComments, commentsState.items.size) {
@@ -617,6 +630,8 @@ private fun PornHubVideoContent(
                     state = commentsState,
                     onSort = { viewModel.setCommentsSort(it) },
                     onLoadMore = { viewModel.loadMoreComments() },
+                    onRate = { comment, up -> viewModel.rateComment(comment, up) },
+                    onReport = { commentToReport = it },
                 )
             }
 
@@ -659,7 +674,17 @@ private fun PornHubIntroduction(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // 1-2. title + meta row
+        // 1. channel (Hanime1 puts the artist card first): opens the channel page, subscribe
+        if (info.channel != null) {
+            item(key = "channel") {
+                PornHubChannelCard(
+                    viewModel = viewModel,
+                    onOpenChannel = onNavigateToProfile,
+                )
+            }
+        }
+
+        // 2-3. title + meta row (rating pill, views, date, duration)
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoTitle(title = info.title)
@@ -673,6 +698,7 @@ private fun PornHubIntroduction(
                         val sec = secs % 60
                         if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
                     },
+                    leading = { PornHubRatingButtons(viewModel) },
                 )
             }
         }
@@ -737,6 +763,10 @@ private fun PornHubIntroduction(
             }
         }
 
+        item(key = "pornhub_actions") {
+            PornHubActionsRow(info = info, viewModel = viewModel)
+        }
+
         if (showGraph || showChapterChips) {
             item(key = "replay") {
                 PornHubReplayCard(
@@ -789,13 +819,14 @@ private fun PornHubIntroduction(
         }
 
         // 5. one info box: uploader, models, categories
-        if (info.uploader != null || info.models.isNotEmpty() || info.categories.isNotEmpty()) {
+        val showUploaderRow = info.uploader != null && info.channel == null
+        if (showUploaderRow || info.models.isNotEmpty() || info.categories.isNotEmpty()) {
             item(key = "info") {
                 SiteVideoInfoBox(
                     rows = listOf(
                         SiteInfoRow(
                             label = stringResource(R.string.site_uploader),
-                            values = listOfNotNull(info.uploader).map { uploader ->
+                            values = listOfNotNull(info.uploader.takeIf { showUploaderRow }).map { uploader ->
                                 SiteInfoValue(
                                     text = uploader.title,
                                     onClick = { onNavigateToProfile(uploader.title, uploader.profilePath) },
@@ -841,41 +872,57 @@ private fun PornHubIntroduction(
             }
         }
 
-        // 7. related, always last
-        if (PornHubSettings.showRelated && info.related.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.pornhub_related))
+        // 7. related, then recommended, always last
+        if (PornHubSettings.showRelated) {
+            pornHubVideoSection("related", R.string.pornhub_related, info.related, onNavigateToVideo)
+            pornHubVideoSection(
+                "recommended", R.string.pornhub_recommended, info.recommended, onNavigateToVideo,
+            )
+        }
+    }
+}
+
+/** A titled grid of video cards at the end of the watch page (related / recommended). */
+@OptIn(ExperimentalLayoutApi::class)
+private fun androidx.compose.foundation.lazy.LazyListScope.pornHubVideoSection(
+    key: String,
+    @androidx.annotation.StringRes titleRes: Int,
+    videos: List<com.yenaly.han1meviewer.logic.model.HanimeInfo>,
+    onNavigateToVideo: (String) -> Unit,
+) {
+    if (videos.isEmpty()) return
+    item(key = "${key}_header") {
+        SiteVideoSectionHeader(title = stringResource(titleRes))
+    }
+    item(key = "${key}_grid") {
+        val columns = rememberVideoGridColumns()
+        val watched = com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.rememberPornHubWatched()
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = columns,
+        ) {
+            videos.forEach { item ->
+                SiteVideoCard(
+                    modifier = Modifier.weight(1f),
+                    title = item.title,
+                    coverUrl = item.coverUrl,
+                    onClick = { onNavigateToVideo(item.videoCode) },
+                    aspectRatio = 16f / 9f,
+                    duration = item.duration,
+                    views = item.views,
+                    uploadTime = item.uploadTime,
+                    subtitle = item.currentArtist?.takeIf { it.isNotBlank() },
+                    isWatched = item.videoCode in watched,
+                    imageLoader = com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubImageLoader
+                        .get(LocalContext.current),
+                    playlistCode = item.videoCode,
+                    playlistSite = com.yenaly.han1meviewer.SiteType.PORNHUB,
+                )
             }
-            item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
-                val watched = com.yenaly.han1meviewer.SitesHub.PornHub.ui.home.rememberPornHubWatched()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = relatedColumns,
-                ) {
-                    info.related.forEach { item ->
-                        SiteVideoCard(
-                            modifier = Modifier.weight(1f),
-                            title = item.title,
-                            coverUrl = item.coverUrl,
-                            onClick = { onNavigateToVideo(item.videoCode) },
-                            aspectRatio = 16f / 9f,
-                            duration = item.duration,
-                            views = item.views,
-                            uploadTime = item.uploadTime,
-                            isWatched = item.videoCode in watched,
-                            imageLoader = com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubImageLoader
-                                .get(LocalContext.current),
-                            playlistCode = item.videoCode,
-                            playlistSite = com.yenaly.han1meviewer.SiteType.PORNHUB,
-                        )
-                    }
-                    repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
+            repeat((columns - videos.size % columns) % columns) {
+                Spacer(Modifier.weight(1f))
             }
         }
     }

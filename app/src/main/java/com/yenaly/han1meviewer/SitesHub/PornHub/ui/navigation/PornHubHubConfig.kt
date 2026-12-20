@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Notifications
@@ -55,6 +56,14 @@ fun pornHubHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
                 title = stringResource(R.string.pornhub_categories),
                 icon = Icons.Filled.Category,
                 onClick = { navigator.navigateSafely(PornHubCategoriesRoute) },
+            )
+        )
+        add(
+            SiteHubEntry(
+                key = "pornstars",
+                title = stringResource(R.string.pornhub_pornstars),
+                icon = Icons.Filled.People,
+                onClick = { navigator.navigateSafely(PornHubPerformersRoute) },
             )
         )
         PornHubConstants.SECTIONS.forEach { section ->

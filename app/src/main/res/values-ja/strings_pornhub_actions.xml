@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pornhub_act_like">高評価</string>
+    <string name="pornhub_act_dislike">低評価</string>
+    <string name="pornhub_act_favourite">お気に入り</string>
+    <string name="pornhub_act_watch_later">後で見る</string>
+    <string name="pornhub_act_playlist">プレイリストに追加</string>
+    <string name="pornhub_act_report">報告</string>
+    <string name="pornhub_recommended">おすすめ</string>
+    <string name="pornhub_act_signin">利用するには Pornhub アカウントにログインしてください</string>
+    <string name="pornhub_act_failed">操作に失敗しました：%1$s</string>
+    <string name="pornhub_act_liked">高評価しました</string>
+    <string name="pornhub_act_disliked">低評価しました</string>
+    <string name="pornhub_act_fav_added">お気に入りに追加しました</string>
+    <string name="pornhub_act_fav_removed">お気に入りから削除しました</string>
+    <string name="pornhub_act_later_added">「後で見る」に追加しました</string>
+    <string name="pornhub_act_playlist_added">プレイリストに追加しました</string>
+    <string name="pornhub_act_playlists_loading">プレイリストを読み込み中…</string>
+    <string name="pornhub_act_playlists_none">プレイリストが見つかりません</string>
+    <string name="pornhub_act_playlists_failed">プレイリストを読み込めません：%1$s</string>
+    <string name="pornhub_act_report_title">この動画を報告</string>
+    <string name="pornhub_act_report_hint">問題を説明してください</string>
+    <string name="pornhub_act_report_send">報告を送信</string>
+    <string name="pornhub_act_reported">報告を送信しました</string>
+    <string name="pornhub_act_comment_report_title">このコメントを報告しますか？</string>
+    <string name="pornhub_act_comment_reported">コメントを報告しました</string>
+    <string name="pornhub_act_comment_up">コメントに高評価</string>
+    <string name="pornhub_act_comment_down">コメントに低評価</string>
+    <string name="pornhub_act_comment_report">コメントを報告</string>
+    <string name="pornhub_act_subscribe">登録</string>
+    <string name="pornhub_act_subscribed_label">登録済み</string>
+    <string name="pornhub_act_subscribed">%1$s を登録しました</string>
+    <string name="pornhub_act_unsubscribed">%1$s の登録を解除しました</string>
+    <string name="pornhub_channel_subscribers">登録者 %1$s 人</string>
+    <string name="pornhub_channel_videos">動画 %1$s 本</string>
+    <string name="pornhub_channel_open">チャンネルページを開く</string>
+</resources>

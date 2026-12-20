@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pornhub_pornstars">演员</string>
+    <string name="pornhub_tab_videos">视频</string>
+    <string name="pornhub_tab_gifs">GIF</string>
+    <string name="pornhub_tab_about">关于</string>
+    <string name="pornhub_gifs_empty">没有 GIF</string>
+    <string name="pornhub_performer_stats">%1$s 部视频 · %2$s 次观看</string>
+    <string name="pornhub_profile_bio">简介</string>
+    <string name="pornhub_profile_details">资料</string>
+</resources>

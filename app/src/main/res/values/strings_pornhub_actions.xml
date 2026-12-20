@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pornhub_act_like">喜歡</string>
+    <string name="pornhub_act_dislike">不喜歡</string>
+    <string name="pornhub_act_favourite">收藏</string>
+    <string name="pornhub_act_watch_later">稍後觀看</string>
+    <string name="pornhub_act_playlist">加入播放清單</string>
+    <string name="pornhub_act_report">檢舉</string>
+    <string name="pornhub_recommended">為你推薦</string>
+    <string name="pornhub_act_signin">請先登入 Pornhub 帳號才能使用</string>
+    <string name="pornhub_act_failed">操作失敗：%1$s</string>
+    <string name="pornhub_act_liked">已按喜歡</string>
+    <string name="pornhub_act_disliked">已按不喜歡</string>
+    <string name="pornhub_act_fav_added">已加入收藏</string>
+    <string name="pornhub_act_fav_removed">已移除收藏</string>
+    <string name="pornhub_act_later_added">已加入稍後觀看</string>
+    <string name="pornhub_act_playlist_added">已加入播放清單</string>
+    <string name="pornhub_act_playlists_loading">正在載入你的播放清單…</string>
+    <string name="pornhub_act_playlists_none">找不到播放清單</string>
+    <string name="pornhub_act_playlists_failed">無法載入播放清單：%1$s</string>
+    <string name="pornhub_act_report_title">檢舉此影片</string>
+    <string name="pornhub_act_report_hint">請說明問題</string>
+    <string name="pornhub_act_report_send">送出檢舉</string>
+    <string name="pornhub_act_reported">已送出檢舉</string>
+    <string name="pornhub_act_comment_report_title">要檢舉此留言嗎？</string>
+    <string name="pornhub_act_comment_reported">已檢舉留言</string>
+    <string name="pornhub_act_comment_up">留言按讚</string>
+    <string name="pornhub_act_comment_down">留言倒讚</string>
+    <string name="pornhub_act_comment_report">檢舉留言</string>
+    <string name="pornhub_act_subscribe">訂閱</string>
+    <string name="pornhub_act_subscribed_label">已訂閱</string>
+    <string name="pornhub_act_subscribed">已訂閱 %1$s</string>
+    <string name="pornhub_act_unsubscribed">已取消訂閱 %1$s</string>
+    <string name="pornhub_channel_subscribers">%1$s 位訂閱者</string>
+    <string name="pornhub_channel_videos">%1$s 部影片</string>
+    <string name="pornhub_channel_open">前往頻道頁面</string>
+</resources>

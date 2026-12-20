@@ -32,26 +32,52 @@ import kotlin.coroutines.resume
  */
 object PornHubSessionWarmup {
 
-    private const val KEY_DONE = "pornhub_session_warmed"
+    private const val KEY_WARMED_AT = "pornhub_session_warmed_at"
     private const val TIMEOUT_MS = 12_000L
     private const val SETTLE_MS = 2_000L
-    private const val FORCE_COOLDOWN_MS = 60_000L
+    private const val FORCE_COOLDOWN_MS = 20_000L
+
+    /** Browser cookies (anti-bot keys, session) go stale; reload the site in a WebView this often. */
+    private const val MAX_AGE_MS = 6L * 60 * 60 * 1000
+
+    /** After a failed warm-up, do not hold up every request: try again after this long. */
+    private const val RETRY_AFTER_FAIL_MS = 2L * 60 * 1000
 
     private val mutex = Mutex()
 
     @Volatile
-    private var triedThisProcess = false
+    private var syncedThisProcess = false
+
+    @Volatile
+    private var lastAttemptAt = 0L
 
     @Volatile
     private var lastForcedAt = 0L
 
-    private fun markedDone(): Boolean =
-        runCatching { Preferences.preferenceSp.getBoolean(KEY_DONE, false) }.getOrDefault(true)
+    private fun warmedAt(): Long =
+        runCatching { Preferences.preferenceSp.getLong(KEY_WARMED_AT, 0L) }.getOrDefault(0L)
 
-    /** First request of an anonymous install: fetch the browser cookies once. */
-    suspend fun warmUpIfFirstRun(): Boolean {
-        if (triedThisProcess || PornHubAuth.isLoggedIn || markedDone()) return false
-        return run(PornHubConstants.BASE_URL + "/")
+    /**
+     * Called before every page request. Makes sure the cookies the site expects are fresh:
+     *
+     * 1. Once per app start, the WebView's cookies replace the ones kept by the HTTP client. The
+     *    WebView store is what a real browser session (a sign-in, an earlier warm-up) refreshed,
+     *    while the HTTP client's copy can be stale after a restart. This is what signing in again
+     *    used to fix by accident.
+     * 2. When the last browser warm-up is older than [MAX_AGE_MS] (or never happened), the site is
+     *    loaded once in an invisible WebView so scripted cookies are renewed. Signed-in users
+     *    included, anonymous visitors do not need an account.
+     */
+    suspend fun prepare() {
+        if (!syncedThisProcess) {
+            syncedThisProcess = true
+            runCatching { PornHubNetwork.get().applyBrowserCookies() }
+        }
+        val now = System.currentTimeMillis()
+        val stale = warmedAt().let { it == 0L || now - it > MAX_AGE_MS || it > now }
+        if (!stale) return
+        if (lastAttemptAt != 0L && now - lastAttemptAt < RETRY_AFTER_FAIL_MS) return
+        run(PornHubConstants.BASE_URL + "/")
     }
 
     /**
@@ -66,11 +92,13 @@ object PornHubSessionWarmup {
     }
 
     private suspend fun run(url: String): Boolean = mutex.withLock {
-        triedThisProcess = true
+        lastAttemptAt = System.currentTimeMillis()
         val ok = withTimeoutOrNull(TIMEOUT_MS) { loadInWebView(url) } ?: false
         if (ok) {
             runCatching { PornHubNetwork.get().applyBrowserCookies() }
-            runCatching { Preferences.preferenceSp.edit().putBoolean(KEY_DONE, true).apply() }
+            runCatching {
+                Preferences.preferenceSp.edit().putLong(KEY_WARMED_AT, System.currentTimeMillis()).apply()
+            }
         }
         ok
     }

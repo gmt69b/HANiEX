@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pornhub_pornstars">出演者</string>
+    <string name="pornhub_tab_videos">動画</string>
+    <string name="pornhub_tab_gifs">GIF</string>
+    <string name="pornhub_tab_about">概要</string>
+    <string name="pornhub_gifs_empty">GIF はありません</string>
+    <string name="pornhub_performer_stats">%1$s 本の動画 · %2$s 回視聴</string>
+    <string name="pornhub_profile_bio">紹介</string>
+    <string name="pornhub_profile_details">詳細</string>
+</resources>

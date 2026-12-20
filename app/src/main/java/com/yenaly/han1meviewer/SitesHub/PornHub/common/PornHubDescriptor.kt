@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.SitesHub.PornHub.data.remote.PornHubRepo
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.library.PornHubLibraryKind
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubAccountRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubCategoriesRoute
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubPerformersRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubHomeRoute
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.PornHubLibraryRoute
@@ -71,6 +72,7 @@ object PornHubDescriptor {
                             d.checkIn,
                             d.entry(d.str(R.string.search), R.drawable.ic_baseline_search_24, PornHubSearchRoute()),
                             d.entry(d.str(R.string.pornhub_categories), R.drawable.baseline_grid_24, PornHubCategoriesRoute),
+                            d.entry(d.str(R.string.pornhub_pornstars), R.drawable.baseline_grid_24, PornHubPerformersRoute),
                         ),
                     ),
                     SiteDrawerSection(

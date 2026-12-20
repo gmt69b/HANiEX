@@ -14,7 +14,14 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.yenaly.han1meviewer.SitesHub.PornHub.data.model.PornHubComment
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -106,6 +113,8 @@ fun LazyListScope.pornHubComments(
     state: PornHubCommentsUiState,
     onSort: (Boolean) -> Unit,
     onLoadMore: () -> Unit,
+    onRate: (PornHubComment, Boolean) -> Unit = { _, _ -> },
+    onReport: (PornHubComment) -> Unit = {},
 ) {
     item(key = "comments_header") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -152,12 +161,33 @@ fun LazyListScope.pornHubComments(
                     }
                 }
                 Text(comment.text, style = MaterialTheme.typography.bodyMedium)
-                if (comment.upvotes != 0) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { onRate(comment, true) }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Default.ThumbUp,
+                            contentDescription = stringResource(R.string.pornhub_act_comment_up),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                     Text(
-                        "▲ ${comment.upvotes}",
+                        comment.upvotes.toString(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    IconButton(onClick = { onRate(comment, false) }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Default.ThumbDown,
+                            contentDescription = stringResource(R.string.pornhub_act_comment_down),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    IconButton(onClick = { onReport(comment) }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Default.Flag,
+                            contentDescription = stringResource(R.string.pornhub_act_comment_report),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
             }
         }

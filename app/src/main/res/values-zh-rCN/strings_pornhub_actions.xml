@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pornhub_act_like">喜欢</string>
+    <string name="pornhub_act_dislike">不喜欢</string>
+    <string name="pornhub_act_favourite">收藏</string>
+    <string name="pornhub_act_watch_later">稍后观看</string>
+    <string name="pornhub_act_playlist">加入播放列表</string>
+    <string name="pornhub_act_report">举报</string>
+    <string name="pornhub_recommended">为你推荐</string>
+    <string name="pornhub_act_signin">请先登录 Pornhub 账号才能使用</string>
+    <string name="pornhub_act_failed">操作失败：%1$s</string>
+    <string name="pornhub_act_liked">已点赞</string>
+    <string name="pornhub_act_disliked">已点踩</string>
+    <string name="pornhub_act_fav_added">已加入收藏</string>
+    <string name="pornhub_act_fav_removed">已取消收藏</string>
+    <string name="pornhub_act_later_added">已加入稍后观看</string>
+    <string name="pornhub_act_playlist_added">已加入播放列表</string>
+    <string name="pornhub_act_playlists_loading">正在加载你的播放列表…</string>
+    <string name="pornhub_act_playlists_none">找不到播放列表</string>
+    <string name="pornhub_act_playlists_failed">无法加载播放列表：%1$s</string>
+    <string name="pornhub_act_report_title">举报此视频</string>
+    <string name="pornhub_act_report_hint">请说明问题</string>
+    <string name="pornhub_act_report_send">发送举报</string>
+    <string name="pornhub_act_reported">已发送举报</string>
+    <string name="pornhub_act_comment_report_title">要举报此评论吗？</string>
+    <string name="pornhub_act_comment_reported">已举报评论</string>
+    <string name="pornhub_act_comment_up">评论点赞</string>
+    <string name="pornhub_act_comment_down">评论点踩</string>
+    <string name="pornhub_act_comment_report">举报评论</string>
+    <string name="pornhub_act_subscribe">订阅</string>
+    <string name="pornhub_act_subscribed_label">已订阅</string>
+    <string name="pornhub_act_subscribed">已订阅 %1$s</string>
+    <string name="pornhub_act_unsubscribed">已取消订阅 %1$s</string>
+    <string name="pornhub_channel_subscribers">%1$s 位订阅者</string>
+    <string name="pornhub_channel_videos">%1$s 个视频</string>
+    <string name="pornhub_channel_open">打开频道页面</string>
+</resources>

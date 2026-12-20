@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pornhub_act_like">Like</string>
+    <string name="pornhub_act_dislike">Dislike</string>
+    <string name="pornhub_act_favourite">Favourite</string>
+    <string name="pornhub_act_watch_later">Watch later</string>
+    <string name="pornhub_act_playlist">Add to playlist</string>
+    <string name="pornhub_act_report">Report</string>
+    <string name="pornhub_recommended">Recommended</string>
+    <string name="pornhub_act_signin">Sign in to your Pornhub account to use this.</string>
+    <string name="pornhub_act_failed">Action failed: %1$s</string>
+    <string name="pornhub_act_liked">Liked</string>
+    <string name="pornhub_act_disliked">Disliked</string>
+    <string name="pornhub_act_fav_added">Added to favourites</string>
+    <string name="pornhub_act_fav_removed">Removed from favourites</string>
+    <string name="pornhub_act_later_added">Added to Watch later</string>
+    <string name="pornhub_act_playlist_added">Added to playlist</string>
+    <string name="pornhub_act_playlists_loading">Loading your playlists…</string>
+    <string name="pornhub_act_playlists_none">No playlists found</string>
+    <string name="pornhub_act_playlists_failed">Could not load your playlists: %1$s</string>
+    <string name="pornhub_act_report_title">Report this video</string>
+    <string name="pornhub_act_report_hint">Describe the problem</string>
+    <string name="pornhub_act_report_send">Send report</string>
+    <string name="pornhub_act_reported">Report sent</string>
+    <string name="pornhub_act_comment_report_title">Report this comment?</string>
+    <string name="pornhub_act_comment_reported">Comment reported</string>
+    <string name="pornhub_act_comment_up">Upvote comment</string>
+    <string name="pornhub_act_comment_down">Downvote comment</string>
+    <string name="pornhub_act_comment_report">Report comment</string>
+    <string name="pornhub_act_subscribe">Subscribe</string>
+    <string name="pornhub_act_subscribed_label">Subscribed</string>
+    <string name="pornhub_act_subscribed">Subscribed to %1$s</string>
+    <string name="pornhub_act_unsubscribed">Unsubscribed from %1$s</string>
+    <string name="pornhub_channel_subscribers">%1$s subscribers</string>
+    <string name="pornhub_channel_videos">%1$s videos</string>
+    <string name="pornhub_channel_open">Open channel page</string>
+</resources>
