@@ -15,9 +15,6 @@ import org.json.JSONObject
 import org.jsoup.Jsoup
 import dagger.Lazy
 import java.io.IOException
-import javax.crypto.Cipher
-import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
 
 class CandidShinyHostException(
     val host: String,
@@ -48,6 +45,10 @@ class CandidShinyStreamResolver @Inject constructor(
 
     private val peePlayer by lazy {
         CandidShinyPeePlayer { candidShinyNetwork.get().sharedOkHttpClient }
+    }
+
+    private val bysePlayer by lazy {
+        CandidShinyByse { candidShinyNetwork.get().sharedOkHttpClient }
     }
 
     private val PCR_REGEX = Regex("""window\.__PCr\s*=\s*['"]([A-Za-z0-9+/=_\-\s]+)['"]""")
@@ -237,9 +238,7 @@ class CandidShinyStreamResolver @Inject constructor(
         if (html.contains("Byse Frontend", ignoreCase = true) ||
             html.contains("video-embed-mode")
         ) {
-            val code = embedUrl.substringBefore('?').substringBefore('#')
-                .trimEnd('/').substringAfterLast('/')
-            return ResolvedEmbed(resolveByse(embedUrl, code, pageUrl))
+            return resolveByse(embedUrl, pageUrl)
         }
 
         if (html.contains("/pass_md5/")) {
@@ -312,76 +311,9 @@ class CandidShinyStreamResolver @Inject constructor(
         return ResolvedEmbed(emptyList())
     }
 
-    private fun resolveByse(embedUrl: String, code: String, pageUrl: String): List<CandidShinySource> {
-        val host = CandidShinyConstants.hostOf(embedUrl)
-        val referer = originOf(embedUrl)
-        if (code.isBlank()) throw CandidShinyUnsupportedHostException(host)
-        val parentHost = CandidShinyConstants.hostOf(pageUrl).removePrefix("www.")
-        val body = fetchText(
-            "${referer}api/videos/$code/embed/playback",
-            mapOf(
-                "Referer" to embedUrl,
-                "Accept" to "application/json",
-                "X-Embed-Origin" to parentHost,
-                "X-Embed-Referer" to pageUrl,
-                "X-Embed-Parent" to pageUrl,
-            ),
-        )
-        val root = runCatching { JSONObject(body) }.getOrNull()
-            ?: throw CandidShinyUnsupportedHostException(host)
-        val playback = root.optJSONObject("playback")
-            ?: throw CandidShinyUnsupportedHostException(
-                host,
-                root.optString("error").ifBlank { text(R.string.candidshiny_err_host_check) },
-            )
-        val decrypted = runCatching { decryptByse(host, playback) }.getOrElse {
-            Log.w(TAG, "playback decrypt failed for $host", it)
-            throw CandidShinyUnsupportedHostException(host)
-        }
-        val sourcesJson = decrypted.optJSONArray("sources")
-            ?: throw CandidShinyUnsupportedHostException(host)
-        val result = ArrayList<CandidShinySource>()
-        for (i in 0 until sourcesJson.length()) {
-            val s = sourcesJson.optJSONObject(i) ?: continue
-            val url = s.optString("url").replace("\\/", "/")
-            if (!url.startsWith("http") || isIgnored(url)) continue
-            val height = s.optInt("height", 0).takeIf { it > 0 }
-                ?: HEIGHT_REGEX.find(s.optString("label") + " " + s.optString("quality"))
-                    ?.groupValues?.get(1)?.toIntOrNull()
-                ?: 0
-            val label = when {
-                height > 0 -> "${height}p"
-                s.optString("label").isNotBlank() -> s.optString("label")
-                s.optString("quality").isNotBlank() -> s.optString("quality")
-                else -> "Source ${result.size + 1}"
-            }
-            result += CandidShinySource(label = label, url = url, height = height, referer = referer)
-        }
-        return result.distinctBy { it.label }.sortedByDescending { it.height }
-    }
-
-    private fun b64url(value: String): ByteArray =
-        Base64.decode(value, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
-
-    private fun decryptByse(host: String, playback: JSONObject): JSONObject {
-        val partsJson = playback.optJSONArray("key_parts")
-            ?: throw CandidShinyUnsupportedHostException(host)
-        val parts = List(partsJson.length()) { partsJson.optString(it) }
-        val version = playback.opt("version")?.toString()?.trim()?.toIntOrNull()
-        val picked = if (version != null && version in 1..20) {
-            val a = version
-            val b = 31 - version
-            if (a in 1..parts.size && b in 1..parts.size) listOf(parts[a - 1], parts[b - 1]) else parts
-        } else {
-            parts
-        }.filter { it.isNotEmpty() }
-        val key = picked.map(::b64url).fold(ByteArray(0)) { acc, bytes -> acc + bytes }
-        val iv = b64url(playback.getString("iv"))
-        val payload = b64url(playback.getString("payload"))
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
-        val plain = cipher.doFinal(payload)
-        return JSONObject(String(plain, Charsets.UTF_8))
+    private fun resolveByse(embedUrl: String, pageUrl: String): ResolvedEmbed {
+        val result = bysePlayer.resolve(embedUrl, pageUrl)
+        return ResolvedEmbed(result.sources, result.title.trim())
     }
 
     private fun doodTitle(html: String): String {

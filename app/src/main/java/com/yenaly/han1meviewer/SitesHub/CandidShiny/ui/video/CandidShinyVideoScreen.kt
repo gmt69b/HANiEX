@@ -151,6 +151,14 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 
 private fun buildCandidShinyMediaSource(context: Context, url: String, referer: String): MediaSource {
     val base = referer.ifBlank { CandidShinyConstants.STREAM_REFERER }
+    // Only HLS goes through hls.js in the browser, which is what attaches an Origin header;
+    // plain <video> MP4 requests (Dood-style hosts) carry none, so they are left as they were.
+    val streamOrigin = if (url.contains("m3u8", ignoreCase = true)) {
+        runCatching {
+            val u = java.net.URI(base)
+            if (u.host.isNullOrBlank()) null else "${u.scheme ?: "https"}://${u.host}"
+        }.getOrNull()
+    } else null
     val userAgent = runCatching { WebSettings.getDefaultUserAgent(context) }
         .getOrDefault("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/ Mobile Safari/537.36")
 
@@ -160,6 +168,10 @@ private fun buildCandidShinyMediaSource(context: Context, url: String, referer: 
             val builder = request.newBuilder()
                 .header("User-Agent", userAgent)
                 .header("Accept", "*/*")
+            // hls.js sends the player page's Origin with every cross-origin segment request.
+            if (request.header("Origin").isNullOrBlank()) {
+                streamOrigin?.let { builder.header("Origin", it) }
+            }
             if (request.url.host.equals("cdn.streamcash.to", ignoreCase = true)) {
                 val webViewCookies = runCatching {
                     CookieManager.getInstance().getCookie(request.url.toString())

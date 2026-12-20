@@ -43,7 +43,8 @@ object BalbumsParser {
 
     private fun kindOfMime(mime: String?): BalbumsFileKind? = when {
         mime == null -> null
-        mime.startsWith("video/") -> BalbumsFileKind.VIDEO
+        mime.startsWith("video/") || mime.contains("matroska", ignoreCase = true) ||
+            mime.contains("mkv", ignoreCase = true) -> BalbumsFileKind.VIDEO
         mime.startsWith("image/") -> BalbumsFileKind.IMAGE
         mime.startsWith("audio/") -> BalbumsFileKind.AUDIO
         else -> null
@@ -192,12 +193,15 @@ object BalbumsParser {
             .firstNotNullOfOrNull { span ->
                 span.classNames().firstOrNull { it.startsWith("type-") }?.removePrefix("type-")
             }
+        val byName = kindOfName(name)
         val kind = when (typeClass) {
             "Image" -> BalbumsFileKind.IMAGE
             "Video" -> BalbumsFileKind.VIDEO
             "Audio" -> BalbumsFileKind.AUDIO
-            "File" -> BalbumsFileKind.FILE
-            else -> kindOfName(name)
+            // Bunkr tags containers it does not preview (mkv, avi, ts...) as plain "File" although
+            // they stream fine; without this they never reached the player.
+            "File" -> byName
+            else -> byName
         }
         val thumb = cleanUrl(row.selectFirst("img.grid-images_box-img")?.attr("src"))
         return BalbumsFile(
@@ -220,6 +224,7 @@ object BalbumsParser {
         val hasImage = doc.selectFirst("#img-main") != null
         val kind = kindOfMime(mime)
             ?: (if (hasImage) BalbumsFileKind.IMAGE else kindOfName(name))
+                .let { if (it == BalbumsFileKind.FILE) kindOfName(name) else it }
         val size = doc.selectFirst("main p.text-xs")?.text().orEmpty()
             .let { SIZE_TEXT.find(it)?.value }.orEmpty()
         val albumCode = doc.select("a[href*=\"/a/\"]")

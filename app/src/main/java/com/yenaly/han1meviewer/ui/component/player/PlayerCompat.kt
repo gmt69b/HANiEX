@@ -56,7 +56,11 @@ fun PlaybackException.isDecoderProblem(): Boolean = when (errorCode) {
     PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
     PlaybackException.ERROR_CODE_DECODING_FAILED,
     PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
-    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> true
+    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+    // mkv often carries AC3/DTS/FLAC audio that the platform AudioTrack cannot take.
+    PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+    PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+    PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> true
     else -> false
 }
 
