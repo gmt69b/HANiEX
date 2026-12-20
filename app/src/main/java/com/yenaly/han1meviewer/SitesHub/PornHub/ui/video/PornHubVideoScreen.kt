@@ -874,9 +874,12 @@ private fun PornHubIntroduction(
 
         // 7. related, then recommended, always last
         if (PornHubSettings.showRelated) {
-            pornHubVideoSection("related", R.string.pornhub_related, info.related, onNavigateToVideo)
+            pornHubVideoSection(
+                "related", R.string.pornhub_related, info.related, onNavigateToVideo, onNavigateToProfile,
+            )
             pornHubVideoSection(
                 "recommended", R.string.pornhub_recommended, info.recommended, onNavigateToVideo,
+                onNavigateToProfile,
             )
         }
     }
@@ -889,6 +892,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pornHubVideoSection(
     @androidx.annotation.StringRes titleRes: Int,
     videos: List<com.yenaly.han1meviewer.logic.model.HanimeInfo>,
     onNavigateToVideo: (String) -> Unit,
+    onOpenChannel: (String, String) -> Unit,
 ) {
     if (videos.isEmpty()) return
     item(key = "${key}_header") {
@@ -913,7 +917,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pornHubVideoSection(
                     duration = item.duration,
                     views = item.views,
                     uploadTime = item.uploadTime,
+                    reviews = item.reviews,
                     subtitle = item.currentArtist?.takeIf { it.isNotBlank() },
+                    topEndBadge = item.genre?.takeIf { it.isNotBlank() },
+                    onSubtitleClick = item.artistPath?.let { path ->
+                        { onOpenChannel(item.currentArtist.orEmpty(), path) }
+                    },
                     isWatched = item.videoCode in watched,
                     imageLoader = com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubImageLoader
                         .get(LocalContext.current),

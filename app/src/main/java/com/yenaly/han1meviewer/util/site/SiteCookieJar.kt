@@ -8,6 +8,8 @@ import okhttp3.HttpUrl
 open class SiteCookieJar(
     storeKey: String,
     private val cloudflare: CloudflareCookieStore? = null,
+    /** Called after cookies from a response were stored (e.g. to save a signed-in session). */
+    private val onSaved: (() -> Unit)? = null,
 ) : CookieJar {
 
     private companion object {
@@ -42,6 +44,7 @@ open class SiteCookieJar(
             val bucket = store.getOrPut(host) { mutableMapOf() }
             valid.forEach { bucket[it.name] = it }
         }
+        runCatching { onSaved?.invoke() }
         val cfStore = cloudflare ?: return
         valid.firstOrNull { it.name == "cf_clearance" }?.let { clearance ->
             cfStore.saveCloudflareCookie(host, "${clearance.name}=${clearance.value}")

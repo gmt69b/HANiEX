@@ -23,6 +23,7 @@ open class SiteNetwork<S : Any>(
     private val defaultStreamReferer: () -> String = { baseUrlProvider() + "/" },
     private val defaultHeaders: Map<String, String> = emptyMap(),
     private val userAgent: String? = null,
+    private val onCookiesSaved: (() -> Unit)? = null,
 ) {
 
     @Volatile private var _service: S? = null
@@ -107,7 +108,7 @@ open class SiteNetwork<S : Any>(
     }
 
     private fun cookieJar(): SiteCookieJar =
-        _cookieJar ?: SiteCookieJar(cookieKey, cloudflareCookies).also { _cookieJar = it }
+        _cookieJar ?: SiteCookieJar(cookieKey, cloudflareCookies, onCookiesSaved).also { _cookieJar = it }
 
     fun cookiesFor(url: okhttp3.HttpUrl): List<okhttp3.Cookie> {
         ensure()

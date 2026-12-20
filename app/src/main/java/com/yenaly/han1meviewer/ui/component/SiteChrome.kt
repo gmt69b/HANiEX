@@ -319,6 +319,8 @@ fun SiteVideoCard(
     playlistSite: SiteType? = null,
     playlistWebUrl: String? = null,
     isPinned: Boolean = false,
+    /** Makes the [subtitle] (a channel / artist name) tappable. */
+    onSubtitleClick: (() -> Unit)? = null,
 ) {
     val site = if (LocalInspectionMode.current) null else Preferences.siteType
     val playlistLongClick = rememberPlaylistLongPress(
@@ -352,6 +354,7 @@ fun SiteVideoCard(
             placeholder = placeholder,
             compactText = true,
             isPinned = isPinned,
+            onSubtitleClick = onSubtitleClick,
         )
         return
     }
@@ -379,6 +382,7 @@ fun SiteVideoCard(
         contentScale = contentScale,
         placeholder = placeholder,
         isPinned = isPinned,
+        onSubtitleClick = onSubtitleClick,
     )
 }
 
@@ -403,6 +407,7 @@ private fun SiteVideoCardLayout(
     placeholder: androidx.compose.ui.graphics.painter.Painter? = null,
     compactText: Boolean = false,
     isPinned: Boolean = false,
+    onSubtitleClick: (() -> Unit)? = null,
 ) {
     val iconSize = dimensionResource(id = R.dimen.view_view_and_time_icon_size)
 
@@ -559,15 +564,24 @@ private fun SiteVideoCardLayout(
                     .padding(start = 10.dp, end = 10.dp, top = 8.dp),
             )
 
+            val subtitleTappable = onSubtitleClick != null && !subtitle.isNullOrBlank()
             if (!compactText || !subtitle.isNullOrBlank()) Text(
                 text = subtitle.orEmpty(),
                 maxLines = 1,
                 style = MaterialTheme.typography.labelSmall,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (subtitleTappable) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp),
+                    .then(
+                        if (subtitleTappable) Modifier.clickable(onClick = { onSubtitleClick?.invoke() })
+                        else Modifier
+                    )
+                    .padding(horizontal = 10.dp, vertical = if (subtitleTappable) 2.dp else 0.dp),
             )
 
             Row(

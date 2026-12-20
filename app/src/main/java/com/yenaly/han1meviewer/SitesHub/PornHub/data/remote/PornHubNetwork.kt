@@ -30,6 +30,9 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
     // The parser reads the desktop layout, so identify as a desktop browser (the mobile
     // user agent made Pornhub answer with markup the parser cannot read).
     userAgent = DESKTOP_USER_AGENT,
+    // Every response may rotate the session cookies; save them right away, not only after the
+    // calls that remember to do it, so the saved account session is never behind.
+    onCookiesSaved = { persistFromJar() },
 ) {
 
     /**
@@ -68,24 +71,38 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
     }
 
     /**
-     * Copies the WebView's Pornhub cookies into the site's cookie store, replacing the values that
-     * are there. Used right after a sign-in and after a browser warm-up, when the WebView holds
-     * the freshest session.
+     * Copies the WebView's Pornhub cookies into the site's cookie store. Used right after a
+     * sign-in and after a browser warm-up, when the WebView holds the freshest session.
+     *
+     * With [preferBrowser] the WebView's values replace the ones in the store, with one exception:
+     * an anonymous WebView never replaces a signed-in session (that mix of cookies is what logged
+     * people out). Without it the WebView only fills in what the store lacks, which is what
+     * happens at app start, where the saved session is the newer one.
      */
-    fun applyBrowserCookies() {
+    fun applyBrowserCookies(preferBrowser: Boolean = true) {
         val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
         val domain = url.host.removePrefix("www.")
         val fromBrowser = PornHubAuth.webViewCookies(domain)
-        if (fromBrowser.isNotEmpty()) SiteCookieJar(COOKIE_KEY).saveFromResponse(url, fromBrowser)
+        if (fromBrowser.isNotEmpty()) {
+            val jar = SiteCookieJar(COOKIE_KEY)
+            val inStore = jar.loadForRequest(url)
+            val signedInHere = inStore.any { it.name == PornHubConstants.LOGIN_COOKIE }
+            val browserSignedIn = fromBrowser.any { it.name == PornHubConstants.LOGIN_COOKIE }
+            val replace = preferBrowser && (browserSignedIn || !signedInHere)
+            val toSave = if (replace) {
+                fromBrowser
+            } else {
+                val known = inStore.mapTo(HashSet()) { it.name }
+                fromBrowser.filter { it.name !in known }
+            }
+            if (toSave.isNotEmpty()) jar.saveFromResponse(url, toSave)
+        }
         ensureCookies()
         persistSession()
     }
 
     /** Copies refreshed cookies back to storage so sessions (signed in or not) outlive restarts. */
-    fun persistSession() {
-        val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
-        PornHubAuth.refreshFrom(SiteCookieJar(COOKIE_KEY).loadForRequest(url))
-    }
+    fun persistSession() = persistFromJar()
 
     /** Changes the Hottest region; resets the cookie store so "Auto" really means automatic. */
     fun applyCountry(code: String) {
@@ -137,5 +154,11 @@ class PornHubNetwork @Inject constructor() : SiteNetwork<PornHubService>(
         private const val ONE_YEAR_MS = 365L * 24 * 60 * 60 * 1000
 
         fun get(): PornHubNetwork = SiteNetworkEntryPoint.get(applicationContext).pornHubNetwork()
+
+        /** Saves the cookies the site's store holds right now (a no-op for anonymous visitors' gate values). */
+        private fun persistFromJar() {
+            val url = PornHubConstants.BASE_URL.toHttpUrlOrNull() ?: return
+            PornHubAuth.refreshFrom(SiteCookieJar(COOKIE_KEY).loadForRequest(url))
+        }
     }
 }

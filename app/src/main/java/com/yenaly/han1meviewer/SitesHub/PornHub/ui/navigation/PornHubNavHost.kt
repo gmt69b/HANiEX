@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -234,10 +235,16 @@ fun PornHubNavHost(
         )
     }
 
-    SiteNavDisplay(
-        navigator = navigator,
-        navigationState = navigationState,
-        entryProvider = entryProvider,
-        modifier = modifier,
-    )
+    CompositionLocalProvider(
+        LocalPornHubChannelOpener provides { name: String, path: String ->
+            navigator.navigateSafely(PornHubListRoute(name, path))
+        },
+    ) {
+        SiteNavDisplay(
+            navigator = navigator,
+            navigationState = navigationState,
+            entryProvider = entryProvider,
+            modifier = modifier,
+        )
+    }
 }

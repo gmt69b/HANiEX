@@ -85,18 +85,50 @@ object PornHubParser {
             ?.let { DURATION_TEXT.find(it)?.value }
 
     private fun viewsOf(el: Element): String? =
-        el.selectFirst("span.views var, div.views, .views")?.text()?.trim()
+        // `div.videoViews` is the home / related / performer layout, `div.views` the channel one.
+        el.selectFirst("span.views var, div.videoViews, div.views, .views")?.text()?.trim()
             ?.let { COUNT_PREFIX.find(it)?.value?.trim() }?.ifBlank { null }
 
-    private fun addedOf(el: Element): String? =
-        el.selectFirst("var.added, .added")?.text()?.trim()?.ifBlank { null }
+    /** Share of positive votes, e.g. `92%`; only the search / category layouts carry it. */
+    private fun ratingOf(el: Element): String? =
+        el.selectFirst(".rating-container .value, .rating-container var.value, div.value")?.text()?.trim()
+            ?.takeIf { it.endsWith("%") }
+
+    /** Spoken language badge on the thumbnail (`ES`, `PT-BR`, ...). */
+    private fun languageOf(el: Element): String? =
+        el.selectFirst(".languageType")?.text()?.trim()?.ifBlank { null }
+
+    private val UPLOAD_PATH = Regex("""/videos/(\d{4})(\d{2})/(\d{2})/""")
+
+    /**
+     * Upload date of a card. Search pages print it (`var.added`); the other layouts do not, but
+     * every thumbnail lives in a folder named after the upload day (`/videos/202411/21/<id>/`),
+     * so the date is read from there as `2024-11-21`.
+     */
+    private fun addedOf(el: Element): String? {
+        el.selectFirst("var.added, .added")?.text()?.trim()?.ifBlank { null }?.let { return it }
+        val sources = el.select("img, a[data-poster], a[data-webm], [data-mediabook]").flatMap { node ->
+            listOf(
+                "data-path", "data-mediumthumb", "data-thumb_url", "data-src", "src",
+                "data-poster", "data-webm", "data-mediabook",
+            ).map { node.attr(it) }
+        }
+        for (src in sources) {
+            val m = UPLOAD_PATH.find(src) ?: continue
+            val (year, month, day) = m.destructured
+            if (year.toInt() in 2005..2100 && month.toInt() in 1..12 && day.toInt() in 1..31) {
+                return "$year-$month-$day"
+            }
+        }
+        return null
+    }
 
     /**
      * Channel / performer that uploaded a card. Older markup has `.usernameWrap`; the current
      * layout only keeps it in the `data-more-action` JSON of the kebab menu.
      */
     internal fun channelOf(el: Element): PornHubLink? {
-        el.selectFirst(".usernameWrap a[href], .videoUploaderBlock a[href], a.userLink[href]")?.let { a ->
+        el.selectFirst(".usernameWrap a[href], .videoUploaderBlock a[href], a.uploaderLink[href], a.userLink[href]")?.let { a ->
             val name = a.text().trim()
             if (name.isNotBlank()) {
                 return PornHubLink(name, a.absUrl("href"), PornHubConstants.sanitizeProfilePath(a.attr("href")))
@@ -120,6 +152,7 @@ object PornHubParser {
             .ifBlank { el.selectFirst("img[alt]")?.attr("alt").orEmpty().trim() }
             .ifBlank { el.selectFirst("span.title a, div.title a, a.linkVideoThumb")?.text().orEmpty().trim() }
         if (title.isBlank()) return null
+        val channel = channelOf(el)
         return HanimeInfo(
             title = title,
             coverUrl = coverOf(el),
@@ -127,8 +160,11 @@ object PornHubParser {
             duration = durationOf(el),
             views = viewsOf(el),
             uploadTime = addedOf(el),
+            genre = languageOf(el),
             itemType = HanimeInfo.NORMAL,
-            currentArtist = channelOf(el)?.title.orEmpty(),
+            reviews = ratingOf(el).orEmpty(),
+            currentArtist = channel?.title.orEmpty(),
+            artistPath = channel?.profilePath?.takeIf { it.isNotBlank() },
         )
     }
 
@@ -146,6 +182,7 @@ object PornHubParser {
                 .ifBlank { a.selectFirst("img[alt]")?.attr("alt").orEmpty().trim() }
                 .ifBlank { a.text().trim() }
             if (title.isBlank()) return@mapNotNull null
+            val channel = channelOf(holder)
             HanimeInfo(
                 title = title,
                 coverUrl = coverOf(holder),
@@ -153,8 +190,11 @@ object PornHubParser {
                 duration = durationOf(holder),
                 views = viewsOf(holder),
                 uploadTime = addedOf(holder),
+                genre = languageOf(holder),
                 itemType = HanimeInfo.NORMAL,
-                currentArtist = channelOf(holder)?.title.orEmpty(),
+                reviews = ratingOf(holder).orEmpty(),
+                currentArtist = channel?.title.orEmpty(),
+                artistPath = channel?.profilePath?.takeIf { it.isNotBlank() },
             )
         }.distinctBy { it.videoCode }
 

@@ -21,6 +21,8 @@ data class HanimeInfo(
     override val reviews: String? = "",
     override val currentArtist: String? = "",
     val watched: Boolean ?= false,
+    /** Site path of [currentArtist]'s page (a channel / performer), when the site has one. */
+    val artistPath: String? = null,
 ): VideoItemType , HanimeInfoType {
     companion object {
         const val NORMAL = 0

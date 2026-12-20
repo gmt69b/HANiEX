@@ -31,6 +31,7 @@ import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubImageLoader
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.navigation.LocalPornHubChannelOpener
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -48,6 +49,7 @@ fun PornHubVideoGrid(
 ) {
     val imageLoader = PornHubImageLoader.get(LocalContext.current)
     val watched = rememberPornHubWatched()
+    val openChannel = LocalPornHubChannelOpener.current
     when {
         state.items.isEmpty() -> {
 
@@ -97,6 +99,11 @@ fun PornHubVideoGrid(
                     item(span = { GridItemSpan(maxLineSpan) }) { header() }
                 }
                 items(state.items, key = { it.videoCode }) { video ->
+                    val channelPath = video.artistPath
+                    val channelClick: (() -> Unit)? =
+                        if (openChannel != null && channelPath != null) {
+                            { openChannel(video.currentArtist.orEmpty(), channelPath) }
+                        } else null
                     SiteVideoCard(
                         title = video.title,
                         coverUrl = video.coverUrl,
@@ -107,6 +114,8 @@ fun PornHubVideoGrid(
                         subtitle = video.currentArtist?.takeIf { it.isNotBlank() },
                         reviews = video.reviews,
                         uploadTime = video.uploadTime,
+                        topEndBadge = video.genre?.takeIf { it.isNotBlank() },
+                        onSubtitleClick = channelClick,
                         isWatched = video.videoCode in watched,
                         imageLoader = imageLoader,
                         playlistCode = video.videoCode,

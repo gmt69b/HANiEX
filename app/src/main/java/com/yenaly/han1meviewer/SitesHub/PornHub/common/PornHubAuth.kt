@@ -74,6 +74,7 @@ object PornHubAuth {
         parseHeader(header).any { it.first == PornHubConstants.LOGIN_COOKIE && it.second.isNotBlank() }
 
     /** Stores the cookies of a finished WebView sign-in and applies them right away. */
+    @Synchronized
     fun onWebLoginFinished(header: String) {
         val pairs = parseHeader(header)
             .filter { it.first !in PornHubConstants.NEVER_PERSIST_NAMES && it.second.isNotBlank() }
@@ -106,9 +107,44 @@ object PornHubAuth {
     }
 
     /**
+     * Puts the saved session back into the WebView's cookie store when the WebView no longer has
+     * it. Android drops a WebView's session cookies when the app process dies, so after the app
+     * was closed for a while the WebView is anonymous while the app still holds the account. A
+     * page loaded in that anonymous WebView (the warm-up) hands back anonymous cookies, and those
+     * used to replace the signed-in ones, which is what logged people out. With the saved session
+     * restored first, the WebView and the HTTP client stay on the same account.
+     */
+    fun restoreWebViewSession() {
+        runCatching {
+            val saved = savedHeader()
+            if (!hasLoginCookie(saved)) return
+            val manager = CookieManager.getInstance()
+            val base = PornHubConstants.BASE_URL
+            val current = manager.getCookie(base).orEmpty()
+            if (hasLoginCookie(current)) return
+            val host = base.substringAfter("://").substringBefore('/').substringBefore(':')
+            val domain = host.removePrefix("www.")
+            val secure = if (base.startsWith("https")) "; Secure" else ""
+            val maxAge = SESSION_LIFETIME_MS / 1000
+            val expired = "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/"
+            parseHeader(saved)
+                .filter { it.first !in PornHubConstants.NEVER_PERSIST_NAMES && it.second.isNotBlank() }
+                .forEach { (name, value) ->
+                    // Drop an anonymous copy first (host-only and domain-wide), so the page never
+                    // sees two cookies with the same name.
+                    manager.setCookie(base, name + expired)
+                    manager.setCookie(base, "$name$expired; Domain=.$domain")
+                    manager.setCookie(base, "$name=$value; Path=/; Domain=.$domain; Max-Age=$maxAge$secure")
+                }
+            manager.flush()
+        }
+    }
+
+    /**
      * Keeps the saved copy fresh. Every cookie the site hands out is kept (not only the ones that
      * existed at sign-in), so rotated and newly issued session cookies survive a restart.
      */
+    @Synchronized
     fun refreshFrom(current: List<Cookie>) {
         val now = System.currentTimeMillis()
         val fresh = current.filter {
