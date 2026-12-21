@@ -455,7 +455,9 @@ class SetupViewModel @Inject constructor(
             val state = app.packageManager.getComponentEnabledSetting(
                 android.content.ComponentName(app, alias)
             )
-            val applied = state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            val applied = state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                (alias.endsWith(".LauncherAliasDefault") &&
+                    state == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
             if (!applied) application.switchLauncher(previous)
             applied
         }.getOrElse {

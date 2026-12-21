@@ -251,23 +251,34 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
 
     fun switchLauncher(alias: String) {
         val pm = packageManager
-
+        val defaultAlias = "com.yenaly.han1meviewer.LauncherAliasDefault"
         val allAliases = listOf(
-            "com.yenaly.han1meviewer.LauncherAliasDefault",
+            defaultAlias,
             "com.yenaly.han1meviewer.LauncherFakeCalc",
             "com.yenaly.han1meviewer.LauncherFakeCornhub",
             "com.yenaly.han1meviewer.LauncherFakeXxt",
         )
+        // An unknown stored value must never leave the app without a launcher entry.
+        val target = alias.takeIf { it in allAliases } ?: defaultAlias
 
-        allAliases.forEach { a ->
-            val state = if (a == alias)
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            else
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        // Enable the target first, then disable the rest. Components that are already in the
+        // wanted state are left untouched: rewriting them notifies the system that the package
+        // changed, which can break the task kept in Recents.
+        allAliases.sortedByDescending { it == target }.forEach { a ->
+            val component = ComponentName(this, a)
+            val wanted = a == target
+            val enabled = when (pm.getComponentEnabledSetting(component)) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                // DEFAULT means the manifest value: only the default alias is enabled there.
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> a == defaultAlias
+                else -> false
+            }
+            if (enabled == wanted) return@forEach
 
             pm.setComponentEnabledSetting(
-                ComponentName(this, a),
-                state,
+                component,
+                if (wanted) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP,
             )
         }

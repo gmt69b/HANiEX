@@ -182,6 +182,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         const val ACTION_TOGGLE_PLAY = "com.yenaly.han1meviewer.ACTION_TOGGLE_PLAY"
 
         private const val TAG = "MainActivity"
+        private const val KEY_INSTALL_TIME = "app_install_time"
 
         private const val SITE_SWITCH_SETTLE_DELAY_MS = 450L
         private const val SITE_SWITCH_NAVIGATION_DELAY_MS = 50L
@@ -286,7 +287,12 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 setKeepOnScreenCondition { !hasAuthenticated }
             }
         }
-        super.onCreate(savedInstanceState)
+        // State saved by a previously installed build may not be readable by this one
+        // (renamed or obfuscated classes), so it is dropped after an update.
+        val restoredState = savedInstanceState?.takeIf {
+            it.getLong(KEY_INSTALL_TIME) == installTime()
+        }
+        super.onCreate(restoredState)
 
         val prefs = SettingsStore.sharedPreferencesFor(this)
         showSetup = !SetupPreferences.isCompleted(this)
@@ -319,11 +325,16 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             showAuthGuard = false
             initData()
         }
-        if (savedInstanceState == null) {
+        // Reopening from Recents must not replay the old link or install request.
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) {
             handleInstallUpdateIntent(intent)
             pendingNavigationRequests.trySend(intent)
         }
     }
+
+    private fun installTime(): Long =
+        packageManager.getPackageInfo(packageName, 0).lastUpdateTime
 
     private fun handleInstallUpdateIntent(intent: Intent?) {
         if (intent?.action != com.yenaly.han1meviewer.worker.HUpdateWorker.ACTION_INSTALL_UPDATE) return
@@ -334,6 +345,11 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 com.yenaly.han1meviewer.logic.update.UpdateManager.instance().install(this@MainActivity)
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(KEY_INSTALL_TIME, installTime())
     }
 
     override fun onNewIntent(intent: Intent) {
