@@ -1,8 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.SitesHub.RouVideo.cloudflare.RouVideoCloudflareCookieManager
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -74,7 +74,7 @@ class RouVideoCookieJar : CookieJar {
                 val value = part.substring(eq + 1).trim()
                 if (name.isEmpty()) return@forEach
                 if (name == "cf_clearance") {
-                    RouVideoCloudflareCookieManager.get().saveCloudflareCookie(host, "$name=$value")
+                    CloudflareSites.rouVideo.cookies.saveCloudflareCookie(host, "$name=$value")
                     return@forEach
                 }
                 val cookie = runCatching {
@@ -109,7 +109,7 @@ class RouVideoCookieJar : CookieJar {
             val now = System.currentTimeMillis()
             cookieStore[host]?.values?.filter { it.expiresAt > now }?.let { cookies.addAll(it) }
         }
-        cookies.addAll(RouVideoCloudflareCookieManager.get().getOkHttpCookies(host))
+        cookies.addAll(CloudflareSites.rouVideo.cookies.getOkHttpCookies(host))
 
         val deduped = cookies.distinctBy { it.name to it.domain }
         Log.d(TAG, "loadForRequest: $host, cookies=${deduped.size}")
@@ -140,7 +140,7 @@ class RouVideoCookieJar : CookieJar {
         if (authChanged) persist()
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            RouVideoCloudflareCookieManager.get().saveCloudflareCookie(
+            CloudflareSites.rouVideo.cookies.saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -153,7 +153,7 @@ class RouVideoCookieJar : CookieJar {
     fun clearCookies() {
         synchronized(lock) { cookieStore.clear() }
         persist()
-        RouVideoCloudflareCookieManager.get().clearAllCloudflareCookies()
+        CloudflareSites.rouVideo.cookies.clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all RouVideo cookies")
     }
 }

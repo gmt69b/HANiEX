@@ -40,7 +40,6 @@ interface SiteObjectsEntryPoint {
     fun localWatchStore(): com.yenaly.han1meviewer.util.offline.LocalWatchStore
     fun missAvAccountRepo(): com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvAccountRepo
     fun missAvAuth(): com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvAuth
-    fun missAvCloudflareCookieManager(): com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.MissAvCloudflareCookieManager
     fun missAvNetworkRepo(): com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetworkRepo
     fun missAvOptions(): com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvOptions
     fun missAvStreamResolver(): com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvStreamResolver

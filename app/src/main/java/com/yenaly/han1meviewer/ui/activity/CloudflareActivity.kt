@@ -1,6 +1,12 @@
 package com.yenaly.han1meviewer.ui.activity
 
 import android.annotation.SuppressLint
+import java.util.concurrent.ConcurrentHashMap
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSite
+import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -21,13 +27,38 @@ import com.yenaly.han1meviewer.util.CookieString
 import com.yenaly.han1meviewer.util.HAnalytics
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * The only Cloudflare verification screen. [EXTRA_SITE] names an entry of [CloudflareSites];
+ * without it the screen verifies Hanime1.
+ */
 @AndroidEntryPoint
 class CloudflareActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_URL = "request_url"
+        private const val EXTRA_SITE = "cloudflare_site"
+        private const val MIN_DWELL_MS = 4_000L
+
+        /** Hanime1 completion callback. Other sites use [setOnFinished]. */
         var onFinished: (() -> Unit)? = null
+
+        private val siteCallbacks = ConcurrentHashMap<String, () -> Unit>()
+
+        fun setOnFinished(siteKey: String, callback: (() -> Unit)?) {
+            if (callback == null) siteCallbacks.remove(siteKey)
+            else siteCallbacks[siteKey] = callback
+        }
+
+        fun intent(context: Context, url: String, siteKey: String): Intent =
+            Intent(context, CloudflareActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(EXTRA_URL, url)
+                .putExtra(EXTRA_SITE, siteKey)
     }
+
+    private var site: CloudflareSite? = null
+    private val activityStartMs = System.currentTimeMillis()
+    private var persistedOnce = false
 
     private val progressState = mutableIntStateOf(0)
     private val tipTextState = mutableStateOf("")
@@ -39,7 +70,10 @@ class CloudflareActivity : BaseActivity() {
             finish()
             return
         }
-        HAnalytics.logScreenView("CloudflareVerification", "CloudflareActivity")
+        site = intent.getStringExtra(EXTRA_SITE)?.let(CloudflareSites::find)
+        if (site == null) {
+            HAnalytics.logScreenView("CloudflareVerification", "CloudflareActivity")
+        }
 
         tipTextState.value = getString(R.string.complete_cloudflare_verification_with_warning)
 
@@ -49,7 +83,10 @@ class CloudflareActivity : BaseActivity() {
                     progress = progressState.intValue,
                     tipText = tipTextState.value,
                     onClose = { finish() },
-                    webViewFactory = { createWebView(url) },
+                    webViewFactory = {
+                        val target = site
+                        if (target == null) createWebView(url) else createSiteWebView(url, target)
+                    },
                 )
             }
         }
@@ -134,7 +171,93 @@ class CloudflareActivity : BaseActivity() {
         }
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun createSiteWebView(url: String, site: CloudflareSite): WebView {
+        return WebView(this).apply {
+            val wv = this
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                javaScriptCanOpenWindowsAutomatically = true
+                userAgentString = USER_AGENT
+                cacheMode = WebSettings.LOAD_NO_CACHE
+            }
+
+            val cookieMgr = CookieManager.getInstance().apply {
+                setAcceptCookie(true)
+                setAcceptThirdPartyCookies(wv, true)
+            }
+
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                ): Boolean = false
+
+                override fun onPageFinished(view: WebView?, loadedUrl: String?) {
+                    super.onPageFinished(view, loadedUrl)
+                    view?.evaluateJavascript(
+                        "document.querySelector('#challenge-form, #challenge-success-text, #challenge-error-text')"
+                    ) { result ->
+                        if (result == "null") {
+                            persistSiteCookie(site, url, cookieMgr.getCookie(loadedUrl).orEmpty())
+                        }
+                    }
+                }
+            }
+
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                    progressState.intValue = newProgress
+                    if (newProgress >= 90) {
+                        view?.postDelayed({
+                            view.evaluateJavascript("document.documentElement.outerHTML") { html ->
+                                val hasChallenge = html.contains("#challenge-form") ||
+                                        html.contains("cf-challenge") ||
+                                        html.contains("Just a moment") ||
+                                        html.contains("challenge-platform")
+                                if (!hasChallenge) {
+                                    persistSiteCookie(site, url, cookieMgr.getCookie(url).orEmpty())
+                                }
+                            }
+                        }, 1500)
+                    }
+                }
+            }
+
+            val separator = if (url.contains("?")) "&" else "?"
+            loadUrl("$url${separator}_=${System.currentTimeMillis()}")
+        }
+    }
+
+    private fun persistSiteCookie(site: CloudflareSite, url: String, cookies: String) {
+        if (persistedOnce) return
+        val fresh = Regex("cf_clearance=([^;]+)").find(cookies)?.groupValues?.get(1)
+        if (fresh.isNullOrBlank()) return
+        if (System.currentTimeMillis() - activityStartMs < MIN_DWELL_MS) return
+
+        val host = url.toHttpUrlOrNull()?.host ?: return
+        if (site.cookies.getCloudflareCookie(host) == fresh) return
+
+        persistedOnce = true
+        site.cookies.saveCloudflareCookie(host, cookies)
+        CookieManager.getInstance().flush()
+        finish()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // This screen is busy with another site: open a second one for the new request.
+        if (intent.getStringExtra(EXTRA_SITE) != site?.key) {
+            startActivity(Intent(intent).setFlags(0))
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        if (!isChangingConfigurations) {
+            site?.let { siteCallbacks.remove(it.key)?.invoke() }
+        }
     }
 }

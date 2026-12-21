@@ -1,8 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareCookieManager
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -96,7 +96,7 @@ class WumaobiCookieJar : CookieJar {
             val now = System.currentTimeMillis()
             cookieStore[host]?.values?.filter { it.expiresAt > now }?.let { cookies.addAll(it) }
         }
-        cookies.addAll(WumaobiCloudflareCookieManager.get().getOkHttpCookies(host))
+        cookies.addAll(CloudflareSites.wumaobi.cookies.getOkHttpCookies(host))
 
         val deduped = cookies.distinctBy { it.name to it.domain }
         Log.d(TAG, "loadForRequest: $host, cookies=${deduped.size}")
@@ -127,7 +127,7 @@ class WumaobiCookieJar : CookieJar {
         if (authChanged) persist()
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            WumaobiCloudflareCookieManager.get().saveCloudflareCookie(
+            CloudflareSites.wumaobi.cookies.saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -138,7 +138,7 @@ class WumaobiCookieJar : CookieJar {
     }
 
     fun clearCookies() {
-        WumaobiCloudflareCookieManager.get().clearAllCloudflareCookies()
+        CloudflareSites.wumaobi.cookies.clearAllCloudflareCookies()
         Log.d(TAG, "Cleared Wumaobi Cloudflare cookies")
     }
 }

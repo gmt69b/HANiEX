@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.AzNude.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.AzNude.cloudflare.AzNudeCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.AzNude.cloudflare.AzNudeCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.AzNude.data.remote.AzNudeNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class AzNudeImageLoader @Inject constructor(
-    private val azNudeCloudflareCookieManager: AzNudeCloudflareCookieManager,
     private val azNudeNetwork: AzNudeNetwork,
 ) {
 
@@ -41,7 +40,7 @@ class AzNudeImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = AzNudeConstants.HOSTNAME.firstNotNullOfOrNull {
-            azNudeCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.azNude.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -60,7 +59,7 @@ class AzNudeImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is AzNudeCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(azNudeInterceptor).build()
     }
 

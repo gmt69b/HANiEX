@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.CamCaps.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.CamCaps.cloudflare.CamCapsCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.CamCaps.cloudflare.CamCapsCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.CamCaps.data.remote.CamCapsNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class CamCapsImageLoader @Inject constructor(
-    private val camCapsCloudflareCookieManager: CamCapsCloudflareCookieManager,
     private val camCapsNetwork: CamCapsNetwork,
 ) {
 
@@ -41,7 +40,7 @@ class CamCapsImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = CamCapsConstants.HOSTNAME.firstNotNullOfOrNull {
-            camCapsCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.camCaps.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -60,7 +59,7 @@ class CamCapsImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is CamCapsCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(camCapsInterceptor).build()
     }
 

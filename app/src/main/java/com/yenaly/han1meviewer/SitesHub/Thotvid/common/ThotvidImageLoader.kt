@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.Thotvid.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.Thotvid.cloudflare.ThotvidCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.Thotvid.cloudflare.ThotvidCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class ThotvidImageLoader @Inject constructor(
-    private val thotvidCloudflareCookieManager: ThotvidCloudflareCookieManager,
     private val thotvidNetwork: ThotvidNetwork,
 ) {
 
@@ -41,7 +40,7 @@ class ThotvidImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = ThotvidConstants.HOSTNAME.firstNotNullOfOrNull {
-            thotvidCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.thotvid.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -60,7 +59,7 @@ class ThotvidImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is ThotvidCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(thotvidInterceptor).build()
     }
 

@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.FullVideos.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.FullVideos.cloudflare.FullVideosCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.FullVideos.cloudflare.FullVideosCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class FullVideosImageLoader @Inject constructor(
-    private val fullVideosCloudflareCookieManager: FullVideosCloudflareCookieManager,
     private val fullVideosNetwork: FullVideosNetwork,
 ) {
 
@@ -41,7 +40,7 @@ class FullVideosImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = FullVideosConstants.HOSTNAME.firstNotNullOfOrNull {
-            fullVideosCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.fullVideos.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -60,7 +59,7 @@ class FullVideosImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is FullVideosCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(fullVideosInterceptor).build()
     }
 

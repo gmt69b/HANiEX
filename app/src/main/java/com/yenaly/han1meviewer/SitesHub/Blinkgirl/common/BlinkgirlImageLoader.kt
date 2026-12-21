@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.SitesHub.Blinkgirl.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -14,7 +15,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.cloudflare.BlinkgirlCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -44,7 +44,7 @@ class BlinkgirlImageLoader @Inject constructor(
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
-        builder.interceptors().removeAll { it is BlinkgirlCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(refererInterceptor).build()
     }
 

@@ -1,7 +1,5 @@
-package com.yenaly.han1meviewer.SitesHub.PornHub.ui.login
+package com.yenaly.han1meviewer.ui.activity
 
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -13,10 +11,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,42 +25,88 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.yenaly.han1meviewer.DESKTOP_USER_AGENT
-import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubAuth
-import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubConstants
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.login.HentaiMamaWebLogin
+import com.yenaly.han1meviewer.SitesHub.PornHub.ui.login.PornHubWebLogin
+import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.login.RouVideoWebLogin
+import com.yenaly.han1meviewer.USER_AGENT
 import com.yenaly.han1meviewer.base.AppLocale
 import com.yenaly.han1meviewer.ui.component.appbar.HanimeScaffold
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
+import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * Signs in on Pornhub's own login page. Once the site sets its login cookie, the cookies are
- * copied to [PornHubAuth] and the screen closes. The last successful login is filled in again
- * next time unless auto-fill is turned off in settings.
- */
+/** What differs between one site's web login and another's. */
+abstract class SiteWebLogin {
+    abstract val titleRes: Int
+    abstract val tipRes: Int
+    abstract val startUrl: String
+    abstract val autofill: WebLoginAutofill
+    open val useAutofill: Boolean = true
+    open val userAgent: String = USER_AGENT
+
+    /** Label of an optional top bar button that calls [onDone]. */
+    open val doneLabelRes: Int? = null
+
+    private var activity: Activity? = null
+    private var finished = false
+    protected val isFinished: Boolean get() = finished
+    protected val context: Context? get() = activity
+
+    fun attach(activity: Activity) {
+        this.activity = activity
+    }
+
+    open fun prepareCookies(cookies: CookieManager) = Unit
+
+    abstract fun onPageFinished(view: WebView?, url: String?)
+
+    open fun onDone() = Unit
+
+    /** Saves the session once, reports success and closes the screen. */
+    protected fun complete(saveSession: () -> Unit) {
+        if (finished) return
+        finished = true
+        if (useAutofill) autofill.commit()
+        CookieManager.getInstance().flush()
+        saveSession()
+        activity?.setResult(Activity.RESULT_OK)
+        activity?.finish()
+    }
+}
+
+/** The only web login screen. A new site adds a [SiteWebLogin] and a line in [createLogin]. */
 @AndroidEntryPoint
-class PornHubLoginActivity : AppCompatActivity() {
+class SiteLoginActivity : AppCompatActivity() {
 
     companion object {
-        fun intent(context: Context): Intent = Intent(context, PornHubLoginActivity::class.java)
+        const val HENTAI_MAMA = "hentaimama"
+        const val ROU_VIDEO = "rouvideo"
+        const val PORN_HUB = "pornhub"
+
+        private const val EXTRA_SITE = "login_site"
+        private const val EXTRA_MODE = "login_mode"
+
+        fun intent(context: Context, site: String, mode: String? = null): Intent =
+            Intent(context, SiteLoginActivity::class.java)
+                .putExtra(EXTRA_SITE, site)
+                .putExtra(EXTRA_MODE, mode)
+
+        private fun createLogin(site: String?, mode: String?): SiteWebLogin? = when (site) {
+            HENTAI_MAMA -> HentaiMamaWebLogin(mode)
+            ROU_VIDEO -> RouVideoWebLogin(mode)
+            PORN_HUB -> PornHubWebLogin()
+            else -> null
+        }
     }
 
     private val progressState = mutableIntStateOf(0)
-    private var finished = false
-    private val autofill = WebLoginAutofill("pornhub") { host ->
-        val site = PornHubConstants.BASE_URL.toHttpUrlOrNull()?.host
-        site != null && (host == site || host.endsWith(".$site") || site.endsWith(".$host"))
-    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -74,60 +115,44 @@ class PornHubLoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        val login = createLogin(
+            intent.getStringExtra(EXTRA_SITE),
+            intent.getStringExtra(EXTRA_MODE),
+        ) ?: run {
+            finish()
+            return
+        }
+        login.attach(this)
+
         val composeView = ComposeView(this)
         setContentView(composeView)
         composeView.setContent {
             HanimeTheme {
-                PornHubLoginScreen(
+                SiteLoginScreen(
+                    login = login,
                     progress = progressState.intValue,
                     onClose = { finish() },
-                    onDone = { tryFinish(manual = true) },
-                    webViewFactory = { createWebView() },
+                    webViewFactory = { createWebView(login) },
                 )
             }
         }
     }
 
-    private fun currentCookieHeader(): String =
-        CookieManager.getInstance().getCookie(PornHubConstants.BASE_URL).orEmpty()
-
-    /** Completes sign-in if the site's login cookie is present; returns whether it did. */
-    private fun tryFinish(manual: Boolean = false): Boolean {
-        if (finished) return true
-        val header = currentCookieHeader()
-        if (!PornHubAuth.hasLoginCookie(header)) {
-            if (manual) {
-                Toast.makeText(this, R.string.pornhub_login_not_detected, Toast.LENGTH_LONG).show()
-            }
-            return false
-        }
-        finished = true
-        autofill.commit()
-        CookieManager.getInstance().flush()
-        PornHubAuth.onWebLoginFinished(header)
-        setResult(Activity.RESULT_OK)
-        finish()
-        return true
-    }
-
     @SuppressLint("SetJavaScriptEnabled")
-    private fun createWebView(): WebView = WebView(this).apply {
+    private fun createWebView(login: SiteWebLogin): WebView = WebView(this).apply {
         val wv = this
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             javaScriptCanOpenWindowsAutomatically = true
-            userAgentString = DESKTOP_USER_AGENT
+            userAgentString = login.userAgent
         }
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(wv, true)
-            // Skip the age notice so the login form is what loads.
-            PornHubConstants.GATE_COOKIES.forEach { (name, value) ->
-                setCookie(PornHubConstants.BASE_URL, "$name=$value; Path=/")
-            }
-            flush()
+            login.prepareCookies(this)
         }
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -137,7 +162,7 @@ class PornHubLoginActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                if (!tryFinish()) autofill.onPageFinished(view, url)
+                login.onPageFinished(view, url)
             }
         }
         webChromeClient = object : WebChromeClient() {
@@ -145,23 +170,25 @@ class PornHubLoginActivity : AppCompatActivity() {
                 progressState.intValue = newProgress
             }
         }
-        autofill.install(this)
-        loadUrl(PornHubConstants.loginUrl())
+        if (login.useAutofill) login.autofill.install(this)
+        loadUrl(login.startUrl)
     }
 }
 
 @Composable
-private fun PornHubLoginScreen(
+private fun SiteLoginScreen(
+    login: SiteWebLogin,
     progress: Int,
     onClose: () -> Unit,
-    onDone: () -> Unit,
     webViewFactory: () -> WebView,
 ) {
     HanimeScaffold(
-        title = stringResource(R.string.pornhub_sign_in),
+        title = stringResource(login.titleRes),
         onBack = onClose,
         actions = {
-            TextButton(onClick = onDone) { Text(stringResource(R.string.pornhub_login_done)) }
+            login.doneLabelRes?.let { label ->
+                TextButton(onClick = { login.onDone() }) { Text(stringResource(label)) }
+            }
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -183,24 +210,12 @@ private fun PornHubLoginScreen(
                 ),
             ) {
                 Text(
-                    text = stringResource(R.string.pornhub_login_tip),
+                    text = stringResource(login.tipRes),
                     modifier = Modifier.padding(12.dp),
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
-    }
-}
-
-@Composable
-fun rememberPornHubLoginLauncher(onFinished: (Boolean) -> Unit = {}): () -> Unit {
-    val context = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        PornHubAuth.reload()
-        onFinished(PornHubAuth.isLoggedIn)
-    }
-    return remember(launcher, context) {
-        { launcher.launch(PornHubLoginActivity.intent(context)) }
     }
 }

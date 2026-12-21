@@ -1,12 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
-import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -87,7 +88,7 @@ class XHamsterNetwork @Inject constructor(
             .addInterceptor(siteReferer)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(XHamsterCloudflareInterceptor(context))
+            .addInterceptor(CloudflareSites.xHamster.interceptor(context))
             .dns(HDns())
             .proxySelector(HProxySelector())
             .build()
@@ -95,7 +96,7 @@ class XHamsterNetwork @Inject constructor(
         _streamClient = client.newBuilder()
             .readTimeout(45, TimeUnit.SECONDS)
             .also { builder ->
-                builder.interceptors().removeAll { it is XHamsterCloudflareInterceptor }
+                builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
             }
             .addInterceptor(cdnHeaders)
             .build()

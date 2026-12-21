@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -14,8 +16,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.cloudflare.CosplayteleCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.cloudflare.CosplayteleCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -27,7 +27,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class CosplayteleImageLoader @Inject constructor(
-    private val cosplayteleCloudflareCookieManager: CosplayteleCloudflareCookieManager,
     private val cosplayteleNetwork: CosplayteleNetwork,
 ) {
 
@@ -42,7 +41,7 @@ class CosplayteleImageLoader @Inject constructor(
         builder.header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = CosplayteleConstants.HOSTNAME.firstNotNullOfOrNull {
-            cosplayteleCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.cosplaytele.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         chain.proceed(builder.build())
@@ -54,7 +53,7 @@ class CosplayteleImageLoader @Inject constructor(
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
-        builder.interceptors().removeAll { it is CosplayteleCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(siteInterceptor).build()
     }
 

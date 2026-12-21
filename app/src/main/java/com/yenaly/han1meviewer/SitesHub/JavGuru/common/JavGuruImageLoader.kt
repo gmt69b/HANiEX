@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.JavGuru.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.JavGuru.cloudflare.JavGuruCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.JavGuru.cloudflare.JavGuruCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class JavGuruImageLoader @Inject constructor(
-    private val javGuruCloudflareCookieManager: JavGuruCloudflareCookieManager,
     private val javGuruNetwork: JavGuruNetwork,
 ) {
 
@@ -42,7 +41,7 @@ class JavGuruImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = JavGuruConstants.HOSTNAME.firstNotNullOfOrNull {
-            javGuruCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.javGuru.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -61,7 +60,7 @@ class JavGuruImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is JavGuruCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(javguruInterceptor).build()
     }
 

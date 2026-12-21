@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -29,7 +29,6 @@ import dagger.Lazy
 
 @Singleton
 class WumaobiImageLoader @Inject constructor(
-    private val wumaobiCloudflareCookieManager: WumaobiCloudflareCookieManager,
     private val wumaobiNetwork: Lazy<WumaobiNetwork>,
 ) {
 
@@ -42,7 +41,7 @@ class WumaobiImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = WumaobiConstants.HOSTNAME.firstNotNullOfOrNull {
-            wumaobiCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.wumaobi.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -61,7 +60,7 @@ class WumaobiImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is WumaobiCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(wumaobiInterceptor).build()
     }
 

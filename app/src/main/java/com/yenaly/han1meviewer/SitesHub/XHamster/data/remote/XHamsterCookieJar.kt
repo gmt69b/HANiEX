@@ -1,8 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import okhttp3.Cookie
 import okhttp3.CookieJar
@@ -115,7 +115,7 @@ class XHamsterCookieJar : CookieJar {
         val cookies = mutableListOf<Cookie>()
 
         cookies.addAll(cookiesFor(host))
-        cookies.addAll(XHamsterCloudflareCookieManager.get().getOkHttpCookies(host))
+        cookies.addAll(CloudflareSites.xHamster.cookies.getOkHttpCookies(host))
         if (isSiteHost(host)) {
             cookies.add(
                 Cookie.Builder()
@@ -144,7 +144,7 @@ class XHamsterCookieJar : CookieJar {
         store(host, valid, expired)
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            XHamsterCloudflareCookieManager.get().saveCloudflareCookie(
+            CloudflareSites.xHamster.cookies.saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -155,7 +155,7 @@ class XHamsterCookieJar : CookieJar {
 
     fun clearCookies() {
         clearAll()
-        XHamsterCloudflareCookieManager.get().clearAllCloudflareCookies()
+        CloudflareSites.xHamster.cookies.clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all XHamster cookies")
     }
 }

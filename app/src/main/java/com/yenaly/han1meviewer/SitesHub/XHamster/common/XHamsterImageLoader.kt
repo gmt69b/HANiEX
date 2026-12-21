@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.SitesHub.XHamster.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -14,7 +15,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork
 import okhttp3.Call
 import okhttp3.CookieJar
@@ -50,7 +50,7 @@ class XHamsterImageLoader @Inject constructor(
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder().dispatcher(ImageHttp.dispatcher()).cookieJar(CookieJar.NO_COOKIES)
-        builder.interceptors().removeAll { it is XHamsterCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         val client = builder.addInterceptor(refererInterceptor).build()
         cachedBase = base
         cachedImageClient = client

@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.Coser.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -14,8 +16,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.Coser.cloudflare.CoserCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.Coser.cloudflare.CoserCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -27,7 +27,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class CoserImageLoader @Inject constructor(
-    private val coserCloudflareCookieManager: CoserCloudflareCookieManager,
     private val coserNetwork: CoserNetwork,
 ) {
 
@@ -42,7 +41,7 @@ class CoserImageLoader @Inject constructor(
         builder.header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = CoserConstants.HOSTNAME.firstNotNullOfOrNull {
-            coserCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.coser.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         chain.proceed(builder.build())
@@ -54,7 +53,7 @@ class CoserImageLoader @Inject constructor(
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
-        builder.interceptors().removeAll { it is CoserCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(siteInterceptor).build()
     }
 

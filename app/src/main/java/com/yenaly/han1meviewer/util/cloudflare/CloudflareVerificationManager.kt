@@ -1,10 +1,10 @@
 package com.yenaly.han1meviewer.util.cloudflare
 
 import android.content.Context
-import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.yenaly.han1meviewer.ui.activity.CloudflareActivity
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 open class CloudflareVerificationManager(
     private val tag: String,
     private val cookieStore: CloudflareCookieStore,
-    private val activityClass: Class<out BaseCloudflareActivity>,
+    private val siteKey: String,
     private val baseUrl: () -> String,
 ) {
 
@@ -61,17 +61,13 @@ open class CloudflareVerificationManager(
         }
 
     private fun launchVerificationActivity(context: Context, url: String) {
-        BaseCloudflareActivity.setOnFinished(activityClass) {
+        CloudflareActivity.setOnFinished(siteKey) {
             Log.d(tag, "CloudflareActivity has finished. Releasing state.")
             releaseState()
         }
 
         try {
-            val intent = Intent(context, activityClass).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(BaseCloudflareActivity.EXTRA_URL, url)
-            }
-            context.startActivity(intent)
+            context.startActivity(CloudflareActivity.intent(context, url, siteKey))
         } catch (e: Exception) {
             Log.e(tag, "Failed to start CloudflareActivity", e)
             Handler(Looper.getMainLooper()).post {
@@ -87,7 +83,7 @@ open class CloudflareVerificationManager(
     @Synchronized
     private fun releaseState() {
         isVerifying.set(false)
-        BaseCloudflareActivity.setOnFinished(activityClass, null)
+        CloudflareActivity.setOnFinished(siteKey, null)
     }
 
     fun forceReset() {

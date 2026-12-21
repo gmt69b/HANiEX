@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.settings
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -36,7 +37,6 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.ChoiceDialog
 import com.yenaly.han1meviewer.ui.component.SettingInfoItem
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaCookieJar
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
 import com.yenaly.han1meviewer.util.applicationContext
@@ -136,7 +136,7 @@ fun HentaiMamaVideoSettingsScreen(
                     summary = stringResource(R.string.hm_force_the_app_to_re_solve),
                     iconRes = R.drawable.baseline_hosts_24,
                     onClick = {
-                        HentaiMamaCloudflareCookieManager.get().clearAllCloudflareCookies()
+                        CloudflareSites.hentaiMama.cookies.clearAllCloudflareCookies()
                         HentaiMamaCookieJar().clearCookies()
                         HentaiMamaNetwork.get().rebuildNetwork()
                     },

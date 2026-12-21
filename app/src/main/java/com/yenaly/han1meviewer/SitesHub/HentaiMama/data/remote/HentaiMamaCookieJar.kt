@@ -1,8 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareCookieManager
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -75,7 +75,7 @@ class HentaiMamaCookieJar : CookieJar {
                 val value = part.substring(eq + 1).trim()
                 if (name.isEmpty()) return@forEach
                 if (name == "cf_clearance") {
-                    HentaiMamaCloudflareCookieManager.get().saveCloudflareCookie(host, "$name=$value")
+                    CloudflareSites.hentaiMama.cookies.saveCloudflareCookie(host, "$name=$value")
                     return@forEach
                 }
                 val cookie = runCatching {
@@ -108,7 +108,7 @@ class HentaiMamaCookieJar : CookieJar {
             val now = System.currentTimeMillis()
             cookieStore[host]?.values?.filter { it.expiresAt > now }?.let { cookies.addAll(it) }
         }
-        cookies.addAll(HentaiMamaCloudflareCookieManager.get().getOkHttpCookies(host))
+        cookies.addAll(CloudflareSites.hentaiMama.cookies.getOkHttpCookies(host))
         return cookies.distinctBy { it.name to it.domain }
     }
 
@@ -135,7 +135,7 @@ class HentaiMamaCookieJar : CookieJar {
         if (authChanged) persist()
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            HentaiMamaCloudflareCookieManager.get().saveCloudflareCookie(host, "${cf.name}=${cf.value}")
+            CloudflareSites.hentaiMama.cookies.saveCloudflareCookie(host, "${cf.name}=${cf.value}")
             Log.d(TAG, "Saved cf_clearance from response for $host")
         }
     }
@@ -143,7 +143,7 @@ class HentaiMamaCookieJar : CookieJar {
     fun clearCookies() {
         synchronized(lock) { cookieStore.clear() }
         persist()
-        HentaiMamaCloudflareCookieManager.get().clearAllCloudflareCookies()
+        CloudflareSites.hentaiMama.cookies.clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all HentaiMama cookies")
     }
 }

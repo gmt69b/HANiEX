@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare
 
 import android.content.Context
-import android.content.Intent
 import android.util.Log
+import com.yenaly.han1meviewer.ui.activity.CloudflareActivity
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -18,7 +19,7 @@ object MissAvCloudflareSolver {
 
     fun hasClearance(): Boolean {
         val host = MissAvConstants.getPrimaryUrl().toHttpUrlOrNull()?.host ?: return false
-        return MissAvCloudflareCookieManager.instance().hasValidCookieForHost(host)
+        return CloudflareSites.missAv.cookies.hasValidCookieForHost(host)
     }
 
     suspend fun solve(context: Context): Boolean {
@@ -26,20 +27,21 @@ object MissAvCloudflareSolver {
         withContext(Dispatchers.Main) {
             withTimeoutOrNull(TIMEOUT_MS) {
                 suspendCancellableCoroutine<Unit> { cont ->
-                    MissAvCloudflareActivity.onFinished = {
+                    val key = CloudflareSites.missAv.key
+                    val url = MissAvConstants.getPrimaryUrl()
+                    // The app was just blocked with the stored cookie, so wait for a new one.
+                    url.toHttpUrlOrNull()?.host?.let {
+                        CloudflareSites.missAv.cookies.markCurrentCookieRejected(it)
+                    }
+                    CloudflareActivity.setOnFinished(key) {
                         if (cont.isActive) cont.resume(Unit)
                     }
-                    cont.invokeOnCancellation { MissAvCloudflareActivity.onFinished = null }
+                    cont.invokeOnCancellation { CloudflareActivity.setOnFinished(key, null) }
                     try {
-                        app.startActivity(
-                            Intent(app, MissAvCloudflareActivity::class.java).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                                putExtra(MissAvCloudflareActivity.EXTRA_URL, MissAvConstants.getPrimaryUrl())
-                            }
-                        )
+                        app.startActivity(CloudflareActivity.intent(app, url, key))
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to open verification screen", e)
-                        MissAvCloudflareActivity.onFinished = null
+                        CloudflareActivity.setOnFinished(key, null)
                         if (cont.isActive) cont.resume(Unit)
                     }
                 }

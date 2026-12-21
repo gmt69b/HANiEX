@@ -1,24 +1,22 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 
-import com.yenaly.han1meviewer.SitesHub.Buondua.cloudflare.BuonduaCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.Buondua.cloudflare.BuonduaCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaConstants
 import com.yenaly.han1meviewer.util.site.SiteNetwork
 
 @Singleton
 class BuonduaNetwork @Inject constructor(
-    cookieManager: BuonduaCloudflareCookieManager,
 ) : SiteNetwork<BuonduaService>(
     serviceClass = BuonduaService::class.java,
     baseUrlProvider = { BuonduaConstants.BASE_URL },
     cookieKey = "buondua",
-    cloudflareCookies = cookieManager,
-    cloudflareInterceptor = { BuonduaCloudflareInterceptor(it) },
+    cloudflareCookies = CloudflareSites.buondua.cookies,
+    cloudflareInterceptor = { CloudflareSites.buondua.interceptor(it) },
 ) {
 
     fun mediaHeaders(): Map<String, String> = mapOf(

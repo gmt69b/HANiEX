@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -13,7 +14,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.ui.component.ImageHttp
@@ -44,7 +44,7 @@ class HentaiMamaImageLoader @Inject constructor(
             .readTimeout(30, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
         builder.interceptors().removeAll {
-            it is HentaiMamaCloudflareInterceptor || it is UrlLoggingInterceptor
+            it is CloudflareChallengeInterceptor || it is UrlLoggingInterceptor
         }
         val client = builder.build()
         cachedBase = base

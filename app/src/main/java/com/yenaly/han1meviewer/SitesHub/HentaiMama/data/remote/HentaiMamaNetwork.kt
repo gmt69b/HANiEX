@@ -1,12 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -85,7 +85,7 @@ class HentaiMamaNetwork @Inject constructor(
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(HentaiMamaCloudflareInterceptor(context))
+            .addInterceptor(CloudflareSites.hentaiMama.interceptor(context))
             .dns(HDns())
             .proxySelector(HProxySelector())
             .addInterceptor { chain ->

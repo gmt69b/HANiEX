@@ -39,7 +39,7 @@ class CloudflareInterceptor(
             }
 
             val intent = Intent(context, CloudflareActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             intent.putExtra(CloudflareActivity.EXTRA_URL, url)
             try {
                 context.startActivity(intent)

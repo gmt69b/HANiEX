@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.SitesHub.Buondua.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -14,7 +15,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.Buondua.cloudflare.BuonduaCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -44,7 +44,7 @@ class BuonduaImageLoader @Inject constructor(
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
-        builder.interceptors().removeAll { it is BuonduaCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(refererInterceptor).build()
     }
 

@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.remote
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
 import okhttp3.Cookie
@@ -7,7 +8,6 @@ import okhttp3.HttpUrl
 import org.json.JSONArray
 import org.json.JSONObject
 
-import com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.MissAvCloudflareCookieManager
 
 class MissAvCookieJar : CookieJar {
 
@@ -117,7 +117,7 @@ class MissAvCookieJar : CookieJar {
                 ?.let { cookies.addAll(it) }
         }
 
-        val cfCookies = MissAvCloudflareCookieManager.instance().getOkHttpCookies(host)
+        val cfCookies = CloudflareSites.missAv.cookies.getOkHttpCookies(host)
         cookies.addAll(cfCookies)
 
         Log.d(TAG, "loadForRequest: $host, cookies: ${cookies.size}")
@@ -146,7 +146,7 @@ class MissAvCookieJar : CookieJar {
         persist()
 
         validCookies.firstOrNull { it.name == CF_CLEARANCE }?.let { cf ->
-            MissAvCloudflareCookieManager.instance().saveCloudflareCookie(
+            CloudflareSites.missAv.cookies.saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -157,7 +157,7 @@ class MissAvCookieJar : CookieJar {
     fun clearCookies() {
         synchronized(lock) { cookieStore.clear() }
         Preferences.preferenceSp.edit().remove(PREF_SESSION_COOKIES).apply()
-        MissAvCloudflareCookieManager.instance().clearAllCloudflareCookies()
+        CloudflareSites.missAv.cookies.clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all MissAV cookies")
     }
 }

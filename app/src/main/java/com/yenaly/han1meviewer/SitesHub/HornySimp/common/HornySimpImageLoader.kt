@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.HornySimp.common
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
@@ -15,8 +17,6 @@ import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
-import com.yenaly.han1meviewer.SitesHub.HornySimp.cloudflare.HornySimpCloudflareCookieManager
-import com.yenaly.han1meviewer.SitesHub.HornySimp.cloudflare.HornySimpCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
 import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 @Singleton
 class HornySimpImageLoader @Inject constructor(
-    private val hornySimpCloudflareCookieManager: HornySimpCloudflareCookieManager,
     private val hornySimpNetwork: HornySimpNetwork,
 ) {
 
@@ -41,7 +40,7 @@ class HornySimpImageLoader @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = HornySimpConstants.HOSTNAME.firstNotNullOfOrNull {
-            hornySimpCloudflareCookieManager.getCloudflareCookie(it)
+            CloudflareSites.hornySimp.cookies.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -60,7 +59,7 @@ class HornySimpImageLoader @Inject constructor(
 
             .cookieJar(CookieJar.NO_COOKIES)
 
-        builder.interceptors().removeAll { it is HornySimpCloudflareInterceptor }
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
         builder.addInterceptor(hornySimpInterceptor).build()
     }
 

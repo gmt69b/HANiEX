@@ -1,12 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote
 
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -88,7 +88,7 @@ class WumaobiNetwork @Inject constructor(
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(WumaobiCloudflareInterceptor(context))
+            .addInterceptor(CloudflareSites.wumaobi.interceptor(context))
             .addNetworkInterceptor(sortCookieInterceptor)
             .dns(HDns())
             .proxySelector(HProxySelector())
