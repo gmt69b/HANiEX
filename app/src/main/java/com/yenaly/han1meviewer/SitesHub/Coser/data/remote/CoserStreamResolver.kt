@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserMirror
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserStream
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserVideoRef
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -50,17 +51,46 @@ class CoserStreamResolver @Inject constructor(
             mirrors.forEachIndexed { i, m -> if (i != preferredMirror) add(m) }
         }
         var lastError: Throwable? = null
-        for (mirror in order) {
-            val streams = runCatching { resolveMirror(mirror, pageUrl) }
-                .onFailure { lastError = it }
+        var verifiedEmbed: String? = null
+        for ((i, mirror) in order.withIndex()) {
+            var streams = runCatching { resolveMirror(mirror, pageUrl) }
+                .onFailure { if (it is CancellationException) throw it; lastError = it }
                 .getOrNull()
+            // The wanted mirror is DoodStream and was blocked silently: let the user pass the check.
+            if (streams.isNullOrEmpty() && i == 0 && isDood(mirror)) {
+                verifiedEmbed = mirror.embed
+                streams = verifyMirror(mirror)
+            }
             if (!streams.isNullOrEmpty()) return@withContext streams
+        }
+        val dood = order.firstOrNull { isDood(it) && it.embed != verifiedEmbed }
+        if (dood != null) {
+            val streams = verifyMirror(dood)
+            if (streams.isNotEmpty()) return@withContext streams
         }
         throw IOException("No playable stream", lastError)
     }
 
+    private fun isDood(mirror: CoserMirror): Boolean =
+        mirror.direct.isBlank() && mirror.embed.isNotBlank() && mirror.provider.lowercase().startsWith("dood")
+
     private fun originOf(url: String): String =
         url.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" }.orEmpty()
+
+    /** Builds the stream with the headers a browser would send from [page] (the embed after redirects). */
+    private fun streamFor(media: String, page: String): CoserStream {
+        val sameHost = media.toHttpUrlOrNull()?.host == page.toHttpUrlOrNull()?.host
+        val referer = if (sameHost) page else originOf(page) + "/"
+        // Plain video requests carry no Origin; only playlist requests do.
+        val origin = if (media.contains(".m3u8")) originOf(page) else ""
+        return CoserStream(media, "auto", referer, origin)
+    }
+
+    private suspend fun verifyMirror(mirror: CoserMirror): List<CoserStream> {
+        val found = CoserStreamVerifyActivity.request(mirror.embed, CoserConstants.STREAM_REFERER)
+            ?: return emptyList()
+        return expandPlaylist(streamFor(found.url, found.pageUrl))
+    }
 
     private suspend fun resolveMirror(mirror: CoserMirror, pageUrl: String): List<CoserStream> {
         if (mirror.direct.isNotBlank()) {
@@ -68,21 +98,24 @@ class CoserStreamResolver @Inject constructor(
         }
         val embed = mirror.embed
         if (embed.isBlank()) return emptyList()
-        val origin = originOf(embed)
         val alternates = listOf(CoserConstants.STREAM_REFERER, pageUrl)
 
-        val html = runCatching { get(embed, CoserConstants.STREAM_REFERER) }.getOrDefault("")
-        var media: String? = if (html.isNotBlank()) findMedia(mirror.provider, html, embed) else null
-        if (media == null) media = coserWebSniffer.get().sniff(embed, CoserConstants.STREAM_REFERER)
-        if (media == null) return emptyList()
-        return expandPlaylist(CoserStream(media, "auto", embed, origin), alternates)
+        // dood.to redirects to another domain, so keep the final URL.
+        val page = runCatching { get(embed, CoserConstants.STREAM_REFERER) }.getOrNull()
+        val media = page?.let { findMedia(mirror.provider, it.first, it.second) }
+        if (page != null && media != null) {
+            return expandPlaylist(streamFor(media, page.second), alternates)
+        }
+        val found = coserWebSniffer.get().sniff(embed, CoserConstants.STREAM_REFERER) ?: return emptyList()
+        return expandPlaylist(streamFor(found.url, found.pageUrl), alternates)
     }
 
-    private fun get(url: String, referer: String): String {
+    /** Returns the body and the final URL after redirects. */
+    private fun get(url: String, referer: String): Pair<String, String> {
         val request = Request.Builder().url(url).header("Referer", referer).get().build()
         coserNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-            return resp.body.string()
+            return resp.body.string() to resp.request.url.toString()
         }
     }
 
@@ -135,7 +168,7 @@ class CoserStreamResolver @Inject constructor(
         val path = DOOD_PASS.find(html)?.value ?: return null
         val token = DOOD_TOKEN.find(html)?.groupValues?.get(1) ?: return null
         val origin = originOf(embed)
-        val base = runCatching { get(origin + path, embed) }.getOrNull()?.trim() ?: return null
+        val base = runCatching { get(origin + path, embed).first }.getOrNull()?.trim() ?: return null
         if (!base.startsWith("http")) return null
         val rand = (1..10).joinToString("") {
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".random().toString()
@@ -171,7 +204,7 @@ class CoserStreamResolver @Inject constructor(
         var base = auto
         var text: String? = null
         for (ref in listOf(auto.referer) + alternates) {
-            text = runCatching { get(auto.url, ref) }.getOrNull()
+            text = runCatching { get(auto.url, ref).first }.getOrNull()
             if (text != null) {
                 base = auto.copy(referer = ref)
                 break

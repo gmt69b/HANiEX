@@ -148,7 +148,12 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 
 private fun buildMediaSource(context: Context, url: String, referer: String, origin: String): MediaSource {
     val http = OkHttpDataSource.Factory(CoserNetwork.get().sharedOkHttpClient)
-        .setDefaultRequestProperties(hashMapOf("Referer" to referer, "Origin" to origin))
+        .setDefaultRequestProperties(
+            buildMap {
+                put("Referer", referer)
+                if (origin.isNotBlank()) put("Origin", origin)
+            },
+        )
     val dsFactory = DefaultDataSource.Factory(context, http)
     val item = MediaItem.Builder().setUri(url).build()
     return if (url.substringBefore('?').contains(".m3u8", ignoreCase = true)) {

@@ -132,7 +132,8 @@ fun SiteVideoPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 Log.e(playerTag, "onPlayerError code=${error.errorCodeName}", error)
                 playbackError = error
-                if (mpvEnabled && error.needsMpvFallback()) {
+                // coser.tv hosts can refuse ExoPlayer yet play in mpv, so any error there falls back.
+                if (mpvEnabled && (error.needsMpvFallback() || siteType == SiteType.COSER)) {
 
                     resumeAtMs = exo?.currentPosition ?: 0L
                     exo?.pause()

@@ -18,7 +18,7 @@ object CoserParser {
     private val COUNT_REGEX = Regex("""(\d[\d,.]*)""")
     private val SERIES_HREF = Regex("""/series/([^/?#]+)/?""")
     private val TAG_HREF = Regex("""/tag/([^/?#]+)/?""")
-    private val MIRROR_PRIORITY = listOf("streamtape", "mixdrop", "doodstream")
+    private val MIRROR_PRIORITY = listOf("doodstream", "streamtape", "mixdrop")
 
     private fun clean(text: String?): String =
         text.orEmpty().replace('\u00a0', ' ').replace(Regex("""\s+"""), " ").trim()

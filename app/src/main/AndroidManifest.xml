@@ -121,6 +121,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.Coser.data.remote.CoserStreamVerifyActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"/>
+
+        <activity
             android:name=".SitesHub.Coser.cloudflare.CoserCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"
