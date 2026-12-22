@@ -31,12 +31,13 @@ import com.yenaly.han1meviewer.logic.network.HProxySelector
 
 /** Google translation for extension content, kept apart from the site translation settings. */
 internal object ExtensionTranslation {
-    data class Entry(val source: String, val text: String, val time: Long)
+    data class Entry(val source: String, val text: String, val time: Long, val kind: String = "title")
 
     private const val MAX = 2000
     private val FOREIGN = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsHangul}\\p{IsCyrillic}\\p{IsThai}]")
     private val map = mutableStateMapOf<String, Entry>()
     private val requested = HashSet<String>()
+    private val kinds = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val queue = Channel<String>(Channel.UNLIMITED)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var file: File? = null
@@ -57,7 +58,7 @@ internal object ExtensionTranslation {
         runCatching {
             val array = JSONArray(file!!.readText())
             for (i in 0 until array.length()) array.getJSONObject(i).let {
-                map[it.getString("s")] = Entry(it.getString("s"), it.getString("t"), it.getLong("d"))
+                map[it.getString("s")] = Entry(it.getString("s"), it.getString("t"), it.getLong("d"), it.optString("k", "title"))
             }
         }
         scope.launch {
@@ -70,7 +71,7 @@ internal object ExtensionTranslation {
                     requested.remove(source)
                     continue
                 }
-                map[source] = Entry(source, result, System.currentTimeMillis())
+                map[source] = Entry(source, result, System.currentTimeMillis(), kinds[source] ?: "title")
                 if (map.size > MAX) history.drop(MAX).forEach { map.remove(it.source) }
                 save()
                 delay(150)
@@ -83,9 +84,10 @@ internal object ExtensionTranslation {
         app?.getSharedPreferences("extension_translation", 0)?.edit()?.putBoolean("enabled", enabled)?.apply()
     }
 
-    fun shown(source: String): String {
-        if (!enabled || !FOREIGN.containsMatchIn(source)) return source
+    fun shown(source: String, kind: String = "title"): String {
+        if (!enabled || !com.yenaly.han1meviewer.util.translation.AppTranslation.instance().allEnabled || !FOREIGN.containsMatchIn(source)) return source
         map[source]?.let { return it.text }
+        kinds[source] = kind
         if (requested.add(source)) queue.trySend(source)
         return source
     }
@@ -101,7 +103,7 @@ internal object ExtensionTranslation {
         scope.launch(Dispatchers.IO) {
             synchronized(this@ExtensionTranslation) {
                 val array = JSONArray()
-                snapshot.forEach { array.put(JSONObject().put("s", it.source).put("t", it.text).put("d", it.time)) }
+                snapshot.forEach { array.put(JSONObject().put("s", it.source).put("t", it.text).put("d", it.time).put("k", it.kind)) }
                 runCatching { target.writeText(array.toString()) }
             }
         }
@@ -119,9 +121,9 @@ internal object ExtensionTranslation {
 }
 
 @Composable
-internal fun translated(text: String): String {
+internal fun translated(text: String, kind: String = "title"): String {
     ExtensionTranslation.init(LocalContext.current)
-    return ExtensionTranslation.shown(text)
+    return ExtensionTranslation.shown(text, kind)
 }
 
 @Composable
@@ -149,57 +151,6 @@ internal fun ExtensionTranslateButton() {
             )
         }
     }
-    if (history) TranslationHistory { history = false }
+    if (history) TranslationHistoryDialog { history = false }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TranslationHistory(onClose: () -> Unit) {
-    val context = LocalContext.current
-    var query by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf(false) }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Scaffold(topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.ext_translate_history)) },
-                navigationIcon = { IconButton(onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ext_back)) } },
-                actions = { IconButton({ confirm = true }) { Icon(Icons.Default.Delete, stringResource(R.string.ext_clear_history)) } },
-            )
-        }) { padding ->
-            val rows = ExtensionTranslation.history.filter { it.source.contains(query, true) || it.text.contains(query, true) }
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                OutlinedTextField(
-                    query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    label = { Text(stringResource(R.string.ext_search)) }, singleLine = true,
-                )
-                if (rows.isEmpty()) Text(stringResource(R.string.ext_empty), Modifier.padding(24.dp))
-                LazyColumn {
-                    items(rows, key = { it.source }) { entry ->
-                        Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(entry.source, style = MaterialTheme.typography.bodySmall)
-                                Text(entry.text, style = MaterialTheme.typography.bodyLarge)
-                                Row {
-                                    TextButton({
-                                        runCatching {
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
-                                                "https://translate.google.com/?sl=auto&tl=en&text=" + Uri.encode(entry.source))))
-                                        }
-                                    }) { Text(stringResource(R.string.ext_translate_open)) }
-                                    Spacer(Modifier.weight(1f))
-                                    IconButton({ ExtensionTranslation.delete(entry.source) }) {
-                                        Icon(Icons.Default.Delete, stringResource(R.string.ext_clear_history))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (confirm) ConfirmDialog(
-        stringResource(R.string.ext_translate_history), stringResource(R.string.ext_translate_clear),
-        { ExtensionTranslation.delete(null) }, { confirm = false },
-    )
-}

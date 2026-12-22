@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.extensions
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -97,6 +101,7 @@ private fun Hub(onBack: () -> Unit) {
     var showSource by rememberSaveable { mutableStateOf(false) }
     var toInstall by remember { mutableStateOf<ExtensionSource?>(null) }
     var toRemove by remember { mutableStateOf<ExtensionSource?>(null) }
+    var details by remember { mutableStateOf<ExtensionSource?>(null) }
     val offline = stringResource(R.string.ext_offline)
     val failure = stringResource(R.string.ext_operation_failed)
 
@@ -158,14 +163,12 @@ private fun Hub(onBack: () -> Unit) {
             SiteTopAppBar(
                 title = { Text(stringResource(R.string.ext_title)) },
                 navigationIcon = {
-                    Row {
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ext_back))
                         }
-                        ExtensionTranslateButton()
-                    }
                 },
                 actions = {
+                    ExtensionTranslateButton()
                     IconButton(onClick = { refresh() }, enabled = !busy) {
                         Icon(Icons.Default.Refresh, stringResource(R.string.ext_refresh))
                     }
@@ -193,6 +196,39 @@ private fun Hub(onBack: () -> Unit) {
                 2 -> updates.any { it.key == source.key }
                 else -> true
             }
+        }
+
+        details?.let { source ->
+            val current = installed.firstOrNull { it.key == source.key }
+            val update = current?.let { latestOf(it) }
+            val about = english[source.description] ?: source.description
+            AlertDialog(
+                onDismissRequest = { details = null },
+                icon = { badgeOf(categoryOf(source))?.let { Badge(it, 56) } },
+                title = { Text(translated(source.displayName(english))) },
+                text = {
+                    Column(
+                        Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            "${nameOf(categoryOf(source))} · v${source.version}",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        if (about.isNotBlank()) Text(translated(about, "desc"))
+                        if (source.url.isNotBlank()) Text(source.url, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = {
+                    if (current == null || update != null) TextButton(
+                        onClick = { details = null; toInstall = update ?: source },
+                        enabled = !busy,
+                    ) { Text(stringResource(if (current == null) R.string.ext_install else R.string.ext_update)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { details = null }) { Text(stringResource(R.string.ext_done)) }
+                },
+            )
         }
 
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -277,7 +313,8 @@ private fun Hub(onBack: () -> Unit) {
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             badgeOf(categoryOf(source))?.let {
-                                Badge(it, 44)
+                                // Repository: the badge opens details. Installed: the tap falls through to the row.
+                                Badge(it, 44, if (tab == 1) Modifier.clickable { details = source } else Modifier)
                                 Spacer(Modifier.width(12.dp))
                             }
                             Column(Modifier.weight(1f)) {
@@ -291,7 +328,7 @@ private fun Hub(onBack: () -> Unit) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 if (about.isNotBlank()) Text(
-                                    translated(about), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    translated(about, "desc"), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
@@ -317,7 +354,7 @@ private fun Hub(onBack: () -> Unit) {
     }
 }
 
-/** Categories without a matching badge drawable show no icon at all. */
+/** Every extension category has a badge; only the "All" filter (empty id) has none. */
 private fun badgeOf(category: String): Int? = when (category) {
     "anime", "doujin" -> R.drawable.badge_site_category_anime
     "jav" -> R.drawable.badge_site_category_jav
@@ -325,10 +362,18 @@ private fun badgeOf(category: String): Int? = when (category) {
     "adult" -> R.drawable.badge_site_category_video
     "shortvideo" -> R.drawable.badge_site_category_gif
     "live", "recording" -> R.drawable.badge_site_category_amateur
+    "tavern" -> R.drawable.badge_site_category_tavern
+    "feed" -> R.drawable.badge_ext_category_feed
+    "aiDrama" -> R.drawable.badge_ext_category_ai_drama
+    "asmr" -> R.drawable.badge_ext_category_asmr
+    "novel" -> R.drawable.badge_ext_category_novel
+    "onlineGame" -> R.drawable.badge_ext_category_online_game
+    "game" -> R.drawable.badge_ext_category_game
+    "other" -> R.drawable.badge_ext_category_other
     else -> null
 }
 
 @Composable
-private fun Badge(res: Int, size: Int) {
-    Image(painterResource(res), null, Modifier.size(size.dp).clip(RoundedCornerShape((size / 3).dp)))
+private fun Badge(res: Int, size: Int, modifier: Modifier = Modifier) {
+    Image(painterResource(res), null, Modifier.size(size.dp).clip(RoundedCornerShape((size / 3).dp)).then(modifier))
 }

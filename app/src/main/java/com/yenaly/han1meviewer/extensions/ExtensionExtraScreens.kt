@@ -70,7 +70,7 @@ internal fun ReverseSearchScreen(model: ExtensionViewModel, screen: Screen.Rever
         }
         items(screen.results.value.orEmpty()) { match ->
             ListItem(
-                content = { Text(match.str("title")) },
+                content = { Text(translated(match.str("title"), "title")) },
                 supportingContent = {
                     Column {
                         Text(

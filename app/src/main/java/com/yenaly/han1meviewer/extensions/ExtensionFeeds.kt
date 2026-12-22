@@ -122,7 +122,7 @@ internal fun SubscriptionsScreen(model: ExtensionViewModel) {
         }
         items(model.targets + model.joined) { target ->
             ListItem(
-                content = { Text(target.str("label").ifBlank { target.str("id") }) },
+                content = { Text(translated(target.str("label").ifBlank { target.str("id") }, "title")) },
                 trailingContent = {
                     if (target in model.targets) IconButton(onClick = { model.removeTarget(target) }) {
                         Icon(Icons.Default.Delete, stringResource(R.string.ext_delete))
@@ -152,9 +152,9 @@ internal fun PostsScreen(model: ExtensionViewModel, screen: Screen.Posts) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
         items(list.items, key = { it.str("id") }) { post ->
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                Text(post.str("title"), style = MaterialTheme.typography.titleMedium)
+                Text(translated(post.str("title"), "title"), style = MaterialTheme.typography.titleMedium)
                 Text(post.str("date"), style = MaterialTheme.typography.bodySmall)
-                Text(post.str("text"))
+                Text(translated(post.str("text"), "desc"))
                 if (post.flag("locked")) Text(stringResource(R.string.ext_locked))
                 post.objects("media").forEach { media ->
                     val video = media.str("type") == "video"

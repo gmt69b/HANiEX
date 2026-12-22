@@ -347,7 +347,9 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     fun can(name: String) = capabilities.flag(name)
 
     /** English whenever the extension ships it, whatever the device language. */
-    fun tr(value: String): String = manifest.value.obj("i18n").obj("en").str(value).ifBlank { value }
+    fun tr(value: String): String = ExtensionTranslation.shown(
+        manifest.value.obj("i18n").obj("en").str(value).ifBlank { value }, "tag",
+    )
 
     private val layoutState by lazy { mutableStateOf(CardLayout.load(getApplication<Application>(), source.key)) }
     var layout: CardLayout

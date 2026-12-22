@@ -4,4 +4,7 @@
     <string name="ext_translate_history">Translation history</string>
     <string name="ext_translate_open">Open in Google Translate</string>
     <string name="ext_translate_clear">Delete all saved translations?</string>
+    <string name="tr_all_sites">Translate all sites</string>
+    <string name="tr_all_on">On for the sites switched on below, and for extensions</string>
+    <string name="tr_all_off">Off everywhere</string>
 </resources>

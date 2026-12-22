@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Switch
+import com.yenaly.han1meviewer.extensions.TranslationHistoryDialog
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.text.format.Formatter
@@ -81,6 +84,8 @@ fun TranslationSettingsScreen(
     onBack: () -> Unit,
     onOpenSite: (SiteType) -> Unit,
 ) {
+    var history by remember { mutableStateOf(false) }
+    if (history) TranslationHistoryDialog { history = false }
     Scaffold(
         topBar = {
             SiteTopAppBar(
@@ -103,19 +108,33 @@ fun TranslationSettingsScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
+            item {
+                val tr = AppTranslation.instance()
+                ListItem(
+                    content = { Text(stringResource(R.string.tr_all_sites)) },
+                    supportingContent = {
+                        Text(stringResource(if (tr.allEnabled) R.string.tr_all_on else R.string.tr_all_off))
+                    },
+                    trailingContent = { Switch(tr.allEnabled, { tr.allEnabled = it }) },
+                )
+                TextButton(onClick = { history = true }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Text(stringResource(R.string.ext_translate_history))
+                }
+            }
             item { SettingsSectionTitle(stringResource(R.string.rouvideo_tr_sites)) }
             items(AppTranslation.SUPPORTED_SITES, key = { "site_" + it.name }) { site ->
-                val on = AppTranslation.instance().siteEnabled(site)
-                val total = AppTranslation.instance().stats(site).total
-                SettingNavigationItem(
-                    title = CrossSiteNavigator.instance().siteLabel(site),
-                    summary = if (on) {
-                        stringResource(R.string.rouvideo_tr_site_summary_on, total)
-                    } else {
-                        stringResource(R.string.rouvideo_tr_site_summary_off)
+                val tr = AppTranslation.instance()
+                val on = tr.siteEnabled(site)
+                val config = tr.config(site)
+                val kinds = AppTranslation.kindsFor(site).filter { config.isOn(it) }
+                    .map { stringResource(kindLabelRes(it)) }.joinToString()
+                ListItem(
+                    content = { Text(CrossSiteNavigator.instance().siteLabel(site)) },
+                    supportingContent = {
+                        Text(if (on && tr.allEnabled) kinds else stringResource(R.string.rouvideo_tr_site_summary_off))
                     },
-                    iconRes = R.drawable.ic_settings_public_24,
-                    onClick = { onOpenSite(site) },
+                    trailingContent = { Switch(on, { tr.setSiteEnabled(site, it) }, enabled = tr.allEnabled) },
+                    modifier = Modifier.clickable { onOpenSite(site) },
                 )
             }
             item { PausedNotice() }

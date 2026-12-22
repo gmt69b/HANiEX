@@ -59,6 +59,16 @@ class AppTranslation @Inject constructor() {
 
     private val sp get() = Preferences.preferenceSp
 
+    private val allState by lazy { mutableStateOf(sp.getBoolean("tr_all_enabled", true)) }
+
+    /** Master switch: off stops translation on every site and in extensions. */
+    var allEnabled: Boolean
+        get() = allState.value
+        set(value) {
+            allState.value = value
+            sp.edit().putBoolean("tr_all_enabled", value).apply()
+        }
+
     inner class SiteConfig internal constructor(val site: SiteType) {
         private fun k(name: String) = "tr_${site.name.lowercase()}_$name"
 
@@ -130,7 +140,7 @@ class AppTranslation @Inject constructor() {
         get() = AppLocale.preferredLanguage.language.equals("en", ignoreCase = true)
 
     fun isActive(kind: Kind, site: SiteType = SiteType.ROUVIDEO): Boolean =
-        available && site in SUPPORTED_SITES && kind in kindsFor(site) &&
+        allEnabled && available && site in SUPPORTED_SITES && kind in kindsFor(site) &&
             config(site).let { it.enabled && it.isOn(kind) }
 
     private val lock = Any()
@@ -198,6 +208,7 @@ class AppTranslation @Inject constructor() {
     }
 
     fun translate(kind: Kind, source: String, site: SiteType = SiteType.ROUVIDEO): String {
+        if (!allEnabled) return source
         version.intValue
         ensureLoaded()
         val k = key(kind, source)

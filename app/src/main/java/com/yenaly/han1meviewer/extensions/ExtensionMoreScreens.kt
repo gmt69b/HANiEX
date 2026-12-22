@@ -105,7 +105,7 @@ internal fun Suggestions(model: ExtensionViewModel, onPick: () -> Unit) {
                     found = emptyList()
                     onPick()
                 },
-                label = { Text(item.str("label").ifBlank { item.str("keyword") }) },
+                label = { Text(translated(item.str("label").ifBlank { item.str("keyword") }, "title")) },
             )
         }
     }
@@ -126,7 +126,7 @@ internal fun InfoScreen(model: ExtensionViewModel, screen: Screen.Info) {
                 model = data.str("cover").ifBlank { null }, contentDescription = data.str("title"),
                 imageLoader = model.imageLoader, modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
             )
-            Text(data.str("title"), style = MaterialTheme.typography.titleLarge)
+            Text(translated(data.str("title"), "title"), style = MaterialTheme.typography.titleLarge)
             SelectionContainer {
                 Text(
                     listOf("code", "releaseDate", "duration", "director", "studio", "publisher", "series", "rating")
@@ -135,7 +135,7 @@ internal fun InfoScreen(model: ExtensionViewModel, screen: Screen.Info) {
                         .filter { it.isNotBlank() }.joinToString("\n"),
                 )
             }
-            Text(data.str("description"))
+            Text(translated(data.str("description"), "desc"))
         }
         items(data.arr("images")) { image ->
             val url = image.obj()?.str("url") ?: image.text()
@@ -146,7 +146,7 @@ internal fun InfoScreen(model: ExtensionViewModel, screen: Screen.Info) {
         }
         items(screen.magnets.value) { magnet ->
             ListItem(
-                content = { Text(magnet.str("name")) },
+                content = { Text(translated(magnet.str("name"), "title")) },
                 supportingContent = {
                     Text(listOf(magnet.str("size"), magnet.str("date")).filter { it.isNotBlank() }.joinToString(" · "))
                 },

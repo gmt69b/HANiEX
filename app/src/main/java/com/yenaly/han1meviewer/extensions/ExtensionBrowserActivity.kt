@@ -138,14 +138,12 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
             if (screen !is Screen.Reader) SiteTopAppBar(
                 title = { Text(model.source.displayName(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    Row {
                     IconButton(onClick = onClose) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ext_back))
                     }
-                    ExtensionTranslateButton()
-                    }
                 },
                 actions = {
+                    ExtensionTranslateButton()
                     if (screen == Screen.Home && model.manifest.value != null) {
                         if (model.can("search") || model.can("metadataSearch")) IconButton(onClick = { model.searching = !model.searching }) {
                             Icon(Icons.Default.Search, stringResource(R.string.ext_search))
@@ -395,7 +393,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        translated(detail.str("description")), Modifier.padding(12.dp).animateContentSize(),
+                        translated(detail.str("description"), "desc"), Modifier.padding(12.dp).animateContentSize(),
                         maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -412,7 +410,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                             while (model.stack.size > 1) model.stack.removeAt(model.stack.lastIndex)
                             model.loadList(model.search, reset = true, isSearch = true)
                         },
-                            label = { Text(translated(tag.str("name"))) },
+                            label = { Text(translated(tag.str("name"), "tag")) },
                         )
                     }
                 }

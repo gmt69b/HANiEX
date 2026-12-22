@@ -327,7 +327,7 @@ internal fun RankingsScreen(model: ExtensionViewModel, screen: Screen.Rankings) 
                     WorkCard(model, JsonObject(item + ("id" to str(workId))))
                 } else {
                     // Chart-only entries: open the original page in the browser.
-                    Text(item.str("title"), Modifier.clickable {
+                    Text(translated(item.str("title"), "title"), Modifier.clickable {
                         val url = item.str("url")
                         if (UrlPolicy.isPublicHttps(url)) {
                             val _ = runCatching {
