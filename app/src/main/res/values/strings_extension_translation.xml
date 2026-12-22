@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ext_translate">Translate to English</string>
+    <string name="ext_translate_history">Translation history</string>
+    <string name="ext_translate_open">Open in Google Translate</string>
+    <string name="ext_translate_clear">Delete all saved translations?</string>
+</resources>

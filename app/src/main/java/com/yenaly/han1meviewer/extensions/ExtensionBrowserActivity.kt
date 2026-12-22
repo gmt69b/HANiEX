@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.material3.Slider
+import kotlin.math.roundToInt
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
@@ -134,10 +136,13 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
     Scaffold(
         topBar = {
             if (screen !is Screen.Reader) SiteTopAppBar(
-                title = { Text(model.source.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(model.source.displayName(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
+                    Row {
                     IconButton(onClick = onClose) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ext_back))
+                    }
+                    ExtensionTranslateButton()
                     }
                 },
                 actions = {
@@ -260,7 +265,7 @@ private fun Home(model: ExtensionViewModel) {
     )
     PullToRefreshBox(isRefreshing = list.load.loading && list.items.isEmpty(), onRefresh = { reload() }) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(140.dp),
+            columns = model.layout.cells,
             contentPadding = PaddingValues(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -295,16 +300,17 @@ internal fun WorkCard(model: ExtensionViewModel, item: JsonObject) {
                 contentDescription = item.str("title"),
                 imageLoader = model.imageLoader,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)
+                modifier = Modifier.fillMaxWidth()
+                    .then(model.layout.height.let { if (it > 0) Modifier.height(it.dp) else Modifier.aspectRatio(0.72f) })
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             )
             Column(Modifier.padding(8.dp)) {
                 Text(
-                    item.str("title"), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    translated(item.str("title")), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
-                    item.str("subtitle"), minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    translated(item.str("subtitle")), minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -372,7 +378,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                         modifier = Modifier.width(120.dp).aspectRatio(0.72f).clip(MaterialTheme.shapes.medium),
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(detail.str("title"), style = MaterialTheme.typography.titleLarge)
+                        Text(translated(detail.str("title")), style = MaterialTheme.typography.titleLarge)
                         Text(detail.strings("authors").joinToString(), style = MaterialTheme.typography.bodyMedium, color = muted)
                     }
                 }
@@ -389,7 +395,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        detail.str("description"), Modifier.padding(12.dp).animateContentSize(),
+                        translated(detail.str("description")), Modifier.padding(12.dp).animateContentSize(),
                         maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -406,7 +412,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                             while (model.stack.size > 1) model.stack.removeAt(model.stack.lastIndex)
                             model.loadList(model.search, reset = true, isSearch = true)
                         },
-                            label = { Text(tag.str("name")) },
+                            label = { Text(translated(tag.str("name"))) },
                         )
                     }
                 }
@@ -421,7 +427,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                 else MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             ) {
-                Text(chapter.str("title").ifBlank { chapter.str("id") }, Modifier.padding(16.dp))
+                Text(translated(chapter.str("title").ifBlank { chapter.str("id") }), Modifier.padding(16.dp))
             }
         }
         val related = detail.objects("related") + detail.objects("series")
@@ -450,7 +456,7 @@ private fun HistoryScreen(model: ExtensionViewModel) {
         }
         items(model.history, key = { it.id }) { entry ->
             ListItem(
-                content = { Text(entry.title) },
+                content = { Text(translated(entry.title)) },
                 supportingContent = {
                     Text(
                         listOf(
@@ -483,10 +489,37 @@ private fun SettingsScreen(model: ExtensionViewModel) {
         mutableStateMapOf<String, JsonElement>().apply { putAll(model.settingsValues()) }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        LayoutEditor(model)
         OptionEditor(model.manifest.value.objects("settings"), values, model::tr)
         Button(
             onClick = { model.saveSettings(values.toMap()) { model.back() } },
             modifier = Modifier.padding(top = 16.dp),
         ) { Text(stringResource(R.string.ext_save)) }
     }
+}
+
+@Composable
+private fun LayoutEditor(model: ExtensionViewModel) {
+    val layout = model.layout
+    val auto = stringResource(R.string.ext_auto)
+    @Composable
+    fun Setting(label: Int, shown: String, value: Int, range: IntRange, step: Int, enabled: Boolean, set: (Int) -> Unit) {
+        Text("${stringResource(label)}: $shown", style = MaterialTheme.typography.titleSmall)
+        Slider(
+            value = value.toFloat(), enabled = enabled,
+            onValueChange = { set((it / step).roundToInt() * step) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = (range.last - range.first) / step - 1,
+        )
+    }
+    Setting(R.string.ext_columns, if (layout.columns == 0) auto else "${layout.columns}", layout.columns, 0..6, 1, true) {
+        model.layout = layout.copy(columns = it)
+    }
+    Setting(R.string.ext_card_width, "${layout.width} dp", layout.width, 90..240, 10, layout.columns == 0) {
+        model.layout = layout.copy(width = it)
+    }
+    Setting(R.string.ext_card_height, if (layout.height == 0) auto else "${layout.height} dp", layout.height, 0..360, 20, true) {
+        model.layout = layout.copy(height = it)
+    }
+    TextButton(onClick = { model.layout = CardLayout() }) { Text(stringResource(R.string.ext_reset)) }
 }

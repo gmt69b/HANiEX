@@ -258,7 +258,7 @@ private fun WorkGrid(
     model: ExtensionViewModel, list: ListState, load: (Boolean) -> Unit, card: @Composable (JsonObject) -> Unit,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(140.dp),
+        columns = model.layout.cells,
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -31,6 +31,12 @@ fun JsonObject?.strings(key: String): List<String> = arr(key).map { it.text() }.
 fun JsonObject?.stringMap(key: String): Map<String, String> =
     obj(key)?.mapValues { it.value.text() }.orEmpty()
 
+private val HAN = Regex("\\p{IsHan}")
+
+/** The English text if known; a name still in Chinese falls back to the extension key. */
+internal fun ExtensionSource.displayName(english: Map<String, String> = emptyMap()) =
+    english[name] ?: if (HAN.containsMatchIn(name)) key.replaceFirstChar { it.uppercase() } else name
+
 data class ExtensionSource(
     val key: String,
     val name: String,
@@ -39,18 +45,19 @@ data class ExtensionSource(
     val description: String = "",
     val sha256: String = "",
     val url: String = "",
+    val category: String = "",
 ) {
     fun toJson() = JsonObject(
         mapOf(
             "key" to key, "name" to name, "version" to version, "file" to file,
-            "description" to description, "sha256" to sha256, "url" to url,
+            "description" to description, "sha256" to sha256, "url" to url, "category" to category,
         ).mapValues { JsonPrimitive(it.value) },
     )
 
     companion object {
         fun fromJson(o: JsonObject) = ExtensionSource(
             o.str("key"), o.str("name"), o.str("version"), o.str("file"),
-            o.str("description"), o.str("sha256"), o.str("url"),
+            o.str("description"), o.str("sha256"), o.str("url"), o.str("category"),
         )
     }
 }
@@ -85,7 +92,7 @@ object ExtensionIndex {
                 val url = rawGithubUrl(if ("://" in file) file else base.resolve(file).toString())
                 ExtensionSource(
                     key, o.str("name").ifBlank { key }, o.str("version"), file,
-                    o.str("description"), o.str("sha256"), url,
+                    o.str("description"), o.str("sha256"), url, o.str("category"),
                 )
             }.getOrNull()
         }.distinctBy { it.key }

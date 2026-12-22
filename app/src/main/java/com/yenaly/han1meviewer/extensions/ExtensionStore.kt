@@ -73,7 +73,7 @@ object ExtensionStore {
             .map(ExtensionSource::fromJson)
             .filter { ExtensionIndex.isValidKey(it.key) && scriptFile(context, it.key).exists() }
 
-    private fun saveInstalled(context: Context, list: List<ExtensionSource>) =
+    internal fun saveInstalled(context: Context, list: List<ExtensionSource>) =
         write(File(root(context), "installed.json"), JsonArray(list.map { it.toJson() }).toString())
 
     private fun download(url: String): ByteArray {
@@ -88,6 +88,17 @@ object ExtensionStore {
     }
 
     /** Second value is true when the network failed and the cached copy is returned. */
+    /** Hentai-Park's Chinese to English table, published next to its index. Empty if unavailable. */
+    suspend fun english(context: Context, indexUrl: String): Map<String, String> = withContext(Dispatchers.IO) {
+        val cache = File(context.cacheDir, "ext_en_${ExtensionIndex.sha256(indexUrl.toByteArray())}.json")
+        runCatching {
+            val url = java.net.URI(ExtensionIndex.rawGithubUrl(indexUrl)).resolve("../i18n/en.json").toString()
+            val body = runCatching { download(url).decodeToString().also { cache.writeText(it) } }
+                .getOrElse { cache.readText() }
+            ParkJson.parseToJsonElement(body).obj()?.mapValues { it.value.text() }.orEmpty()
+        }.getOrDefault(emptyMap())
+    }
+
     suspend fun fetchIndex(context: Context, url: String): Pair<List<ExtensionSource>, Boolean> =
         withContext(Dispatchers.IO) {
             val cache = File(root(context), "index_cache_${ExtensionIndex.sha256(url.toByteArray())}.json")

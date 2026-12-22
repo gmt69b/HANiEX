@@ -1,5 +1,20 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -104,6 +119,9 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
     val list = remember(data) { LazyListState() }
     val pager = remember(data) { PagerState { data.pages.size } }
     val scope = rememberCoroutineScope()
+    var scale by remember(data) { mutableFloatStateOf(1f) }
+    var shift by remember(data) { mutableFloatStateOf(0f) }
+    val zoomable = !screen.text && !horizontal
     val total = if (screen.text) data.paragraphs.size else data.pages.size
     val current = if (horizontal) pager.currentPage else list.firstVisibleItemIndex.coerceAtMost((total - 1).coerceAtLeast(0))
 
@@ -119,8 +137,30 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
 
     Box(
         Modifier.fillMaxSize().background(if (screen.text) MaterialTheme.colorScheme.surface else Color.Black)
+            .clipToBounds()
+            .pointerInput(zoomable, data) {
+                if (!zoomable) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val pinching = event.changes.count { it.pressed } > 1
+                        val pan = event.calculatePan()
+                        val next = (scale * if (pinching) event.calculateZoom() else 1f).coerceIn(1f, 4f)
+                        // Keep the point between the fingers in place while the pages grow.
+                        if (pinching) list.dispatchRawDelta(event.calculateCentroid().y * (next / scale - 1) - pan.y)
+                        val max = size.width * (next - 1) / 2
+                        shift = (shift * (next / scale) + pan.x).coerceIn(-max, max)
+                        scale = next
+                        if (pinching) event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+                }
+            }
             .pointerInput(horizontal, rtl, data) {
-                detectTapGestures { tap ->
+                detectTapGestures(onDoubleTap = if (zoomable) { _ ->
+                    scale = if (scale > 1f) 1f else 2f
+                    shift = 0f
+                } else null) { tap ->
                     val third = size.width / 3
                     when {
                         horizontal && tap.x < third -> seek(pager.currentPage + if (rtl) 1 else -1)
@@ -136,7 +176,13 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                     PageImage(model, screen, index, data.pages[index])
                 }
             }
-        } else LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+        } else BoxWithConstraints(Modifier.fillMaxSize()) {
+            val zoom = if (zoomable) scale else 1f
+            LazyColumn(
+                state = list,
+                modifier = Modifier.offset { IntOffset(if (zoomable) shift.roundToInt() else 0, 0) }
+                    .requiredWidth(maxWidth * zoom).fillMaxHeight(),
+            ) {
             if (screen.text) {
                 items(data.paragraphs) { paragraph ->
                     SelectionContainer {
@@ -150,6 +196,13 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
             } else {
                 itemsIndexed(data.pages) { index, page -> PageImage(model, screen, index, page) }
             }
+            }
+        }
+        if (zoomable && scale > 1.01f) {
+            FilledTonalButton(
+                onClick = { scale = 1f; shift = 0f },
+                modifier = Modifier.align(Alignment.CenterEnd).padding(12.dp),
+            ) { Text("${(scale * 100).roundToInt()}% ✕") }
         }
         if (total == 0) StateMessage(false, null, true, {}, Modifier.align(Alignment.Center))
 

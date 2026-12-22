@@ -77,4 +77,31 @@
     <string name="ext_new_posts">%1$d 則新貼文</string>
     <string name="ext_mode_scroll">捲動</string>
     <string name="ext_mode_paged">翻頁</string>
+    <string-array name="ext_category_names">
+        <item>全部</item>
+        <item>動態</item>
+        <item>寫真</item>
+        <item>插畫</item>
+        <item>本子</item>
+        <item>動畫</item>
+        <item>JAV</item>
+        <item>成人影片</item>
+        <item>短影片</item>
+        <item>AI 短劇</item>
+        <item>錄播</item>
+        <item>直播</item>
+        <item>ASMR</item>
+        <item>小說</item>
+        <item>酒館</item>
+        <item>線上遊戲</item>
+        <item>遊戲</item>
+        <item>其他</item>
+    </string-array>
+    <string name="ext_not_installed">未安裝</string>
+    <string name="ext_update_all">全部更新</string>
+    <string name="ext_columns">每列欄數</string>
+    <string name="ext_card_width">卡片寬度</string>
+    <string name="ext_card_height">卡片高度</string>
+    <string name="ext_auto">自動</string>
+    <string name="ext_reset">重設</string>
 </resources>

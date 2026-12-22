@@ -77,4 +77,31 @@
     <string name="ext_new_posts">%1$d new posts</string>
     <string name="ext_mode_scroll">Scroll</string>
     <string name="ext_mode_paged">Paged</string>
+    <string-array name="ext_category_names">
+        <item>All</item>
+        <item>Feed</item>
+        <item>Gallery</item>
+        <item>Illustration</item>
+        <item>Doujinshi</item>
+        <item>Anime</item>
+        <item>JAV</item>
+        <item>Adult</item>
+        <item>Short videos</item>
+        <item>AI drama</item>
+        <item>Recordings</item>
+        <item>Live</item>
+        <item>ASMR</item>
+        <item>Novels</item>
+        <item>Tavern</item>
+        <item>Online games</item>
+        <item>Games</item>
+        <item>Other</item>
+    </string-array>
+    <string name="ext_not_installed">Not installed</string>
+    <string name="ext_update_all">Update all</string>
+    <string name="ext_columns">Columns per row</string>
+    <string name="ext_card_width">Card width</string>
+    <string name="ext_card_height">Card height</string>
+    <string name="ext_auto">Auto</string>
+    <string name="ext_reset">Reset to default</string>
 </resources>

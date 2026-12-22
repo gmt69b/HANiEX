@@ -346,14 +346,16 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     val capabilities get() = manifest.value.obj("capabilities")
     fun can(name: String) = capabilities.flag(name)
 
-    fun tr(value: String): String {
-        val locale = Locale.getDefault()
-        val id = when (locale.language) {
-            "zh" -> if (locale.country in listOf("TW", "HK", "MO") || locale.script == "Hant") "zh-Hant" else return value
-            else -> locale.language
+    /** English whenever the extension ships it, whatever the device language. */
+    fun tr(value: String): String = manifest.value.obj("i18n").obj("en").str(value).ifBlank { value }
+
+    private val layoutState by lazy { mutableStateOf(CardLayout.load(getApplication<Application>(), source.key)) }
+    var layout: CardLayout
+        get() = layoutState.value
+        set(value) {
+            layoutState.value = value
+            value.save(getApplication<Application>(), source.key)
         }
-        return manifest.value.obj("i18n").obj(id).str(value).ifBlank { value }
-    }
 
     /** Declared defaults overridden by what the user picked. */
     private fun selected(definitions: List<JsonObject>, chosen: Map<String, JsonElement>) = JsonObject(
