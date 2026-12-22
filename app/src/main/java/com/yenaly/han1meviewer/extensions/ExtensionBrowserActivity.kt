@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.extensions
 
+import com.yenaly.han1meviewer.ui.component.shorts.SiteShortsPlayer
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.material3.Slider
 import kotlin.math.roundToInt
 import androidx.compose.animation.animateContentSize
@@ -133,6 +135,12 @@ class ExtensionBrowserActivity : ComponentActivity() {
 private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
     val screen = model.stack.last()
     val holder = rememberSaveableStateHolder()
+    var shortsOpen by rememberSaveable { mutableStateOf(false) }
+    val shortsList = if (model.searching || model.feedKey.isBlank()) model.search else model.feed
+    if (screen is Screen.Game) {
+        GamePlayer(screen) { model.back() }
+        return
+    }
     Scaffold(
         topBar = {
             if (screen !is Screen.Reader) SiteTopAppBar(
@@ -144,6 +152,14 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                 },
                 actions = {
                     ExtensionTranslateButton()
+                    if (screen == Screen.Home && model.manifest.value != null && model.hasShorts() &&
+                        shortsList.items.isNotEmpty()
+                    ) {
+                        val names = stringArrayResource(R.array.ext_category_names)
+                        TextButton(onClick = { shortsOpen = true }) {
+                            Text(names[EXTENSION_CATEGORIES.indexOf("shortvideo") + 1])
+                        }
+                    }
                     if (screen == Screen.Home && model.manifest.value != null) {
                         if (model.can("search") || model.can("metadataSearch")) IconButton(onClick = { model.searching = !model.searching }) {
                             Icon(Icons.Default.Search, stringResource(R.string.ext_search))
@@ -193,7 +209,7 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                     is Screen.Posts -> PostsScreen(model, screen)
                     is Screen.Chat -> ChatScreen(model, screen)
                     is Screen.Reverse -> ReverseSearchScreen(model, screen)
-                    is Screen.Flash -> FlashPlayer(screen)
+                    is Screen.Game -> Unit // drawn full screen above
                     is Screen.Info -> InfoScreen(model, screen)
                     Screen.Account -> AccountScreen(model)
                     is Screen.Favorites -> FavoritesScreen(model, screen)
@@ -202,6 +218,18 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                 }
             }
         }
+    }
+    if (shortsOpen && shortsList.items.isNotEmpty()) {
+        val shortsSource = remember(model) { ExtensionShortsSource(model) }
+        BackHandler { shortsOpen = false }
+        SiteShortsPlayer(
+            source = shortsSource,
+            items = shortsList.items.map { it.toShort() },
+            initialIndex = 0,
+            onDismiss = { shortsOpen = false },
+            hasMore = shortsList.hasNext,
+            onLoadMore = { model.loadList(shortsList, reset = false, isSearch = shortsList === model.search) },
+        )
     }
 }
 

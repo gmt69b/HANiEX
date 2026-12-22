@@ -90,6 +90,12 @@ interface SiteShortsSource {
 
     val streamClient: OkHttpClient? get() = null
 
+    /** Override when different streams need different clients. */
+    val streamCallFactory: okhttp3.Call.Factory? get() = streamClient
+
+    val historyEnabled: Boolean get() = true
+    val cacheNamespace: String get() = site.name
+
     fun imageLoader(context: Context): ImageLoader? = null
 
     val isLoggedIn: Boolean get() = false

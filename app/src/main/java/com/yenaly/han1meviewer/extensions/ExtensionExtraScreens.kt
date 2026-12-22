@@ -101,30 +101,3 @@ internal fun ReverseSearchScreen(model: ExtensionViewModel, screen: Screen.Rever
         }
     }
 }
-
-/** A SWF played by the Ruffle script the source names, which must be on the same host. */
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-internal fun FlashPlayer(screen: Screen.Flash) {
-    val context = LocalContext.current
-    val web = androidx.compose.runtime.remember(screen) {
-        WebView(context).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
-            }
-            val page = """
-                <!doctype html><meta name="viewport" content="width=device-width">
-                <body style="margin:0;background:#000"><script src=${JsonPrimitive(screen.player)}></script>
-                <script>const p=window.RufflePlayer.newest().createPlayer();p.style.width='100vw';p.style.height='100vh';
-                document.body.appendChild(p);p.load(${JsonPrimitive(screen.url)});</script></body>
-            """.trimIndent()
-            loadDataWithBaseURL(screen.url, page, "text/html", "UTF-8", null)
-        }
-    }
-    DisposableEffect(web) { onDispose { web.destroy() } }
-    AndroidView(factory = { web }, modifier = Modifier.fillMaxSize())
-}

@@ -356,17 +356,20 @@ private fun Hub(onBack: () -> Unit) {
 
 /** Every extension category has a badge; only the "All" filter (empty id) has none. */
 private fun badgeOf(category: String): Int? = when (category) {
-    "anime", "doujin" -> R.drawable.badge_site_category_anime
-    "jav" -> R.drawable.badge_site_category_jav
-    "gallery", "illustration" -> R.drawable.badge_site_category_gallery
-    "adult" -> R.drawable.badge_site_category_video
-    "shortvideo" -> R.drawable.badge_site_category_gif
-    "live", "recording" -> R.drawable.badge_site_category_amateur
-    "tavern" -> R.drawable.badge_site_category_tavern
     "feed" -> R.drawable.badge_ext_category_feed
+    "gallery" -> R.drawable.badge_ext_category_gallery
+    "illustration" -> R.drawable.badge_ext_category_illustration
+    "doujin" -> R.drawable.badge_ext_category_doujin
+    "anime" -> R.drawable.badge_ext_category_anime
+    "jav" -> R.drawable.badge_ext_category_jav
+    "adult" -> R.drawable.badge_ext_category_adult
+    "shortvideo" -> R.drawable.badge_ext_category_short_video
     "aiDrama" -> R.drawable.badge_ext_category_ai_drama
+    "recording" -> R.drawable.badge_ext_category_recording
+    "live" -> R.drawable.badge_ext_category_live
     "asmr" -> R.drawable.badge_ext_category_asmr
     "novel" -> R.drawable.badge_ext_category_novel
+    "tavern" -> R.drawable.badge_ext_category_tavern
     "onlineGame" -> R.drawable.badge_ext_category_online_game
     "game" -> R.drawable.badge_ext_category_game
     "other" -> R.drawable.badge_ext_category_other

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -177,7 +181,12 @@ internal fun GameActions(model: ExtensionViewModel, detail: JsonObject) {
     }
 
     Column {
-        if (model.can("onlineGame")) TextButton(onClick = { model.playGame(id) }) {
+        if (model.can("onlineGame")) Button(
+            onClick = { model.playGame(id) },
+            enabled = !model.resolving,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.Default.PlayArrow, null)
             Text(stringResource(R.string.ext_play_game))
         }
         if (model.can("gameResources")) TextButton(onClick = {

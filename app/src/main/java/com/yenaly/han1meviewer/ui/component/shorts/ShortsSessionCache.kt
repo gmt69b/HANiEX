@@ -128,7 +128,7 @@ class ShortsSessionCache @Inject constructor() {
         val u = url.trim()
         if (!(u.startsWith("http://", true) || u.startsWith("https://", true))) return false
         val path = u.substringBefore('?').lowercase()
-        return !(path.endsWith(".m3u8") || path.endsWith(".mpd") || path.endsWith(".ism") ||
+        return !(u.endsWith("#.m3u8") || path.endsWith(".m3u8") || path.endsWith(".mpd") || path.endsWith(".ism") ||
                 path.contains(".m3u8/") || path.contains(".ism/"))
     }
 

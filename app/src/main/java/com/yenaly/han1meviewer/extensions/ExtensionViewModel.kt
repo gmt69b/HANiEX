@@ -98,7 +98,7 @@ sealed interface Screen {
         var continuation by mutableStateOf<JsonElement?>(null)
     }
 
-    class Flash(val url: String, val player: String) : Screen
+    class Game(val url: String, val domains: List<String>, val flashPlayer: String? = null) : Screen
 
     class Posts(val target: String, val album: Boolean = false) : Screen {
         val list = ListState()
@@ -140,6 +140,8 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     private var playJob: Job? = null
 
     val net get() = engine.net
+
+    suspend fun call(method: String, vararg args: JsonElement): JsonElement = engine.invoke(method, *args)
     val isReady get() = ::engine.isInitialized
 
     /** Address to open when the site asks for a browser check; null when none is pending. */
@@ -659,6 +661,9 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun playGame(id: String) {
+        if (resolving) return
+        resolving = true
+        message = null
         viewModelScope.launch {
             action {
                 val game = engine.invoke("onlineGame", str(id)).obj()
@@ -669,13 +674,14 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
                     if (!UrlPolicy.isPublicHttps(url) || !UrlPolicy.isPublicHttps(player) ||
                         host != runCatching { java.net.URI(player).host }.getOrNull()
                     ) throw ParkException("BLOCKED", "")
-                    push(Screen.Flash(url, player))
+                    push(Screen.Game(url, emptyList(), player))
                     return@action
                 }
                 if (game.str("kind") != "html") throw ParkException("UNSUPPORTED", "")
                 if (!UrlPolicy.isPublicHttps(url)) throw ParkException("BLOCKED", "")
-                push(Screen.Web(url, game.strings("navigationDomains"), emptyList()))
+                push(Screen.Game(url, game.strings("navigationDomains")))
             }
+            resolving = false
         }
     }
 
