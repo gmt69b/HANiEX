@@ -48,7 +48,7 @@ internal class ExtensionShortsSource(private val model: ExtensionViewModel) : Si
     override val streamCallFactory = object : Call.Factory {
         override fun newCall(request: Request): Call {
             val url = request.url.newBuilder().fragment(null).build()
-            val key = url.toString().takeIf { it in streams }?.also { lastUrl = it }
+            val key = url.toString().takeIf { streams.containsKey(it) }?.also { lastUrl = it }
                 ?: streams.keys.firstOrNull { it.substringAfter("://").substringBefore('/') == url.host }
                 ?: lastUrl
             val stream = streams[key] ?: return fallback.newCall(request)
