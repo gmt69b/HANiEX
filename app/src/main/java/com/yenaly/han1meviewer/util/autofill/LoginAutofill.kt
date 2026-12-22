@@ -76,7 +76,7 @@ object LoginAutofill {
 
     fun clear(siteKey: String) {
         val key = normalize(siteKey)
-        runCatching {
+        val _ = runCatching {
             prefs?.edit(commit = true) {
                 remove(USER + key)
                 remove(PASS + key)
@@ -85,9 +85,9 @@ object LoginAutofill {
     }
 
     fun clearAll() {
-        runCatching { prefs?.edit(commit = true) { clear() } }
+        val _ = runCatching { prefs?.edit(commit = true) { clear() } }
         // Strawberry predates this store and keeps its own copy.
-        runCatching { StrawberryCredentialsStore.instance().clear() }
+        val _ = runCatching { StrawberryCredentialsStore.instance().clear() }
     }
 
     private fun normalize(siteKey: String): String =

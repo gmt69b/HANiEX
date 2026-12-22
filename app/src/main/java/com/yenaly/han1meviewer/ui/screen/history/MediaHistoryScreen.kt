@@ -26,9 +26,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -211,7 +211,7 @@ fun MediaHistoryScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            TabRow(selectedTabIndex = tab.ordinal) {
+            PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                 MediaTab.entries.forEach { entry ->
                     Tab(
                         selected = tab == entry,
@@ -241,11 +241,13 @@ fun MediaHistoryScreen(
                     onOpen = { entry ->
                         when (val result = SiteDeepLink.resolve(entry.pageUrl)) {
                             is SiteDeepLink.Result.Open -> activity.requestCrossSiteOpen(result.request)
-                            is SiteDeepLink.Result.Unavailable -> runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, entry.pageUrl.toUri())
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
+                            is SiteDeepLink.Result.Unavailable -> {
+                                val _ = runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, entry.pageUrl.toUri())
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
                             }
                         }
                     },

@@ -98,7 +98,7 @@ class ExtensionBrowserActivity : ComponentActivity() {
                 }
                 LaunchedEffect(model.openExternally) {
                     model.openExternally?.let {
-                        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+                        val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
                         model.openExternally = null
                     }
                 }
@@ -134,6 +134,9 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                             Icon(Icons.Default.Search, stringResource(R.string.ext_search))
                         }
                         AccountActions(model)
+                        if (model.can("reverseSearch")) TextButton(onClick = { model.push(Screen.Reverse()) }) {
+                            Text(stringResource(R.string.ext_image_search))
+                        }
                         if (model.can("subscription")) TextButton(onClick = { model.push(Screen.Subscriptions) }) {
                             Text(stringResource(R.string.ext_follows))
                         }
@@ -173,6 +176,9 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                     is Screen.Web -> WebPlayer(screen)
                     Screen.Subscriptions -> SubscriptionsScreen(model)
                     is Screen.Posts -> PostsScreen(model, screen)
+                    is Screen.Chat -> ChatScreen(model, screen)
+                    is Screen.Reverse -> ReverseSearchScreen(model, screen)
+                    is Screen.Flash -> FlashPlayer(screen)
                     is Screen.Info -> InfoScreen(model, screen)
                     Screen.Account -> AccountScreen(model)
                     is Screen.Favorites -> FavoritesScreen(model, screen)
@@ -349,7 +355,7 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
         }
         if (chapters.size > 1) itemsIndexed(chapters) { index, chapter ->
             ListItem(
-                headlineContent = { Text(chapter.str("title").ifBlank { chapter.str("id") }) },
+                content = { Text(chapter.str("title").ifBlank { chapter.str("id") }) },
                 modifier = Modifier.clickable { openChapter(index) },
             )
         }
@@ -379,7 +385,7 @@ private fun HistoryScreen(model: ExtensionViewModel) {
         }
         items(model.history, key = { it.id }) { entry ->
             ListItem(
-                headlineContent = { Text(entry.title) },
+                content = { Text(entry.title) },
                 supportingContent = {
                     Text(
                         listOf(

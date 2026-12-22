@@ -67,4 +67,12 @@
     <string name="ext_followed_on_site">Load follows from site</string>
     <string name="ext_locked">Locked</string>
     <string name="ext_follows">Follows</string>
+    <string name="ext_chat">Live chat</string>
+    <string name="ext_retry_chat">Reconnect</string>
+    <string name="ext_image_search">Image search</string>
+    <string name="ext_pick_image">Choose image</string>
+    <string name="ext_album">Album</string>
+    <string name="ext_save_card">Save card</string>
+    <string name="ext_saved">Saved</string>
+    <string name="ext_new_posts">%1$d new posts</string>
 </resources>

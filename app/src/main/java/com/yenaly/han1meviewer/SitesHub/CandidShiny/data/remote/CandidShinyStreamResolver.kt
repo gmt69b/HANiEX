@@ -284,7 +284,7 @@ class CandidShinyStreamResolver @Inject constructor(
         // Wrapper player: the real stream lives in a nested iframe on another host.
         if (depth < MAX_EMBED_DEPTH) {
             val nested = LinkedHashSet<String>()
-            runCatching {
+            val _ = runCatching {
                 Jsoup.parse(html, embedUrl).select("iframe[src]").forEach { f ->
                     val src = f.absUrl("src")
                     if (src.startsWith("http") && !isIgnored(src) &&

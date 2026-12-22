@@ -74,8 +74,8 @@ object PornHubSessionWarmup {
             // The saved session is the newer one at app start: bring it back into the WebView
             // (which lost its session cookies with the process) and let the WebView only fill
             // gaps, instead of replacing a signed-in session with whatever it holds.
-            runCatching { PornHubAuth.restoreWebViewSession() }
-            runCatching { PornHubNetwork.get().applyBrowserCookies(preferBrowser = false) }
+            val _ = runCatching { PornHubAuth.restoreWebViewSession() }
+            val _ = runCatching { PornHubNetwork.get().applyBrowserCookies(preferBrowser = false) }
         }
         val now = System.currentTimeMillis()
         val stale = warmedAt().let { it == 0L || now - it > MAX_AGE_MS || it > now }
@@ -99,8 +99,8 @@ object PornHubSessionWarmup {
         lastAttemptAt = System.currentTimeMillis()
         val ok = withTimeoutOrNull(TIMEOUT_MS) { loadInWebView(url) } ?: false
         if (ok) {
-            runCatching { PornHubNetwork.get().applyBrowserCookies() }
-            runCatching {
+            val _ = runCatching { PornHubNetwork.get().applyBrowserCookies() }
+            val _ = runCatching {
                 Preferences.preferenceSp.edit().putLong(KEY_WARMED_AT, System.currentTimeMillis()).apply()
             }
         }
@@ -122,8 +122,8 @@ object PornHubSessionWarmup {
                 if (finished) return
                 finished = true
                 handler.removeCallbacksAndMessages(null)
-                runCatching { CookieManager.getInstance().flush() }
-                runCatching {
+                val _ = runCatching { CookieManager.getInstance().flush() }
+                val _ = runCatching {
                     webView.stopLoading()
                     webView.destroy()
                 }

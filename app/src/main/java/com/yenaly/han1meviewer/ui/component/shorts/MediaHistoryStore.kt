@@ -101,7 +101,7 @@ object MediaHistoryStore {
             next
         }
         scope.launch {
-            runCatching { file().writeText(json.encodeToString(serializer, snapshot)) }
+            val _ = runCatching { file().writeText(json.encodeToString(serializer, snapshot)) }
         }
     }
 }

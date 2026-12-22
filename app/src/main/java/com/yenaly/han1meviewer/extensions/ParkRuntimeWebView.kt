@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import kotlinx.coroutines.CompletableDeferred
@@ -106,6 +107,7 @@ class ParkEngine private constructor(
         return when (op) {
             "request" -> if (o.str("mode") == "browser") browser.request(o) else net.request(o)
             "crypto" -> crypto(o.str("op"), o.obj("args") ?: JsonObject(emptyMap()))
+            "chat" -> ExtensionChat.call(net, o)
             "cookies" -> net.cookies(o.str("op"), o.obj("args") ?: JsonObject(emptyMap()))
             "persist" -> {
                 ExtensionStore.write(storeFile, (o["data"] ?: JsonObject(emptyMap())).toString())
@@ -149,7 +151,7 @@ class ParkEngine private constructor(
             settings.blockNetworkLoads = true
             addJavascriptInterface(Bridge(), "ParkAndroid")
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, url: String) = true
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
                 override fun onPageFinished(view: WebView, url: String) {
                     ready.complete(Unit)
                 }
@@ -298,7 +300,7 @@ class ParkEngine private constructor(
               crypto:(op,args)=>call('crypto',{op,args}),
               cookies:(op,args)=>call('cookies',{op,args}),
               persist:(key,data,flush)=>call('persist',{data,flush}),
-              chatRequest:()=>Promise.reject(Object.assign(new Error('unsupported'),{code:'UNSUPPORTED'})),
+              chatRequest:o=>call('chat',o),
               log:()=>{}
             }};})();
             </script></head><body></body></html>

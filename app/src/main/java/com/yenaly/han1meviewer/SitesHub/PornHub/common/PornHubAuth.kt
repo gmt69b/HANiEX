@@ -88,7 +88,7 @@ object PornHubAuth {
         _loggedIn.value = true
         // The WebView now holds the fresh account session: make it replace whatever anonymous
         // cookies the app collected before signing in.
-        runCatching { PornHubNetwork.get().applyBrowserCookies() }
+        val _ = runCatching { PornHubNetwork.get().applyBrowserCookies() }
     }
 
     /**
@@ -115,7 +115,7 @@ object PornHubAuth {
      * restored first, the WebView and the HTTP client stay on the same account.
      */
     fun restoreWebViewSession() {
-        runCatching {
+        val _ = runCatching {
             val saved = savedHeader()
             if (!hasLoginCookie(saved)) return
             val manager = CookieManager.getInstance()
@@ -162,7 +162,7 @@ object PornHubAuth {
         sp.edit().remove(KEY_COOKIES).putBoolean(KEY_LOGGED_IN, false).apply()
         _loggedIn.value = false
         clearWebViewCookies()
-        runCatching { PornHubNetwork.get().clearCookies() }
+        val _ = runCatching { PornHubNetwork.get().clearCookies() }
     }
 
     /** Expires only Pornhub's cookies in the WebView store; other sites keep theirs. */

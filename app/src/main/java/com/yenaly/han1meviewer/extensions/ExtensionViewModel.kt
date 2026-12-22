@@ -87,7 +87,20 @@ sealed interface Screen {
     }
 
     data object Subscriptions : Screen
-    class Posts(val target: String) : Screen {
+    class Chat(val workId: String) : Screen {
+        val messages = mutableStateListOf<JsonObject>()
+        var error by mutableStateOf<Throwable?>(null)
+        var attempt by mutableStateOf(0)
+    }
+
+    class Reverse : Screen {
+        val results = Load<List<JsonObject>?>(null)
+        var continuation by mutableStateOf<JsonElement?>(null)
+    }
+
+    class Flash(val url: String, val player: String) : Screen
+
+    class Posts(val target: String, val album: Boolean = false) : Screen {
         val list = ListState()
     }
 
@@ -646,7 +659,15 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
             action {
                 val game = engine.invoke("onlineGame", str(id)).obj()
                 val url = game.str("url")
-                // Flash needs a Ruffle host, which this app does not have.
+                if (game.str("kind") == "flash") {
+                    val player = game.str("player")
+                    val host = runCatching { java.net.URI(url).host }.getOrNull()
+                    if (!UrlPolicy.isPublicHttps(url) || !UrlPolicy.isPublicHttps(player) ||
+                        host != runCatching { java.net.URI(player).host }.getOrNull()
+                    ) throw ParkException("BLOCKED", "")
+                    push(Screen.Flash(url, player))
+                    return@action
+                }
                 if (game.str("kind") != "html") throw ParkException("UNSUPPORTED", "")
                 if (!UrlPolicy.isPublicHttps(url)) throw ParkException("BLOCKED", "")
                 push(Screen.Web(url, game.strings("navigationDomains"), emptyList()))
@@ -676,6 +697,7 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
                 val target = engine.invoke("subscription.normalize", str(input)).obj()
                     ?: throw ParkException("PARSE", "")
                 saveTargets(targets.filterNot { it.str("id") == target.str("id") } + target)
+                ExtensionFollowWorker.schedule(getApplication())
             }
         }
     }
@@ -693,7 +715,107 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadPosts(screen: Screen.Posts, reset: Boolean) = loadPaged(screen.list, reset) { _, cursor ->
-        engine.invoke("subscription.posts", str(screen.target), jsonOf("cursor" to cursor)).obj()
+        if (screen.album) {
+            engine.invoke(
+                "subscription.media", jsonOf("target" to str(screen.target)),
+                jsonOf("page" to JsonPrimitive(screen.list.page + 1), "cursor" to cursor),
+            ).obj()
+        } else engine.invoke("subscription.posts", str(screen.target), jsonOf("cursor" to cursor)).obj()
+    }
+
+    suspend fun runChat(screen: Screen.Chat) {
+        screen.error = null
+        try {
+            var state: JsonElement = engine.invoke("liveChat", str(screen.workId))
+            val spec = state.obj() ?: throw ParkException("PARSE", "")
+            state = spec["state"] ?: jsonOf()
+            ExtensionChat.connect(engine.net, spec) { event ->
+                val answer = engine.invoke("liveChatEvent", state, event).obj()
+                answer?.get("state")?.let { state = it }
+                val known = screen.messages.mapTo(HashSet()) { it.str("id") }
+                screen.messages.addAll(answer.objects("messages").filter { !it.flag("isHistory") && known.add(it.str("id")) })
+                while (screen.messages.size > 300) screen.messages.removeAt(0)
+                answer
+            }
+            screen.error = ParkException("NETWORK", "Chat ended")
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            screen.error = ParkException("NETWORK", "Chat timed out")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            screen.error = e
+        }
+    }
+
+    private fun showMatches(screen: Screen.Reverse, result: JsonElement) {
+        val o = result.obj()
+        // Sources that need a scripted browser upload are not supported.
+        if (o?.get("browser") != null) throw ParkException("UNSUPPORTED", "")
+        screen.results.value = (o?.arr("matches") ?: result.arr()).mapNotNull { it.obj() }
+        screen.continuation = o?.get("continuation")
+    }
+
+    fun reverseSearch(context: android.content.Context, screen: Screen.Reverse, uri: android.net.Uri) {
+        screen.results.value = null
+        screen.continuation = null
+        run(screen.results) {
+            showMatches(screen, engine.invoke("reverseSearch", ExtensionFiles.searchImage(context, uri)))
+        }
+    }
+
+    fun moreMatches(screen: Screen.Reverse) {
+        val next = screen.continuation ?: return
+        val first = screen.results.value.orEmpty()
+        screen.continuation = null
+        run(screen.results) {
+            val rest = engine.invoke("reverseSearchMore", next).arr().mapNotNull { it.obj() }
+            screen.results.value = first + rest
+        }
+    }
+
+    /** Attachments without a direct link, read in 128 KiB chunks. */
+    fun saveAttachment(context: android.content.Context, media: JsonObject, done: () -> Unit) {
+        val resource = media.obj("resource") ?: return
+        viewModelScope.launch {
+            action {
+                val size = resource.str("size").toLongOrNull() ?: 0L
+                if (size !in 1..512L * 1024 * 1024) throw ParkException("BLOCKED", "Bad attachment size")
+                val video = media.str("type") == "video"
+                val name = "attachment_" + System.currentTimeMillis() + if (video) ".mp4" else ".jpg"
+                ExtensionFiles.save(context, name, if (video) "video/mp4" else "image/jpeg") { out ->
+                    var offset = 0L
+                    while (offset < size) {
+                        val chunk = engine.invoke("subscription.mediaChunk", resource, JsonPrimitive(offset)).obj()
+                        val bytes = java.util.Base64.getDecoder().decode(chunk.str("base64"))
+                        val expected = minOf(131072L, size - offset)
+                        if (bytes.size.toLong() != expected) throw ParkException("PARSE", "Incomplete chunk")
+                        out.write(bytes)
+                        offset += expected
+                    }
+                }
+                done()
+            }
+        }
+    }
+
+    fun saveCard(context: android.content.Context, id: String, title: String, done: () -> Unit) {
+        viewModelScope.launch {
+            action {
+                val card = engine.invoke("tavernAsset", str(id)).obj() ?: throw ParkException("PARSE", "")
+                val data = card["data"]
+                if (card.str("format") == "json" && data != null) {
+                    ExtensionFiles.save(context, "$title.json", "application/json") {
+                        it.write(data.toString().toByteArray())
+                    }
+                } else {
+                    val url = card.str("url")
+                    val host = runCatching { java.net.URI(url).host }.getOrNull().orEmpty()
+                    if (!UrlPolicy.hostIn(host, webDomains())) throw ParkException("BLOCKED", "")
+                    ExtensionDownloader.enqueueFile(context, url, "$title.${card.str("format")}")
+                }
+                done()
+            }
+        }
     }
 
     fun playMedia(title: String, media: JsonObject) {

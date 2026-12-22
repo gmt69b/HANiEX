@@ -122,13 +122,18 @@ internal fun SubscriptionsScreen(model: ExtensionViewModel) {
         }
         items(model.targets + model.joined) { target ->
             ListItem(
-                headlineContent = { Text(target.str("label").ifBlank { target.str("id") }) },
+                content = { Text(target.str("label").ifBlank { target.str("id") }) },
                 trailingContent = {
                     if (target in model.targets) IconButton(onClick = { model.removeTarget(target) }) {
                         Icon(Icons.Default.Delete, stringResource(R.string.ext_delete))
                     }
                 },
                 modifier = Modifier.clickable { model.push(Screen.Posts(target.str("id"))) },
+                supportingContent = {
+                    if (model.can("album")) TextButton(onClick = {
+                        model.push(Screen.Posts(target.str("id"), album = true))
+                    }) { Text(stringResource(R.string.ext_album)) }
+                },
             )
         }
     }
@@ -137,6 +142,13 @@ internal fun SubscriptionsScreen(model: ExtensionViewModel) {
 @Composable
 internal fun PostsScreen(model: ExtensionViewModel, screen: Screen.Posts) {
     val list = screen.list
+    val context = LocalContext.current
+    val permission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
         items(list.items, key = { it.str("id") }) { post ->
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
@@ -151,7 +163,11 @@ internal fun PostsScreen(model: ExtensionViewModel, screen: Screen.Posts) {
                         model = preview, contentDescription = null, imageLoader = model.imageLoader,
                         modifier = Modifier.fillMaxWidth().height(240.dp),
                     )
-                    if (video && UrlPolicy.isPublicHttps(media.str("url"))) {
+                    if (media.obj("resource") != null) {
+                        TextButton(onClick = { model.saveAttachment(context.applicationContext, media) {} }) {
+                            Text(stringResource(R.string.ext_download))
+                        }
+                    } else if (video && UrlPolicy.isPublicHttps(media.str("url"))) {
                         Button(onClick = { model.playMedia(post.str("title"), media) }) {
                             Text(stringResource(R.string.ext_open))
                         }

@@ -366,7 +366,7 @@ fun PerverZijaVideoScreen(
     LaunchedEffect(videoCode, detailState) {
         val viewed = (detailState as? PerverZijaDetailState.Success)?.detail ?: return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
+            val _ = runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
         }
     }
 

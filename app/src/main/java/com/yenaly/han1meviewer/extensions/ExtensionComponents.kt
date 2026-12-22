@@ -6,24 +6,32 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
+import kotlinx.coroutines.flow.drop
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -103,6 +111,13 @@ fun OptionEditor(
                     Switch(checked = current.text() == "true", onCheckedChange = { values[key] = JsonPrimitive(it) })
                 }
 
+                "password" -> SecretTextField(
+                    value = current.text(),
+                    onValueChange = { values[key] = JsonPrimitive(it) },
+                    label = label,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 else -> OutlinedTextField(
                     value = current.text(),
                     onValueChange = { input ->
@@ -113,12 +128,37 @@ fun OptionEditor(
                         } else JsonPrimitive(input)
                     },
                     label = { Text(label) },
-                    visualTransformation = if (definition.str("type") == "password") {
-                        PasswordVisualTransformation()
-                    } else VisualTransformation.None,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
     }
+}
+
+/** Fully masked single-line field backed by the value-based state of its caller. */
+@Composable
+internal fun SecretTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    // Plain remember, not rememberSaveable: the secret must not go into saved instance state.
+    val state = remember { TextFieldState(value) }
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    // Follow the caller when it clears the value.
+    LaunchedEffect(value.isEmpty()) {
+        if (value.isEmpty()) state.clearText()
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }
+            .drop(1)
+            .collect { currentOnValueChange(it) }
+    }
+    OutlinedSecureTextField(
+        state = state,
+        label = { Text(label) },
+        textObfuscationMode = TextObfuscationMode.Hidden,
+        modifier = modifier,
+    )
 }

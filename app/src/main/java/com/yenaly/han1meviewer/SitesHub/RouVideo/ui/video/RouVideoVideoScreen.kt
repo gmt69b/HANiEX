@@ -271,7 +271,7 @@ fun RouVideoVideoScreen(
     LaunchedEffect(videoId, detailState) {
         val viewed = (detailState as? RouVideoDetailState.Success)?.detail ?: return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            runCatching { historyRepo.recordView(videoId, viewed.displayTitle, viewed.coverUrl) }
+            val _ = runCatching { historyRepo.recordView(videoId, viewed.displayTitle, viewed.coverUrl) }
         }
     }
 

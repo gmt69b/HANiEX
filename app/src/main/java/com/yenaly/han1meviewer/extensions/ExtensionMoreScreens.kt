@@ -46,7 +46,7 @@ import kotlinx.serialization.json.JsonPrimitive
 private fun openLink(context: Context, url: String) {
     val scheme = url.substringBefore(':').lowercase()
     if (scheme !in listOf("http", "https", "ftp", "magnet", "ed2k", "thunder")) return
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    val _ = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
 
 /** OptionEditor plus `dynamic` choices, reloaded when a parent selection changes. */
@@ -146,7 +146,7 @@ internal fun InfoScreen(model: ExtensionViewModel, screen: Screen.Info) {
         }
         items(screen.magnets.value) { magnet ->
             ListItem(
-                headlineContent = { Text(magnet.str("name")) },
+                content = { Text(magnet.str("name")) },
                 supportingContent = {
                     Text(listOf(magnet.str("size"), magnet.str("date")).filter { it.isNotBlank() }.joinToString(" · "))
                 },

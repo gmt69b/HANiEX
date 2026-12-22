@@ -144,7 +144,7 @@ private fun Hub(onBack: () -> Unit) {
                         val latest = repository.firstOrNull { it.key == source.key }
                             ?.takeIf { ExtensionIndex.compareVersions(it.version, source.version) > 0 }
                         ListItem(
-                            headlineContent = { Text(source.name) },
+                            content = { Text(source.name) },
                             supportingContent = { Text("v${source.version}\n${source.description}") },
                             trailingContent = {
                                 Column {
@@ -185,7 +185,7 @@ private fun Hub(onBack: () -> Unit) {
                         val newer = current != null &&
                             ExtensionIndex.compareVersions(source.version, current.version) > 0
                         ListItem(
-                            headlineContent = { Text(source.name) },
+                            content = { Text(source.name) },
                             supportingContent = { Text("v${source.version}\n${source.description}") },
                             trailingContent = {
                                 TextButton(

@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -47,9 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
@@ -123,17 +119,23 @@ internal fun AccountScreen(model: ExtensionViewModel) {
         spec.objects("fields").forEach { field ->
             val key = field.str("key")
             val secret = field.flag("secret")
-            OutlinedTextField(
-                value = values[key].orEmpty(),
-                onValueChange = { values[key] = it },
-                label = { Text(model.tr(field.str("label").ifBlank { key })) },
-                visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text,
-                ),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            val label = model.tr(field.str("label").ifBlank { key })
+            if (secret) {
+                SecretTextField(
+                    value = values[key].orEmpty(),
+                    onValueChange = { values[key] = it },
+                    label = label,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                OutlinedTextField(
+                    value = values[key].orEmpty(),
+                    onValueChange = { values[key] = it },
+                    label = { Text(label) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
         if (spec.objects("fields").isNotEmpty()) Button(
             enabled = !model.account.loading && values.values.any { it.isNotBlank() },
@@ -173,6 +175,12 @@ internal fun DetailActions(model: ExtensionViewModel, detail: JsonObject) {
             if (model.can("comments") && !commentsClosed) TextButton(onClick = {
                 model.push(Screen.Comments(id, detail.str("url")))
             }) { Text(stringResource(R.string.ext_comments)) }
+            if (model.can("liveChat")) TextButton(onClick = { model.push(Screen.Chat(id)) }) {
+                Text(stringResource(R.string.ext_chat))
+            }
+            if (model.can("tavernAsset")) TextButton(onClick = {
+                model.saveCard(context.applicationContext, id, detail.str("title")) { notice = R.string.ext_saved }
+            }) { Text(stringResource(R.string.ext_save_card)) }
             model.interactions.value.forEach { state ->
                 val type = state.str("type")
                 if (type == "rating") return@forEach
@@ -321,10 +329,12 @@ internal fun RankingsScreen(model: ExtensionViewModel, screen: Screen.Rankings) 
                     // Chart-only entries: open the original page in the browser.
                     Text(item.str("title"), Modifier.clickable {
                         val url = item.str("url")
-                        if (UrlPolicy.isPublicHttps(url)) runCatching {
-                            context.startActivity(
-                                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)),
-                            )
+                        if (UrlPolicy.isPublicHttps(url)) {
+                            val _ = runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)),
+                                )
+                            }
                         }
                     }.padding(vertical = 8.dp))
                 }
@@ -362,7 +372,7 @@ private fun Comment(model: ExtensionViewModel, screen: Screen.Comments, comment:
             overlineContent = {
                 Text(listOf(comment.obj("author").str("name"), comment.str("date")).filter { it.isNotBlank() }.joinToString(" · "))
             },
-            headlineContent = {
+            content = {
                 Column {
                     comment.objects("body").forEach { part ->
                         if (part.str("type") == "image") {

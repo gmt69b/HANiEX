@@ -578,7 +578,7 @@ private fun SiteVideoCardLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(
-                        if (subtitleTappable) Modifier.clickable(onClick = { onSubtitleClick?.invoke() })
+                        if (subtitleTappable) Modifier.clickable(onClick = { onSubtitleClick.invoke() })
                         else Modifier
                     )
                     .padding(horizontal = 10.dp, vertical = if (subtitleTappable) 2.dp else 0.dp),

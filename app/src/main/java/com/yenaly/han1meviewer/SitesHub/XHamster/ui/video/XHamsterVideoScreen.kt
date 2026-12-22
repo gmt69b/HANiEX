@@ -303,7 +303,7 @@ fun XHamsterVideoScreen(
     LaunchedEffect(videoId, detailState) {
         val viewed = (detailState as? XHamsterDetailState.Success)?.detail ?: return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            runCatching { historyRepo.recordView(videoId, viewed.title, viewed.coverUrl) }
+            val _ = runCatching { historyRepo.recordView(videoId, viewed.title, viewed.coverUrl) }
         }
     }
 

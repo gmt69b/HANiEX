@@ -422,7 +422,7 @@ class PornHubRepo @Inject constructor(
                 ok.equals("fail", true))
         ) {
             throw IOException(
-                ((obj?.get("message") as? JsonPrimitive)?.contentOrNull)?.takeIf { it.isNotBlank() }
+                ((obj.get("message") as? JsonPrimitive)?.contentOrNull)?.takeIf { it.isNotBlank() }
                     ?: "The site refused the request"
             )
         }
@@ -453,7 +453,6 @@ class PornHubRepo @Inject constructor(
             },
             detail.pageUrl,
         )
-        Unit
     }
 
     /** Adds / removes the favourite; returns whether it is a favourite afterwards. */
@@ -487,7 +486,6 @@ class PornHubRepo @Inject constructor(
             },
             detail.pageUrl,
         )
-        Unit
     }
 
     suspend fun addToPlaylist(detail: PornHubDetail, playlistId: String): Result<Unit> = runCatching {
@@ -501,7 +499,6 @@ class PornHubRepo @Inject constructor(
             },
             detail.pageUrl,
         )
-        Unit
     }
 
     /** The signed-in user's own playlists. */
@@ -527,7 +524,6 @@ class PornHubRepo @Inject constructor(
             },
             detail.pageUrl,
         )
-        Unit
     }
 
     /**
@@ -572,7 +568,6 @@ class PornHubRepo @Inject constructor(
                 },
                 detail.pageUrl,
             )
-            Unit
         }
 
     suspend fun reportComment(detail: PornHubDetail, comment: PornHubComment): Result<Unit> =
@@ -588,7 +583,6 @@ class PornHubRepo @Inject constructor(
                 },
                 detail.pageUrl,
             )
-            Unit
         }
 
     companion object {

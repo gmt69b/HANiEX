@@ -338,7 +338,7 @@ fun BestBondageVideosVideoScreen(
     LaunchedEffect(videoCode, detailState) {
         val viewed = (detailState as? BestBondageVideosDetailState.Success)?.detail ?: return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
+            val _ = runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
         }
     }
 

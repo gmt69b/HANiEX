@@ -128,6 +128,8 @@ android {
         jniLibs {
             // APK 内压缩 .so：显著减小下载体积（代价是安装时解压、磁盘占用略增）
             useLegacyPackaging = true
+            // Package the prebuilt .so files unstripped (what already happens) without the warning
+            keepDebugSymbols += "**/*.so"
         }
     }
     compileOptions {

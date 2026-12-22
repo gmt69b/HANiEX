@@ -67,4 +67,12 @@
     <string name="ext_followed_on_site">载入网站关注列表</string>
     <string name="ext_locked">需要权限</string>
     <string name="ext_follows">关注</string>
+    <string name="ext_chat">直播弹幕</string>
+    <string name="ext_retry_chat">重新连接</string>
+    <string name="ext_image_search">以图搜图</string>
+    <string name="ext_pick_image">选择图片</string>
+    <string name="ext_album">相册</string>
+    <string name="ext_save_card">保存角色卡</string>
+    <string name="ext_saved">已保存</string>
+    <string name="ext_new_posts">%1$d 条新帖子</string>
 </resources>

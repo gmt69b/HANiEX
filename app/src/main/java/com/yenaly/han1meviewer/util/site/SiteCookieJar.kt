@@ -44,7 +44,7 @@ open class SiteCookieJar(
             val bucket = store.getOrPut(host) { mutableMapOf() }
             valid.forEach { bucket[it.name] = it }
         }
-        runCatching { onSaved?.invoke() }
+        val _ = runCatching { onSaved?.invoke() }
         val cfStore = cloudflare ?: return
         valid.firstOrNull { it.name == "cf_clearance" }?.let { clearance ->
             cfStore.saveCloudflareCookie(host, "${clearance.name}=${clearance.value}")
