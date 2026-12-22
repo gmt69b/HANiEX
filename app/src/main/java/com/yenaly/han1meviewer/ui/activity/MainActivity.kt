@@ -809,6 +809,10 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 currentSite = Preferences.siteType,
                 onDismiss = onDismiss,
                 onSiteSelected = onSiteSelected,
+                onExtensionsClick = {
+                    startActivity(Intent(this@MainActivity, com.yenaly.han1meviewer.extensions.ExtensionHubActivity::class.java))
+                    onDismiss()
+                },
             )
         }
     }

@@ -48,6 +48,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -132,6 +133,7 @@ fun SiteSwitchDialog(
     onSiteSelected: (SiteType) -> Unit,
     modifier: Modifier = Modifier,
     options: List<SiteSwitchOption> = DefaultSiteSwitchOptions,
+    onExtensionsClick: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var disabled by remember { mutableStateOf(Preferences.disabledSites) }
@@ -202,6 +204,12 @@ fun SiteSwitchDialog(
                     onSelect = select,
                     onLongClick = { menuFor = it },
                 )
+            }
+            OutlinedButton(
+                onClick = onExtensionsClick,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = SpacingLarge),
+            ) {
+                Text(stringResource(R.string.ext_title))
             }
         }
     }

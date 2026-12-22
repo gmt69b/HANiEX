@@ -6,7 +6,22 @@ import androidx.lifecycle.ViewModel
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -31,7 +45,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -373,6 +386,7 @@ fun UnifiedHistoryScreen(
     var filter by remember { mutableStateOf<SiteType?>(null) }
     var itemToDelete by remember { mutableStateOf<UnifiedHistoryItem?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    var showSitePicker by remember { mutableStateOf(false) }
     var openChoice by remember { mutableStateOf<Pair<UnifiedHistoryItem, String>?>(null) }
     val downloads by LocalDownloadedCodes.instance().refs.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -422,33 +436,12 @@ fun UnifiedHistoryScreen(
                 .padding(padding),
         ) {
             if (allItems.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = effectiveFilter == null,
-                        onClick = { filter = null },
-                        label = { Text("${stringResource(R.string.site_all)} · ${allItems.size}") },
-                        leadingIcon = if (effectiveFilter == null) {
-                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                        } else null,
-                    )
-                    siteCounts.forEach { (site, count) ->
-                        val selected = effectiveFilter == site
-                        FilterChip(
-                            selected = selected,
-                            onClick = { filter = if (selected) null else site },
-                            label = { Text("${siteBadge(site)} · $count") },
-                            leadingIcon = if (selected) {
-                                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                            } else null,
-                        )
-                    }
-                }
+                SiteFilterBar(
+                    selected = effectiveFilter,
+                    count = visible?.size ?: 0,
+                    onClick = { showSitePicker = true },
+                    onReset = { filter = null },
+                )
             }
 
             when {
@@ -507,6 +500,16 @@ fun UnifiedHistoryScreen(
                 }
             }
         }
+    }
+
+    if (showSitePicker) {
+        SitePickerSheet(
+            siteCounts = siteCounts.map { it.key to it.value },
+            total = allItems.size,
+            selected = effectiveFilter,
+            onSelect = { filter = it },
+            onDismiss = { showSitePicker = false },
+        )
     }
 
     openChoice?.let { (item, videoUri) ->
@@ -573,6 +576,185 @@ fun UnifiedHistoryScreen(
                 }) { Text(stringResource(R.string.site_clear)) }
             },
             dismissButton = { TextButton(onClick = { showClearConfirm = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/** One compact row that shows the active site filter and opens the site picker. */
+@Composable
+private fun SiteFilterBar(
+    selected: SiteType?,
+    count: Int,
+    onClick: () -> Unit,
+    onReset: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 52.dp)
+                .padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Default.FilterList, contentDescription = null)
+            Text(
+                text = selected?.let { siteBadge(it) } ?: stringResource(R.string.site_all),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
+            )
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (selected != null) {
+                IconButton(onClick = onReset) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.site_all))
+                }
+            } else {
+                Icon(
+                    Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Searchable list of every site that has history, most watched first. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SitePickerSheet(
+    siteCounts: List<Pair<SiteType, Int>>,
+    total: Int,
+    selected: SiteType?,
+    onSelect: (SiteType?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    var query by remember { mutableStateOf("") }
+    val needle = query.trim()
+    val matches = siteCounts.filter { (site, _) -> siteBadge(site).contains(needle, ignoreCase = true) }
+
+    fun choose(site: SiteType?) {
+        onSelect(site)
+        scope.launch { sheetState.hide() }.invokeOnCompletion {
+            if (!sheetState.isVisible) onDismiss()
+        }
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(modifier = Modifier.fillMaxHeight(0.85f)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text(stringResource(R.string.search)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
+                        }
+                    }
+                } else null,
+                singleLine = true,
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                if (needle.isEmpty()) {
+                    item(key = "all") {
+                        SitePickerRow(
+                            label = stringResource(R.string.site_all),
+                            count = total,
+                            selected = selected == null,
+                            onClick = { choose(null) },
+                        )
+                    }
+                }
+                items(matches, key = { it.first.name }) { (site, count) ->
+                    SitePickerRow(
+                        label = siteBadge(site),
+                        count = count,
+                        selected = selected == site,
+                        onClick = { choose(site) },
+                    )
+                }
+                if (matches.isEmpty()) {
+                    item(key = "empty") {
+                        Text(
+                            text = stringResource(R.string.search_no_results),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SitePickerRow(
+    label: String,
+    count: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(if (selected) colors.secondaryContainer else Color.Transparent)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(if (selected) colors.primary else colors.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = colors.onPrimary)
+            } else {
+                Text(text = label.take(1).uppercase(), style = MaterialTheme.typography.titleSmall)
+            }
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        )
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurfaceVariant,
         )
     }
 }

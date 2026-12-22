@@ -60,6 +60,27 @@
             android:exported="false"/>
 
         <activity
+            android:name=".extensions.ExtensionHubActivity"
+            android:exported="false"
+            android:label="@string/ext_title"
+            android:theme="@style/Theme.Hanime" />
+        <activity
+            android:name=".extensions.ExtensionBrowserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Hanime" />
+        <activity
+            android:name=".extensions.ExtensionWebActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Hanime" />
+        <activity
+            android:name=".extensions.ExtensionMediaPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Hanime" />
+
+        <activity
             android:name=".ui.activity.SiteLoginActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"/>
