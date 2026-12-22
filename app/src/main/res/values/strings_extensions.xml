@@ -75,4 +75,6 @@
     <string name="ext_save_card">儲存角色卡</string>
     <string name="ext_saved">已儲存</string>
     <string name="ext_new_posts">%1$d 則新貼文</string>
+    <string name="ext_mode_scroll">捲動</string>
+    <string name="ext_mode_paged">翻頁</string>
 </resources>

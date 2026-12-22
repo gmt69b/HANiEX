@@ -1,5 +1,27 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextOverflow
+import kotlinx.coroutines.launch
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Bitmap
@@ -63,54 +85,135 @@ import com.yenaly.han1meviewer.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
+    fun back() { model.back() }
     val data = screen.data.value
     if (data == null) {
         StateMessage(screen.data.loading, screen.data.error, false, { model.loadReader(screen) })
         return
     }
     val chapters = screen.detail.objects("chapters")
-    val state = rememberLazyListState()
+    var controls by rememberSaveable { mutableStateOf(true) }
+    var paged by rememberSaveable { mutableStateOf(false) }
+    var rtl by rememberSaveable { mutableStateOf(false) }
+    var fontSize by rememberSaveable { mutableIntStateOf(17) }
+    var picking by remember { mutableStateOf(false) }
+    val horizontal = paged && !screen.text
+    val list = remember(data) { LazyListState() }
+    val pager = remember(data) { PagerState { data.pages.size } }
+    val scope = rememberCoroutineScope()
+    val total = if (screen.text) data.paragraphs.size else data.pages.size
+    val current = if (horizontal) pager.currentPage else list.firstVisibleItemIndex.coerceAtMost((total - 1).coerceAtLeast(0))
 
-    @Composable
-    fun Navigation() {
-        if (chapters.size < 2) return
-        fun go(index: Int) {
-            screen.index = index
-            model.loadReader(screen)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { go(screen.index - 1) }, enabled = screen.index > 0) {
-                Text(stringResource(R.string.ext_previous))
+    fun seek(index: Int) {
+        if (total == 0) return
+        val target = index.coerceIn(0, total - 1)
+        scope.launch { if (horizontal) pager.scrollToPage(target) else list.scrollToItem(target) }
+    }
+    fun open(index: Int) {
+        screen.index = index
+        model.loadReader(screen)
+    }
+
+    Box(
+        Modifier.fillMaxSize().background(if (screen.text) MaterialTheme.colorScheme.surface else Color.Black)
+            .pointerInput(horizontal, rtl, data) {
+                detectTapGestures { tap ->
+                    val third = size.width / 3
+                    when {
+                        horizontal && tap.x < third -> seek(pager.currentPage + if (rtl) 1 else -1)
+                        horizontal && tap.x > third * 2 -> seek(pager.currentPage + if (rtl) -1 else 1)
+                        else -> controls = !controls
+                    }
+                }
+            },
+    ) {
+        if (horizontal) {
+            HorizontalPager(pager, Modifier.fillMaxSize(), reverseLayout = rtl) { index ->
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.Center) {
+                    PageImage(model, screen, index, data.pages[index])
+                }
             }
-            TextButton(onClick = { go(screen.index + 1) }, enabled = screen.index < chapters.lastIndex) {
-                Text(stringResource(R.string.ext_next))
+        } else LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+            if (screen.text) {
+                items(data.paragraphs) { paragraph ->
+                    SelectionContainer {
+                        Text(
+                            paragraph, Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = fontSize.sp, lineHeight = (fontSize * 1.7f).sp,
+                        )
+                    }
+                }
+            } else {
+                itemsIndexed(data.pages) { index, page -> PageImage(model, screen, index, page) }
+            }
+        }
+        if (total == 0) StateMessage(false, null, true, {}, Modifier.align(Alignment.Center))
+
+        if (controls) {
+            Surface(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { back() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ext_back))
+                    }
+                    Text(
+                        data.title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (screen.text) {
+                        TextButton(onClick = { fontSize = (fontSize - 2).coerceAtLeast(13) }) { Text("A−") }
+                        TextButton(onClick = { fontSize = (fontSize + 2).coerceAtMost(29) }) { Text("A+") }
+                    } else {
+                        TextButton(onClick = {
+                            val at = current
+                            paged = !paged
+                            scope.launch { if (paged) pager.scrollToPage(at) else list.scrollToItem(at) }
+                        }) { Text(stringResource(if (paged) R.string.ext_mode_paged else R.string.ext_mode_scroll)) }
+                        if (paged) TextButton(onClick = { rtl = !rtl }) { Text(if (rtl) "←" else "→") }
+                    }
+                }
+            }
+            Surface(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
+            ) {
+                Column(Modifier.padding(horizontal = 12.dp)) {
+                    if (total > 1) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("${current + 1} / $total", style = MaterialTheme.typography.labelMedium)
+                        Slider(
+                            value = current.toFloat(), onValueChange = { seek(it.toInt()) },
+                            valueRange = 0f..(total - 1).toFloat(),
+                            modifier = Modifier.weight(1f).padding(start = 12.dp),
+                        )
+                    }
+                    if (chapters.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = { open(screen.index - 1) }, enabled = screen.index > 0) {
+                            Text(stringResource(R.string.ext_previous))
+                        }
+                        TextButton(onClick = { picking = true }) { Text("${screen.index + 1} / ${chapters.size} ▴") }
+                        TextButton(onClick = { open(screen.index + 1) }, enabled = screen.index < chapters.lastIndex) {
+                            Text(stringResource(R.string.ext_next))
+                        }
+                    }
+                }
             }
         }
     }
-
-    LazyColumn(
-        state = state,
-        contentPadding = PaddingValues(bottom = 24.dp),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        item {
-            Text(data.title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-            Navigation()
-        }
-        if (screen.text) {
-            items(data.paragraphs) { paragraph ->
-                SelectionContainer {
-                    Text(paragraph, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontSize = 17.sp, lineHeight = 28.sp)
-                }
+    if (picking) ModalBottomSheet(onDismissRequest = { picking = false }) {
+        LazyColumn(state = rememberLazyListState(screen.index)) {
+            itemsIndexed(chapters) { index, chapter ->
+                Text(
+                    chapter.str("title").ifBlank { chapter.str("id") },
+                    Modifier.fillMaxWidth().clickable { picking = false; open(index) }.padding(20.dp, 14.dp),
+                    color = if (index == screen.index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                )
             }
-        } else {
-            itemsIndexed(data.pages) { index, page -> PageImage(model, screen, index, page) }
-        }
-        item {
-            StateMessage(false, null, data.pages.isEmpty() && data.paragraphs.isEmpty(), {})
-            Navigation()
         }
     }
 }

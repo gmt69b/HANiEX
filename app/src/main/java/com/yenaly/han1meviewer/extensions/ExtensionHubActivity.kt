@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.draw.clip
+import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -116,7 +119,7 @@ private fun Hub(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            SiteTopAppBar(
                 title = { Text(stringResource(R.string.ext_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -144,6 +147,7 @@ private fun Hub(onBack: () -> Unit) {
                         val latest = repository.firstOrNull { it.key == source.key }
                             ?.takeIf { ExtensionIndex.compareVersions(it.version, source.version) > 0 }
                         ListItem(
+                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                             content = { Text(source.name) },
                             supportingContent = { Text("v${source.version}\n${source.description}") },
                             trailingContent = {
@@ -156,7 +160,8 @@ private fun Hub(onBack: () -> Unit) {
                                     }
                                 }
                             },
-                            modifier = Modifier.clickable(enabled = !busy) {
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                .clip(MaterialTheme.shapes.large).clickable(enabled = !busy) {
                                 context.startActivity(ExtensionBrowserActivity.intent(context, source.key))
                             },
                         )
@@ -185,6 +190,8 @@ private fun Hub(onBack: () -> Unit) {
                         val newer = current != null &&
                             ExtensionIndex.compareVersions(source.version, current.version) > 0
                         ListItem(
+                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).clip(MaterialTheme.shapes.large),
                             content = { Text(source.name) },
                             supportingContent = { Text("v${source.version}\n${source.description}") },
                             trailingContent = {

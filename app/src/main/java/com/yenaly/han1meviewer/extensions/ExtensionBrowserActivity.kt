@@ -1,5 +1,17 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -121,7 +133,7 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
     val holder = rememberSaveableStateHolder()
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (screen !is Screen.Reader) SiteTopAppBar(
                 title = { Text(model.source.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
@@ -272,18 +284,31 @@ private fun Home(model: ExtensionViewModel) {
 
 @Composable
 internal fun WorkCard(model: ExtensionViewModel, item: JsonObject) {
-    Column(Modifier.clickable { model.openItem(item) }) {
-        AsyncImage(
-            model = item.str("cover").ifBlank { null },
-            contentDescription = item.str("title"),
-            imageLoader = model.imageLoader,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().aspectRatio(0.75f),
-        )
-        Text(item.str("title"), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val subtitle = item.str("subtitle")
-        if (subtitle.isNotBlank()) {
-            Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+    Surface(
+        onClick = { model.openItem(item) },
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column {
+            AsyncImage(
+                model = item.str("cover").ifBlank { null },
+                contentDescription = item.str("title"),
+                imageLoader = model.imageLoader,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+            Column(Modifier.padding(8.dp)) {
+                Text(
+                    item.str("title"), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Text(
+                    item.str("subtitle"), minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -315,22 +340,64 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
             )
         }
     }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val playable = !model.can("gameResources") && !model.can("onlineGame")
+    val kind = detail.str("mediaKind")
+    val watch = video && kind != "novel" && (kind == "video" || !model.can("chapter"))
+    val cover = detail.str("cover").ifBlank { null }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (watch) item {
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)
+                    .clickable(enabled = playable) { openChapter(resume.coerceAtLeast(0)) },
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = cover, contentDescription = detail.str("title"), imageLoader = model.imageLoader,
+                    contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(),
+                )
+                if (playable) Icon(
+                    Icons.Default.PlayArrow, null, tint = Color.White,
+                    modifier = Modifier.background(Color.Black.copy(alpha = 0.6f), CircleShape).padding(12.dp).size(32.dp),
+                )
+            }
+        }
         item {
-            AsyncImage(
-                model = detail.str("cover").ifBlank { null },
-                contentDescription = detail.str("title"),
-                imageLoader = model.imageLoader,
-                modifier = Modifier.fillMaxWidth().height(220.dp),
-            )
-            Text(detail.str("title"), style = MaterialTheme.typography.titleLarge)
-            Text(detail.strings("authors").joinToString(), style = MaterialTheme.typography.bodySmall)
-            Text(detail.str("description"), Modifier.padding(vertical = 8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                detail.objects("tags").flatMap { it.objects("tags") }.take(40).forEach { tag ->
-                    FilterChip(
-                        selected = false,
-                        enabled = model.can("search"),
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!watch) AsyncImage(
+                        model = cover, contentDescription = detail.str("title"), imageLoader = model.imageLoader,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.width(120.dp).aspectRatio(0.72f).clip(MaterialTheme.shapes.medium),
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(detail.str("title"), style = MaterialTheme.typography.titleLarge)
+                        Text(detail.strings("authors").joinToString(), style = MaterialTheme.typography.bodyMedium, color = muted)
+                    }
+                }
+                if (playable) Button(onClick = { openChapter(resume.coerceAtLeast(0)) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.PlayArrow, null)
+                    Text(stringResource(if (resume >= 0) R.string.ext_continue else R.string.ext_open))
+                }
+                DetailActions(model, detail)
+                GameActions(model, detail)
+                if (detail.str("description").isNotBlank()) Surface(
+                    onClick = { expanded = !expanded },
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        detail.str("description"), Modifier.padding(12.dp).animateContentSize(),
+                        maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    detail.objects("tags").flatMap { it.objects("tags") }.take(40).forEach { tag ->
+                        SuggestionChip(
+                            enabled = model.can("search"),
                         onClick = {
                             model.keyword = tag.str("keyword").ifBlank { tag.str("name") }
                             model.searchFilters.clear()
@@ -339,30 +406,28 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                             while (model.stack.size > 1) model.stack.removeAt(model.stack.lastIndex)
                             model.loadList(model.search, reset = true, isSearch = true)
                         },
-                        label = { Text(tag.str("name")) },
-                    )
+                            label = { Text(tag.str("name")) },
+                        )
+                    }
                 }
+                Thumbnails(model, detail)
             }
-            if (!model.can("gameResources") && !model.can("onlineGame")) Button(onClick = { openChapter(resume.coerceAtLeast(0)) }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.PlayArrow, null)
-                Text(stringResource(if (resume >= 0) R.string.ext_continue else R.string.ext_open))
-            }
-        }
-        item {
-            Thumbnails(model, detail)
-            DetailActions(model, detail)
-            GameActions(model, detail)
         }
         if (chapters.size > 1) itemsIndexed(chapters) { index, chapter ->
-            ListItem(
-                content = { Text(chapter.str("title").ifBlank { chapter.str("id") }) },
-                modifier = Modifier.clickable { openChapter(index) },
-            )
+            Surface(
+                onClick = { openChapter(index) },
+                shape = MaterialTheme.shapes.medium,
+                color = if (index == resume) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            ) {
+                Text(chapter.str("title").ifBlank { chapter.str("id") }, Modifier.padding(16.dp))
+            }
         }
         val related = detail.objects("related") + detail.objects("series")
         if (related.isNotEmpty()) item {
-            Text(stringResource(R.string.ext_related), style = MaterialTheme.typography.titleMedium)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.ext_related), Modifier.padding(16.dp, 8.dp), style = MaterialTheme.typography.titleMedium)
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(related) { item ->
                     Box(Modifier.fillParentMaxWidth(0.4f)) { WorkCard(model, item) }
                 }
