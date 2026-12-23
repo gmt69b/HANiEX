@@ -196,4 +196,6 @@
     <string name="storage_section_cleanup">クリーンアップ</string>
     <string name="sched_status_ready">今すぐダウンロードできます</string>
 
+    <string name="storage_extensions">拡張機能</string>
+    <string name="storage_extension_data">拡張機能のデータ：%1$s</string>
 </resources>

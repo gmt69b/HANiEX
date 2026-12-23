@@ -196,4 +196,6 @@
     <string name="storage_section_cleanup">清理</string>
     <string name="sched_status_ready">当前可以下载</string>
 
+    <string name="storage_extensions">扩展</string>
+    <string name="storage_extension_data">扩展数据：%1$s</string>
 </resources>

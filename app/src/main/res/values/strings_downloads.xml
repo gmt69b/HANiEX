@@ -198,4 +198,6 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="storage_section_cleanup">清理</string>
     <string name="sched_status_ready">目前可以下載</string>
 
+    <string name="storage_extensions">擴充功能</string>
+    <string name="storage_extension_data">擴充功能資料：%1$s</string>
 </resources>

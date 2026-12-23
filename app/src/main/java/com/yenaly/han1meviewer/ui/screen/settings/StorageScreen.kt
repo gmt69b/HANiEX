@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.AlertDialog
@@ -63,19 +64,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.extensions.ExtensionTranslation
+import com.yenaly.han1meviewer.ui.component.SiteCategory
+import com.yenaly.han1meviewer.ui.component.SiteCategoryBadge
+import com.yenaly.han1meviewer.ui.component.siteCategory
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.navigation.CrossSiteNavigator
 import com.yenaly.han1meviewer.util.formatFileSizeV2
 import com.yenaly.han1meviewer.util.storage.StorageManager
 import com.yenaly.han1meviewer.util.storage.StorageReport
-import com.yenaly.han1meviewer.util.storage.SiteStorage
+import com.yenaly.han1meviewer.util.storage.StorageEntry
 import com.yenaly.han1meviewer.util.translation.AppTranslation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+
+private const val EXTENSIONS_GROUP = "EXTENSIONS"
 
 private val storageScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -95,6 +102,7 @@ fun StorageScreen() {
     var busy by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingAction?>(null) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    var openGroups by rememberSaveable { mutableStateOf(listOf<String>()) }
 
     LaunchedEffect(revision) {
         busy = true
@@ -138,6 +146,7 @@ fun StorageScreen() {
     val clearCacheTitle = stringResource(R.string.storage_clear_cache)
     val deleteAllTitle = stringResource(R.string.storage_delete_all_site)
     val translationsTitle = stringResource(R.string.storage_clear_translations_title)
+    val extensionsTitle = stringResource(R.string.storage_extensions)
 
     fun confirmWatched(list: List<HanimeDownloadEntity>) {
         pending = PendingAction(
@@ -154,6 +163,7 @@ fun StorageScreen() {
         failed: List<HanimeDownloadEntity>,
         paused: List<HanimeDownloadEntity>,
         site: SiteType?,
+        extension: String? = null,
     ) {
         pending = PendingAction(
             failedTitle,
@@ -161,7 +171,7 @@ fun StorageScreen() {
             paused,
         ) { includePaused ->
             StorageManager.instance().cleanIncomplete(
-                context, if (includePaused) failed + paused else failed, site,
+                context, if (includePaused) failed + paused else failed, site, extension,
             )
         }
     }
@@ -262,43 +272,153 @@ fun StorageScreen() {
         item(key = "per_site") {
             SectionLabel(
                 stringResource(
-                    if (data.sites.isEmpty()) R.string.storage_empty else R.string.storage_per_site
+                    if (data.sites.isEmpty() && data.extensions.isEmpty()) R.string.storage_empty
+                    else R.string.storage_per_site
                 ),
             )
         }
-        val largest = data.sites.maxOfOrNull { it.totalBytes } ?: 0L
-        items(data.sites, key = { it.site.name }) { entry ->
-            val label = CrossSiteNavigator.instance().siteLabel(entry.site)
-            SiteStorageCard(
-                label = label,
-                entry = entry,
-                largest = largest,
-                expanded = expanded == entry.site.name,
-                enabled = !busy,
-                onToggle = {
-                    expanded = if (expanded == entry.site.name) null else entry.site.name
-                },
-                onClearCache = {
-                    pending = PendingAction(
-                        clearCacheTitle,
-                        context.getString(R.string.storage_confirm_cache, label),
-                    ) { StorageManager.instance().clearSiteCache(context, entry.site) }
-                },
-                onDeleteWatched = { confirmWatched(entry.watched) },
-                onClean = { confirmClean(entry.failed, entry.paused, entry.site) },
-                onDeleteAll = {
-                    pending = PendingAction(
-                        deleteAllTitle,
-                        context.getString(R.string.storage_confirm_site_all, label),
-                    ) { StorageManager.instance().deleteAllForSite(context, entry.site) }
-                },
-                onClearTranslations = {
-                    pending = PendingAction(
-                        translationsTitle,
-                        context.getString(R.string.storage_confirm_translations, label),
-                    ) { AppTranslation.instance().clear(entry.site) }
-                },
-            )
+        val largest = maxOf(
+            data.sites.maxOfOrNull { it.totalBytes } ?: 0L,
+            data.extensions.maxOfOrNull { it.totalBytes } ?: 0L,
+        )
+
+        fun toggleGroup(key: String) {
+            openGroups = if (key in openGroups) openGroups - key else openGroups + key
+        }
+
+        val categories = data.sites.groupBy { it.site.siteCategory() }
+        SiteCategory.entries.forEach { category ->
+            val entries = categories[category] ?: return@forEach
+            val key = category.name
+            item(key = "group_$key") {
+                GroupHeader(
+                    title = stringResource(category.titleRes),
+                    summary = stringResource(
+                        R.string.storage_downloads_count, entries.sumOf { it.downloadCount },
+                    ),
+                    bytes = entries.sumOf { it.totalBytes },
+                    expanded = key in openGroups,
+                    onToggle = { toggleGroup(key) },
+                    badge = { SiteCategoryBadge(category, size = 40.dp) },
+                )
+            }
+            if (key !in openGroups) return@forEach
+            items(entries, key = { it.site.name }) { entry ->
+                val label = CrossSiteNavigator.instance().siteLabel(entry.site)
+                StorageEntryCard(
+                    label = label,
+                    entry = entry,
+                    largest = largest,
+                    expanded = expanded == entry.site.name,
+                    enabled = !busy,
+                    translations = entry.translations,
+                    onToggle = {
+                        expanded = if (expanded == entry.site.name) null else entry.site.name
+                    },
+                    onClearCache = {
+                        pending = PendingAction(
+                            clearCacheTitle,
+                            context.getString(R.string.storage_confirm_cache, label),
+                        ) { StorageManager.instance().clearSiteCache(context, entry.site) }
+                    },
+                    onDeleteWatched = { confirmWatched(entry.watched) },
+                    onClean = { confirmClean(entry.failed, entry.paused, entry.site) },
+                    onDeleteAll = {
+                        pending = PendingAction(
+                            deleteAllTitle,
+                            context.getString(R.string.storage_confirm_site_all, label),
+                        ) { StorageManager.instance().deleteAllForSite(context, entry.site) }
+                    },
+                    onClearTranslations = {
+                        pending = PendingAction(
+                            translationsTitle,
+                            context.getString(R.string.storage_confirm_translations, label),
+                        ) { AppTranslation.instance().clear(entry.site) }
+                    },
+                )
+            }
+        }
+
+        if (data.extensions.isNotEmpty() || data.extensionTranslationBytes > 0) {
+            item(key = "group_extensions") {
+                GroupHeader(
+                    title = extensionsTitle,
+                    summary = stringResource(
+                        R.string.storage_downloads_count,
+                        data.extensions.sumOf { it.downloadCount },
+                    ),
+                    bytes = data.extensions.sumOf { it.totalBytes } + data.extensionTranslationBytes,
+                    expanded = EXTENSIONS_GROUP in openGroups,
+                    onToggle = { toggleGroup(EXTENSIONS_GROUP) },
+                    badge = {
+                        Icon(
+                            Icons.Outlined.Extension,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp).padding(6.dp),
+                        )
+                    },
+                )
+            }
+        }
+        if (EXTENSIONS_GROUP in openGroups) {
+            items(data.extensions, key = { "extension_" + it.name }) { entry ->
+                val id = "extension_" + entry.name
+                StorageEntryCard(
+                    label = entry.name,
+                    entry = entry,
+                    largest = largest,
+                    expanded = expanded == id,
+                    enabled = !busy,
+                    note = stringResource(
+                        R.string.storage_extension_data, entry.dataBytes.formatFileSizeV2(),
+                    ),
+                    onToggle = { expanded = if (expanded == id) null else id },
+                    onClearCache = {
+                        pending = PendingAction(
+                            clearCacheTitle,
+                            context.getString(R.string.storage_confirm_cache, entry.name),
+                        ) { StorageManager.instance().clearExtensionCache(context, entry.keys) }
+                    },
+                    onDeleteWatched = { confirmWatched(entry.watched) },
+                    onClean = { confirmClean(entry.failed, entry.paused, null, entry.name) },
+                    onDeleteAll = {
+                        pending = PendingAction(
+                            deleteAllTitle,
+                            context.getString(R.string.storage_confirm_site_all, entry.name),
+                        ) { StorageManager.instance().deleteAllForExtension(context, entry.name) }
+                    },
+                )
+            }
+            if (data.extensionTranslationBytes > 0) {
+                item(key = "extension_translations") {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ),
+                    ) {
+                        ActionRow(
+                            icon = Icons.Outlined.Translate,
+                            title = translationsTitle,
+                            summary = data.extensionTranslationBytes.formatFileSizeV2(),
+                            enabled = !busy,
+                            onClick = {
+                                pending = PendingAction(
+                                    translationsTitle,
+                                    context.getString(
+                                        R.string.storage_confirm_translations, extensionsTitle,
+                                    ),
+                                ) {
+                                    ExtensionTranslation.init(context)
+                                    ExtensionTranslation.delete(null)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -403,7 +523,7 @@ private fun UsageBar(
 
 @Composable
 private fun OverviewCard(data: StorageReport) {
-    val used = data.downloadBytes + data.cacheBytes
+    val used = data.downloadBytes + data.cacheBytes + data.extensionDataBytes
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -443,6 +563,15 @@ private fun OverviewCard(data: StorageReport) {
                     stringResource(R.string.storage_label_free),
                     data.freeBytes.formatFileSizeV2(),
                     Modifier.weight(1f),
+                )
+            }
+            if (data.extensionDataBytes > 0) {
+                Text(
+                    stringResource(
+                        R.string.storage_extension_data, data.extensionDataBytes.formatFileSizeV2(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (data.otherDownloadBytes > 0) {
@@ -506,9 +635,55 @@ private fun ActionRow(
 }
 
 @Composable
-private fun SiteStorageCard(
+private fun GroupHeader(
+    title: String,
+    summary: String,
+    bytes: Long,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    badge: @Composable () -> Unit,
+) {
+    val chevron by animateFloatAsState(if (expanded) 180f else 0f, label = "groupChevron")
+    Card(
+        onClick = onToggle,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            badge()
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                bytes.formatFileSizeV2(),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Icon(
+                Icons.Outlined.ExpandMore,
+                contentDescription = null,
+                modifier = Modifier.rotate(chevron),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StorageEntryCard(
     label: String,
-    entry: SiteStorage,
+    entry: StorageEntry,
     largest: Long,
     expanded: Boolean,
     enabled: Boolean,
@@ -517,7 +692,9 @@ private fun SiteStorageCard(
     onDeleteWatched: () -> Unit,
     onClean: () -> Unit,
     onDeleteAll: () -> Unit,
-    onClearTranslations: () -> Unit,
+    translations: Int = 0,
+    note: String? = null,
+    onClearTranslations: () -> Unit = {},
 ) {
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     Card(
@@ -590,6 +767,13 @@ private fun SiteStorageCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (note != null) {
+                    Text(
+                        note,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             AnimatedVisibility(expanded) {
                 Column {
@@ -617,11 +801,11 @@ private fun SiteStorageCard(
                         enabled = enabled,
                         onClick = onClean,
                     )
-                    if (entry.translations > 0) {
+                    if (translations > 0) {
                         ActionRow(
                             icon = Icons.Outlined.Translate,
                             title = stringResource(R.string.storage_clear_translations_title),
-                            summary = entry.translations.toString(),
+                            summary = translations.toString(),
                             enabled = enabled,
                             onClick = onClearTranslations,
                         )

@@ -11,6 +11,12 @@ import coil3.SingletonImageLoader
 import com.yenaly.han1meviewer.HFileManager
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.extensions.ExtensionIndex
+import com.yenaly.han1meviewer.extensions.ExtensionLibrary
+import com.yenaly.han1meviewer.extensions.ExtensionSource
+import com.yenaly.han1meviewer.extensions.ExtensionStore
+import com.yenaly.han1meviewer.extensions.displayName
+import com.yenaly.han1meviewer.extensions.str
 import com.yenaly.han1meviewer.logic.DatabaseRepo
 import com.yenaly.han1meviewer.logic.SiteCheckIn
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
@@ -38,17 +44,42 @@ import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
 import dagger.Lazy
 import com.yenaly.han1meviewer.util.ignoreErrors
 
+sealed interface StorageEntry {
+    val downloadBytes: Long
+    val cacheBytes: Long
+    val downloadCount: Int
+    val watched: List<HanimeDownloadEntity>
+    val failed: List<HanimeDownloadEntity>
+    val paused: List<HanimeDownloadEntity>
+    val totalBytes: Long
+}
+
 data class SiteStorage(
     val site: SiteType,
-    val downloadBytes: Long,
-    val cacheBytes: Long,
-    val downloadCount: Int,
-    val watched: List<HanimeDownloadEntity>,
-    val failed: List<HanimeDownloadEntity>,
-    val paused: List<HanimeDownloadEntity>,
+    override val downloadBytes: Long,
+    override val cacheBytes: Long,
+    override val downloadCount: Int,
+    override val watched: List<HanimeDownloadEntity>,
+    override val failed: List<HanimeDownloadEntity>,
+    override val paused: List<HanimeDownloadEntity>,
     val translations: Int,
-) {
-    val totalBytes get() = downloadBytes + cacheBytes
+) : StorageEntry {
+    override val totalBytes get() = downloadBytes + cacheBytes
+}
+
+/** One extension. [name] is its download folder name; [keys] are the installed or saved ids. */
+data class ExtensionStorage(
+    val name: String,
+    val keys: Set<String>,
+    override val downloadBytes: Long,
+    override val cacheBytes: Long,
+    val dataBytes: Long,
+    override val downloadCount: Int,
+    override val watched: List<HanimeDownloadEntity>,
+    override val failed: List<HanimeDownloadEntity>,
+    override val paused: List<HanimeDownloadEntity>,
+) : StorageEntry {
+    override val totalBytes get() = downloadBytes + cacheBytes + dataBytes
 }
 
 data class StorageReport(
@@ -58,10 +89,14 @@ data class StorageReport(
     val cacheBytes: Long,
     val appCacheBytes: Long,
     val freeBytes: Long,
+    val extensions: List<ExtensionStorage>,
+    val extensionTranslationBytes: Long,
 ) {
-    val watched get() = sites.flatMap { it.watched }
-    val failed get() = sites.flatMap { it.failed }
-    val paused get() = sites.flatMap { it.paused }
+    private val entries: List<StorageEntry> get() = sites + extensions
+    val watched get() = entries.flatMap { it.watched }
+    val failed get() = entries.flatMap { it.failed }
+    val paused get() = entries.flatMap { it.paused }
+    val extensionDataBytes get() = extensions.sumOf { it.dataBytes } + extensionTranslationBytes
 }
 
 @Singleton
@@ -141,9 +176,19 @@ class StorageManager @Inject constructor(
             else downloadSizes[site] = (downloadSizes[site] ?: 0L) + bytes
         }
 
+        val extensionSizes = HashMap<String, Long>()
         offlineFs.get().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
             if (isCategoryFolder(top.name)) {
-                top.children().filter { it.isDirectory }.forEach { addFolder(it) }
+                top.children().filter { it.isDirectory }.forEach { dir ->
+                    if (dir.name == DownloadLayout.EXTENSIONS_FOLDER) {
+                        for (source in dir.children().filter { it.isDirectory }) {
+                            extensionSizes[source.name] =
+                                (extensionSizes[source.name] ?: 0L) + sizeOf(source)
+                        }
+                    } else {
+                        addFolder(dir)
+                    }
+                }
             } else if (siteOfFolder(top.name) != null) {
                 addFolder(top)
             }
@@ -151,8 +196,11 @@ class StorageManager @Inject constructor(
 
         val finished = entities.filter { it.state == DownloadState.Finished }
         val watched = finished.filter { isWatched(it) }
-        val bySite = entities.groupBy { siteOf(it.videoCode) }
+        val (extensionEntities, siteEntities) =
+            entities.partition { DownloadLayout.isExtensionCode(it.videoCode) }
+        val bySite = siteEntities.groupBy { siteOf(it.videoCode) }
         val cacheRoot = context.cacheDir
+        val extensions = scanExtensions(context, extensionSizes, extensionEntities, watched)
 
         val sites = SiteType.entries.filter { it != SiteType.JAVCHU }.map { site ->
             val own = bySite[site].orEmpty()
@@ -161,7 +209,9 @@ class StorageManager @Inject constructor(
                 downloadBytes = downloadSizes[site] ?: 0L,
                 cacheBytes = SITE_CACHE_DIRS[site].orEmpty().sumOf { sizeOf(File(cacheRoot, it)) },
                 downloadCount = own.size,
-                watched = watched.filter { siteOf(it.videoCode) == site },
+                watched = watched.filter {
+                    !DownloadLayout.isExtensionCode(it.videoCode) && siteOf(it.videoCode) == site
+                },
                 failed = own.filter { it.state == DownloadState.Failed },
                 paused = own.filter { it.state == DownloadState.Paused },
                 translations = if (site in AppTranslation.SUPPORTED_SITES) {
@@ -175,12 +225,84 @@ class StorageManager @Inject constructor(
         val freeDir = context.getExternalFilesDir(null) ?: context.filesDir
         StorageReport(
             sites = sites,
-            downloadBytes = downloadSizes.values.sum() + otherBytes,
+            downloadBytes = downloadSizes.values.sum() + otherBytes +
+                    extensions.sumOf { it.downloadBytes },
             otherDownloadBytes = otherBytes,
             cacheBytes = cacheBytes,
-            appCacheBytes = (cacheBytes - sites.sumOf { it.cacheBytes }).coerceAtLeast(0L),
+            appCacheBytes = (cacheBytes - sites.sumOf { it.cacheBytes } -
+                    extensions.sumOf { it.cacheBytes }).coerceAtLeast(0L),
             freeBytes = runCatching { StatFs(freeDir.path).availableBytes }.getOrDefault(0L),
+            extensions = extensions,
+            extensionTranslationBytes = File(context.filesDir, "extension_translations.json").length(),
         )
+    }
+
+    private fun extensionFolder(source: ExtensionSource) =
+        DownloadLayout.sanitize(source.displayName(), source.key)
+
+    private fun scanExtensions(
+        context: Context,
+        folderSizes: Map<String, Long>,
+        entities: List<HanimeDownloadEntity>,
+        watched: List<HanimeDownloadEntity>,
+    ): List<ExtensionStorage> {
+        val installed = ExtensionStore.installed(context).groupBy { extensionFolder(it) }
+        // Text chapters and older saves live in the app's own folder, not the download location.
+        val saved = ExtensionLibrary.items(context).groupBy { (_, info) ->
+            DownloadLayout.sanitize(info.str("site"), info.str("extension"))
+        }
+        val byName = entities.groupBy {
+            DownloadLayout.extensionSiteOf(it.videoCode) ?: DownloadLayout.EXTENSIONS_FOLDER
+        }
+        val names = installed.keys + saved.keys + folderSizes.keys + byName.keys
+        return names.map { name ->
+            val own = byName[name].orEmpty()
+            val savedItems = saved[name].orEmpty()
+            val keys = (installed[name].orEmpty().map { it.key } +
+                    savedItems.map { it.second.str("extension") })
+                .filter { ExtensionIndex.isValidKey(it) }.toSet()
+            val codes = own.map { it.videoCode }.toSet()
+            ExtensionStorage(
+                name = name,
+                keys = keys,
+                downloadBytes = (folderSizes[name] ?: 0L) + savedItems.sumOf { sizeOf(it.first) },
+                cacheBytes = keys.sumOf { sizeOf(ExtensionStore.imageCacheDir(context, it)) },
+                dataBytes = keys.sumOf {
+                    sizeOf(ExtensionStore.dataDir(context, it)) +
+                            sizeOf(ExtensionStore.scriptFile(context, it))
+                },
+                downloadCount = own.size + savedItems.size,
+                watched = watched.filter { it.videoCode in codes },
+                failed = own.filter { it.state == DownloadState.Failed },
+                paused = own.filter { it.state == DownloadState.Paused },
+            )
+        }.filter { it.totalBytes > 0 || it.downloadCount > 0 }
+            .sortedByDescending { it.totalBytes }
+    }
+
+    suspend fun clearExtensionCache(context: Context, keys: Set<String>) = withContext(Dispatchers.IO) {
+        keys.forEach { ExtensionStore.imageCacheDir(context, it).deleteRecursively() }
+    }
+
+    /** Removes the downloads only; the extension, its account and history stay. */
+    suspend fun deleteAllForExtension(context: Context, name: String) = withContext(Dispatchers.IO) {
+        hanimeDownloadDao.get().getAll()
+            .map { it.videoCode }.distinct()
+            .filter { DownloadLayout.extensionSiteOf(it) == name }
+            .forEach { code ->
+                forgetTask(context, code)
+                safFileManager.get().deleteVideoFolderAndForget(context, code)
+                DownloadFolderRegistry.remove(code)
+                DatabaseRepo.HanimeDownload.delete(code)
+            }
+        DownloadLayout.RESERVED_ROOT_FOLDERS.forEach { kind ->
+            offlineFs.get().deleteDir(context, listOf(kind, DownloadLayout.EXTENSIONS_FOLDER, name))
+        }
+        ExtensionLibrary.items(context)
+            .filter { (_, info) ->
+                DownloadLayout.sanitize(info.str("site"), info.str("extension")) == name
+            }
+            .forEach { ExtensionLibrary.delete(it.first) }
     }
 
     suspend fun clearSiteCache(context: Context, site: SiteType) = withContext(Dispatchers.IO) {
@@ -202,7 +324,7 @@ class StorageManager @Inject constructor(
         val global = runCatching { SingletonImageLoader.get(context) }.getOrNull()
         global?.memoryCache?.clear()
         ignoreErrors { global?.diskCache?.clear() }
-        val keep = SITE_CACHE_DIRS.values.flatten().toSet() +
+        val keep = SITE_CACHE_DIRS.values.flatten().toSet() + EXTENSION_IMAGE_CACHE +
                 listOfNotNull(global?.diskCache?.directory?.name)
         context.cacheDir.listFiles()?.filter { it.name !in keep }?.forEach { it.deleteRecursively() }
         Unit
@@ -213,6 +335,9 @@ class StorageManager @Inject constructor(
             val hasCache = SITE_CACHE_DIRS[site].orEmpty()
                 .any { File(context.cacheDir, it).exists() }
             if (hasCache) clearSiteCache(context, site)
+        }
+        withContext(Dispatchers.IO) {
+            File(context.cacheDir, EXTENSION_IMAGE_CACHE).deleteRecursively()
         }
         clearAppCache(context)
     }
@@ -242,6 +367,7 @@ class StorageManager @Inject constructor(
         context: Context,
         entities: List<HanimeDownloadEntity>,
         site: SiteType? = null,
+        extension: String? = null,
     ) = withContext(Dispatchers.IO) {
         val dao = hanimeDownloadDao.get()
         for (entity in entities) {
@@ -258,10 +384,10 @@ class StorageManager @Inject constructor(
                 dao.delete(code)
             }
         }
-        deleteTemporaryFiles(context, site)
+        deleteTemporaryFiles(context, site, extension)
     }
 
-    private suspend fun deleteTemporaryFiles(context: Context, only: SiteType?) {
+    private suspend fun deleteTemporaryFiles(context: Context, only: SiteType?, extension: String?) {
         val busy = hanimeDownloadDao.get().getAll()
             .filter { it.state != DownloadState.Finished }
             .map { DownloadLayout.segmentsFor(it.videoCode).joinToString("/") }
@@ -282,6 +408,14 @@ class StorageManager @Inject constructor(
                         DownloadLayout.isVideoFileName(child.name)
                 if (temporary || empty) offlineFs.get().delete(context, child.uriString)
             }
+        }
+
+        if (extension != null) {
+            DownloadLayout.RESERVED_ROOT_FOLDERS.forEach { kind ->
+                val segments = listOf(kind, DownloadLayout.EXTENSIONS_FOLDER, extension)
+                offlineFs.get().find(context, segments)?.let { walk(it, segments.joinToString("/")) }
+            }
+            return
         }
 
         offlineFs.get().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
@@ -328,6 +462,7 @@ class StorageManager @Inject constructor(
     companion object {
         private const val TAG = "StorageManager"
         private const val SUBTITLE_CACHE = "subtitle_http_cache"
+        private const val EXTENSION_IMAGE_CACHE = "extension_images"
         fun instance(): StorageManager = SiteObjectsEntryPoint.get(applicationContext).storageManager()
     }
 }

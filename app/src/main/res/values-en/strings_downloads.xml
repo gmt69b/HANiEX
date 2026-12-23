@@ -196,4 +196,6 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="storage_section_cleanup">Clean up</string>
     <string name="sched_status_ready">Downloads allowed right now</string>
 
+    <string name="storage_extensions">Extensions</string>
+    <string name="storage_extension_data">Extension data: %1$s</string>
 </resources>
