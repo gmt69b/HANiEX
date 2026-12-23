@@ -449,8 +449,16 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** The item the shorts player was opened on, or null while it is closed. */
+    var shortsStart by mutableStateOf<JsonObject?>(null)
+
     fun openItem(item: JsonObject) {
         when {
+            // Short video sources play in the shorts player, like the built-in short video sites.
+            source.category == "shortvideo" && can("videos") -> {
+                record(item, "", "")
+                shortsStart = item
+            }
             can("detail") -> push(Screen.Detail(item))
             can("metadataDetail") -> push(Screen.Info(item))
             else -> play(item, "_", "")

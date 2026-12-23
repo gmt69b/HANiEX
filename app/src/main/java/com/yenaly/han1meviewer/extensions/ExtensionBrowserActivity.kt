@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.runtime.key
 import com.yenaly.han1meviewer.ui.component.shorts.SiteShortsPlayer
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.material3.Slider
@@ -135,7 +136,6 @@ class ExtensionBrowserActivity : ComponentActivity() {
 private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
     val screen = model.stack.last()
     val holder = rememberSaveableStateHolder()
-    var shortsOpen by rememberSaveable { mutableStateOf(false) }
     val shortsList = if (model.searching || model.feedKey.isBlank()) model.search else model.feed
     if (screen is Screen.Game) {
         GamePlayer(screen) { model.back() }
@@ -156,7 +156,7 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                         shortsList.items.isNotEmpty()
                     ) {
                         val names = stringArrayResource(R.array.ext_category_names)
-                        TextButton(onClick = { shortsOpen = true }) {
+                        TextButton(onClick = { model.shortsStart = shortsList.items.first() }) {
                             Text(names[EXTENSION_CATEGORIES.indexOf("shortvideo") + 1])
                         }
                     }
@@ -219,17 +219,33 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
             }
         }
     }
-    if (shortsOpen && shortsList.items.isNotEmpty()) {
+    model.shortsStart?.let { start ->
+        val startId = start.str("id")
+        // Swipe through the list the card came from; history or favorite cards continue into the feed.
+        val list = listOf(shortsList, model.feed, model.search)
+            .firstOrNull { list -> list.items.any { it.str("id") == startId } } ?: shortsList
+        val known = list.items.indexOfFirst { it.str("id") == startId }
+        val queue = if (known >= 0) list.items.toList() else listOf(start) + list.items
         val shortsSource = remember(model) { ExtensionShortsSource(model) }
-        BackHandler { shortsOpen = false }
-        SiteShortsPlayer(
-            source = shortsSource,
-            items = shortsList.items.map { it.toShort() },
-            initialIndex = 0,
-            onDismiss = { shortsOpen = false },
-            hasMore = shortsList.hasNext,
-            onLoadMore = { model.loadList(shortsList, reset = false, isSearch = shortsList === model.search) },
-        )
+        fun loadMore() = model.loadList(list, reset = false, isSearch = list === model.search)
+        // A first page with only a few videos leaves nothing to swipe to, so fill the queue.
+        LaunchedEffect(list.page, list.load.loading) {
+            if (list.items.size < 10 && list.page < 10 && list.hasNext &&
+                !list.load.loading && list.load.error == null
+            ) {
+                loadMore()
+            }
+        }
+        key(startId) {
+            SiteShortsPlayer(
+                source = shortsSource,
+                items = queue.map { it.toShort() },
+                initialIndex = known.coerceAtLeast(0),
+                onDismiss = { model.shortsStart = null },
+                hasMore = list.hasNext,
+                onLoadMore = { loadMore() },
+            )
+        }
     }
 }
 
