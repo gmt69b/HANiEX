@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.extensions
 
+import android.content.ContextWrapper
+import android.content.Context
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.pm.ActivityInfo
@@ -48,7 +50,7 @@ import kotlinx.serialization.json.JsonPrimitive
 @SuppressLint("SetJavaScriptEnabled", "SourceLockedOrientationActivity")
 @Composable
 internal fun GamePlayer(screen: Screen.Game, onExit: () -> Unit) {
-    val activity = LocalContext.current as Activity
+    val activity = LocalContext.current.hostActivity() ?: return
     var customView by remember { mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(null) }
 
     fun exitCustomView() {
@@ -149,4 +151,11 @@ internal fun GamePlayer(screen: Screen.Game, onExit: () -> Unit) {
             }
         }
     }
+}
+
+/** Compose may hand out a wrapper (the app's language context), so walk down to the Activity. */
+internal tailrec fun Context.hostActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.hostActivity()
+    else -> null
 }

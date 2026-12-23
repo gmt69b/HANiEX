@@ -363,7 +363,7 @@ fun WebPlayer(screen: Screen.Web) {
     val host = remember(screen) { Uri.parse(screen.url).host.orEmpty() }
     val main = listOf(host) + screen.domains
     val frames = main + screen.frameDomains + "challenges.cloudflare.com"
-    val activity = LocalContext.current as Activity
+    val activity = LocalContext.current.hostActivity() ?: return
     var fullscreen by remember { mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(null) }
     fun exitFullscreen() {
         fullscreen?.let { (view, callback) ->
