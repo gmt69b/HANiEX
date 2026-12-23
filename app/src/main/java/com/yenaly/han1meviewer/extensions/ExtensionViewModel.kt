@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.extensions
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -140,6 +141,16 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     private var playJob: Job? = null
 
     val net get() = engine.net
+
+    /** Opens a saved chapter in the normal reader. */
+    fun openOffline(path: String) {
+        val info = runCatching {
+            ParkJson.parseToJsonElement(java.io.File(path, "info.json").readText()).obj()
+        }.getOrNull() ?: return
+        val screen = Screen.Reader(info, false, 0)
+        screen.data.value = ReaderData(info.str("title"), 0, pages = info.objects("pages"))
+        stack.add(screen)
+    }
 
     suspend fun call(method: String, vararg args: JsonElement): JsonElement = engine.invoke(method, *args)
     val isReady get() = ::engine.isInitialized
@@ -593,7 +604,7 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
     fun download(context: android.content.Context, stream: JsonObject, title: String, done: () -> Unit) {
         viewModelScope.launch {
             try {
-                ExtensionDownloader.enqueue(context, engine.net, stream, title)
+                ExtensionLibrary.saveVideo(context, engine.net, source, stream, title)
                 done()
             } catch (e: CancellationException) {
                 throw e
@@ -678,9 +689,9 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
                 val url = game.str("url")
                 if (game.str("kind") == "flash") {
                     val player = game.str("player")
-                    val host = runCatching { java.net.URI(url).host }.getOrNull()
+                    val host = url.toHttpUrlOrNull()?.host
                     if (!UrlPolicy.isPublicHttps(url) || !UrlPolicy.isPublicHttps(player) ||
-                        host != runCatching { java.net.URI(player).host }.getOrNull()
+                        host != player.toHttpUrlOrNull()?.host
                     ) throw ParkException("BLOCKED", "")
                     push(Screen.Game(url, emptyList(), player))
                     return@action
@@ -827,7 +838,7 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 } else {
                     val url = card.str("url")
-                    val host = runCatching { java.net.URI(url).host }.getOrNull().orEmpty()
+                    val host = url.toHttpUrlOrNull()?.host.orEmpty()
                     if (!UrlPolicy.hostIn(host, webDomains())) throw ParkException("BLOCKED", "")
                     ExtensionDownloader.enqueueFile(context, url, "$title.${card.str("format")}")
                 }

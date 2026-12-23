@@ -646,7 +646,7 @@ class AppTranslation @Inject constructor() {
         private const val ERROR_PAUSE_MS = 30_000L
         private const val GAP_MS = 400L
 
-        private val FOREIGN = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}]")
+        private val FOREIGN = Regex("[\\p{script=Han}\\p{script=Hiragana}\\p{script=Katakana}]")
 
         val SUPPORTED_SITES: List<SiteType> =
             listOf(SiteType.HANIME, SiteType.JAVCHU, SiteType.ROUVIDEO, SiteType.WUMAOBI)

@@ -74,6 +74,11 @@ import kotlinx.coroutines.launch
 
 /** Installed extensions and repository discovery. */
 class ExtensionHubActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        ExtensionTranslation.current = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { HanimeTheme { Hub(onBack = ::finish) } }

@@ -234,7 +234,7 @@ fun HentaiMamaAdvancedSearchSheet(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items(
-                                    items = history,
+                                    items = history.distinctBy { "${it.createdAt}-${it.query}-${it.genreSlug.orEmpty()}" },
                                     key = { "${it.createdAt}-${it.query}-${it.genreSlug.orEmpty()}" },
                                 ) { entry ->
                                     HistoryCard(

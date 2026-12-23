@@ -14,8 +14,8 @@ object ExtensionDownloader {
     fun canDownload(stream: kotlinx.serialization.json.JsonObject): Boolean {
         val url = stream.str("url")
         val hint = (stream.str("type") + " " + stream.str("mimeType") + " " + url.substringBefore('?')).lowercase()
-        return stream.obj("hls") == null && "m3u8" !in hint && "hls" !in hint && "mpegurl" !in hint &&
-            "mp4" in hint && UrlPolicy.isPublicHttps(url)
+        return stream.str("format") in listOf("hls", "mp4", "") &&
+            ("mp4" in hint || "m3u8" in hint || "hls" in hint || "mpegurl" in hint) && UrlPolicy.isPublicHttps(url)
     }
 
     /** Game files: cookie-free, public HTTPS, redirects checked before the hand-off. */

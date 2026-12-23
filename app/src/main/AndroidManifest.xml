@@ -36,6 +36,7 @@
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="${appIcon}"
+        android:largeHeap="true"
         android:label="@string/app_launcher_name"
         android:networkSecurityConfig="@xml/http_network_config"
         android:roundIcon="@mipmap/ic_launcher_new_round"

@@ -569,7 +569,7 @@ private fun LandingPage(
             }
         }
         items(
-            items = recentHistory,
+            items = recentHistory.distinctBy { "${it.createdAt}-${it.query}-${it.genre.orEmpty()}" },
             key = { "${it.createdAt}-${it.query}-${it.genre.orEmpty()}" },
         ) { entry ->
             HistoryCard(
@@ -663,7 +663,7 @@ private fun GenreSearchSheet(
                     }
                 }
                 items(
-                    items = recentHistory.take(3),
+                    items = recentHistory.distinctBy { "${it.createdAt}-${it.query}-${it.genre.orEmpty()}" }.take(3),
                     key = { "${it.createdAt}-${it.query}-${it.genre.orEmpty()}" },
                 ) { entry ->
                     HistoryCard(

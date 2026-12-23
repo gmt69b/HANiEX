@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.extensions
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -31,7 +32,7 @@ fun JsonObject?.strings(key: String): List<String> = arr(key).map { it.text() }.
 fun JsonObject?.stringMap(key: String): Map<String, String> =
     obj(key)?.mapValues { it.value.text() }.orEmpty()
 
-private val HAN = Regex("\\p{IsHan}")
+private val HAN = Regex("\\p{script=Han}")
 
 /** The English text if known; a name still in Chinese falls back to the extension key. */
 internal fun ExtensionSource.displayName(english: Map<String, String> = emptyMap()) =
@@ -113,20 +114,30 @@ object ExtensionIndex {
 }
 
 object UrlPolicy {
-    private val HOST = Regex("^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.[a-z]{2,}$")
+    // Underscores occur in real CDN host names. The last label must be a name, so IP addresses never match.
+    private val HOST = Regex("^(?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)$")
+    private val PRIVATE = setOf("local", "localhost", "internal", "test", "invalid")
 
-    /** A public HTTPS host on the default port, without credentials. DNS results are checked separately. */
-    fun isPublicHttps(url: String): Boolean = runCatching {
-        val u = URI(url.replace(" ", "%20"))
-        val host = u.host?.lowercase() ?: return false
-        u.scheme == "https" && u.userInfo == null && u.port in listOf(-1, 443) &&
-            HOST.matches(host) && host != "localhost" && !host.endsWith(".local") &&
-            !host.endsWith(".localhost")
-    }.getOrDefault(false)
+    /**
+     * A public HTTPS host on the default port, without credentials. DNS results are checked separately.
+     * Parsed like a browser does: signed media addresses often hold characters `java.net.URI` rejects.
+     */
+    fun isPublicHttps(url: String): Boolean {
+        val u = url.toHttpUrlOrNull() ?: return false
+        return u.isHttps && u.username.isEmpty() && u.password.isEmpty() && u.port == 443 &&
+            HOST.matches(u.host) && u.host.substringAfterLast('.') !in PRIVATE
+    }
 
+    /** A domain covers its subdomains; `*.zone` covers exactly one label below the zone. */
     fun hostIn(host: String, domains: Collection<String>): Boolean {
-        val h = host.lowercase()
-        return domains.any { val d = it.lowercase(); d.isNotBlank() && (h == d || h.endsWith(".$d")) }
+        val h = host.lowercase().trimEnd('.')
+        return domains.any {
+            val d = it.lowercase().trimEnd('.')
+            if (d.startsWith("*.")) {
+                val zone = d.substring(1)
+                h.length > zone.length && h.endsWith(zone) && '.' !in h.dropLast(zone.length)
+            } else d.isNotBlank() && (h == d || h.endsWith(".$d"))
+        }
     }
 
     /** Declared domains, or the hosts of the manifest's own addresses when none are declared. */

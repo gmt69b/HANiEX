@@ -113,7 +113,7 @@ internal class ExtensionShortsSource(private val model: ExtensionViewModel) : Si
 
     override suspend fun downloadShort(context: Context, short: SiteShort, creator: String?): Result<Unit> = attempt {
         val stream = videos(short.id).first { ExtensionDownloader.canDownload(it) }
-        ExtensionDownloader.enqueue(context, model.net, stream, short.title.ifBlank { short.id })
+        ExtensionLibrary.saveVideo(context, model.net, model.source, stream, short.title.ifBlank { short.id })
         Unit
     }
 

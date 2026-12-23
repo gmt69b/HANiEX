@@ -434,6 +434,7 @@ class HlsDownloader(
         val startedAt = System.nanoTime()
         val sessionBytes = AtomicLong(0)
 
+        activeDownloads.incrementAndGet()
         try {
             coroutineScope {
                 val watchdog = launch {
@@ -446,12 +447,15 @@ class HlsDownloader(
                 try {
                     while (nextWrite < total) {
                         ensureActive()
-                        val cap = minOf(controller.limit, PlaybackPriority.concurrencyCap(maxPar))
+                        // All running downloads share one heap, so they also share the segment slots.
+                        val active = activeDownloads.get().coerceAtLeast(1)
+                        val share = globalSegmentSlots() / active
+                        val cap = minOf(controller.limit, PlaybackPriority.concurrencyCap(maxPar), share)
                             .coerceAtLeast(1)
                         val avg = if (completed > 0) completedBytes / completed else 0L
                         while (inFlight < cap && nextLaunch < total && nextLaunch - nextWrite < maxAhead) {
                             if (nextLaunch != nextWrite &&
-                                pendingBytes + (inFlight + 1) * avg > pendingBudget
+                                pendingBytes + (inFlight + 1) * avg > pendingBudget / active
                             ) break
                             val idx = nextLaunch++
                             inFlight++
@@ -495,6 +499,7 @@ class HlsDownloader(
             }
             out.flush()
         } finally {
+            activeDownloads.decrementAndGet()
             completions.close()
             pending.clear()
             val seconds = (System.nanoTime() - startedAt) / 1e9
@@ -515,8 +520,13 @@ class HlsDownloader(
         return (heap / 16).coerceIn(8L * 1024 * 1024, 48L * 1024 * 1024)
     }
 
+    private fun globalSegmentSlots(): Int =
+        (Runtime.getRuntime().maxMemory() / HEAP_PER_SEGMENT_SLOT).toInt().coerceIn(4, 16)
+
     companion object {
         private const val TAG = "HlsDownloader"
+        private const val HEAP_PER_SEGMENT_SLOT = 32L * 1024 * 1024
+        private val activeDownloads = AtomicInteger(0)
         const val MAX_PARALLELISM = 8
         private const val MIN_PARALLELISM = 4
         private const val START_PARALLELISM = 6

@@ -82,7 +82,7 @@ fun StrawberryAnnouncementsScreen(
                             contentPadding = PaddingValues(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            items(s.info, key = { "${it.title}-${it.author}" }) { entry ->
+                            items(s.info.withIndex().toList(), key = { "${it.index}-${it.value.title}" }) { (_, entry) ->
                                 Card(
                                     shape = RoundedCornerShape(12.dp),
                                     colors = CardDefaults.cardColors(

@@ -98,15 +98,23 @@ import kotlinx.serialization.json.JsonPrimitive
 class ExtensionBrowserActivity : ComponentActivity() {
     private val model: ExtensionViewModel by viewModels()
 
+    override fun onResume() {
+        super.onResume()
+        ExtensionTranslation.current = intent.getStringExtra(EXTRA_KEY)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!model.open(intent.getStringExtra(EXTRA_KEY).orEmpty())) {
             finish()
             return
         }
+        val offline = intent.getStringExtra(EXTRA_OFFLINE)
+        // Opened from Downloads: show the saved chapter; leaving it closes the screen.
+        if (offline != null && model.stack.size == 1) model.openOffline(offline)
         setContent {
             HanimeTheme {
-                BackHandler { if (!model.back()) finish() }
+                BackHandler { if (offline != null || !model.back()) finish() }
                 Browser(model, onClose = { if (!model.back()) finish() })
                 LaunchedEffect(model.playRequest) {
                     model.playRequest?.let {
@@ -125,7 +133,7 @@ class ExtensionBrowserActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val EXTRA_KEY = "extension_key"
+        internal const val EXTRA_KEY = "extension_key"
 
         fun intent(context: Context, key: String) =
             Intent(context, ExtensionBrowserActivity::class.java).putExtra(EXTRA_KEY, key)

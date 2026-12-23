@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.extensions
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
@@ -291,6 +292,9 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                         style = MaterialTheme.typography.titleMedium,
                     )
                     if (screen.text) {
+                        TextButton(onClick = { ExtensionLibrary.saveChapter(context.applicationContext, model, screen) }) {
+                            Text("⬇")
+                        }
                         TextButton(onClick = { fontSize = (fontSize - 2).coerceAtLeast(13) }) { Text("A−") }
                         TextButton(onClick = { fontSize = (fontSize + 2).coerceAtMost(29) }) { Text("A+") }
                     } else {
@@ -300,6 +304,9 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                             scope.launch { if (paged) pager.scrollToPage(at) else list.scrollToItem(at) }
                         }) { Text(stringResource(if (paged) R.string.ext_mode_paged else R.string.ext_mode_scroll)) }
                         if (paged) TextButton(onClick = { rtl = !rtl }) { Text(if (rtl) "←" else "→") }
+                        TextButton(onClick = { ExtensionLibrary.saveChapter(context.applicationContext, model, screen) }) {
+                            Text("⬇")
+                        }
                         IconButton(onClick = { settings = true }) {
                             Icon(Icons.Default.Settings, stringResource(R.string.ext_settings))
                         }
@@ -399,7 +406,7 @@ private fun PageImage(model: ExtensionViewModel, screen: Screen.Reader, index: I
         }
         val urls = listOf(current.str("url")) + current.strings("fallbacks")
         val url = urls[attempt % urls.size]
-        if (!url.startsWith("data:image/") && !UrlPolicy.isPublicHttps(url)) {
+        if (!url.startsWith("data:image/") && !url.startsWith("file:") && !UrlPolicy.isPublicHttps(url)) {
             retry()
             return@Box
         }
@@ -446,7 +453,9 @@ private fun PageImage(model: ExtensionViewModel, screen: Screen.Reader, index: I
 @Composable
 fun WebPlayer(screen: Screen.Web) {
     val host = remember(screen) { Uri.parse(screen.url).host.orEmpty() }
-    val main = listOf(host) + screen.domains
+    // Like Hentai-Park, the whole site of the player page is allowed, not only its exact host.
+    val site = remember(screen) { screen.url.toHttpUrlOrNull()?.topPrivateDomain() }
+    val main = listOfNotNull(host, site) + screen.domains
     val frames = main + screen.frameDomains + "challenges.cloudflare.com"
     val activity = LocalContext.current.hostActivity() ?: return
     var fullscreen by remember { mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(null) }
