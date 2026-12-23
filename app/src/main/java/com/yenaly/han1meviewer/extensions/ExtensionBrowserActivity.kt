@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.extensions
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.key
 import com.yenaly.han1meviewer.ui.component.shorts.SiteShortsPlayer
 import androidx.compose.ui.res.stringArrayResource
@@ -532,6 +533,8 @@ private fun SettingsScreen(model: ExtensionViewModel) {
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         LayoutEditor(model)
+        val context = LocalContext.current
+        ReaderSettings(remember(context) { ReaderPrefs(context) })
         OptionEditor(model.manifest.value.objects("settings"), values, model::tr)
         Button(
             onClick = { model.saveSettings(values.toMap()) { model.back() } },

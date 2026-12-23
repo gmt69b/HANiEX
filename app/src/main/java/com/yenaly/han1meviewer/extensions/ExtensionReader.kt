@@ -1,5 +1,18 @@
 package com.yenaly.han1meviewer.extensions
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -119,6 +132,11 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
     val list = remember(data) { LazyListState() }
     val pager = remember(data) { PagerState { data.pages.size } }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val prefs = remember(context) { ReaderPrefs(context) }
+    var settings by remember { mutableStateOf(false) }
+    var preview by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
     var scale by remember(data) { mutableFloatStateOf(1f) }
     var shift by remember(data) { mutableFloatStateOf(0f) }
     val zoomable = !screen.text && !horizontal
@@ -135,9 +153,49 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
         model.loadReader(screen)
     }
 
+    /** One tap or volume key step: a page when paged, most of a screen when scrolling. */
+    fun step(forward: Boolean) {
+        val delta = if (forward) 1 else -1
+        val atEnd = if (horizontal) current + delta !in 0 until total
+        else if (forward) !list.canScrollForward else !list.canScrollBackward
+        if (atEnd) {
+            if (screen.index + delta in chapters.indices) open(screen.index + delta)
+        } else scope.launch {
+            if (horizontal) pager.animateScrollToPage(current + delta)
+            else list.animateScrollBy(delta * list.layoutInfo.viewportSize.height * 0.75f)
+        }
+    }
+
+    val view = LocalView.current
+    val keepOn = prefs.flag("keepOn", true)
+    DisposableEffect(keepOn) {
+        view.keepScreenOn = keepOn
+        onDispose { view.keepScreenOn = false }
+    }
+    LaunchedEffect(data) { runCatching { focus.requestFocus() } }
+    // Reading hides the bars, and a new tap layout is shown for a moment.
+    LaunchedEffect(list.isScrollInProgress) { if (list.isScrollInProgress && list.firstVisibleItemIndex > 0) controls = false }
+    LaunchedEffect(prefs.tap, prefs.invert) {
+        preview = true
+        delay(1500)
+        preview = false
+    }
+    val doubleTap = zoomable && prefs.flag("doubleTap", true)
+
     Box(
-        Modifier.fillMaxSize().background(if (screen.text) MaterialTheme.colorScheme.surface else Color.Black)
+        Modifier.fillMaxSize()
+            .background(if (screen.text) MaterialTheme.colorScheme.surface else prefs.backgroundColor)
             .clipToBounds()
+            .onPreviewKeyEvent {
+                val down = it.key == Key.VolumeDown
+                if (!prefs.flag("volume", false) || (!down && it.key != Key.VolumeUp)) false
+                else {
+                    if (it.type == KeyEventType.KeyDown) step(down)
+                    true
+                }
+            }
+            .focusRequester(focus)
+            .focusable()
             .pointerInput(zoomable, data) {
                 if (!zoomable) return@pointerInput
                 awaitEachGesture {
@@ -146,26 +204,29 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val pinching = event.changes.count { it.pressed } > 1
                         val pan = event.calculatePan()
-                        val next = (scale * if (pinching) event.calculateZoom() else 1f).coerceIn(1f, 4f)
+                        val next = (scale * if (pinching) event.calculateZoom() else 1f)
+                            .coerceIn(if (prefs.flag("zoomOut", true)) 0.5f else 1f, 4f)
                         // Keep the point between the fingers in place while the pages grow.
                         if (pinching) list.dispatchRawDelta(event.calculateCentroid().y * (next / scale - 1) - pan.y)
-                        val max = size.width * (next - 1) / 2
+                        val max = (size.width * (next - 1) / 2).coerceAtLeast(0f)
                         shift = (shift * (next / scale) + pan.x).coerceIn(-max, max)
                         scale = next
                         if (pinching) event.changes.forEach { it.consume() }
                     } while (event.changes.any { it.pressed })
                 }
             }
-            .pointerInput(horizontal, rtl, data) {
-                detectTapGestures(onDoubleTap = if (zoomable) { _ ->
+            .pointerInput(horizontal, rtl, data, doubleTap) {
+                detectTapGestures(onDoubleTap = if (doubleTap) { _ ->
                     scale = if (scale > 1f) 1f else 2f
                     shift = 0f
                 } else null) { tap ->
-                    val third = size.width / 3
+                    val column = (tap.x * 3 / size.width).toInt().coerceIn(0, 2)
+                    val row = (tap.y * 3 / size.height).toInt().coerceIn(0, 2)
+                    val action = prefs.action(column, row, horizontal && rtl)
                     when {
-                        horizontal && tap.x < third -> seek(pager.currentPage + if (rtl) 1 else -1)
-                        horizontal && tap.x > third * 2 -> seek(pager.currentPage + if (rtl) -1 else 1)
-                        else -> controls = !controls
+                        controls -> controls = false
+                        action == 'M' -> controls = true
+                        else -> step(action == 'N')
                     }
                 }
             },
@@ -180,6 +241,9 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
             val zoom = if (zoomable) scale else 1f
             LazyColumn(
                 state = list,
+                contentPadding = PaddingValues(
+                    horizontal = if (screen.text) 0.dp else maxWidth * zoom * (prefs.padding / 100f),
+                ),
                 modifier = Modifier.offset { IntOffset(if (zoomable) shift.roundToInt() else 0, 0) }
                     .requiredWidth(maxWidth * zoom).fillMaxHeight(),
             ) {
@@ -198,12 +262,19 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
             }
             }
         }
-        if (zoomable && scale > 1.01f) {
+        if (zoomable && (scale > 1.01f || scale < 0.99f)) {
             FilledTonalButton(
                 onClick = { scale = 1f; shift = 0f },
                 modifier = Modifier.align(Alignment.CenterEnd).padding(12.dp),
             ) { Text("${(scale * 100).roundToInt()}% ✕") }
         }
+        if (preview && !screen.text) TapZonePreview(prefs, horizontal && rtl)
+        if (!controls && !screen.text && total > 0 && prefs.flag("pageNumber", true)) Text(
+            "${current + 1} / $total",
+            Modifier.align(Alignment.BottomCenter).padding(8.dp)
+                .background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 8.dp),
+            color = Color.White, style = MaterialTheme.typography.labelMedium,
+        )
         if (total == 0) StateMessage(false, null, true, {}, Modifier.align(Alignment.Center))
 
         if (controls) {
@@ -229,6 +300,9 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                             scope.launch { if (paged) pager.scrollToPage(at) else list.scrollToItem(at) }
                         }) { Text(stringResource(if (paged) R.string.ext_mode_paged else R.string.ext_mode_scroll)) }
                         if (paged) TextButton(onClick = { rtl = !rtl }) { Text(if (rtl) "←" else "→") }
+                        IconButton(onClick = { settings = true }) {
+                            Icon(Icons.Default.Settings, stringResource(R.string.ext_settings))
+                        }
                     }
                 }
             }
@@ -256,6 +330,11 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                     }
                 }
             }
+        }
+    }
+    if (settings) ModalBottomSheet(onDismissRequest = { settings = false }) {
+        Box(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+            ReaderSettings(prefs)
         }
     }
     if (picking) ModalBottomSheet(onDismissRequest = { picking = false }) {
@@ -350,7 +429,13 @@ private fun PageImage(model: ExtensionViewModel, screen: Screen.Reader, index: I
                     Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 ) { retry() }
 
-                else -> Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) { CircularProgressIndicator() }
+                else -> Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) {
+                    val done = PageProgress.of(url).floatValue
+                    if (done > 0f && done < 1f) {
+                        CircularProgressIndicator(progress = { done })
+                        Text("${(done * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    } else CircularProgressIndicator()
+                }
             }
         }
     }

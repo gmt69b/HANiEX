@@ -298,7 +298,7 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
         val app = getApplication<Application>()
         source = ExtensionStore.installed(app).firstOrNull { it.key == key } ?: return false
         engine = ParkEngine.create(app, key)
-        val client = engine.net.imageClient()
+        val client = engine.net.imageClient().newBuilder().addInterceptor(PageProgress.interceptor).build()
         imageLoader = ImageLoader.Builder(app)
             .components { add(OkHttpNetworkFetcherFactory(callFactory = { client })) }
             .diskCache {
