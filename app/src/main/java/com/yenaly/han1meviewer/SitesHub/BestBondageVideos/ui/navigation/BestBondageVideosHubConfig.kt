@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.runtime.Composable
@@ -52,15 +51,6 @@ fun bestBondageVideosHubConfig(navigator: Navigator, activity: MainActivity): Si
                         onClick = { navigator.navigateSafely(BestBondageVideosTagsRoute) },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.bestbondagevideos_history_title),
-                subtitle = stringResource(R.string.bestbondagevideos_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(BestBondageVideosHistoryRoute) },
             ),
         ),
     )

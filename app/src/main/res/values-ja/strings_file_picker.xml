@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_file_picker_app">ファイル選択アプリがありません。ファイルマネージャーをインストールするか有効にしてください</string>
+</resources>

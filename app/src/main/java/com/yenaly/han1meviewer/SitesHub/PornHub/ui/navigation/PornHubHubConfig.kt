@@ -5,7 +5,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
@@ -123,15 +122,6 @@ fun pornHubHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
         subscriptionSections = listOf(
             SiteHubSection(null, browsePages),
             SiteHubSection(stringResource(R.string.site_drawer_section_account), accountPages),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.pornhub_history_title),
-                subtitle = stringResource(R.string.pornhub_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(PornHubHistoryRoute) },
-            ),
         ),
         profileExtraQuickActions = listOf(
             SiteHubEntry(

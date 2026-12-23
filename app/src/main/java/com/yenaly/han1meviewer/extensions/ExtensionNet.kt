@@ -77,10 +77,13 @@ class ExtensionNet(private val dir: File) {
             .associate { it.name to it.value }
     }
 
-    private fun allowedUrl(value: String): HttpUrl {
+    /** Non-zero while the source is looking up video links, which often live on third-party hosts. */
+    val videoLookups = java.util.concurrent.atomic.AtomicInteger(0)
+
+    private fun allowedUrl(value: String, video: Boolean = false): HttpUrl {
         if (!UrlPolicy.isPublicHttps(value)) throw ParkException("BLOCKED", "URL is not public HTTPS")
         val url = value.toHttpUrl()
-        if (!UrlPolicy.hostIn(url.host, domains)) throw ParkException("BLOCKED", "Host is not declared: ${url.host}")
+        if (!video && !UrlPolicy.hostIn(url.host, domains)) throw ParkException("BLOCKED", "Host is not declared: ${url.host}")
         return url
     }
 
@@ -137,7 +140,8 @@ class ExtensionNet(private val dir: File) {
     /** `__native.request`. Blocking; call from an IO dispatcher. */
     fun request(o: JsonObject): JsonObject {
         importCookiesFromSettings()
-        var url = allowedUrl(o.str("url"))
+        val video = videoLookups.get() > 0
+        var url = allowedUrl(o.str("url"), video)
         var method = o.str("method").ifBlank { "GET" }.uppercase()
         if (method !in METHODS) throw ParkException("CONFIG", "Unsupported method")
         val headers = LinkedHashMap<String, String>()
@@ -149,7 +153,9 @@ class ExtensionNet(private val dir: File) {
         }
         add("User-Agent", userAgent)
         o.stringMap("headers").forEach { (k, v) -> add(k, v) }
-        settings().str("siteRequestHeaders").takeIf { it.isNotBlank() }?.let { text ->
+        // The user's site headers may hold tokens, so they only go to the source's own domains.
+        val declared = UrlPolicy.hostIn(url.host, domains)
+        settings().str("siteRequestHeaders").takeIf { declared && it.isNotBlank() }?.let { text ->
             runCatching { ParkJson.parseToJsonElement(text).obj() }.getOrNull()
                 ?.forEach { (k, v) -> add(k, v.text()) }
         }
@@ -164,6 +170,10 @@ class ExtensionNet(private val dir: File) {
         try {
             while (true) {
                 val builder = Request.Builder().url(url)
+                // Third-party video hosts never get credentials supplied by the source.
+                if (!UrlPolicy.hostIn(url.host, domains)) {
+                    headers.keys.removeAll { it.lowercase() in listOf("authorization", "cookie") }
+                }
                 headers.forEach { (k, v) -> builder.header(k, v) }
                 val jar = cookiesFor(url)
                 if (jar.isNotEmpty()) {
@@ -184,7 +194,7 @@ class ExtensionNet(private val dir: File) {
                 if (follow && response.code in REDIRECTS && location != null) {
                     response.close()
                     if (++hops > 8) throw ParkException("NETWORK", "Too many redirects")
-                    val next = allowedUrl(url.resolve(location)?.toString().orEmpty())
+                    val next = allowedUrl(url.resolve(location)?.toString().orEmpty(), video)
                     if (response.code == 303 || (response.code in 301..302 && method == "POST")) {
                         method = "GET"
                         body = null

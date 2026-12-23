@@ -5,7 +5,6 @@ import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Whatshot
@@ -35,15 +34,6 @@ fun coserHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig 
                     pageEntry(navigator, CoserConstants.SECTION_MOST_VIEWED, R.string.coser_drawer_most_viewed, R.string.coser_pages_most_viewed_desc, Icons.Filled.Star),
                     pageEntry(navigator, CoserConstants.SECTION_SERIES, R.string.coser_drawer_series, R.string.coser_pages_series_desc, Icons.Filled.Category),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.coser_history_title),
-                subtitle = stringResource(R.string.coser_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CoserHistoryRoute) },
             ),
         ),
     )

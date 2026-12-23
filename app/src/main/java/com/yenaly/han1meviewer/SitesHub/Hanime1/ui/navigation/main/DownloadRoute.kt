@@ -92,14 +92,16 @@ fun DownloadRouteScreen(
             is DownloadEvent.OnOpenDownloadedVideo -> {
                 val code = event.video.video.videoCode
 
-                if (SiteCheckIn.siteOfDishCode(code) == null) onNavigateToVideo(code)
+                val extension = com.yenaly.han1meviewer.util.DownloadLayout.isExtensionCode(code)
+                if (!extension && SiteCheckIn.siteOfDishCode(code) == null) onNavigateToVideo(code)
                 else scope.launch {
-                    onNavigateToLocalVideo(code, DownloadRepair.instance().usableVideoUri(context, event.video.video))
+                    onNavigateToLocalVideo(if (extension) "-1" else code, DownloadRepair.instance().usableVideoUri(context, event.video.video))
                 }
             }
             is DownloadEvent.OnLocalPlayback -> scope.launch {
+                val code = event.video.video.videoCode
                 onNavigateToLocalVideo(
-                    event.video.video.videoCode,
+                    if (com.yenaly.han1meviewer.util.DownloadLayout.isExtensionCode(code)) "-1" else code,
                     DownloadRepair.instance().usableVideoUri(context, event.video.video),
                 )
             }

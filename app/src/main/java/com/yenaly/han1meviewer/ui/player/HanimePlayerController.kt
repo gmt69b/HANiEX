@@ -57,6 +57,10 @@ class HanimePlayerController(
 
     private var kernel: PlayerKernel = PlayerKernelFactory.create(kernelType, appContext)
 
+    /** Null while the mpv kernel is in use. */
+    val exoPlayer: androidx.media3.common.Player?
+        get() = (kernel as? com.yenaly.han1meviewer.ui.player.kernel.ExoPlayerKernel)?.player
+
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 

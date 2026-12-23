@@ -4,13 +4,11 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.activity.MainActivity
@@ -64,15 +62,6 @@ fun fuckingSessionHubConfig(navigator: Navigator, activity: MainActivity): SiteH
                         },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.fuckingsession_history_title),
-                subtitle = stringResource(R.string.fuckingsession_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(FuckingSessionHistoryRoute) },
             ),
         ),
     )

@@ -7,7 +7,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.People
@@ -114,13 +113,6 @@ fun wumaobiHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
                 icon = Icons.Filled.Favorite,
                 onClick = { navigator.navigateSafely(WumaobiFavoritesRoute) },
             ).gated(loggedIn, onLogin),
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.wumaobi_history_title),
-                subtitle = stringResource(R.string.wumaobi_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(WumaobiHistoryRoute) },
-            ),
         ),
         profileExtraQuickActions = listOf(
             SiteHubEntry(

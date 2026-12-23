@@ -2,12 +2,10 @@ package com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeConstants
@@ -44,15 +42,6 @@ fun cosplayPornTubeHubConfig(navigator: Navigator, activity: MainActivity): Site
             SiteHubSection("Media", entries("media", Icons.Filled.Movie, CosplayPornTubeConstants.MEDIA_PAGES)),
             SiteHubSection("Characters", entries("character", Icons.Filled.Person, CosplayPornTubeConstants.CHARACTER_PAGES)),
             SiteHubSection("Tags", entries("tag", Icons.Filled.LocalOffer, CosplayPornTubeConstants.TAG_PAGES)),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.cosplayporntube_history_title),
-                subtitle = stringResource(R.string.cosplayporntube_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CosplayPornTubeHistoryRoute) },
-            ),
         ),
     )
 }

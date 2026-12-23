@@ -232,7 +232,9 @@ internal fun DetailActions(model: ExtensionViewModel, detail: JsonObject) {
         { downloads = emptyList() },
     ) { index ->
         val stream = downloads[index]
-        model.download(context.applicationContext, stream, detail.str("title")) {
+        model.download(
+            context.applicationContext, stream, detail.str("title"), detail.str("cover"), detail.str("url"),
+        ) {
             notice = R.string.ext_download_started
         }
     }

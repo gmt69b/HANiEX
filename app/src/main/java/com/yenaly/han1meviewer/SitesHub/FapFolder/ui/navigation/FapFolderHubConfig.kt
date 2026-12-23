@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Cookie
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.runtime.Composable
@@ -84,13 +83,6 @@ fun fapFolderHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCon
         activity = activity,
         subscriptionSections = listOf(SiteHubSection(null, listOf(followed))),
         siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.fap_history_title),
-                subtitle = stringResource(R.string.fap_history_subtitle),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(FapFolderHistoryRoute) },
-            ),
             SiteHubEntry(
                 key = "saved",
                 title = stringResource(R.string.fap_saved_posts_title),

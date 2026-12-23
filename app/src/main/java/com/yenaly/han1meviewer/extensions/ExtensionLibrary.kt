@@ -3,6 +3,10 @@ package com.yenaly.han1meviewer.extensions
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.graphics.Rect
+import android.graphics.Canvas
+import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import android.os.Environment
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,7 +22,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.logic.DatabaseRepo
+import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
+import com.yenaly.han1meviewer.logic.state.DownloadState
+import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.shorts.*
+import com.yenaly.han1meviewer.util.DownloadFolderRegistry
+import com.yenaly.han1meviewer.util.DownloadLayout
+import com.yenaly.han1meviewer.util.offline.OfflineFs
+import com.yenaly.han1meviewer.util.offline.OfflineKind
+import com.yenaly.han1meviewer.util.offline.OfflineRepository
+import com.yenaly.han1meviewer.worker.HlsDownloader
+import java.io.ByteArrayOutputStream
+import java.io.FilterOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -62,7 +80,7 @@ internal object ExtensionLibrary {
                 val extra = fill(dir) { running[id] = "$title · $it" }
                 val info = mapOf(
                     "title" to title, "site" to source.displayName(), "extension" to source.key,
-                    "type" to type, "url" to page, "downloaded" to DateFormat.getDateTimeInstance().format(Date()),
+                    "category" to source.category, "type" to type, "url" to page, "downloaded" to DateFormat.getDateTimeInstance().format(Date()),
                 ).mapValues { JsonPrimitive(it.value) }
                 File(dir, "info.json").writeText(JsonObject(info + extra).toString())
                 running.remove(id)
@@ -74,91 +92,326 @@ internal object ExtensionLibrary {
         }
     }
 
-    private fun fetch(client: OkHttpClient, url: String, headers: Map<String, String>, to: File) {
-        if (!UrlPolicy.isPublicHttps(url)) throw ParkException("BLOCKED", "")
-        val request = Request.Builder().url(url).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw ParkException("HTTP", "HTTP ${response.code}")
-            to.outputStream().use { out -> response.body!!.byteStream().copyTo(out) }
-        }
-    }
-
-    fun saveVideo(context: Context, net: ExtensionNet, source: ExtensionSource, stream: JsonObject, title: String) {
-        val url = stream.str("url")
-        val hls = stream.str("format") == "hls" || stream.obj("hls") != null || ".m3u8" in url
-        save(context, source, "video", title, url) { dir, progress ->
-            val client = net.mediaClient(stream)
-            val headers = net.mediaHeaders(stream)
-            val name = if (hls) "index.m3u8" else "video.mp4"
-            if (hls) saveHls(client, headers, url, dir, progress) else fetch(client, url, headers, File(dir, name))
-            JsonObject(mapOf("file" to JsonPrimitive(name)))
-        }
-    }
-
-    /** Copies the best variant's segments and keys, and points the playlist at them. */
-    private fun saveHls(
-        client: OkHttpClient, headers: Map<String, String>, url: String, dir: File, progress: (String) -> Unit,
+    /**
+     * Videos go to the Videos section, short videos to Shorts / gifs, both under
+     * `<Videos|Shorts>/Extensions/<site>/<title>`, like the built-in sites' downloads.
+     */
+    fun saveVideo(
+        context: Context, net: ExtensionNet, source: ExtensionSource, stream: JsonObject, title: String,
+        cover: String = "", page: String = "", short: Boolean = source.category == "shortvideo",
     ) {
-        val list = File(dir, "index.m3u8")
-        fetch(client, url, headers, list)
-        var base = url.toHttpUrl()
-        var lines = list.readLines()
-        if (lines.any { it.startsWith("#EXT-X-STREAM-INF") }) {
-            if (lines.any { it.startsWith("#EXT-X-MEDIA") && "TYPE=AUDIO" in it && "URI=" in it }) {
+        val kind = if (short) OfflineKind.SHORTS.folder else DownloadLayout.VIDEOS_FOLDER
+        export(context, source, kind, title) { segments, site, progress ->
+            val base = segments.last()
+            val video = writeVideo(context, net, stream, segments, base, progress)
+            val coverUri = if (cover.isBlank()) null else runCatching {
+                val (bytes, ext) = picture(download(net.imageClient(), cover, emptyMap()), null)
+                write(context, segments, "$base.$ext", bytes)
+            }.getOrNull()
+            val quality = stream.str("quality").replace('_', ' ').trim().ifBlank { "default" }
+            recordVideo(context, source, site, segments, short, title, page, cover, coverUri, quality, video)
+        }
+    }
+
+    /** A post attachment whose bytes arrive through [fill]. */
+    fun saveAttachment(
+        context: Context, source: ExtensionSource, video: Boolean, fill: suspend (OutputStream) -> Unit,
+    ) {
+        val title = "attachment_" + System.currentTimeMillis()
+        val short = video && source.category == "shortvideo"
+        val kind = when {
+            !video -> OfflineKind.PHOTOS.folder
+            short -> OfflineKind.SHORTS.folder
+            else -> DownloadLayout.VIDEOS_FOLDER
+        }
+        export(context, source, kind, title) { segments, site, _ ->
+            if (video) {
+                val name = "${segments.last()}.mp4"
+                val (out, uri) = open(context, segments, name)
+                val counter = CountingStream(out)
+                counter.use { fill(it) }
+                recordVideo(context, source, site, segments, short, title, "", "", null, "default", Saved(name, uri, counter.count))
+            } else {
+                val buffer = ByteArrayOutputStream()
+                fill(buffer)
+                val (bytes, ext) = picture(buffer.toByteArray(), null)
+                val name = "$title.$ext"
+                write(context, segments, name, bytes)
+                writePhotoInfo(context, source, site, segments, title, title, "", listOf(name))
+            }
+        }
+    }
+
+    private class Saved(val name: String, val uri: String, val size: Long)
+
+    private class CountingStream(out: OutputStream) : FilterOutputStream(out) {
+        var count = 0L
+            private set
+
+        override fun write(b: Int) {
+            out.write(b)
+            count++
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            out.write(b, off, len)
+            count += len
+        }
+    }
+
+    private val reserved = HashSet<String>()
+
+    private fun reserve(context: Context, kind: String, site: String, title: String): List<String> =
+        synchronized(reserved) {
+            val base = DownloadLayout.sanitize(title)
+            var name = base
+            var number = 1
+            while (true) {
+                val segments = listOf(kind, DownloadLayout.EXTENSIONS_FOLDER, site, name)
+                val path = segments.joinToString("/")
+                if (path !in reserved && OfflineFs.instance().find(context, segments) == null) {
+                    reserved += path
+                    return@synchronized segments
+                }
+                name = "$base (${++number})"
+            }
+            @Suppress("UNREACHABLE_CODE")
+            error("unreachable")
+        }
+
+    /** Runs [fill] in a new folder of the user's download location and removes it if anything fails. */
+    private fun export(
+        context: Context, source: ExtensionSource, kind: String, title: String,
+        fill: suspend (List<String>, String, (String) -> Unit) -> Unit,
+    ) {
+        val id = System.currentTimeMillis().toString()
+        running[id] = title
+        scope.launch {
+            val fs = OfflineFs.instance()
+            var segments: List<String>? = null
+            try {
+                if (!fs.isReady(context)) throw ParkException("STORAGE", "Choose a download folder first.")
+                val site = DownloadLayout.sanitize(source.displayName(), source.key)
+                val dir = reserve(context, kind, site, title)
+                segments = dir
+                if (!fs.ensureDir(context, dir)) throw IOException("Can't create the download folder.")
+                fill(dir, site) { running[id] = "$title · $it" }
+                running.remove(id)
+                version++
+                toast("Downloaded: $title", GlobalToasts.ToastLevel.SUCCESS)
+            } catch (e: Exception) {
+                segments?.let { fs.deleteDir(context, it) }
+                val reason = e.message ?: e.javaClass.simpleName
+                running[id] = "$title · failed: $reason"
+                toast("Download failed: $reason", GlobalToasts.ToastLevel.WARNING)
+            } finally {
+                segments?.let { synchronized(reserved) { reserved -= it.joinToString("/") } }
+            }
+        }
+    }
+
+    private suspend fun toast(text: String, level: GlobalToasts.ToastLevel) =
+        withContext(Dispatchers.Main) { GlobalToasts.show(text, level = level) }
+
+    private fun open(context: Context, segments: List<String>, name: String): Pair<OutputStream, String> =
+        OfflineFs.instance().openOutput(context, segments, name) ?: throw IOException("Can't write $name")
+
+    private fun write(context: Context, segments: List<String>, name: String, bytes: ByteArray): String {
+        val (out, uri) = open(context, segments, name)
+        out.use { it.write(bytes) }
+        return uri
+    }
+
+    private fun infoJson(
+        source: ExtensionSource, site: String, title: String, page: String, extra: Map<String, JsonElement>,
+    ): ByteArray = JsonObject(
+        mapOf(
+            "version" to JsonPrimitive(3),
+            "title" to JsonPrimitive(title),
+            "site" to JsonPrimitive(site),
+            "extension" to JsonPrimitive(source.key),
+            "category" to JsonPrimitive(source.category),
+            "sourceUrl" to JsonPrimitive(page),
+            "addedAt" to JsonPrimitive(System.currentTimeMillis()),
+        ) + extra,
+    ).toString().toByteArray()
+
+    private fun writePhotoInfo(
+        context: Context, source: ExtensionSource, site: String, segments: List<String>,
+        title: String, work: String, page: String, names: List<String>,
+    ) {
+        val extra = mapOf(
+            "kind" to JsonPrimitive("photos"),
+            "channel" to JsonPrimitive(work),
+            "count" to JsonPrimitive(names.size),
+            "photos" to JsonArray(names.map(::JsonPrimitive)),
+        )
+        write(context, segments, OfflineRepository.INFO_JSON, infoJson(source, site, title, page, extra))
+    }
+
+    private suspend fun recordVideo(
+        context: Context, source: ExtensionSource, site: String, segments: List<String>, short: Boolean,
+        title: String, page: String, coverUrl: String, coverUri: String?, quality: String, video: Saved,
+    ) {
+        val extra = mutableMapOf<String, JsonElement>(
+            "videoFile" to JsonPrimitive(video.name),
+            "quality" to JsonPrimitive(quality),
+            "coverUrl" to JsonPrimitive(coverUrl),
+        )
+        if (short) {
+            extra["kind"] = JsonPrimitive("shorts")
+            extra["channel"] = JsonPrimitive(site)
+            extra["pageUrl"] = JsonPrimitive(page)
+            write(context, segments, "${segments.last()}.json", infoJson(source, site, title, page, extra))
+            return
+        }
+        val code = DownloadLayout.EXTENSION_CODE_PREFIX +
+            source.key.replace(Regex("[^A-Za-z0-9-]"), "-") + "-" + System.currentTimeMillis()
+        val added = System.currentTimeMillis()
+        extra["kind"] = JsonPrimitive("video")
+        extra["videoCode"] = JsonPrimitive(code)
+        extra["addDate"] = JsonPrimitive(added)
+        write(context, segments, OfflineRepository.INFO_JSON, infoJson(source, site, title, page, extra))
+        DownloadFolderRegistry.set(code, segments)
+        // The Videos section lists database rows, grouped here by site.
+        val group = DownloadLayout.extensionLabel(site)
+        val groupId = DatabaseRepo.HanimeDownload.findGroupByName(group)?.id
+            ?: DatabaseRepo.HanimeDownload.createNewGroup(group).toInt()
+        DatabaseRepo.HanimeDownload.insert(
+            HanimeDownloadEntity(
+                groupId = groupId, coverUrl = coverUrl, coverUri = coverUri, title = title, addDate = added,
+                videoCode = code, videoUri = video.uri, quality = quality, videoUrl = "",
+                length = video.size, downloadedLength = video.size, state = DownloadState.Finished,
+            ),
+        )
+    }
+
+    private fun request(url: String, headers: Map<String, String>): Request {
+        if (!UrlPolicy.isPublicHttps(url)) throw ParkException("BLOCKED", "Blocked URL")
+        return Request.Builder().url(url).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
+    }
+
+    private fun download(client: OkHttpClient, url: String, headers: Map<String, String>): ByteArray =
+        client.newCall(request(url, headers)).execute().use { response ->
+            if (!response.isSuccessful) throw ParkException("HTTP", "HTTP ${response.code}")
+            response.body.bytes()
+        }
+
+    /** HLS is joined into one playable file; a plain stream is copied as it is. */
+    private suspend fun writeVideo(
+        context: Context, net: ExtensionNet, stream: JsonObject, segments: List<String>, base: String,
+        progress: (String) -> Unit,
+    ): Saved {
+        val url = stream.str("url")
+        val client = net.mediaClient(stream)
+        val headers = net.mediaHeaders(stream)
+        if (stream.str("format") == "hls" || stream.obj("hls") != null || ".m3u8" in url) {
+            checkHls(client, headers, url)
+            val downloader = HlsDownloader(client, headers)
+            val playlist = downloader.resolvePlaylist(url)
+            val name = base + if (playlist.initSegmentUrl != null) ".mp4" else ".ts"
+            val (out, uri) = open(context, segments, name)
+            val size = out.use {
+                downloader.download(playlist, it) { done, total, _ -> progress("${done * 100 / total}%") }
+            }
+            return Saved(name, uri, size)
+        }
+        return client.newCall(request(url, headers)).execute().use { response ->
+            if (!response.isSuccessful) throw ParkException("HTTP", "HTTP ${response.code}")
+            val name = "$base.mp4"
+            val (out, uri) = open(context, segments, name)
+            val size = out.use { response.body.byteStream().copyTo(it) }
+            Saved(name, uri, size)
+        }
+    }
+
+    /** Rejects what joining the segments would silently break. */
+    private fun checkHls(client: OkHttpClient, headers: Map<String, String>, url: String) {
+        fun lines(address: String) = String(download(client, address, headers)).lines().map { it.trim() }
+        var list = lines(url)
+        if (list.any { it.startsWith("#EXT-X-STREAM-INF") }) {
+            if (list.any { it.startsWith("#EXT-X-MEDIA") && "TYPE=AUDIO" in it && "URI=" in it }) {
                 throw ParkException("UNSUPPORTED", "separate audio track")
             }
-            val best = lines.indices.filter { lines[it].startsWith("#EXT-X-STREAM-INF") }.maxBy {
-                Regex("[:,]BANDWIDTH=(\\d+)").find(lines[it])?.groupValues?.get(1)?.toLong() ?: 0L
+            val best = list.indices.filter { list[it].startsWith("#EXT-X-STREAM-INF") }.maxBy {
+                Regex("[:,]BANDWIDTH=(\\d+)").find(list[it])?.groupValues?.get(1)?.toLong() ?: 0L
             }
-            base = base.resolve(lines.drop(best + 1).first { it.isNotBlank() && !it.startsWith("#") })!!
-            fetch(client, base.toString(), headers, list)
-            lines = list.readLines()
+            val next = list.drop(best + 1).first { it.isNotBlank() && !it.startsWith("#") }
+            list = lines(url.toHttpUrl().resolve(next)!!.toString())
         }
-        if (lines.none { it == "#EXT-X-ENDLIST" }) throw ParkException("UNSUPPORTED", "live stream")
-        if (lines.any { it.startsWith("#EXT-X-BYTERANGE") }) throw ParkException("UNSUPPORTED", "byte ranges")
-        val total = lines.count { it.isNotBlank() && !it.startsWith("#") }
-        var count = 0
-        var done = 0
-        fun local(address: String): String {
-            val name = "part${count++}"
-            fetch(client, base.resolve(address)!!.toString(), headers, File(dir, name))
-            return name
-        }
-        val uri = Regex("URI=\"([^\"]+)\"")
-        list.writeText(lines.joinToString("\n") { line ->
-            when {
-                line.startsWith("#") -> uri.replace(line) { "URI=\"${local(it.groupValues[1])}\"" }
-                line.isBlank() -> line
-                else -> local(line).also { progress("${++done * 100 / total}%") }
-            }
-        })
+        if (list.none { it == "#EXT-X-ENDLIST" }) throw ParkException("UNSUPPORTED", "live stream")
+        if (list.any { it.startsWith("#EXT-X-BYTERANGE") }) throw ParkException("UNSUPPORTED", "byte ranges")
     }
 
-    /** Saves the chapter that is open in the reader, pictures or text. */
+    /** Keeps jpg/png/gif/webp bytes; unscrambles strips and converts other formats to jpg. */
+    private fun picture(bytes: ByteArray, transform: JsonObject?): Pair<ByteArray, String> {
+        fun starts(text: String, at: Int = 0) =
+            bytes.size >= at + text.length && text.indices.all { bytes[at + it] == text[it].code.toByte() }
+        val type = when {
+            starts("GIF8") -> "gif"
+            starts("PNG", 1) -> "png"
+            starts("RIFF") && starts("WEBP", 8) -> "webp"
+            bytes.size > 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() -> "jpg"
+            else -> null
+        }
+        val strips = if (transform?.str("type") == "unscramble-strips") {
+            transform.str("segments").toIntOrNull() ?: 0
+        } else 0
+        if (strips < 2 && type != null) return bytes to type
+        var bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            ?: throw ParkException("PARSE", "Not a picture")
+        if (strips in 2..minOf(4096, bitmap.height)) {
+            val source = bitmap
+            val output = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(output)
+            ImageCodec.strips(source.height, strips).forEach {
+                canvas.drawBitmap(
+                    source,
+                    Rect(0, it.sourceY, source.width, it.sourceY + it.height),
+                    Rect(0, it.targetY, source.width, it.targetY + it.height),
+                    null,
+                )
+            }
+            bitmap = output
+        }
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+        return out.toByteArray() to "jpg"
+    }
+
+    /** Saves the open chapter: pictures go to the Photos section, text stays in the Extensions tab. */
     fun saveChapter(context: Context, model: ExtensionViewModel, screen: Screen.Reader) {
         val data = screen.data.value ?: return
         val page = screen.detail.str("url")
-        save(context, model.source, if (screen.text) "text" else "images", data.title, page) { dir, progress ->
-            if (screen.text) {
-                return@save JsonObject(mapOf("paragraphs" to JsonArray(data.paragraphs.map(::JsonPrimitive))))
+        if (screen.text) {
+            save(context, model.source, "text", data.title, page) { _, _ ->
+                JsonObject(mapOf("paragraphs" to JsonArray(data.paragraphs.map(::JsonPrimitive))))
             }
+            return
+        }
+        val work = screen.detail.str("title").ifBlank { data.title }
+        val title = if (work == data.title) work else "$work - ${data.title}"
+        export(context, model.source, OfflineKind.PHOTOS.folder, title) { segments, site, progress ->
             val client = model.net.imageClient()
-            val saved = data.pages.mapIndexed { index, raw ->
+            val pad = data.pages.size.toString().length.coerceAtLeast(3)
+            val names = data.pages.mapIndexed { index, raw ->
                 val current = if (raw.str("url").isNotBlank()) raw else withContext(Dispatchers.Main) {
                     model.resolvePage(screen, index, raw.str("token"), 0)
                 }
-                val file = File(dir, "page$index")
                 val url = current.str("url")
-                if (url.startsWith("data:image/")) {
-                    file.writeBytes(java.util.Base64.getDecoder().decode(url.substringAfter(',')))
+                val bytes = if (url.startsWith("data:image/")) {
+                    java.util.Base64.getDecoder().decode(url.substringAfter(','))
                 } else {
-                    fetch(client, url, raw.stringMap("headers") + current.stringMap("headers"), file)
+                    download(client, url, raw.stringMap("headers") + current.stringMap("headers"))
                 }
+                val (saved, ext) = picture(bytes, current.obj("transform"))
+                val name = "page_" + (index + 1).toString().padStart(pad, '0') + ".$ext"
+                write(context, segments, name, saved)
                 progress("${index + 1}/${data.pages.size}")
-                val transform = current["transform"]?.let { mapOf("transform" to it) }.orEmpty()
-                JsonObject(mapOf("url" to JsonPrimitive(Uri.fromFile(file).toString())) + transform)
+                name
             }
-            JsonObject(mapOf("pages" to JsonArray(saved)))
+            if (names.isEmpty()) throw ParkException("PARSE", "No pictures")
+            writePhotoInfo(context, model.source, site, segments, title, work, page, names)
         }
     }
 }
@@ -175,6 +428,22 @@ private class OfflineShorts(private val files: Map<String, String>) : SiteShorts
     )
 }
 
+/** Saved videos of other categories open in the normal player. */
+private fun playSaved(context: Context, dir: File, json: JsonObject) {
+    val key = json.str("extension")
+    val file = File(dir, json.str("file"))
+    val stream = JsonObject(
+        mapOf(
+            "url" to JsonPrimitive(Uri.fromFile(file).toString()),
+            "format" to JsonPrimitive(if (file.extension == "m3u8") "hls" else ""),
+        ),
+    )
+    ExtensionMediaPlayerActivity.start(
+        context,
+        PlayRequest(json.str("title"), listOf(stream), ExtensionNet(ExtensionStore.dataDir(context, key)), key),
+    )
+}
+
 /** The "Extensions" tab of the Downloads screen. */
 @Composable
 fun ExtensionDownloadsTab() {
@@ -184,7 +453,11 @@ fun ExtensionDownloadsTab() {
     var playing by remember { mutableStateOf<String?>(null) }
     var info by remember { mutableStateOf<Pair<File, JsonObject>?>(null) }
     var reading by remember { mutableStateOf<JsonObject?>(null) }
-    val videos = items.filter { it.second.str("type") == "video" }
+    // Downloads saved before "category" was recorded look it up from the installed extension.
+    val categories = remember(version) { ExtensionStore.installed(context).associate { it.key to it.category } }
+    fun isShort(json: JsonObject) =
+        json.str("category").ifBlank { categories[json.str("extension")].orEmpty() } == "shortvideo"
+    val videos = items.filter { it.second.str("type") == "video" && isShort(it.second) }
 
     LazyColumn(Modifier.fillMaxSize()) {
         items(ExtensionLibrary.running.toList()) { (id, label) ->
@@ -203,7 +476,11 @@ fun ExtensionDownloadsTab() {
                 trailingContent = { TextButton({ info = entry }) { Text("Info") } },
                 modifier = Modifier.clickable {
                     when (json.str("type")) {
-                        "video" -> playing = dir.name
+                        "video" -> if (isShort(json)) {
+                            playing = dir.name
+                        } else {
+                            playSaved(context, dir, json)
+                        }
                         "text" -> reading = json
                         else -> context.startActivity(
                             Intent(context, ExtensionBrowserActivity::class.java)

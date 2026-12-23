@@ -209,7 +209,13 @@ fun DownloadedVideoCard(
                     ) {
                         AssistChip(
                             onClick = onOpenVideo,
-                            label = { Text(item.video.videoCode) },
+                            label = {
+                                Text(
+                                    com.yenaly.han1meviewer.util.DownloadLayout.extensionSiteOf(item.video.videoCode)
+                                        ?.let(com.yenaly.han1meviewer.util.DownloadLayout::extensionLabel)
+                                        ?: item.video.videoCode,
+                                )
+                            },
                             colors = AssistChipDefaults.assistChipColors(
                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                 labelColor = MaterialTheme.colorScheme.onTertiaryContainer,

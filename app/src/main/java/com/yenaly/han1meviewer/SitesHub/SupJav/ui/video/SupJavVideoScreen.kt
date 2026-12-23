@@ -410,37 +410,51 @@ fun SupJavVideoScreen(
 
     @Composable
     fun Player(fullscreen: Boolean, modifier: Modifier) {
-        SupJavVideoPlayer(
-            state = playerState,
-            exoPlayer = exoPlayer.value,
-            coverUrl = detail?.coverUrl.orEmpty(),
-            isFullscreen = fullscreen,
-            onPlayPause = { viewModel.setPlaying(!playerState.isPlaying) },
-            onSeek = { pos -> exoPlayer.value?.seekTo(pos) },
-            onSkip = { delta ->
-                val current = exoPlayer.value?.currentPosition ?: 0L
-                exoPlayer.value?.seekTo((current + delta).coerceAtLeast(0L))
+        com.yenaly.han1meviewer.ui.component.player.ProvideOnlineSubtitles(
+            section = { onDownloaded ->
+                detail?.let { info ->
+                    MissAvSubtitleSection(
+                        videoCode = (SupJavParser.extractJavCode(info.title) ?: info.code).lowercase(),
+                        onSubtitleDownloaded = onDownloaded,
+                        source = SupJavSettings.subtitleSource,
+                        langCode = SupJavSettings.subtitleLanguage,
+                        translateEnabled = SupJavSettings.subtitleTranslate,
+                    )
+                }
             },
-            onToggleFullscreen = { if (fullscreen) exitFullscreen() else enterFullscreen() },
-            onPositionUpdate = { pos, dur -> viewModel.setPosition(pos, dur) },
-            modifier = modifier,
-            showResumeButton = !fullscreen && showResumeDialog,
-            savedPosition = pendingResume,
-            onResumeFromSaved = {
-                exoPlayer.value?.seekTo(pendingResume)
-                showResumeDialog = false
-            },
-            onStartFromBeginning = {
-                exoPlayer.value?.seekTo(0)
-                showResumeDialog = false
-            },
-            title = detail?.title.orEmpty(),
-            onBack = { if (fullscreen) exitFullscreen() else onBack() },
-            onSpeedSelect = { viewModel.setSpeed(it) },
-            onQualitySelect = { viewModel.setQuality(it) },
-            referer = referer,
-            subtitleText = subtitleText,
-        )
+        ) {
+            SupJavVideoPlayer(
+                state = playerState,
+                exoPlayer = exoPlayer.value,
+                coverUrl = detail?.coverUrl.orEmpty(),
+                isFullscreen = fullscreen,
+                onPlayPause = { viewModel.setPlaying(!playerState.isPlaying) },
+                onSeek = { pos -> exoPlayer.value?.seekTo(pos) },
+                onSkip = { delta ->
+                    val current = exoPlayer.value?.currentPosition ?: 0L
+                    exoPlayer.value?.seekTo((current + delta).coerceAtLeast(0L))
+                },
+                onToggleFullscreen = { if (fullscreen) exitFullscreen() else enterFullscreen() },
+                onPositionUpdate = { pos, dur -> viewModel.setPosition(pos, dur) },
+                modifier = modifier,
+                showResumeButton = !fullscreen && showResumeDialog,
+                savedPosition = pendingResume,
+                onResumeFromSaved = {
+                    exoPlayer.value?.seekTo(pendingResume)
+                    showResumeDialog = false
+                },
+                onStartFromBeginning = {
+                    exoPlayer.value?.seekTo(0)
+                    showResumeDialog = false
+                },
+                title = detail?.title.orEmpty(),
+                onBack = { if (fullscreen) exitFullscreen() else onBack() },
+                onSpeedSelect = { viewModel.setSpeed(it) },
+                onQualitySelect = { viewModel.setQuality(it) },
+                referer = referer,
+                subtitleText = subtitleText,
+            )
+        }
     }
 
     if (playerState.isFullscreen) {

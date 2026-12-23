@@ -42,12 +42,18 @@ class ExtensionMediaPlayerActivity : ComponentActivity() {
 
         fun source(index: Int): MediaSource {
             val stream = request.streams[index]
-            val http = OkHttpDataSource.Factory(request.net.mediaClient(stream))
-                .setDefaultRequestProperties(request.net.mediaHeaders(stream))
+            // Saved files are read directly; only online streams need the extension's HTTP client.
+            val data = if (stream.str("url").startsWith("file:")) {
+                DefaultDataSource.Factory(this)
+            } else {
+                val http = OkHttpDataSource.Factory(request.net.mediaClient(stream))
+                    .setDefaultRequestProperties(request.net.mediaHeaders(stream))
+                DefaultDataSource.Factory(this, http)
+            }
             val item = MediaItem.Builder().setUri(stream.str("url")).apply {
                 if (stream.str("format") == "hls") setMimeType(MimeTypes.APPLICATION_M3U8)
             }.build()
-            return DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http)).createMediaSource(item)
+            return DefaultMediaSourceFactory(data).createMediaSource(item)
         }
 
         val exo = ExoPlayer.Builder(this).build()

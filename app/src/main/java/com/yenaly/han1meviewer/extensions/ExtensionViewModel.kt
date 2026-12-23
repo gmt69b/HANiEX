@@ -601,10 +601,13 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun download(context: android.content.Context, stream: JsonObject, title: String, done: () -> Unit) {
+    fun download(
+        context: android.content.Context, stream: JsonObject, title: String,
+        cover: String, page: String, done: () -> Unit,
+    ) {
         viewModelScope.launch {
             try {
-                ExtensionLibrary.saveVideo(context, engine.net, source, stream, title)
+                ExtensionLibrary.saveVideo(context, engine.net, source, stream, title, cover, page)
                 done()
             } catch (e: CancellationException) {
                 throw e
@@ -810,8 +813,7 @@ class ExtensionViewModel(app: Application) : AndroidViewModel(app) {
                 val size = resource.str("size").toLongOrNull() ?: 0L
                 if (size !in 1..512L * 1024 * 1024) throw ParkException("BLOCKED", "Bad attachment size")
                 val video = media.str("type") == "video"
-                val name = "attachment_" + System.currentTimeMillis() + if (video) ".mp4" else ".jpg"
-                ExtensionFiles.save(context, name, if (video) "video/mp4" else "image/jpeg") { out ->
+                ExtensionLibrary.saveAttachment(context, source, video) { out ->
                     var offset = 0L
                     while (offset < size) {
                         val chunk = engine.invoke("subscription.mediaChunk", resource, JsonPrimitive(offset)).obj()

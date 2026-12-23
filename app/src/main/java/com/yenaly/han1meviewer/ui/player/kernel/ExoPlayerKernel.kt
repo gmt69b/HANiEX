@@ -61,6 +61,9 @@ class ExoPlayerKernel(
     @Volatile
     private var _exoPlayer: ExoPlayer? = null
 
+    /** For added audio and embedded track selection. */
+    val player: ExoPlayer? get() = _exoPlayer
+
     @Volatile
     private var released = false
 

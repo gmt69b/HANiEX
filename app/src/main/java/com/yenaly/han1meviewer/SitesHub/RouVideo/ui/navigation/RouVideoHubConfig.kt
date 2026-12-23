@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Subscriptions
-import androidx.compose.material.icons.filled.History
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
@@ -88,13 +87,6 @@ fun rouVideoHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConf
                 subtitle = stringResource(R.string.rouvideo_categories_summary),
                 icon = Icons.Filled.Category,
                 onClick = { navigator.navigateSafely(RouVideoCategoriesRoute) },
-            ),
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.rouvideo_history_title),
-                subtitle = stringResource(R.string.rouvideo_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(RouVideoHistoryRoute) },
             ),
         ),
         profileExtraQuickActions = accountEntries,

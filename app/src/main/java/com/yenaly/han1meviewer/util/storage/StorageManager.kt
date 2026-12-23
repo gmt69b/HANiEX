@@ -300,7 +300,8 @@ class StorageManager @Inject constructor(
 
     suspend fun deleteAllForSite(context: Context, site: SiteType) = withContext(Dispatchers.IO) {
         val codes = hanimeDownloadDao.get().getAll()
-            .map { it.videoCode }.distinct().filter { siteOf(it) == site }
+            .map { it.videoCode }.distinct()
+            .filter { siteOf(it) == site && !com.yenaly.han1meviewer.util.DownloadLayout.isExtensionCode(it) }
         codes.forEach { code ->
             forgetTask(context, code)
             safFileManager.get().deleteVideoFolderAndForget(context, code)

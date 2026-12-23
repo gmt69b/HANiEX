@@ -277,9 +277,12 @@ fun MissAvVideoPlayer(
     var playingHeight by remember { mutableStateOf(0) }
     var hasRenderedFirstFrame by remember { mutableStateOf(false) }
     var lastSurfaceView by remember { mutableStateOf<SurfaceView?>(null) }
+    com.yenaly.han1meviewer.ui.component.player.FullscreenSystemBars(isFullscreen)
+    val trackKey = title.ifBlank { videoPageUrl }
     val fitState = remember { VideoFitState() }
     var stretched by rememberSaveable { mutableStateOf(com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings.config(com.yenaly.han1meviewer.SiteType.MISSAV).stretchFullscreen) }
     fitState.stretched = stretched && isFullscreen
+    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
 
     val effectiveIsPlaying = isPlaying && !isBuffering
     var videoAspect by remember(exoPlayer) { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -389,7 +392,10 @@ fun MissAvVideoPlayer(
                     .then(if (zoomEnabled) Modifier.pinchZoomLayer(zoomState) else Modifier),
                 update = { frame ->
                     fitState.stretched = stretched && isFullscreen
+                    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
                     lastSurfaceView?.let { fitVideoSurface(frame, it, fitState) }
+                    frame.getChildAt(1)?.alpha =
+                        if (com.yenaly.han1meviewer.ui.component.player.PlayerTracks.of(trackKey).overridesSubtitles) 0f else 1f
                 },
                 onRelease = { view ->
 
@@ -454,12 +460,15 @@ fun MissAvVideoPlayer(
                 }
             }
 
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(trackKey, exoPlayer, currentPosition, isFullscreen)
+
             if (!showResumeButton && !hideChrome) {
                 val realQualities = remember(qualityMap) {
                     qualityMap.entries.distinctBy { it.value }.map { it.key }
                         .filter { it != QUALITY_UNAVAILABLE }
                 }
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
+                    tracksKey = trackKey,
                     config = playerConfig,
                     title = title,
                     isPlaying = isPlaying,
@@ -496,15 +505,18 @@ fun MissAvVideoPlayer(
                             SkipButton(text = "+10m", onClick = { onSkip(10 * 60_000L) })
                             SkipButton(text = "+30m", onClick = { onSkip(30 * 60_000L) })
                         }
-                        IconButton(onClick = onSubtitleToggle, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                if (hasSubtitle) Icons.Filled.ClosedCaption else Icons.Filled.Subtitles,
-                                contentDescription = if (hasSubtitle) stringResource(R.string.missav_remove_subtitle) else stringResource(R.string.missav_add_subtitle),
-                                tint = if (hasSubtitle) Color.Green else Color.White,
-                            )
+                        if (!isFullscreen || hasSubtitle) {
+                            IconButton(onClick = onSubtitleToggle, modifier = Modifier.size(32.dp)) {
+                                Icon(
+                                    if (hasSubtitle) Icons.Filled.ClosedCaption else Icons.Filled.Subtitles,
+                                    contentDescription = if (hasSubtitle) stringResource(R.string.missav_remove_subtitle) else stringResource(R.string.missav_add_subtitle),
+                                    tint = if (hasSubtitle) Color.Green else Color.White,
+                                )
+                            }
                         }
                     },
                 )
+                com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(trackKey, exoPlayer)
             }
         } else if (isExtractingUrl && capturedUrl.isNotBlank()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

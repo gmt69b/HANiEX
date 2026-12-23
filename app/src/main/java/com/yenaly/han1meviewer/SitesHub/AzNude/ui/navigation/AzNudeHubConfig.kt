@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Movie
@@ -88,15 +87,6 @@ fun azNudeHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig
                         onClick = { navigator.navigateSafely(AzNudeCategoriesRoute) },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.aznude_history_title),
-                subtitle = stringResource(R.string.aznude_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(AzNudeHistoryRoute) },
             ),
         ),
     )

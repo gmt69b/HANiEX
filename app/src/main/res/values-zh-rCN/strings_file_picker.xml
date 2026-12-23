@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_file_picker_app">此设备没有可用的文件选择器，请安装或启用文件管理器</string>
+</resources>

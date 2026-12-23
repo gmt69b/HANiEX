@@ -5,7 +5,6 @@ import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
@@ -39,15 +38,6 @@ fun cosplayteleHubConfig(navigator: Navigator, activity: MainActivity): SiteHubC
                     pageEntry(navigator, CosplayteleConstants.SECTION_TOP_SEARCH, R.string.cosplaytele_drawer_top_search, R.string.cosplaytele_pages_top_search_desc, Icons.Filled.Search),
                     pageEntry(navigator, CosplayteleConstants.SECTION_EXPLORE, R.string.cosplaytele_drawer_explore, R.string.cosplaytele_pages_explore_desc, Icons.Filled.Category),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.cosplaytele_history_title),
-                subtitle = stringResource(R.string.cosplaytele_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CosplayteleHistoryRoute) },
             ),
         ),
     )

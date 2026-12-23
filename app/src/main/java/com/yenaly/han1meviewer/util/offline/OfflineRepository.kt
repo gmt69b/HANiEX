@@ -31,17 +31,29 @@ class OfflineRepository @Inject constructor(
     suspend fun scan(context: Context, kind: OfflineKind): List<OfflineItem> = withContext(Dispatchers.IO) {
         val base = offlineFs.get().find(context, listOf(kind.folder)) ?: return@withContext emptyList()
         val out = ArrayList<OfflineItem>()
-        for (site in base.children()) {
-            if (!site.isDirectory || site.name.startsWith(".")) continue
+        fun add(label: String, dir: List<String>, site: DownloadTreeNode) {
             for (folder in site.children()) {
                 if (!folder.isDirectory || folder.name.startsWith(".")) continue
                 ignoreErrors {
                     val kids = folder.children()
+                    val segments = dir + folder.name
                     when (kind) {
-                        OfflineKind.PHOTOS -> photoItem(site.name, folder, kids)?.let(out::add)
-                        OfflineKind.SHORTS -> out += shortItems(site.name, folder, kids)
+                        OfflineKind.PHOTOS -> photoItem(label, segments, kids)?.let(out::add)
+                        OfflineKind.SHORTS -> out += shortItems(label, segments, kids)
                     }
                 }
+            }
+        }
+        for (site in base.children()) {
+            if (!site.isDirectory || site.name.startsWith(".")) continue
+            if (site.name == DownloadLayout.EXTENSIONS_FOLDER) {
+                // One level deeper: Extensions/<site>/<title>.
+                for (source in site.children()) {
+                    if (!source.isDirectory || source.name.startsWith(".")) continue
+                    add(DownloadLayout.extensionLabel(source.name), listOf(kind.folder, site.name, source.name), source)
+                }
+            } else {
+                add(site.name, listOf(kind.folder, site.name), site)
             }
         }
         out
@@ -51,20 +63,21 @@ class OfflineRepository @Inject constructor(
         ?.let { offlineFs.get().readText(it) }
         ?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
 
-    private fun photoItem(site: String, folder: DownloadTreeNode, kids: List<DownloadTreeNode>): OfflineItem? {
+    private fun photoItem(site: String, segments: List<String>, kids: List<DownloadTreeNode>): OfflineItem? {
+        val folder = segments.last()
         val images = kids.filter { !it.isDirectory && isImage(it.name) }
             .sortedWith(compareBy({ it.name.length }, { it.name.lowercase() }))
         if (images.isEmpty()) return null
         val info = parse(kids.firstOrNull { it.name.equals(INFO_JSON, true) })
         val newest = images.maxOf { it.lastModified }
         return OfflineItem(
-            key = "${OfflineKind.PHOTOS.folder}/$site/${folder.name}",
+            key = segments.joinToString("/"),
             kind = OfflineKind.PHOTOS,
             site = site,
-            folder = folder.name,
-            title = info?.str("title") ?: folder.name,
+            folder = folder,
+            title = info?.str("title") ?: folder,
             channel = info?.str("channel"),
-            dirSegments = listOf(OfflineKind.PHOTOS.folder, site, folder.name),
+            dirSegments = segments,
             mediaUris = images.map { it.uriString },
             mediaNames = images.map { it.name },
             coverUri = images.first().uriString,
@@ -80,7 +93,8 @@ class OfflineRepository @Inject constructor(
         )
     }
 
-    private fun shortItems(site: String, folder: DownloadTreeNode, kids: List<DownloadTreeNode>): List<OfflineItem> {
+    private fun shortItems(site: String, segments: List<String>, kids: List<DownloadTreeNode>): List<OfflineItem> {
+        val folder = segments.last()
         val videos = kids.filter { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
         return videos.map { video ->
             val base = video.name.substringBeforeLast('.')
@@ -88,13 +102,13 @@ class OfflineRepository @Inject constructor(
             val jsonNode = kids.firstOrNull { !it.isDirectory && it.name.equals("$base.json", true) }
             val info = parse(jsonNode)
             OfflineItem(
-                key = "${OfflineKind.SHORTS.folder}/$site/${folder.name}/${video.name}",
+                key = segments.joinToString("/") + "/" + video.name,
                 kind = OfflineKind.SHORTS,
                 site = site,
-                folder = folder.name,
+                folder = folder,
                 title = info?.str("title") ?: base,
-                channel = info?.str("channel") ?: folder.name,
-                dirSegments = listOf(OfflineKind.SHORTS.folder, site, folder.name),
+                channel = info?.str("channel") ?: folder,
+                dirSegments = segments,
                 mediaUris = listOf(video.uriString),
                 mediaNames = listOf(video.name),
                 coverUri = thumb?.uriString,

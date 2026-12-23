@@ -222,7 +222,7 @@ fun standardSiteHubConfig(
     site: SiteType,
     navigator: Navigator,
     activity: MainActivity,
-    siteLibraryEntries: List<SiteHubEntry>,
+    siteLibraryEntries: List<SiteHubEntry> = emptyList(),
     subscriptionSections: List<SiteHubSection> = emptyList(),
     extraLibrarySections: List<SiteHubSection> = emptyList(),
     profileExtraQuickActions: List<SiteHubEntry> = emptyList(),
@@ -232,31 +232,14 @@ fun standardSiteHubConfig(
     subscriptionContent: (@Composable () -> Unit)? = null,
 ): SiteHubConfig {
     val common = rememberCommonProfileEntries(navigator, activity)
-    val label = CrossSiteNavigator.instance().siteLabel(site)
-    val onDevice = buildList {
-        add(common.offlinePlaylist)
-        if (includeDownloads) add(common.downloads)
-        if (includeImageDownloads) add(common.imageDownloads)
-        if (includeGifDownloads) add(common.gifDownloads)
-    }
     return SiteHubConfig(
         site = site,
         subscriptionSections = subscriptionSections,
-        librarySections = buildList {
-            add(SiteHubSection(stringResource(R.string.hub_section_on_device), onDevice))
-            if (siteLibraryEntries.isNotEmpty()) {
-                add(SiteHubSection(label, siteLibraryEntries))
-            }
-            addAll(extraLibrarySections)
-        },
-        profileQuickActions = buildList {
-            add(common.settings)
-            add(common.checkIn)
-            add(common.switchSite)
-            addAll(profileExtraQuickActions)
-            add(common.allHistory)
-            add(common.update)
-        },
+        librarySections = defaultLibrarySections(
+            site, navigator, common, siteLibraryEntries,
+            includeDownloads, includeImageDownloads, includeGifDownloads,
+        ) + extraLibrarySections,
+        profileQuickActions = defaultProfileActions(common, profileExtraQuickActions),
         profileSections = emptyList(),
         subscriptionContent = subscriptionContent,
     )

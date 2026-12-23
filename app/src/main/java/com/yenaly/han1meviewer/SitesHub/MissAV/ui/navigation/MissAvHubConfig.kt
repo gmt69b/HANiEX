@@ -21,6 +21,8 @@ import com.yenaly.han1meviewer.ui.screen.site.SiteHubConfig
 import com.yenaly.han1meviewer.ui.screen.site.gated
 import com.yenaly.han1meviewer.ui.screen.site.SiteHubEntry
 import com.yenaly.han1meviewer.ui.screen.site.SiteHubSection
+import com.yenaly.han1meviewer.ui.screen.site.defaultLibrarySections
+import com.yenaly.han1meviewer.ui.screen.site.defaultProfileActions
 import com.yenaly.han1meviewer.ui.screen.site.rememberCommonProfileEntries
 import androidx.compose.ui.res.stringResource
 
@@ -81,28 +83,8 @@ fun missAvHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig
                     ).gated(loggedIn, onLogin),
                 ),
             ),
-            SiteHubSection(
-                title = stringResource(R.string.hub_section_on_device),
-                entries = listOf(
-                    common.offlinePlaylist,
-                    common.downloads,
-                    SiteHubEntry(
-                        key = "local_history",
-                        title = stringResource(R.string.missav_acc_local_history),
-                        subtitle = stringResource(R.string.missav_history_subtitle),
-                        icon = Icons.Filled.History,
-                        onClick = { navigator.navigateSafely(MissAvHistoryRoute) },
-                    ),
-                ),
-            ),
-        ),
-        profileQuickActions = listOf(
-            common.settings,
-            common.checkIn,
-            common.switchSite,
-            common.allHistory,
-            common.update,
-        ),
+        ) + defaultLibrarySections(SiteType.MISSAV, navigator, common),
+        profileQuickActions = defaultProfileActions(common),
         profileSections = listOf(SiteHubSection(stringResource(R.string.site_drawer_section_account), listOf(account))),
     )
 }

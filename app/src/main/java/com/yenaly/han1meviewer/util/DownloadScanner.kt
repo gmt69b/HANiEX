@@ -206,6 +206,8 @@ class DownloadScanner @Inject constructor() {
                     if (code == null) {
                         failures += ImportFailure(leaf.segments.joinToString("/"), ImportFailureReason.UNRECOGNIZED_FOLDER)
                     } else {
+                        // Lets delete and repair find the folder again after a reinstall.
+                        if (DownloadLayout.isExtensionCode(code)) DownloadFolderRegistry.set(code, leaf.segments)
                         val allVideos = leaf.children
                             .filter { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
                             .sortedBy { it.name.lowercase() }

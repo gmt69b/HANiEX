@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -38,9 +39,15 @@ fun Modifier.inlinePlayerSize(videoAspect: Float): Modifier {
     }
 }
 
+/** Fill-and-crop choice, shared by inline and fullscreen instances of the player. */
+object PlayerViewMode {
+    var cropped by mutableStateOf(false)
+}
+
 class VideoFitState {
     var aspect by mutableFloatStateOf(0f)
     var stretched: Boolean = false
+    var cropped: Boolean = false
 
     fun updateFrom(size: VideoSize) {
         aspect = if (size.width > 0 && size.height > 0) {
@@ -70,9 +77,11 @@ fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
     val aspect = state.aspect
     val stretched = state.stretched && !PipSupport.instance().inPip &&
         isStretchApplicable(aspect, screenPortrait = h > w)
-    if (aspect > 0f && !stretched) {
+    val cropped = state.cropped && !PipSupport.instance().inPip
+    if (aspect > 0f && (cropped || !stretched)) {
         val parentIsWider = w.toFloat() / h > aspect
-        if (parentIsWider) {
+        // Fitting keeps the whole picture; cropping sizes by the other edge so it overflows.
+        if (parentIsWider != cropped) {
             targetW = (h * aspect).toInt()
         } else {
             targetH = (w / aspect).toInt()

@@ -318,9 +318,11 @@ fun StrawberryVideoPlayer(
         }
     }
 
+    com.yenaly.han1meviewer.ui.component.player.FullscreenSystemBars(isFullscreen)
     val fitState = remember { VideoFitState() }
     var stretched by rememberSaveable { mutableStateOf(com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings.config(com.yenaly.han1meviewer.SiteType.STRAWBERRY).stretchFullscreen) }
     fitState.stretched = stretched && isFullscreen
+    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
     var fitFrame by remember { mutableStateOf<FrameLayout?>(null) }
 
     var videoAspect by remember(player) { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -389,6 +391,7 @@ fun StrawberryVideoPlayer(
                         installVideoFit(view, surfaceView, fitState)
                     }
                     fitState.stretched = stretched && isFullscreen
+                    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
                     view.getChildAt(0)?.let { fitVideoSurface(view, it, fitState) }
                 },
                 onRelease = { view ->
@@ -453,6 +456,8 @@ fun StrawberryVideoPlayer(
                 }
             }
 
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(title, player, state.position, isFullscreen)
+
             if (!state.isSwitchLoading && !streamError && !hideChrome &&
                 state.playbackIntent != PlaybackIntent.NotStarted
             ) {
@@ -460,6 +465,7 @@ fun StrawberryVideoPlayer(
                     StrawberryQuality.order(state.streamsByQuality.keys)
                 }
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
+                    tracksKey = title,
                     config = playerConfig,
                     title = title,
                     isPlaying = state.playbackIntent == PlaybackIntent.Playing,
@@ -506,6 +512,7 @@ fun StrawberryVideoPlayer(
                         }
                     },
                 )
+                com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(title, player)
             }
         } else {
             Column(

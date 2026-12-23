@@ -3,7 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Star
@@ -67,15 +66,6 @@ fun hornySimpHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCon
                         onClick = { navigator.navigateSafely(HornySimpModelsRoute) },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.hornysimp_history_title),
-                subtitle = stringResource(R.string.hornysimp_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(HornySimpHistoryRoute) },
             ),
         ),
     )

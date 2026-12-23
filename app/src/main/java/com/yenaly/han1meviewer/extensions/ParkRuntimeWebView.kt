@@ -202,7 +202,13 @@ class ParkEngine private constructor(
     suspend fun invoke(method: String, vararg args: JsonElement): JsonElement {
         start()
         val list = kotlinx.serialization.json.JsonArray(args.toList())
-        return unwrap(await("Park.invoke(${JsonPrimitive(key)},${JsonPrimitive(method)},$list)"))
+        val video = method == "videos" || method == "webVideo"
+        if (video) net.videoLookups.incrementAndGet()
+        try {
+            return unwrap(await("Park.invoke(${JsonPrimitive(key)},${JsonPrimitive(method)},$list)"))
+        } finally {
+            if (video) net.videoLookups.decrementAndGet()
+        }
     }
 
     private fun unwrap(result: JsonElement): JsonElement {

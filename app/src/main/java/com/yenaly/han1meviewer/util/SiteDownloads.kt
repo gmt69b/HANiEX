@@ -60,6 +60,18 @@ object DownloadLayout {
     const val PHOTOS_FOLDER = "Photos"
     const val SHORTS_FOLDER = "Shorts"
 
+    /** Extension downloads: `<Videos|Photos|Shorts>/Extensions/<site>/<title>`. */
+    const val EXTENSIONS_FOLDER = "Extensions"
+    const val EXTENSION_CODE_PREFIX = "ext-"
+
+    fun isExtensionCode(videoCode: String) = videoCode.startsWith(EXTENSION_CODE_PREFIX)
+
+    fun extensionLabel(site: String) = "$site · Extension"
+
+    /** Site name of a saved extension video, or null for everything else. */
+    fun extensionSiteOf(videoCode: String): String? =
+        if (isExtensionCode(videoCode)) DownloadFolderRegistry.get(videoCode)?.getOrNull(2) else null
+
     val RESERVED_ROOT_FOLDERS = setOf(VIDEOS_FOLDER, PHOTOS_FOLDER, SHORTS_FOLDER)
 
     fun siteLabel(site: SiteType?): String = site?.let { siteFolderName(it) } ?: "Hanime"

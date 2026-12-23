@@ -45,6 +45,8 @@ class DownloadedQueue @Inject constructor(
         val all = runCatching {
             hanimeDownloadDao.get().getFinishedNewestFirst()
         }.getOrDefault(emptyList()).distinctBy { it.videoCode }
+            // Extension videos play as plain local files, so they stay out of the site queue.
+            .filterNot { com.yenaly.han1meviewer.util.DownloadLayout.isExtensionCode(it.videoCode) }
         val scoped = when (val s = scope) {
             Scope.All -> all
             is Scope.Group -> all.filter { it.groupId == s.id }

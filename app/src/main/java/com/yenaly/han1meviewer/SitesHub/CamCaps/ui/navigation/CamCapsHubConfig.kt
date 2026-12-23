@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Star
@@ -51,15 +50,6 @@ fun camCapsHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
                         onClick = { navigator.navigateSafely(CamCapsCategoriesRoute) },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.camcaps_history_title),
-                subtitle = stringResource(R.string.camcaps_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CamCapsHistoryRoute) },
             ),
         ),
     )

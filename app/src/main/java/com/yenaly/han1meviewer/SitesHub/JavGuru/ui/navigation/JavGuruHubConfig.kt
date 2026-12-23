@@ -4,14 +4,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
@@ -62,14 +60,5 @@ fun javGuruHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
         navigator = navigator,
         activity = activity,
         subscriptionSections = listOf(SiteHubSection(null, pages)),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.javguru_history_title),
-                subtitle = stringResource(R.string.javguru_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(JavGuruHistoryRoute) },
-            ),
-        ),
     )
 }

@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.runtime.Composable
@@ -67,13 +66,6 @@ fun leakgalleryHubConfig(navigator: Navigator, activity: MainActivity): SiteHubC
             ),
         ),
         siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.leakgallery_history_title),
-                subtitle = stringResource(R.string.leakgallery_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(LeakGalleryHistoryRoute) },
-            ),
             SiteHubEntry(
                 key = "liked",
                 title = stringResource(R.string.leakgallery_liked_title),

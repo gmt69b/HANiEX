@@ -1,0 +1,11 @@
+<resources>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_add_subtitle">Add subtitle file</string>
+    <string name="player_audio_tracks">Audio tracks</string>
+    <string name="player_add_audio">Add audio file</string>
+    <string name="player_off">Off</string>
+    <string name="player_track_number">Track %1$d</string>
+    <string name="player_delay">Delay %1$.1f s</string>
+    <string name="player_skip_time">+ button time</string>
+    <string name="player_save">Save</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.setup
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -35,6 +36,7 @@ fun StorageStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
     val context = LocalContext.current
     val notWritable = stringResource(R.string.setup_storage_not_writable)
     val cancelled = stringResource(R.string.no_directory_selected)
+    val noPicker = stringResource(R.string.no_file_picker_app)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             if (!vm.chooseCustomFolder(result.data)) showMessage(notWritable)
@@ -42,7 +44,13 @@ fun StorageStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
             showMessage(cancelled)
         }
     }
-    val launchPicker = { picker.launch(SafFileManager.instance().buildOpenDirectoryIntent()) }
+    val launchPicker: () -> Unit = {
+        try {
+            picker.launch(SafFileManager.instance().buildOpenDirectoryIntent())
+        } catch (e: ActivityNotFoundException) {
+            showMessage(noPicker)
+        }
+    }
     val draft = vm.storage
     val defaultPath = remember(context) { context.getExternalFilesDir(null)?.absolutePath.orEmpty() }
 

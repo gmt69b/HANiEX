@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Campaign
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.CloudDownload
@@ -32,13 +31,6 @@ fun onAirHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig 
         navigator = navigator,
         activity = activity,
         siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.onair_history_title),
-                subtitle = stringResource(R.string.onair_history_subtitle),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(OnAirHistoryRoute) },
-            ),
             SiteHubEntry(
                 key = "tags",
                 title = stringResource(R.string.drawer_tags),

@@ -13,12 +13,9 @@ import com.yenaly.han1meviewer.ui.screen.site.siteHubEntries
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.album.BlinkgirlAlbumScreen
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.album.BlinkgirlPhotosScreen
@@ -34,7 +31,6 @@ import com.yenaly.han1meviewer.ui.navigation.NavigationManager
 import com.yenaly.han1meviewer.ui.navigation.main.MainDestinationSpec
 import com.yenaly.han1meviewer.ui.navigation.site.SiteProfileRoute
 import com.yenaly.han1meviewer.ui.screen.site.SiteHubConfig
-import com.yenaly.han1meviewer.ui.screen.site.SiteHubEntry
 import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
@@ -69,15 +65,6 @@ fun blinkgirlHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCon
         site = SiteType.BLINKGIRL,
         navigator = navigator,
         activity = activity,
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.blinkgirl_history_title),
-                subtitle = stringResource(R.string.blinkgirl_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(BlinkgirlHistoryRoute) },
-            ),
-        ),
     )
 
 @Composable

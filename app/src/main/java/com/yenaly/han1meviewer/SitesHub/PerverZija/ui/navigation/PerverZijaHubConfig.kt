@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Movie
@@ -115,15 +114,6 @@ fun perverZijaHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCo
                         },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.perverzija_history_title),
-                subtitle = stringResource(R.string.perverzija_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(PerverZijaHistoryRoute) },
             ),
         ),
     )

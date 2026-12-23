@@ -3,7 +3,6 @@ package com.yenaly.han1meviewer.extensions
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.key
 import com.yenaly.han1meviewer.ui.component.shorts.SiteShortsPlayer
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.material3.Slider
 import kotlin.math.roundToInt
 import androidx.compose.animation.animateContentSize
@@ -161,14 +160,6 @@ private fun Browser(model: ExtensionViewModel, onClose: () -> Unit) {
                 },
                 actions = {
                     ExtensionTranslateButton()
-                    if (screen == Screen.Home && model.manifest.value != null && model.hasShorts() &&
-                        shortsList.items.isNotEmpty()
-                    ) {
-                        val names = stringArrayResource(R.array.ext_category_names)
-                        TextButton(onClick = { model.shortsStart = shortsList.items.first() }) {
-                            Text(names[EXTENSION_CATEGORIES.indexOf("shortvideo") + 1])
-                        }
-                    }
                     if (screen == Screen.Home && model.manifest.value != null) {
                         if (model.can("search") || model.can("metadataSearch")) IconButton(onClick = { model.searching = !model.searching }) {
                             Icon(Icons.Default.Search, stringResource(R.string.ext_search))
@@ -534,6 +525,8 @@ private fun HistoryScreen(model: ExtensionViewModel) {
     }
 }
 
+private val VIDEO_CATEGORIES = setOf("anime", "jav", "shortvideo", "live", "aiDrama", "recording", "asmr")
+
 @Composable
 private fun SettingsScreen(model: ExtensionViewModel) {
     val values = remember {
@@ -542,7 +535,10 @@ private fun SettingsScreen(model: ExtensionViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         LayoutEditor(model)
         val context = LocalContext.current
-        ReaderSettings(remember(context) { ReaderPrefs(context) })
+        // Only sources with picture chapters open the webtoon reader.
+        if (model.can("chapter") && model.source.category !in VIDEO_CATEGORIES) {
+            ReaderSettings(remember(context) { ReaderPrefs(context) })
+        }
         OptionEditor(model.manifest.value.objects("settings"), values, model::tr)
         Button(
             onClick = { model.saveSettings(values.toMap()) { model.back() } },

@@ -1,0 +1,11 @@
+<resources>
+    <string name="player_subtitles">字幕</string>
+    <string name="player_add_subtitle">新增字幕檔案</string>
+    <string name="player_audio_tracks">音軌</string>
+    <string name="player_add_audio">新增音訊檔案</string>
+    <string name="player_off">關閉</string>
+    <string name="player_track_number">軌道 %1$d</string>
+    <string name="player_delay">延遲 %1$.1f 秒</string>
+    <string name="player_skip_time">快進時間</string>
+    <string name="player_save">儲存</string>
+</resources>

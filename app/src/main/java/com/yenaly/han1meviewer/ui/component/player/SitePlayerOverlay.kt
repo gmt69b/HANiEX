@@ -6,6 +6,12 @@ import com.yenaly.han1meviewer.util.PlayerOrientation
 import androidx.compose.material.icons.outlined.ScreenRotation
 import android.app.Activity
 import android.content.Context
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import android.content.res.Configuration
 import android.content.ContextWrapper
 import android.media.AudioManager
 import androidx.compose.animation.AnimatedVisibility
@@ -36,7 +42,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.FastRewind
 import androidx.compose.material.icons.outlined.Fullscreen
@@ -131,6 +136,7 @@ fun SitePlayerOverlay(
     onMediaNext: (() -> Unit)? = null,
     onTemporarySpeed: (Float?) -> Unit = {},
     extraActions: @Composable RowScope.() -> Unit = {},
+    tracksKey: String? = null,
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findPlayerActivity() }
@@ -408,13 +414,33 @@ fun SitePlayerOverlay(
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             if (isFullscreen) {
+                val portrait = LocalConfiguration.current.orientation ==
+                    Configuration.ORIENTATION_PORTRAIT
+                val actions: @Composable RowScope.() -> Unit = {
+                    if (tracksKey != null) FullscreenTrackButtons(tracksKey, onSeekBy)
+                    extraActions()
+                    if (config.showSpeedButton) {
+                        SpeedMenuChip(
+                            speed = speed,
+                            options = speedOptions,
+                            onSelect = onSpeedSelect,
+                            onMenuChange = { menuOpen = it },
+                        )
+                    }
+                    if (config.showClock && !portrait) {
+                        Spacer(Modifier.width(10.dp))
+                        BatteryTimeChip()
+                    }
+                }
                 GlassBar(
                     modifier = Modifier
                         .statusBarsPadding()
+                        .displayCutoutPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     corner = 20.dp,
                     alpha = config.controlsOpacity,
                 ) {
+                    Column {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -455,19 +481,17 @@ fun SitePlayerOverlay(
                             Spacer(Modifier.weight(1f))
                         }
                         Spacer(Modifier.width(10.dp))
-                        extraActions()
-                        if (config.showSpeedButton) {
-                            SpeedMenuChip(
-                                speed = speed,
-                                options = speedOptions,
-                                onSelect = onSpeedSelect,
-                                onMenuChange = { menuOpen = it },
-                            )
-                        }
-                        if (config.showClock) {
-                            Spacer(Modifier.width(10.dp))
-                            BatteryTimeChip()
-                        }
+                        if (!portrait) actions()
+                    }
+                    if (portrait) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) { actions() }
+                    }
                     }
                 }
             } else {
@@ -631,12 +655,12 @@ fun SitePlayerOverlay(
         ) {
             GlassBar(
                 modifier = Modifier
-                    .then(if (isFullscreen) Modifier.navigationBarsPadding() else Modifier)
+                    .then(if (isFullscreen) Modifier.navigationBarsPadding().displayCutoutPadding() else Modifier)
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 corner = 18.dp,
                 alpha = config.controlsOpacity,
             ) {
-                androidx.compose.foundation.layout.Column(
+                Column(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     var scrub by remember { mutableStateOf<Float?>(null) }
@@ -716,15 +740,8 @@ fun SitePlayerOverlay(
                                 }
                             }
                         }
-                        if (onToggleStretch != null && isFullscreen && config.showStretchButton) {
-                            IconButton(onClick = onToggleStretch, modifier = Modifier.size(34.dp)) {
-                                Icon(
-                                    imageVector = Icons.Outlined.AspectRatio,
-                                    contentDescription = stringResource(R.string.site_stretch),
-                                    tint = if (stretched) MaterialTheme.colorScheme.primary else Color.White,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+                        if (isFullscreen && config.showStretchButton) {
+                            StretchCropButton(stretched, onToggleStretch)
                         }
                         IconButton(onClick = rotateAction, modifier = Modifier.size(34.dp)) {
                             Icon(

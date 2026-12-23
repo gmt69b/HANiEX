@@ -883,102 +883,112 @@ fun MissAvVideoScreen(
         val baseUrl = Preferences.missAvBaseUrl
         val videoPageUrl = baseUrl.trimEnd('/') + normalizedPath
 
-        Dialog(
-            onDismissRequest = { exitFullscreen() },
-            properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black)
-            ) {
-                MissAvVideoPlayer(
-                    playerStarted = playerStarted,
-                    currentUrl = currentUrl,
-                    isExtractingUrl = isExtractingUrl,
-                    extractionFailed = extractionFailed,
-                    capturedUrl = capturedUrl,
-                    videoPageUrl = videoPageUrl,
-                    coverUrl = info.coverUrl,
-                    isPlaying = isPlaying,
-                    currentPosition = currentPosition,
-                    duration = duration,
-                    showControls = showControls,
-                    isFullscreen = true,
-                    hasSubtitle = hasSubtitle,
-                    qualityMap = qualityMap,
-                    selectedQuality = selectedQuality,
-                    availableSpeeds = availableSpeeds,
-                    currentSpeed = currentSpeed,
-                    showSpeedMenu = showSpeedMenu,
-                    showQualityMenu = showQualityMenu,
-                    exoPlayer = exoPlayer,
-                    subtitleTextView = subtitleTextView,
-                    showResumeButton = false,
-                    savedPosition = savedPosition,
-                    playerListener = playerListener,
-                    onPlayerCreated = { },
-                    onSubtitleTextViewCreated = { tv -> subtitleTextView = tv },
-                    onSurfaceReleased = { },
-                    onPlayPause = {
-                        exoPlayer?.let { player ->
-                            if (player.playWhenReady) {
-                                player.playWhenReady = false
-                                isPlaying = false
-                            } else {
-                                player.playWhenReady = true
-                                isPlaying = true
-                                showControls = true
-                            }
-                        }
-                    },
-                    onSeek = { position ->
-                        exoPlayer?.seekTo(position)
-                        currentPosition = position
-                    },
-                    onSkip = { deltaMillis -> performSkip(deltaMillis) },
-                    onToggleControls = { showControls = !showControls },
-                    onSpeedChange = { speed ->
-                        currentSpeed = speed
-                        exoPlayer?.setPlaybackSpeed(speed)
-                        showSpeedMenu = false
-                    },
-                    onQualityChange = { quality ->
-                        changeQuality(quality)
-                        showQualityMenu = false
-                    },
-                    onToggleFullscreen = { exitFullscreen() },
-                    onExitFullscreen = { exitFullscreen() },
-                    onToggleSpeedMenu = { showSpeedMenu = !showSpeedMenu },
-                    onToggleQualityMenu = { showQualityMenu = !showQualityMenu },
-                    onDismissSpeedMenu = { showSpeedMenu = false },
-                    onDismissQualityMenu = { showQualityMenu = false },
-                    onSubtitleToggle = {
-                        if (hasSubtitle) clearSubtitle() else openSubtitlePicker()
-                    },
-                    onPlayClick = { },
-                    onRetryExtraction = { },
-                    onPositionUpdate = { position, total ->
-                        currentPosition = position
-                        duration = total
-                        if (hasSubtitle) {
-                            updateSubtitleForPosition(
-                                position, subtitleCues, subtitleTextView, currentSubtitleText
-                            ) { currentSubtitleText = it }
-                        }
-                    },
-                    webViewRef = webViewRef,
-                    onWebViewRefChange = { webViewRef = it },
-                    onUrlCaptured = { url ->
-                        if (capturedUrl.isBlank()) capturedUrl = MissAvStreamResolver.instance().toMasterUrl(url)
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    title = info.title,
-                    onBack = { exitFullscreen() },
+        com.yenaly.han1meviewer.ui.component.player.ProvideOnlineSubtitles(
+            section = { onDownloaded ->
+                MissAvSubtitleSection(
+                    videoCode = com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvVideoUtils
+                        .parseCodeAndExtra(videoCode).first.lowercase(),
+                    onSubtitleDownloaded = onDownloaded,
                 )
+            },
+        ) {
+            Dialog(
+                onDismissRequest = { exitFullscreen() },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                ) {
+                    MissAvVideoPlayer(
+                        playerStarted = playerStarted,
+                        currentUrl = currentUrl,
+                        isExtractingUrl = isExtractingUrl,
+                        extractionFailed = extractionFailed,
+                        capturedUrl = capturedUrl,
+                        videoPageUrl = videoPageUrl,
+                        coverUrl = info.coverUrl,
+                        isPlaying = isPlaying,
+                        currentPosition = currentPosition,
+                        duration = duration,
+                        showControls = showControls,
+                        isFullscreen = true,
+                        hasSubtitle = hasSubtitle,
+                        qualityMap = qualityMap,
+                        selectedQuality = selectedQuality,
+                        availableSpeeds = availableSpeeds,
+                        currentSpeed = currentSpeed,
+                        showSpeedMenu = showSpeedMenu,
+                        showQualityMenu = showQualityMenu,
+                        exoPlayer = exoPlayer,
+                        subtitleTextView = subtitleTextView,
+                        showResumeButton = false,
+                        savedPosition = savedPosition,
+                        playerListener = playerListener,
+                        onPlayerCreated = { },
+                        onSubtitleTextViewCreated = { tv -> subtitleTextView = tv },
+                        onSurfaceReleased = { },
+                        onPlayPause = {
+                            exoPlayer?.let { player ->
+                                if (player.playWhenReady) {
+                                    player.playWhenReady = false
+                                    isPlaying = false
+                                } else {
+                                    player.playWhenReady = true
+                                    isPlaying = true
+                                    showControls = true
+                                }
+                            }
+                        },
+                        onSeek = { position ->
+                            exoPlayer?.seekTo(position)
+                            currentPosition = position
+                        },
+                        onSkip = { deltaMillis -> performSkip(deltaMillis) },
+                        onToggleControls = { showControls = !showControls },
+                        onSpeedChange = { speed ->
+                            currentSpeed = speed
+                            exoPlayer?.setPlaybackSpeed(speed)
+                            showSpeedMenu = false
+                        },
+                        onQualityChange = { quality ->
+                            changeQuality(quality)
+                            showQualityMenu = false
+                        },
+                        onToggleFullscreen = { exitFullscreen() },
+                        onExitFullscreen = { exitFullscreen() },
+                        onToggleSpeedMenu = { showSpeedMenu = !showSpeedMenu },
+                        onToggleQualityMenu = { showQualityMenu = !showQualityMenu },
+                        onDismissSpeedMenu = { showSpeedMenu = false },
+                        onDismissQualityMenu = { showQualityMenu = false },
+                        onSubtitleToggle = {
+                            if (hasSubtitle) clearSubtitle() else openSubtitlePicker()
+                        },
+                        onPlayClick = { },
+                        onRetryExtraction = { },
+                        onPositionUpdate = { position, total ->
+                            currentPosition = position
+                            duration = total
+                            if (hasSubtitle) {
+                                updateSubtitleForPosition(
+                                    position, subtitleCues, subtitleTextView, currentSubtitleText
+                                ) { currentSubtitleText = it }
+                            }
+                        },
+                        webViewRef = webViewRef,
+                        onWebViewRefChange = { webViewRef = it },
+                        onUrlCaptured = { url ->
+                            if (capturedUrl.isBlank()) capturedUrl = MissAvStreamResolver.instance().toMasterUrl(url)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        title = info.title,
+                        onBack = { exitFullscreen() },
+                    )
+                }
             }
         }
     }

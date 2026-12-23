@@ -175,7 +175,12 @@ fun DownloadedScreen(
                 thumb = video.video.coverUri ?: video.video.coverUrl.takeIf { it.isNotBlank() },
                 videoUri = video.video.videoUri,
                 title = video.video.title,
-                subtitle = "${video.video.quality} · ${video.video.length.formatFileSizeV2()}",
+                subtitle = listOfNotNull(
+                    com.yenaly.han1meviewer.util.DownloadLayout.extensionSiteOf(video.video.videoCode)
+                        ?.let(com.yenaly.han1meviewer.util.DownloadLayout::extensionLabel),
+                    video.video.quality,
+                    video.video.length.formatFileSizeV2(),
+                ).joinToString(" · "),
                 selecting = uiState.multiSelectMode,
                 selected = id in uiState.selectedVideoIds,
                 aspect = 1.45f,

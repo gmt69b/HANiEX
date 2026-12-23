@@ -18,10 +18,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.Call
 import okhttp3.Request
 
-/** Same rule as Hentai-Park: short video sources, and post sources that opt in. */
-internal fun ExtensionViewModel.hasShorts() =
-    (source.category == "shortvideo" || manifest.value.flag("postShortVideos")) && can("videos")
-
 internal fun JsonObject.toShort() = SiteShort(
     id = this.str("id"),
     title = this.str("title"),
@@ -113,7 +109,10 @@ internal class ExtensionShortsSource(private val model: ExtensionViewModel) : Si
 
     override suspend fun downloadShort(context: Context, short: SiteShort, creator: String?): Result<Unit> = attempt {
         val stream = videos(short.id).first { ExtensionDownloader.canDownload(it) }
-        ExtensionLibrary.saveVideo(context, model.net, model.source, stream, short.title.ifBlank { short.id })
+        ExtensionLibrary.saveVideo(
+            context, model.net, model.source, stream, short.title.ifBlank { short.id },
+            cover = short.coverUrl, page = short.pageUrl, short = true,
+        )
         Unit
     }
 

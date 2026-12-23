@@ -5,7 +5,6 @@ import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.runtime.Composable
@@ -33,15 +32,6 @@ fun coomerHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig
                     pageEntry(navigator, CoomerConstants.SECTION_FAVORITED, R.string.coomer_drawer_favorited, R.string.coomer_pages_favorited_desc, Icons.Filled.Favorite),
                     pageEntry(navigator, CoomerConstants.SECTION_POSTS, R.string.coomer_drawer_posts, R.string.coomer_pages_posts_desc, Icons.Filled.PhotoLibrary),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.coomer_history_title),
-                subtitle = stringResource(R.string.coomer_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CoomerHistoryRoute) },
             ),
         ),
     )

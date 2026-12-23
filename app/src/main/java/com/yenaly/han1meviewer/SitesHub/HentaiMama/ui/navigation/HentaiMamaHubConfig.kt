@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -88,13 +87,6 @@ fun hentaiMamaHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCo
                 subtitle = stringResource(R.string.hm_playlists_subtitle),
                 icon = Icons.AutoMirrored.Filled.QueueMusic,
                 onClick = { navigator.navigateSafely(HentaiMamaPlaylistsRoute) },
-            ),
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.hm_history_title),
-                subtitle = stringResource(R.string.hm_history_subtitle),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(HentaiMamaHistoryRoute) },
             ),
         ),
         profileExtraQuickActions = listOf(

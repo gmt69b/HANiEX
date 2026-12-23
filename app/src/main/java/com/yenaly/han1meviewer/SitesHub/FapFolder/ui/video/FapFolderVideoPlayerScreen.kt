@@ -228,9 +228,11 @@ fun FapFolderVideoPlayerScreen(
         if (!isFullscreen) zoomState.reset()
     }
     var mpvUrl by remember(playerKey) { mutableStateOf<String?>(null) }
+    com.yenaly.han1meviewer.ui.component.player.FullscreenSystemBars(isFullscreen)
     val fitState = remember { VideoFitState().also { it.aspect = initialAspect } }
     var stretched by rememberSaveable { mutableStateOf(com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings.config(com.yenaly.han1meviewer.SiteType.FAPFOLDER).stretchFullscreen) }
     fitState.stretched = stretched && isFullscreen
+    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
     var fullscreenLandscape by remember { mutableStateOf(videoIsLandscape) }
     var reloadToken by remember { mutableStateOf(0) }
     var reloadAttempts by remember { mutableStateOf(0) }
@@ -749,6 +751,7 @@ fun FapFolderVideoPlayerScreen(
                     val view = frame.getChildAt(0) as? SurfaceView ?: return@AndroidView
                     surfaceRef.value = view
                     fitState.stretched = stretched && isFullscreen
+                    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
                     fitVideoSurface(frame, view, fitState)
                     exoPlayer?.setVideoSurfaceView(view)
                 },
@@ -793,8 +796,11 @@ fun FapFolderVideoPlayerScreen(
                 }
             }
 
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(title, exoPlayer, positionMs, isFullscreen)
+
             if (playbackError == null && !hideChrome) {
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
+                    tracksKey = title,
                     config = com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
                         .config(com.yenaly.han1meviewer.SiteType.FAPFOLDER),
                     title = title,
@@ -855,6 +861,7 @@ fun FapFolderVideoPlayerScreen(
                         toggleFullscreenOrientation(!nowLandscape)
                     },
                 )
+                com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(title, exoPlayer)
             }
 
             mpvUrl?.let { mpv ->

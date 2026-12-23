@@ -448,7 +448,10 @@ private fun PageImage(model: ExtensionViewModel, screen: Screen.Reader, index: I
     }
 }
 
-/** Restricted WebView for `webVideo`: no bridge, no file access, navigation limited to declared hosts. */
+/**
+ * Restricted WebView for `webVideo`: no bridge, no file access. The page stays on declared hosts;
+ * embedded players may come from any public HTTPS host.
+ */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebPlayer(screen: Screen.Web) {
@@ -456,7 +459,6 @@ fun WebPlayer(screen: Screen.Web) {
     // Like Hentai-Park, the whole site of the player page is allowed, not only its exact host.
     val site = remember(screen) { screen.url.toHttpUrlOrNull()?.topPrivateDomain() }
     val main = listOfNotNull(host, site) + screen.domains
-    val frames = main + screen.frameDomains + "challenges.cloudflare.com"
     val activity = LocalContext.current.hostActivity() ?: return
     var fullscreen by remember { mutableStateOf<Pair<View, WebChromeClient.CustomViewCallback>?>(null) }
     fun exitFullscreen() {
@@ -480,7 +482,7 @@ fun WebPlayer(screen: Screen.Web) {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                         val url = request.url.toString()
                         val allowed = UrlPolicy.isPublicHttps(url) &&
-                            UrlPolicy.hostIn(request.url.host.orEmpty(), if (request.isForMainFrame) main else frames)
+                            (!request.isForMainFrame || UrlPolicy.hostIn(request.url.host.orEmpty(), main))
                         return !allowed
                     }
                 }

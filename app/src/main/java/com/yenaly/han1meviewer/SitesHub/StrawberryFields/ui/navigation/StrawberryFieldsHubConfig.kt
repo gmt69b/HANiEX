@@ -5,7 +5,6 @@ import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
@@ -39,15 +38,6 @@ fun strawberryFieldsHubConfig(navigator: Navigator, activity: MainActivity): Sit
                     pageEntry(navigator, StrawberryFieldsConstants.SECTION_MODELS, R.string.strawberryfields_drawer_models, R.string.strawberryfields_pages_models_desc, Icons.Filled.Category),
                     pageEntry(navigator, StrawberryFieldsConstants.SECTION_TOP_MODELS, R.string.strawberryfields_drawer_top_models, R.string.strawberryfields_pages_top_models_desc, Icons.Filled.Search),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.strawberryfields_history_title),
-                subtitle = stringResource(R.string.strawberryfields_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(StrawberryFieldsHistoryRoute) },
             ),
         ),
     )

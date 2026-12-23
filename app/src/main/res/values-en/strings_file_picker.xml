@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_file_picker_app">No file picker found. Install or enable a file manager.</string>
+</resources>

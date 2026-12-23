@@ -109,6 +109,10 @@ fun SiteVideoPlayer(
         if (!isFullscreen) zoomState.reset()
     }
 
+    val trackKey = title.ifBlank { state.url }
+    val tracks = remember(trackKey) { PlayerTracks.of(trackKey) }
+    FullscreenSystemBars(isFullscreen)
+
     val sourceReady = state.isReady && state.url.isNotBlank()
     val isExoReady = playbackState == Player.STATE_READY
     val isInitialLoading = sourceReady && !hasRenderedFirstFrame && playbackError == null
@@ -195,6 +199,7 @@ fun SiteVideoPlayer(
     val fitState = remember { VideoFitState() }
     var stretched by rememberSaveable { mutableStateOf(config.stretchFullscreen) }
     fitState.stretched = stretched && isFullscreen
+    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
     var fitFrame by remember { mutableStateOf<FrameLayout?>(null) }
 
     var videoAspect by remember(exoPlayer) { mutableFloatStateOf(0f) }
@@ -311,11 +316,13 @@ fun SiteVideoPlayer(
                     .then(if (zoomEnabled) Modifier.pinchZoomLayer(zoomState) else Modifier),
                 update = { frame ->
                     fitState.stretched = stretched && isFullscreen
+                    fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
                     frame.getChildAt(0)?.let { fitVideoSurface(frame, it, fitState) }
+                    val screenText = if (tracks.overridesSubtitles) "" else subtitleText
                     (frame.getChildAt(1) as? TextView)?.let { tv ->
-                        if (tv.text.toString() != subtitleText) tv.text = subtitleText
+                        if (tv.text.toString() != screenText) tv.text = screenText
                         tv.visibility =
-                            if (subtitleText.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
+                            if (screenText.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
                     }
                 },
                 onRelease = { view ->
@@ -326,6 +333,10 @@ fun SiteVideoPlayer(
                     (view as? ViewGroup)?.removeAllViews()
                 },
             )
+
+            if (!useMpv) {
+                PlayerTracksLayer(trackKey, exoPlayer, state.position, isFullscreen)
+            }
 
             playbackError?.let { err ->
                 Column(
@@ -409,7 +420,9 @@ fun SiteVideoPlayer(
                     stretched = stretched,
                     onToggleStretch = if (fitState.canStretch(isFullscreen)) ({ stretched = !stretched }) else null,
                     onTemporarySpeed = { tempSpeed = it },
+                    tracksKey = trackKey,
                 )
+                PlayerTracksPanel(trackKey, exoPlayer)
             }
 
             if (mpvEnabled && useMpv) {

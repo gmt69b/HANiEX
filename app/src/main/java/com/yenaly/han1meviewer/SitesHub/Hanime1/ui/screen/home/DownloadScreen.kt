@@ -162,13 +162,21 @@ fun DownloadScreen(
     val folders = remember(filteredDownloadedItems, displayGroups, folderBySite) {
         if (folderBySite) {
             filteredDownloadedItems
-                .groupBy { DownloadedQueue.instance().siteOf(it.video.videoCode) }
-                .map { (site, videos) ->
+                .groupBy {
+                    val code = it.video.videoCode
+                    com.yenaly.han1meviewer.util.DownloadLayout.extensionSiteOf(code) to
+                        DownloadedQueue.instance().siteOf(code)
+                }
+                .map { (key, videos) ->
+                    val (extension, site) = key
                     DownloadFolder(
-                        key = "s:${site.name}",
-                        title = CrossSiteNavigator.instance().siteLabel(site),
+                        key = if (extension != null) "x:$extension" else "s:${site.name}",
+                        title = extension?.let(com.yenaly.han1meviewer.util.DownloadLayout::extensionLabel)
+                            ?: CrossSiteNavigator.instance().siteLabel(site),
                         videos = videos,
-                        scope = DownloadedQueue.Scope.Site(site),
+                        scope = if (extension != null) {
+                            DownloadedQueue.Scope.Codes(videos.map { it.video.videoCode })
+                        } else DownloadedQueue.Scope.Site(site),
                     )
                 }
                 .sortedBy { it.title.lowercase() }

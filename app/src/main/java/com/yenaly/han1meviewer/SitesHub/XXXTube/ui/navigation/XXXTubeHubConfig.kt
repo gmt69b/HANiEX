@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.People
@@ -63,15 +62,6 @@ fun xxxTubeHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
                         },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.xxxtube_history_title),
-                subtitle = stringResource(R.string.xxxtube_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(XXXTubeHistoryRoute) },
             ),
         ),
     )

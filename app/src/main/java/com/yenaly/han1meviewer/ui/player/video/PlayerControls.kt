@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -195,13 +198,35 @@ internal fun PlayerTopBar(
     onKeyframeLongClick: () -> Unit,
     onSuperResolutionClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
+    trackButtons: @Composable () -> Unit = {},
 ) {
     if (isFullscreen) {
+        val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+            android.content.res.Configuration.ORIENTATION_PORTRAIT
+        val actions: @Composable () -> Unit = {
+            trackButtons()
+            if (showHKeyframeButton) {
+                CompactChip(
+                    text = "🥵",
+                    onClick = { onKeyframeClick() },
+                    onLongClick = onKeyframeLongClick,
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            CompactChip(text = speedLabel, onClick = onSpeedClick)
+            Spacer(modifier = Modifier.width(6.dp))
+            if (showSuperResolution) {
+                CompactChip(text = superResLabel, onClick = onSuperResolutionClick)
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+        }
         FrostedGlassBar(
             modifier = modifier
                 .fillMaxWidth()
+                .displayCutoutPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
+            Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -227,21 +252,20 @@ internal fun PlayerTopBar(
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(10.dp))
-                if (showHKeyframeButton) {
-                    CompactChip(
-                        text = "🥵",
-                        onClick = { onKeyframeClick() },
-                        onLongClick = onKeyframeLongClick,
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+                if (!portrait) {
+                    actions()
+                    BatteryTimeChip()
                 }
-                CompactChip(text = speedLabel, onClick = onSpeedClick)
-                Spacer(modifier = Modifier.width(6.dp))
-                if (showSuperResolution) {
-                    CompactChip(text = superResLabel, onClick = onSuperResolutionClick)
-                    Spacer(modifier = Modifier.width(10.dp))
-                }
-                BatteryTimeChip()
+            }
+            if (portrait) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { actions() }
+            }
             }
         }
     } else {
@@ -291,10 +315,12 @@ internal fun PlayerBottomBar(
     onQualityClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
     onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
+    stretchButton: @Composable () -> Unit = {},
 ) {
     FrostedGlassBar(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (isFullscreen) Modifier.displayCutoutPadding() else Modifier)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         rounded = 18,
     ) {
@@ -347,6 +373,7 @@ internal fun PlayerBottomBar(
                 }
                 BarTextButton(text = qualityLabel, onClick = onQualityClick)
                 Spacer(modifier = Modifier.width(2.dp))
+                if (isFullscreen) stretchButton()
                 IconButton(
                     onClick = onToggleFullscreen,
                     modifier = Modifier.size(34.dp),

@@ -1,0 +1,11 @@
+<resources>
+    <string name="player_subtitles">字幕</string>
+    <string name="player_add_subtitle">字幕ファイルを追加</string>
+    <string name="player_audio_tracks">音声トラック</string>
+    <string name="player_add_audio">音声ファイルを追加</string>
+    <string name="player_off">オフ</string>
+    <string name="player_track_number">トラック %1$d</string>
+    <string name="player_delay">遅延 %1$.1f 秒</string>
+    <string name="player_skip_time">＋ボタンの秒数</string>
+    <string name="player_save">保存</string>
+</resources>

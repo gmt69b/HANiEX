@@ -5,7 +5,6 @@ import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.runtime.Composable
@@ -33,15 +32,6 @@ fun cosplayboobsHubConfig(navigator: Navigator, activity: MainActivity): SiteHub
                     pageEntry(navigator, CosplayboobsConstants.SECTION_VIDEOS, R.string.cosplayboobs_drawer_videos, R.string.cosplayboobs_pages_videos_desc, Icons.Filled.PlayArrow),
                     pageEntry(navigator, CosplayboobsConstants.SECTION_EXPLORE, R.string.cosplayboobs_drawer_explore, R.string.cosplayboobs_pages_explore_desc, Icons.Filled.Category),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.cosplayboobs_history_title),
-                subtitle = stringResource(R.string.cosplayboobs_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CosplayboobsHistoryRoute) },
             ),
         ),
     )

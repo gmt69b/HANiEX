@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -111,6 +112,11 @@ fun HanimeVideoPlayer(
     val view = LocalView.current
     val uiState by controller.uiState.collectAsStateWithLifecycle()
     val progress by controller.progress.collectAsStateWithLifecycle()
+
+    val trackKey = uiState.title
+    var stretched by remember { mutableStateOf(false) }
+    val cropped = isFullscreen && com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped
+    com.yenaly.han1meviewer.ui.component.player.FullscreenSystemBars(isFullscreen)
 
     val showHKeyframe = remember { Preferences.hKeyframesEnable }
     val sensitivity = remember { PlayerDefaults.toRealSensitivity(Preferences.slideSensitivity) }
@@ -344,7 +350,9 @@ fun HanimeVideoPlayer(
                 .then(if (zoomEnabled) Modifier.pinchZoomLayer(zoomState) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
-            val frameModifier = if (videoRatio > 0f) {
+            val frameModifier = if (videoRatio > 0f && cropped) {
+                Modifier.coverRatio(videoRatio)
+            } else if (videoRatio > 0f && !(stretched && isFullscreen)) {
                 Modifier.aspectRatio(videoRatio, matchHeightConstraintsFirst = videoRatio < 1f)
             } else {
                 Modifier.fillMaxSize()
@@ -369,6 +377,8 @@ fun HanimeVideoPlayer(
                 }
             }
         }
+
+        com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(trackKey, controller.exoPlayer, progress.positionMs, isFullscreen)
 
         AnimatedVisibility(
             visible = controlsVisible,
@@ -408,6 +418,15 @@ fun HanimeVideoPlayer(
         ) {
             PlayerTopBar(
                 isFullscreen = isFullscreen,
+                trackButtons = {
+                    com.yenaly.han1meviewer.ui.component.player.FullscreenTrackButtons(
+                        trackKey = trackKey,
+                        onSkip = {
+                            controller.seekTo((progress.positionMs + it).coerceAtMost(duration.coerceAtLeast(0L)))
+                        },
+                        showAudio = controller.exoPlayer != null,
+                    )
+                },
                 title = uiState.title,
                 showHKeyframeButton = showHKeyframe,
                 showSuperResolution = controller.kernelType == KernelType.MpvPlayer,
@@ -555,6 +574,9 @@ fun HanimeVideoPlayer(
                 qualityLabel = uiState.qualities.getOrNull(uiState.currentQualityIndex)
                     ?: stringResource(R.string.clarity),
                 isFullscreen = isFullscreen,
+                stretchButton = {
+                    com.yenaly.han1meviewer.ui.component.player.StretchCropButton(stretched) { stretched = !stretched }
+                },
                 onProgressChange = { fraction ->
                     sliderDragging = true
                     showControls = true
@@ -690,6 +712,8 @@ fun HanimeVideoPlayer(
             }
         }
 
+        com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(trackKey, controller.exoPlayer)
+
         PlayerSideSheet(
             visible = currentSheet == PlayerSheetType.Keyframes,
             onDismiss = { currentSheet = null },
@@ -713,6 +737,19 @@ fun HanimeVideoPlayer(
             )
         }
     }
+}
+
+/** Sizes the video to cover the whole player, cutting off what overflows. */
+private fun Modifier.coverRatio(ratio: Float): Modifier = layout { measurable, constraints ->
+    val width = constraints.maxWidth
+    val height = constraints.maxHeight
+    val wider = width.toFloat() / height > ratio
+    val childWidth = if (wider) width else (height * ratio).toInt()
+    val childHeight = if (wider) (width / ratio).toInt() else height
+    val placeable = measurable.measure(
+        androidx.compose.ui.unit.Constraints.fixed(childWidth, childHeight),
+    )
+    layout(width, height) { placeable.place((width - childWidth) / 2, (height - childHeight) / 2) }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

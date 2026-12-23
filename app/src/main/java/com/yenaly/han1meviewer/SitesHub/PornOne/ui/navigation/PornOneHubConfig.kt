@@ -5,7 +5,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.People
 import androidx.compose.runtime.Composable
@@ -52,15 +51,6 @@ fun pornOneHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
                         onClick = { navigator.navigateSafely(PornOneShortsRoute) },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.pornone_history_title),
-                subtitle = stringResource(R.string.pornone_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(PornOneHistoryRoute) },
             ),
         ),
     )

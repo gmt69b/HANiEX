@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Category
@@ -60,15 +59,6 @@ fun candidShinyHubConfig(navigator: Navigator, activity: MainActivity): SiteHubC
                         onClick = { navigator.navigateSafely(CandidShinyCategoriesRoute) },
                     ),
                 ),
-            ),
-        ),
-        siteLibraryEntries = listOf(
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.candidshiny_history_title),
-                subtitle = stringResource(R.string.candidshiny_history_summary),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(CandidShinyHistoryRoute) },
             ),
         ),
     )

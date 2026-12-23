@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Campaign
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Notifications
@@ -89,13 +88,6 @@ fun strawberryHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCo
                 title = stringResource(R.string.search),
                 icon = Icons.Filled.Search,
                 onClick = { navigator.navigateSafely(StrawberrySearchRoute()) },
-            ),
-            SiteHubEntry(
-                key = "history",
-                title = stringResource(R.string.strawberry_history_title),
-                subtitle = stringResource(R.string.strawberry_history_subtitle),
-                icon = Icons.Filled.History,
-                onClick = { navigator.navigateSafely(StrawberryHistoryRoute) },
             ),
             SiteHubEntry(
                 key = "announcements",

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen.setup
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,14 @@ fun BackupStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.inspectBackup(uri)
     }
-    val openPicker = { picker.launch(arrayOf("application/json", "*/*")) }
+    val noPicker = stringResource(R.string.no_file_picker_app)
+    val openPicker: () -> Unit = {
+        try {
+            picker.launch(arrayOf("application/json", "*/*"))
+        } catch (e: ActivityNotFoundException) {
+            showMessage(noPicker)
+        }
+    }
     var confirmRestore by rememberSaveable { mutableStateOf(false) }
 
     Column(

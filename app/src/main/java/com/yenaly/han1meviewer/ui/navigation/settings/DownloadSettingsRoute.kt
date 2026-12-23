@@ -156,6 +156,16 @@ fun DownloadSettingsRouteScreen(
         },
     )
 
+    val pickerContext = androidx.compose.ui.platform.LocalContext.current
+    val noPicker = stringResource(R.string.no_file_picker_app)
+    val launchDirectoryPicker: () -> Unit = {
+        try {
+            openDirectoryPicker.launch(SafFileManager.instance().buildOpenDirectoryIntent())
+        } catch (e: android.content.ActivityNotFoundException) {
+            android.widget.Toast.makeText(pickerContext, noPicker, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
     if (!Preferences.isUsePrivateStorage) {
         TripleButtonDialog(
             visible = showDownloadPathDialog,
@@ -171,7 +181,7 @@ fun DownloadSettingsRouteScreen(
             },
             onPositive = {
                 showDownloadPathDialog = false
-                openDirectoryPicker.launch(SafFileManager.instance().buildOpenDirectoryIntent())
+                launchDirectoryPicker()
             },
             onDismiss = { showDownloadPathDialog = false },
         )
@@ -184,7 +194,7 @@ fun DownloadSettingsRouteScreen(
             dismissText = stringResource(R.string.cancel),
             onConfirm = {
                 showDownloadPathDialog = false
-                openDirectoryPicker.launch(SafFileManager.instance().buildOpenDirectoryIntent())
+                launchDirectoryPicker()
             },
             onDismiss = { showDownloadPathDialog = false },
         )
