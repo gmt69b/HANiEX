@@ -554,6 +554,7 @@ private fun LayoutEditor(model: ExtensionViewModel) {
     @Composable
     fun Setting(label: Int, shown: String, value: Int, range: IntRange, step: Int, enabled: Boolean, set: (Int) -> Unit) {
         Text("${stringResource(label)}: $shown", style = MaterialTheme.typography.titleSmall)
+        @Suppress("DEPRECATION")
         Slider(
             value = value.toFloat(), enabled = enabled,
             onValueChange = { set((it / step).roundToInt() * step) },

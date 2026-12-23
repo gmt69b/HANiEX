@@ -462,7 +462,6 @@ fun OnAirVideoPlayer(
                 }
             }
 
-            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(title, player, state.position, isFullscreen)
 
             if (!state.isSwitchLoading && !streamError && !hideChrome &&
                 state.playbackIntent != PlaybackIntent.NotStarted
@@ -518,8 +517,11 @@ fun OnAirVideoPlayer(
                         }
                     },
                 )
-                com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(title, player)
             }
+
+            // Above the player controls, so a long press reaches the subtitle.
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(title, player, state.position, isFullscreen)
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(title, player)
         } else {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

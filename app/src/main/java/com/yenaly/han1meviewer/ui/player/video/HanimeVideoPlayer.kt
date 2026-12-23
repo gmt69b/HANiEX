@@ -378,7 +378,6 @@ fun HanimeVideoPlayer(
             }
         }
 
-        com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(trackKey, controller.exoPlayer, progress.positionMs, isFullscreen)
 
         AnimatedVisibility(
             visible = controlsVisible,
@@ -712,6 +711,7 @@ fun HanimeVideoPlayer(
             }
         }
 
+        com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(trackKey, controller.exoPlayer, progress.positionMs, isFullscreen)
         com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(trackKey, controller.exoPlayer)
 
         PlayerSideSheet(

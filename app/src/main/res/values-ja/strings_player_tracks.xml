@@ -8,4 +8,5 @@
     <string name="player_delay">遅延 %1$.1f 秒</string>
     <string name="player_skip_time">＋ボタンの秒数</string>
     <string name="player_save">保存</string>
+    <string name="player_reset_subtitle_position">字幕の位置をリセット</string>
 </resources>

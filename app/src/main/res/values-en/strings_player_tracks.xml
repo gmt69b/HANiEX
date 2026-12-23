@@ -8,4 +8,5 @@
     <string name="player_delay">Delay %1$.1f s</string>
     <string name="player_skip_time">+ button time</string>
     <string name="player_save">Save</string>
+    <string name="player_reset_subtitle_position">Reset subtitle position</string>
 </resources>

@@ -66,7 +66,7 @@ internal object ExtensionTranslation {
         app = c
         onSites = c.getSharedPreferences("extension_translation", 0).getStringSet("sites", null).orEmpty().toSet()
         file = File(c.filesDir, "extension_translations.json")
-        runCatching {
+        try {
             val array = JSONArray(file!!.readText())
             for (i in 0 until array.length()) array.getJSONObject(i).let {
                 val from = it.optJSONArray("from")
@@ -75,6 +75,8 @@ internal object ExtensionTranslation {
                     (0 until (from?.length() ?: 0)).map { n -> from!!.getString(n) }.toSet(),
                 )
             }
+        } catch (_: Exception) {
+            // No saved translations yet, or an unreadable file.
         }
         scope.launch {
             for (source in queue) {
@@ -163,7 +165,11 @@ internal object ExtensionTranslation {
             synchronized(this@ExtensionTranslation) {
                 val array = JSONArray()
                 snapshot.forEach { array.put(JSONObject().put("s", it.source).put("t", it.text).put("d", it.time).put("k", it.kind).put("from", JSONArray(it.sites.toList()))) }
-                runCatching { target.writeText(array.toString()) }
+                try {
+                    target.writeText(array.toString())
+                } catch (_: java.io.IOException) {
+                    // The next save writes the whole list again.
+                }
             }
         }
     }

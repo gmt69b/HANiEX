@@ -796,7 +796,6 @@ fun FapFolderVideoPlayerScreen(
                 }
             }
 
-            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(title, exoPlayer, positionMs, isFullscreen)
 
             if (playbackError == null && !hideChrome) {
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
@@ -861,8 +860,11 @@ fun FapFolderVideoPlayerScreen(
                         toggleFullscreenOrientation(!nowLandscape)
                     },
                 )
-                com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(title, exoPlayer)
             }
+
+            // Above the player controls, so a long press reaches the subtitle.
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(title, exoPlayer, positionMs, isFullscreen)
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(title, exoPlayer)
 
             mpvUrl?.let { mpv ->
                 com.yenaly.han1meviewer.ui.component.player.MpvInlinePlayer(

@@ -126,6 +126,7 @@ internal fun ReaderSettings(prefs: ReaderPrefs) {
         choice("Invert tap zones", INVERTS, prefs.invert) { prefs.invert = it }
         choice("Background", BACKGROUNDS.map { it.first }, prefs.background) { prefs.background = it }
         Text("Side padding: ${prefs.padding}%", style = MaterialTheme.typography.titleSmall)
+        @Suppress("DEPRECATION")
         Slider(
             value = prefs.padding.toFloat(),
             onValueChange = { prefs.padding = it.roundToInt() },
@@ -149,8 +150,8 @@ internal object PageProgress {
     val interceptor = Interceptor { chain ->
         val response = chain.proceed(chain.request())
         val body = response.body
-        val total = body?.contentLength() ?: -1L
-        if (body == null || total <= 0L) return@Interceptor response
+        val total = body.contentLength()
+        if (total <= 0L) return@Interceptor response
         val state = of(chain.request().url.toString())
         val counted = object : ForwardingSource(body.source()) {
             var done = 0L

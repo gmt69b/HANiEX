@@ -461,6 +461,7 @@ fun ExtensionDownloadsTab() {
 
     LazyColumn(Modifier.fillMaxSize()) {
         items(ExtensionLibrary.running.toList()) { (id, label) ->
+            @Suppress("DEPRECATION")
             ListItem(
                 headlineContent = { Text(label) },
                 trailingContent = {
@@ -470,6 +471,7 @@ fun ExtensionDownloadsTab() {
         }
         items(items, key = { it.first.name }) { entry ->
             val (dir, json) = entry
+            @Suppress("DEPRECATION")
             ListItem(
                 headlineContent = { Text(json.str("title")) },
                 supportingContent = { Text("${json.str("site")} · ${json.str("type")} · ${json.str("downloaded")}") },

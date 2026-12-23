@@ -10,14 +10,11 @@ import com.yenaly.han1meviewer.ui.component.inlinePlayerSize
 import com.yenaly.han1meviewer.ui.component.installVideoFit
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color as AndroidColor
 import android.graphics.SurfaceTexture
 import android.util.Log
-import android.view.Gravity
 import android.view.TextureView
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.TextView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,7 +107,6 @@ fun SiteVideoPlayer(
     }
 
     val trackKey = title.ifBlank { state.url }
-    val tracks = remember(trackKey) { PlayerTracks.of(trackKey) }
     FullscreenSystemBars(isFullscreen)
 
     val sourceReady = state.isReady && state.url.isNotBlank()
@@ -288,27 +284,6 @@ fun SiteVideoPlayer(
                         fitFrame = this
                         installVideoFit(this, textureView, fitState)
 
-                        val subtitle = TextView(ctx).apply {
-                            setTextColor(AndroidColor.WHITE)
-                            setBackgroundColor(AndroidColor.TRANSPARENT)
-                            setShadowLayer(4f, 0f, 0f, AndroidColor.BLACK)
-                            textSize = 22f
-                            gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
-                            setPadding(32, 16, 32, 56)
-                            maxLines = 3
-                            setEllipsize(android.text.TextUtils.TruncateAt.END)
-                            visibility = android.view.View.GONE
-                            layoutParams = FrameLayout.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ).apply {
-                                gravity = Gravity.BOTTOM
-                                bottomMargin = if (isFullscreen) 220 else 160
-                                leftMargin = 32
-                                rightMargin = 32
-                            }
-                        }
-                        addView(subtitle)
                     }
                 },
                 modifier = Modifier
@@ -318,12 +293,6 @@ fun SiteVideoPlayer(
                     fitState.stretched = stretched && isFullscreen
                     fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
                     frame.getChildAt(0)?.let { fitVideoSurface(frame, it, fitState) }
-                    val screenText = if (tracks.overridesSubtitles) "" else subtitleText
-                    (frame.getChildAt(1) as? TextView)?.let { tv ->
-                        if (tv.text.toString() != screenText) tv.text = screenText
-                        tv.visibility =
-                            if (screenText.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
-                    }
                 },
                 onRelease = { view ->
                     Log.d(playerTag, "AndroidView onRelease: detaching surface")
@@ -334,9 +303,6 @@ fun SiteVideoPlayer(
                 },
             )
 
-            if (!useMpv) {
-                PlayerTracksLayer(trackKey, exoPlayer, state.position, isFullscreen)
-            }
 
             playbackError?.let { err ->
                 Column(
@@ -422,8 +388,13 @@ fun SiteVideoPlayer(
                     onTemporarySpeed = { tempSpeed = it },
                     tracksKey = trackKey,
                 )
-                PlayerTracksPanel(trackKey, exoPlayer)
             }
+
+            // Above the player controls, so a long press reaches the subtitle.
+            if (!useMpv) {
+                PlayerTracksLayer(trackKey, exoPlayer, state.position, isFullscreen, screenText = subtitleText)
+            }
+            PlayerTracksPanel(trackKey, exoPlayer)
 
             if (mpvEnabled && useMpv) {
                 MpvInlinePlayer(

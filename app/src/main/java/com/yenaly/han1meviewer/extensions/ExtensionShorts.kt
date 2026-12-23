@@ -100,7 +100,6 @@ internal class ExtensionShortsSource(private val model: ExtensionViewModel) : Si
             "interaction", str(short.id),
             jsonOf("type" to str(type), "value" to JsonPrimitive(value)),
         )
-        Unit
     }
 
     override suspend fun rate(short: SiteShort, like: Boolean) = write(short, "like", like)
@@ -113,7 +112,6 @@ internal class ExtensionShortsSource(private val model: ExtensionViewModel) : Si
             context, model.net, model.source, stream, short.title.ifBlank { short.id },
             cover = short.coverUrl, page = short.pageUrl, short = true,
         )
-        Unit
     }
 
     override suspend fun comments(short: SiteShort, cursor: String?): Result<SiteShortCommentsPage> = attempt {

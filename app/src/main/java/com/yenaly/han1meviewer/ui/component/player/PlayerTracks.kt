@@ -41,13 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -115,6 +111,7 @@ fun PlayerTracksLayer(
     positionMs: Long,
     isFullscreen: Boolean,
     modifier: Modifier = Modifier,
+    screenText: String = "",
 ) {
     val selection = remember(trackKey) { PlayerTracks.of(trackKey) }
     ExternalAudio(player, selection)
@@ -145,26 +142,9 @@ fun PlayerTracksLayer(
     val text = when {
         selection.subtitlesOff -> ""
         selection.cues.isNotEmpty() -> external
-        else -> embedded
+        else -> screenText.ifBlank { embedded }
     }
-    if (text.isNotBlank()) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Text(
-                text = text,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-                style = TextStyle(
-                    fontSize = if (isFullscreen) 20.sp else 14.sp,
-                    shadow = Shadow(color = Color.Black, blurRadius = 8f),
-                ),
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                    end = 24.dp,
-                    bottom = if (isFullscreen) 56.dp else 12.dp,
-                ),
-            )
-        }
-    }
+    DraggableSubtitle(text, isFullscreen, modifier)
 }
 
 /** A second player for the added audio file, kept in step with the video player. */
@@ -253,7 +233,7 @@ fun PlayerTracksPanel(trackKey: String, player: Player?) {
     }
 
     val panel = selection.panel
-    if (panel == TrackPanel.NONE) return
+    if (panel == TrackPanel.NONE || LocalPlayerCompact.current || PipSupport.instance().inPip) return
     if (panel == TrackPanel.SKIP_TIME) {
         SkipTimePanel { selection.panel = TrackPanel.NONE }
         return
@@ -295,6 +275,11 @@ fun PlayerTracksPanel(trackKey: String, player: Player?) {
                 select(null)
             }
             if (selection.cues.isNotEmpty()) PanelItem(selection.subtitleName, selected = true) {}
+            if (SubtitlePosition.moved) {
+                PanelItem(stringResource(R.string.player_reset_subtitle_position)) {
+                    SubtitlePosition.reset()
+                }
+            }
         } else if (selection.audioUri != null) {
             PanelItem(selection.audioName, selected = true) {}
         }

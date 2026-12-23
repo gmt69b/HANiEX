@@ -173,7 +173,13 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
         view.keepScreenOn = keepOn
         onDispose { view.keepScreenOn = false }
     }
-    LaunchedEffect(data) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(data) {
+        try {
+            focus.requestFocus()
+        } catch (_: IllegalStateException) {
+            // Not attached yet.
+        }
+    }
     // Reading hides the bars, and a new tap layout is shown for a moment.
     LaunchedEffect(list.isScrollInProgress) { if (list.isScrollInProgress && list.firstVisibleItemIndex > 0) controls = false }
     LaunchedEffect(prefs.tap, prefs.invert) {
@@ -320,6 +326,7 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                 Column(Modifier.padding(horizontal = 12.dp)) {
                     if (total > 1) Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${current + 1} / $total", style = MaterialTheme.typography.labelMedium)
+                        @Suppress("DEPRECATION")
                         Slider(
                             value = current.toFloat(), onValueChange = { seek(it.toInt()) },
                             valueRange = 0f..(total - 1).toFloat(),

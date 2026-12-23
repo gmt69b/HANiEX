@@ -285,6 +285,20 @@ fun MissAvVideoPlayer(
     fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
 
     val effectiveIsPlaying = isPlaying && !isBuffering
+    var screenSubtitle by remember(subtitleTextView) {
+        mutableStateOf(subtitleTextView?.text?.toString().orEmpty())
+    }
+    DisposableEffect(subtitleTextView) {
+        val watcher = object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) {
+                screenSubtitle = s?.toString().orEmpty()
+            }
+        }
+        subtitleTextView?.addTextChangedListener(watcher)
+        onDispose { subtitleTextView?.removeTextChangedListener(watcher) }
+    }
     var videoAspect by remember(exoPlayer) { androidx.compose.runtime.mutableFloatStateOf(0f) }
 
     DisposableEffect(exoPlayer) {
@@ -368,6 +382,8 @@ fun MissAvVideoPlayer(
                             maxLines = 3
                             setEllipsize(android.text.TextUtils.TruncateAt.END)
                             visibility = android.view.View.GONE
+                            // Only holds the text; the Compose layer draws it so it can be dragged.
+                            alpha = 0f
                             layoutParams = FrameLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -394,8 +410,6 @@ fun MissAvVideoPlayer(
                     fitState.stretched = stretched && isFullscreen
                     fitState.cropped = com.yenaly.han1meviewer.ui.component.PlayerViewMode.cropped && isFullscreen
                     lastSurfaceView?.let { fitVideoSurface(frame, it, fitState) }
-                    frame.getChildAt(1)?.alpha =
-                        if (com.yenaly.han1meviewer.ui.component.player.PlayerTracks.of(trackKey).overridesSubtitles) 0f else 1f
                 },
                 onRelease = { view ->
 
@@ -460,7 +474,6 @@ fun MissAvVideoPlayer(
                 }
             }
 
-            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(trackKey, exoPlayer, currentPosition, isFullscreen)
 
             if (!showResumeButton && !hideChrome) {
                 val realQualities = remember(qualityMap) {
@@ -516,8 +529,11 @@ fun MissAvVideoPlayer(
                         }
                     },
                 )
-                com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(trackKey, exoPlayer)
             }
+
+            // Above the player controls, so a long press reaches the subtitle.
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksLayer(trackKey, exoPlayer, currentPosition, isFullscreen, screenText = screenSubtitle)
+            com.yenaly.han1meviewer.ui.component.player.PlayerTracksPanel(trackKey, exoPlayer)
         } else if (isExtractingUrl && capturedUrl.isNotBlank()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
