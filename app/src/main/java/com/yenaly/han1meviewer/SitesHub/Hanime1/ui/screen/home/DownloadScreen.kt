@@ -43,6 +43,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.extensions.RunningExtensionDownloads
+import com.yenaly.han1meviewer.extensions.SavedExtensionOverlays
+import com.yenaly.han1meviewer.extensions.rememberSavedExtensions
 import com.yenaly.han1meviewer.logic.entity.download.DownloadGroupEntity
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.entity.download.VideoWithCategories
@@ -95,7 +98,7 @@ fun DownloadScreen(
     val downloadingItems = downloadingItemsState.orEmpty()
     val downloadedItems by downloadedFlow.collectAsStateWithLifecycle()
     val downloadedGroups by downloadedGroupsFlow.collectAsStateWithLifecycle()
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(pageCount = { 2 })
     var defaultPageApplied by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(downloadingItemsState) {
         val items = downloadingItemsState ?: return@LaunchedEffect
@@ -322,9 +325,7 @@ fun DownloadScreen(
             onBack
         },
         actions = {
-            if (uiState.currentPage == 2) {
-                // The extensions tab has its own actions.
-            } else if (uiState.currentPage == 0) {
+            if (uiState.currentPage == 0) {
 
                 val hasActive = uiState.downloadingItems.any {
                     it.state == DownloadState.Downloading || it.state == DownloadState.Queued
@@ -466,11 +467,6 @@ fun DownloadScreen(
                     onClick = { handleEvent(DownloadEvent.OnPageChange(1)) },
                     text = { Text(stringResource(R.string.downloaded)) },
                 )
-                Tab(
-                    selected = uiState.currentPage == 2,
-                    onClick = { handleEvent(DownloadEvent.OnPageChange(2)) },
-                    text = { Text("Extensions") },
-                )
             }
 
             AnimatedVisibility(visible = showSearchBar && uiState.currentPage == 1) {
@@ -520,14 +516,23 @@ fun DownloadScreen(
                         onEvent = handleEvent,
                     )
 
-                    2 -> com.yenaly.han1meviewer.extensions.ExtensionDownloadsTab()
-
-                    else -> DownloadedScreen(
-                        uiState = uiState,
-                        listState = downloadedLazyListState,
-                        folderListState = downloadedFolderListState,
-                        onEvent = handleEvent,
-                    )
+                    else -> {
+                        val saved = rememberSavedExtensions(
+                            query = searchQuery,
+                            visible = watchFilter == DownloadWatchFilter.ALL,
+                        )
+                        Column(Modifier.fillMaxSize()) {
+                            RunningExtensionDownloads()
+                            DownloadedScreen(
+                                uiState = uiState,
+                                listState = downloadedLazyListState,
+                                folderListState = downloadedFolderListState,
+                                onEvent = handleEvent,
+                                saved = saved,
+                            )
+                        }
+                        SavedExtensionOverlays(saved)
+                    }
                 }
             }
         }

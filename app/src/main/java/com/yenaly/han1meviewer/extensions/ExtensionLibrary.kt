@@ -17,10 +17,13 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
+import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.DatabaseRepo
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
@@ -444,91 +447,132 @@ private fun playSaved(context: Context, dir: File, json: JsonObject) {
     )
 }
 
-/** The "Extensions" tab of the Downloads screen. */
-@Composable
-fun ExtensionDownloadsTab() {
-    val context = LocalContext.current
-    val version = ExtensionLibrary.version
-    val items = remember(version) { ExtensionLibrary.items(context) }
-    var playing by remember { mutableStateOf<String?>(null) }
-    var info by remember { mutableStateOf<Pair<File, JsonObject>?>(null) }
-    var reading by remember { mutableStateOf<JsonObject?>(null) }
-    // Downloads saved before "category" was recorded look it up from the installed extension.
-    val categories = remember(version) { ExtensionStore.installed(context).associate { it.key to it.category } }
-    fun isShort(json: JsonObject) =
-        json.str("category").ifBlank { categories[json.str("extension")].orEmpty() } == "shortvideo"
-    val videos = items.filter { it.second.str("type") == "video" && isShort(it.second) }
+/** One extension download kept in the app's own folder, shown in the Downloaded list. */
+internal class SavedExtension(val dir: File, val json: JsonObject, val thumb: String?, val video: String?) {
+    val title: String get() = json.str("title")
+    val site: String get() = json.str("site")
+}
 
-    LazyColumn(Modifier.fillMaxSize()) {
-        items(ExtensionLibrary.running.toList()) { (id, label) ->
-            @Suppress("DEPRECATION")
-            ListItem(
-                headlineContent = { Text(label) },
-                trailingContent = {
-                    if (" · failed" in label) TextButton({ ExtensionLibrary.running.remove(id) }) { Text("✕") }
-                },
-            )
-        }
-        items(items, key = { it.first.name }) { entry ->
-            val (dir, json) = entry
-            @Suppress("DEPRECATION")
-            ListItem(
-                headlineContent = { Text(json.str("title")) },
-                supportingContent = { Text("${json.str("site")} · ${json.str("type")} · ${json.str("downloaded")}") },
-                trailingContent = { TextButton({ info = entry }) { Text("Info") } },
-                modifier = Modifier.clickable {
-                    when (json.str("type")) {
-                        "video" -> if (isShort(json)) {
-                            playing = dir.name
-                        } else {
-                            playSaved(context, dir, json)
-                        }
-                        "text" -> reading = json
-                        else -> context.startActivity(
-                            Intent(context, ExtensionBrowserActivity::class.java)
-                                .putExtra(ExtensionBrowserActivity.EXTRA_KEY, json.str("extension"))
-                                .putExtra(EXTRA_OFFLINE, dir.absolutePath),
-                        )
-                    }
-                },
+internal class SavedExtensionsState {
+    var items by mutableStateOf<List<SavedExtension>>(emptyList())
+    var shorts by mutableStateOf<List<SavedExtension>>(emptyList())
+    var playing by mutableStateOf<String?>(null)
+    var info by mutableStateOf<SavedExtension?>(null)
+    var reading by mutableStateOf<JsonObject?>(null)
+
+    fun open(context: Context, item: SavedExtension) {
+        val json = item.json
+        when {
+            item in shorts -> playing = item.dir.name
+            json.str("type") == "video" -> playSaved(context, item.dir, json)
+            json.str("type") == "text" -> reading = json
+            else -> context.startActivity(
+                Intent(context, ExtensionBrowserActivity::class.java)
+                    .putExtra(ExtensionBrowserActivity.EXTRA_KEY, json.str("extension"))
+                    .putExtra(EXTRA_OFFLINE, item.dir.absolutePath),
             )
         }
     }
-    playing?.let { start ->
-        val files = videos.associate { (dir, json) ->
-            val uri = Uri.fromFile(File(dir, json.str("file"))).toString()
+}
+
+private val PICTURES = setOf("jpg", "jpeg", "png", "webp", "gif")
+
+private fun savedExtension(dir: File, json: JsonObject): SavedExtension {
+    val pictures = dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in PICTURES }
+        .sortedBy { it.name }.toList()
+    val picture = pictures.firstOrNull { it.nameWithoutExtension.equals("cover", true) } ?: pictures.firstOrNull()
+    val video = json.str("file").takeIf { json.str("type") == "video" && it.isNotBlank() }
+        ?.let { Uri.fromFile(File(dir, it)).toString() }
+    val thumb = picture?.let { Uri.fromFile(it).toString() } ?: json.str("cover").ifBlank { null }
+    return SavedExtension(dir, json, thumb, video)
+}
+
+@Composable
+internal fun rememberSavedExtensions(query: String, visible: Boolean): SavedExtensionsState {
+    val context = LocalContext.current
+    val state = remember { SavedExtensionsState() }
+    val version = ExtensionLibrary.version
+    val all = remember(version) { ExtensionLibrary.items(context).map { savedExtension(it.first, it.second) } }
+    // Downloads saved before "category" was recorded look it up from the installed extension.
+    val categories = remember(version) { ExtensionStore.installed(context).associate { it.key to it.category } }
+    state.shorts = remember(all, categories) {
+        all.filter {
+            it.json.str("type") == "video" && it.json.str("category")
+                .ifBlank { categories[it.json.str("extension")].orEmpty() } == "shortvideo"
+        }
+    }
+    state.items = remember(all, query, visible) {
+        if (!visible) emptyList()
+        else all.filter { it.title.contains(query, ignoreCase = true) || it.site.contains(query, ignoreCase = true) }
+    }
+    return state
+}
+
+/** Downloads still running or failed. */
+@Composable
+internal fun RunningExtensionDownloads() {
+    ExtensionLibrary.running.toList().forEach { (id, label) ->
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            if (" · failed" in label) TextButton({ ExtensionLibrary.running.remove(id) }) { Text("✕") }
+        }
+    }
+}
+
+/** Info, reader and shorts player for the cards of [rememberSavedExtensions]. */
+@Composable
+internal fun SavedExtensionOverlays(state: SavedExtensionsState) {
+    val context = LocalContext.current
+    state.playing?.let { start ->
+        val videos = state.shorts
+        val files = videos.associate {
+            val uri = it.video.orEmpty()
             // The player recognises a playlist by its name and then does not cache it.
-            dir.name to if (uri.endsWith(".m3u8")) "$uri#.m3u8" else uri
+            it.dir.name to if (uri.endsWith(".m3u8")) "$uri#.m3u8" else uri
         }
         SiteShortsPlayer(
             source = remember(files) { OfflineShorts(files) },
-            items = videos.map { (dir, json) ->
-                SiteShort(id = dir.name, title = json.str("title"), pageUrl = json.str("url"), videoUrl = "", coverUrl = "")
+            items = videos.map {
+                SiteShort(id = it.dir.name, title = it.title, pageUrl = it.json.str("url"), videoUrl = "", coverUrl = "")
             },
-            initialIndex = videos.indexOfFirst { it.first.name == start }.coerceAtLeast(0),
-            onDismiss = { playing = null },
+            initialIndex = videos.indexOfFirst { it.dir.name == start }.coerceAtLeast(0),
+            onDismiss = { state.playing = null },
         )
     }
-    info?.let { (dir, json) ->
+    state.info?.let { item ->
         AlertDialog(
-            onDismissRequest = { info = null },
+            onDismissRequest = { state.info = null },
+            title = { Text(item.title) },
             text = {
                 SelectionContainer {
-                    val shown = json.filterKeys { it != "pages" && it != "paragraphs" }
-                    Text(shown.entries.joinToString("\n\n") { "${it.key}: ${json.str(it.key)}" },
-                        Modifier.verticalScroll(rememberScrollState()))
+                    val shown = item.json.keys.filter { it !in setOf("title", "pages", "paragraphs") }
+                    Text(
+                        shown.joinToString("\n\n") { "$it: ${item.json.str(it)}" },
+                        Modifier.verticalScroll(rememberScrollState()),
+                    )
                 }
             },
-            confirmButton = { TextButton({ info = null }) { Text("OK") } },
-            dismissButton = { TextButton({ ExtensionLibrary.delete(dir); info = null }) { Text("Delete") } },
+            confirmButton = {
+                TextButton({ state.info = null; state.open(context, item) }) {
+                    Text(stringResource(R.string.ext_open))
+                }
+            },
+            dismissButton = {
+                TextButton({ ExtensionLibrary.delete(item.dir); state.info = null }) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
         )
     }
-    reading?.let { json ->
+    state.reading?.let { json ->
         AlertDialog(
-            onDismissRequest = { reading = null },
+            onDismissRequest = { state.reading = null },
             title = { Text(json.str("title")) },
             text = { Text(json.strings("paragraphs").joinToString("\n\n"), Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = { TextButton({ reading = null }) { Text("OK") } },
+            confirmButton = { TextButton({ state.reading = null }) { Text("OK") } },
         )
     }
 }

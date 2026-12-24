@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.yenaly.han1meviewer.ui.component.ThumbnailWithVideoFallback
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.extensions.SavedExtensionsState
 import com.yenaly.han1meviewer.logic.entity.download.DownloadGroupEntity
 import com.yenaly.han1meviewer.logic.entity.download.VideoWithCategories
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.DownloadHeaderNode
@@ -56,12 +59,35 @@ private fun formatAdded(ms: Long): String =
         .format(java.util.Date(ms))
 
 @Composable
-fun DownloadedScreen(
+internal fun DownloadedScreen(
     uiState: DownloadUiState,
     listState: LazyGridState,
     folderListState: LazyGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState(),
     onEvent: (DownloadEvent) -> Unit,
+    saved: SavedExtensionsState? = null,
 ) {
+    val context = LocalContext.current
+    // Not part of any folder or selection, so they sit on the top level and in search results.
+    val extensions = saved?.items.orEmpty().takeUnless {
+        uiState.multiSelectMode || (uiState.openFolderKey != null && !uiState.searching)
+    }.orEmpty()
+
+    fun LazyGridScope.extensionCards() {
+        items(extensions, key = { "ext_${it.dir.name}" }) { item ->
+            MediaGridCard(
+                thumb = item.thumb,
+                videoUri = item.video,
+                title = item.title,
+                subtitle = item.site,
+                selecting = false,
+                selected = false,
+                aspect = 1.45f,
+                onClick = { saved?.info = item },
+                onLongClick = { saved?.open(context, item) },
+            )
+        }
+    }
+
     var pendingRename by remember { mutableStateOf<DownloadHeaderNode?>(null) }
     var popupVideo by remember { mutableStateOf<VideoWithCategories?>(null) }
 
@@ -93,7 +119,7 @@ fun DownloadedScreen(
         },
     )
 
-    if (uiState.folders.isEmpty()) {
+    if (uiState.folders.isEmpty() && extensions.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyContent(
                 hint = stringResource(R.string.empty_content),
@@ -150,6 +176,7 @@ fun DownloadedScreen(
                             },
                     )
                 }
+                extensionCards()
             }
         }
         return
@@ -191,15 +218,12 @@ fun DownloadedScreen(
                 },
                 onDoubleClick = { onEvent(DownloadEvent.OnLocalPlayback(video)) },
                 onLongClick = {
-                    if (!uiState.multiSelectMode) {
-                        onEvent(DownloadEvent.OnToggleMultiSelect)
-                        onEvent(DownloadEvent.OnToggleVideoSelection(id))
-                    } else {
-                        onEvent(DownloadEvent.OnToggleVideoSelection(id))
-                    }
+                    if (uiState.multiSelectMode) onEvent(DownloadEvent.OnToggleVideoSelection(id))
+                    else onEvent(DownloadEvent.OnLocalPlayback(video))
                 },
             )
         }
+        extensionCards()
     }
 
     popupVideo?.let { video ->

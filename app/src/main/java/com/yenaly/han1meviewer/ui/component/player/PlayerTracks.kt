@@ -2,6 +2,8 @@ package com.yenaly.han1meviewer.ui.component.player
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -46,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
@@ -55,7 +58,9 @@ import com.yenaly.han1meviewer.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 import kotlin.math.abs
 
 /** Lets a screen add its online subtitle search to the player's subtitle panel. */
@@ -103,6 +108,32 @@ private fun displayName(context: Context, uri: Uri): String = runCatching {
         ?.use { if (it.moveToFirst()) it.getString(0) else null }
 }.getOrNull() ?: uri.lastPathSegment.orEmpty()
 
+/**
+ * Runs [block] on the thread that owns this player. The Hanime kernel builds its player on a
+ * background thread, and media3 crashes when it is touched from any other one.
+ */
+private fun Player.onOwnThread(block: Player.() -> Unit) {
+    if (Looper.myLooper() == applicationLooper) block()
+    else Handler(applicationLooper).post { block() }
+}
+
+/** Like [onOwnThread], but returns the value. Null when that thread has already stopped. */
+private suspend fun <T> Player.readOnOwnThread(block: Player.() -> T): T? {
+    if (Looper.myLooper() == applicationLooper) return block()
+    return suspendCancellableCoroutine { continuation ->
+        val posted = Handler(applicationLooper).post { continuation.resume(block()) }
+        if (!posted) continuation.resume(null)
+    }
+}
+
+/** What the added audio player has to follow. */
+private data class VideoState(
+    val isPlaying: Boolean,
+    val volume: Float,
+    val parameters: PlaybackParameters,
+    val positionMs: Long,
+)
+
 /** Draws subtitles and plays an added audio file. Place it above the video, below the controls. */
 @Composable
 fun PlayerTracksLayer(
@@ -123,8 +154,8 @@ fun PlayerTracksLayer(
                 embedded = cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n")
             }
         }
-        player?.addListener(listener)
-        onDispose { player?.removeListener(listener) }
+        player?.onOwnThread { addListener(listener) }
+        onDispose { player?.onOwnThread { removeListener(listener) } }
     }
 
     val fallback by rememberUpdatedState(positionMs)
@@ -133,7 +164,7 @@ fun PlayerTracksLayer(
         external = ""
         if (selection.cues.isEmpty()) return@LaunchedEffect
         while (true) {
-            val at = (player?.currentPosition ?: fallback) - selection.subtitleDelayMs
+            val at = (player?.readOnOwnThread { currentPosition } ?: fallback) - selection.subtitleDelayMs
             external = cueTextAt(selection.cues, at)
             delay(100)
         }
@@ -160,21 +191,23 @@ private fun ExternalAudio(player: Player?, selection: PlayerTrackSelection) {
             setMediaItem(MediaItem.fromUri(uri))
             prepare()
         }
-        fun muteVideoAudio(mute: Boolean) {
-            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+        fun muteVideoAudio(mute: Boolean) = player.onOwnThread {
+            trackSelectionParameters = trackSelectionParameters.buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, mute)
                 .build()
         }
+        // The added audio player belongs to the main thread, the video player may not.
+        val mainHandler = Handler(Looper.getMainLooper())
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                second.playWhenReady = isPlaying
+                mainHandler.post { if (audio === second) second.playWhenReady = isPlaying }
             }
         }
         muteVideoAudio(true)
-        player.addListener(listener)
+        player.onOwnThread { addListener(listener) }
         audio = second
         onDispose {
-            player.removeListener(listener)
+            player.onOwnThread { removeListener(listener) }
             muteVideoAudio(false)
             audio = null
             second.release()
@@ -185,12 +218,15 @@ private fun ExternalAudio(player: Player?, selection: PlayerTrackSelection) {
         val second = audio ?: return@LaunchedEffect
         val main = player ?: return@LaunchedEffect
         while (true) {
-            second.playWhenReady = main.isPlaying
-            second.volume = main.volume
-            if (second.playbackParameters.speed != main.playbackParameters.speed) {
-                second.playbackParameters = main.playbackParameters
+            val video = main.readOnOwnThread {
+                VideoState(isPlaying, volume, playbackParameters, currentPosition)
+            } ?: break
+            second.playWhenReady = video.isPlaying
+            second.volume = video.volume
+            if (second.playbackParameters.speed != video.parameters.speed) {
+                second.playbackParameters = video.parameters
             }
-            val target = (main.currentPosition - selection.audioDelayMs).coerceAtLeast(0L)
+            val target = (video.positionMs - selection.audioDelayMs).coerceAtLeast(0L)
             if (abs(second.currentPosition - target) > 300L) second.seekTo(target)
             delay(250)
         }
@@ -242,23 +278,27 @@ fun PlayerTracksPanel(trackKey: String, player: Player?) {
     val isSubtitle = panel == TrackPanel.SUBTITLE
     val type = if (isSubtitle) C.TRACK_TYPE_TEXT else C.TRACK_TYPE_AUDIO
 
-    var tracks by remember(player) { mutableStateOf(player?.currentTracks ?: Tracks.EMPTY) }
+    var tracks by remember(player) { mutableStateOf(Tracks.EMPTY) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onTracksChanged(changed: Tracks) {
                 tracks = changed
             }
         }
-        player?.addListener(listener)
-        onDispose { player?.removeListener(listener) }
+        player?.onOwnThread {
+            addListener(listener)
+            tracks = currentTracks
+        }
+        onDispose { player?.onOwnThread { removeListener(listener) } }
     }
 
     fun select(group: Tracks.Group?, index: Int = 0) {
-        val main = player ?: return
-        val builder = main.trackSelectionParameters.buildUpon().clearOverridesOfType(type)
-        builder.setTrackTypeDisabled(type, group == null)
-        if (group != null) builder.addOverride(TrackSelectionOverride(group.mediaTrackGroup, index))
-        main.trackSelectionParameters = builder.build()
+        player?.onOwnThread {
+            val builder = trackSelectionParameters.buildUpon().clearOverridesOfType(type)
+            builder.setTrackTypeDisabled(type, group == null)
+            if (group != null) builder.addOverride(TrackSelectionOverride(group.mediaTrackGroup, index))
+            trackSelectionParameters = builder.build()
+        }
     }
 
     SidePanel(
