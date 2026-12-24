@@ -1,7 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.post
 
+import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerLifecycleEffect
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.history.LeakGalleryHistoryViewModel
-import androidx.compose.material.icons.rounded.Language
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
 import com.yenaly.han1meviewer.ui.component.SiteInfoValue
@@ -9,22 +12,15 @@ import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
 import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
-import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.os.Build
-import android.util.Log
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,31 +38,19 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,17 +62,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
@@ -104,8 +83,6 @@ import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryDetail
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.list.leakGalleryDuration
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryTerm
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork
-import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.repository.LeakGalleryHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySettings
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.list.LEAKGALLERY_CARD_RATIO
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.components.rememberFapFolderImageGate
 import com.yenaly.han1meviewer.R
@@ -122,9 +99,7 @@ import com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
 import com.yenaly.han1meviewer.ui.component.player.PipSupport
 import com.yenaly.han1meviewer.ui.component.player.SitePipEffect
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
-import com.yenaly.han1meviewer.ui.screen.RetryableImage
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
-import com.yenaly.han1meviewer.util.PlayerOrientation
 import com.yenaly.han1meviewer.util.SiteImageSaver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -188,39 +163,15 @@ fun LeakGalleryPostScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
-                viewModel.setPlaying(false)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            if (viewModel.playerState.value.isFullscreen) {
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    activity?.window?.insetsController?.show(
-                        android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                }
-                viewModel.setFullscreen(false)
-            }
-        }
-    }
+    SitePlayerLifecycleEffect(
+        activity = activity,
+        isPlaying = { viewModel.playerState.value.isPlaying },
+        isFullscreen = { viewModel.playerState.value.isFullscreen },
+        onPause = { viewModel.setPlaying(false) },
+        onLeaveFullscreen = { viewModel.setFullscreen(false) },
+    )
 
-    DisposableEffect(Unit) {
-        onDispose {
-            Log.d(PLAYER_TAG, "Screen disposing: releasing player")
-            exoPlayer.value?.release()
-            exoPlayer.value = null
-            currentMediaUrl.value = null
-        }
-    }
+    SitePlayerReleaseEffect(exoPlayer, currentMediaUrl, PLAYER_TAG)
 
     LaunchedEffect(playerState.url) {
         val url = playerState.url
@@ -310,28 +261,12 @@ fun LeakGalleryPostScreen(
     }
 
     fun enterFullscreen() {
-        PlayerOrientation.instance().enterFullscreen(activity)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.hide(
-                android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        enterSiteFullscreen(activity)
         viewModel.setFullscreen(true)
     }
 
     fun exitFullscreen() {
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.show(
-                android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        exitSiteFullscreen(activity)
         viewModel.setFullscreen(false)
     }
 

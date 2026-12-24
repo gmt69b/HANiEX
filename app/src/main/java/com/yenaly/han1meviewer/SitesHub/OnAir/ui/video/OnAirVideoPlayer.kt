@@ -596,6 +596,11 @@ fun OnAirVideoPlayer(
                 isFullscreen = isFullscreen,
                 onToggleFullscreen = onToggleFullscreen,
                 onPositionUpdate = onPositionUpdate,
+                site = com.yenaly.han1meviewer.SiteType.ONAIR,
+                title = title,
+                onBack = if (isFullscreen) onToggleFullscreen else onBack,
+                speed = state.speed,
+                onSpeedSelect = onSpeedChange,
             )
         }
     }

@@ -26,7 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.SeriesFilter
@@ -83,83 +83,67 @@ fun RouVideoHomeScreen(
     val filterLabels = SeriesFilter.entries.associateWith { stringResource(it.labelRes) }
     val seriesSortLabels = SeriesSort.entries.associateWith { stringResource(it.labelRes) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.ROUVIDEO,
-                hint = stringResource(R.string.rouvideo_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.Category,
-                        contentDescription = stringResource(R.string.rouvideo_categories),
-                        onClick = onNavigateToCategories,
-                    )
-                },
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.ROUVIDEO,
+        hint = stringResource(R.string.rouvideo_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            SiteBarIconButton(
+                imageVector = Icons.Default.Category,
+                contentDescription = stringResource(R.string.rouvideo_categories),
+                onClick = onNavigateToCategories,
             )
         },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                RouVideoVideoGrid(
+    ) { gridState ->
+        RouVideoVideoGrid(
 
-                    header = {
-                        Column {
+            header = {
+                Column {
+                    SiteChipRow(
+                        options = tabs,
+                        selected = tab,
+                        label = { it.title },
+                        onSelect = { selectedKey = it.key },
+                        key = { it.key },
+                        horizontalPadding = 0.dp,
+                    )
+                    when (tab.source) {
+                        is RouVideoConstants.TabSource.Series -> {
                             SiteChipRow(
-                                options = tabs,
-                                selected = tab,
-                                label = { it.title },
-                                onSelect = { selectedKey = it.key },
-                                key = { it.key },
+                                options = SeriesFilter.entries.toList(),
+                                selected = filter,
+                                label = { filterLabels.getValue(it) },
+                                onSelect = { filterName = it.name },
                                 horizontalPadding = 0.dp,
                             )
-                            when (tab.source) {
-                                is RouVideoConstants.TabSource.Series -> {
-                                    SiteChipRow(
-                                        options = SeriesFilter.entries.toList(),
-                                        selected = filter,
-                                        label = { filterLabels.getValue(it) },
-                                        onSelect = { filterName = it.name },
-                                        horizontalPadding = 0.dp,
-                                    )
-                                    SiteChipRow(
-                                        options = SeriesSort.entries.toList(),
-                                        selected = seriesSort,
-                                        label = { seriesSortLabels.getValue(it) },
-                                        onSelect = { seriesSortName = it.name },
-                                        horizontalPadding = 0.dp,
-                                    )
-                                }
-
-                                else -> SiteChipRow(
-                                    options = LIST_SORTS,
-                                    selected = if (sort in LIST_SORTS) sort else Sort.NEWEST,
-                                    label = { sortLabels.getValue(it) },
-                                    onSelect = { sortName = it.name },
-                                    horizontalPadding = 0.dp,
-                                )
-                            }
+                            SiteChipRow(
+                                options = SeriesSort.entries.toList(),
+                                selected = seriesSort,
+                                label = { seriesSortLabels.getValue(it) },
+                                onSelect = { seriesSortName = it.name },
+                                horizontalPadding = 0.dp,
+                            )
                         }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    skipTag = (tab.source as? RouVideoConstants.TabSource.Tag)?.tag,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+
+                        else -> SiteChipRow(
+                            options = LIST_SORTS,
+                            selected = if (sort in LIST_SORTS) sort else Sort.NEWEST,
+                            label = { sortLabels.getValue(it) },
+                            onSelect = { sortName = it.name },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            skipTag = (tab.source as? RouVideoConstants.TabSource.Tag)?.tag,
+        )
     }
 }

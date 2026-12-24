@@ -26,7 +26,7 @@ import com.yenaly.han1meviewer.SitesHub.CamCaps.common.CamCapsSettings
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -52,75 +52,59 @@ fun CamCapsHomeScreen(
         viewModel.setSource(CamCapsListSource.Path(section.path + filter?.path.orEmpty()))
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.CAMCAPS,
-                hint = stringResource(R.string.camcaps_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.Category,
-                        contentDescription = stringResource(R.string.camcaps_categories),
-                        onClick = onNavigateToCategories,
-                    )
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.History,
-                        contentDescription = stringResource(R.string.watch_history),
-                        onClick = onNavigateToHistory,
-                    )
-                },
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.CAMCAPS,
+        hint = stringResource(R.string.camcaps_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            SiteBarIconButton(
+                imageVector = Icons.Default.Category,
+                contentDescription = stringResource(R.string.camcaps_categories),
+                onClick = onNavigateToCategories,
+            )
+            SiteBarIconButton(
+                imageVector = Icons.Default.History,
+                contentDescription = stringResource(R.string.watch_history),
+                onClick = onNavigateToHistory,
             )
         },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                CamCapsVideoGrid(
-                    header = {
-                        Column {
-                            if (sections.size > 1) {
-                                SiteChipRow(
-                                    options = sections,
-                                    selected = section,
-                                    label = { it.title },
-                                    onSelect = {
-                                        sectionKey = it.key
-                                        filterKey = ""
-                                    },
-                                    key = { it.key },
-                                    horizontalPadding = 0.dp,
-                                )
-                            }
-                            if (filters.isNotEmpty() && filter != null) {
-                                SiteChipRow(
-                                    options = filters,
-                                    selected = filter,
-                                    label = { it.title },
-                                    onSelect = { filterKey = it.key },
-                                    key = { it.key },
-                                    horizontalPadding = 0.dp,
-                                )
-                            }
-                        }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+    ) { gridState ->
+        CamCapsVideoGrid(
+            header = {
+                Column {
+                    if (sections.size > 1) {
+                        SiteChipRow(
+                            options = sections,
+                            selected = section,
+                            label = { it.title },
+                            onSelect = {
+                                sectionKey = it.key
+                                filterKey = ""
+                            },
+                            key = { it.key },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                    if (filters.isNotEmpty() && filter != null) {
+                        SiteChipRow(
+                            options = filters,
+                            selected = filter,
+                            label = { it.title },
+                            onSelect = { filterKey = it.key },
+                            key = { it.key },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

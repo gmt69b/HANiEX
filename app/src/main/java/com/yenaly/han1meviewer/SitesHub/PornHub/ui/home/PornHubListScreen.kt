@@ -33,7 +33,7 @@ import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteListScaffold
 
 /**
  * A category (`/video?c=5`) or a performer / channel page (`/pornstar/name`), with sort chips.
@@ -58,71 +58,55 @@ fun PornHubListScreen(
 
     val shownTitle = state.profile?.name?.takeIf { it.isNotBlank() } ?: title
 
-    Scaffold(
-        topBar = {
-            SiteTopAppBar(
-                title = { Text(shownTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                PornHubVideoGrid(
-                    header = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            state.profile?.let { profile ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    if (profile.avatarUrl.isNotBlank()) {
-                                        AsyncImage(
-                                            model = profile.avatarUrl,
-                                            imageLoader = PornHubImageLoader.get(LocalContext.current),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(64.dp).clip(CircleShape),
-                                        )
-                                    }
-                                    Column {
-                                        Text(profile.name, style = MaterialTheme.typography.titleMedium)
-                                        if (profile.stats.isNotEmpty()) {
-                                            Text(
-                                                profile.stats.joinToString("  ·  "),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
+    SiteListScaffold(
+        title = shownTitle,
+        onBack = onBack,
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+    ) { gridState ->
+        PornHubVideoGrid(
+            header = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.profile?.let { profile ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (profile.avatarUrl.isNotBlank()) {
+                                AsyncImage(
+                                    model = profile.avatarUrl,
+                                    imageLoader = PornHubImageLoader.get(LocalContext.current),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(64.dp).clip(CircleShape),
+                                )
+                            }
+                            Column {
+                                Text(profile.name, style = MaterialTheme.typography.titleMedium)
+                                if (profile.stats.isNotEmpty()) {
+                                    Text(
+                                        profile.stats.joinToString("  ·  "),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
-                            SiteChipRow(
-                                options = sorts,
-                                selected = sort,
-                                label = { it.title },
-                                onSelect = { sortKey = it.key },
-                                key = { it.key },
-                                horizontalPadding = 0.dp,
-                            )
                         }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+                    }
+                    SiteChipRow(
+                        options = sorts,
+                        selected = sort,
+                        label = { it.title },
+                        onSelect = { sortKey = it.key },
+                        key = { it.key },
+                        horizontalPadding = 0.dp,
+                    )
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

@@ -796,7 +796,6 @@ fun FapFolderVideoPlayerScreen(
                 }
             }
 
-
             if (playbackError == null && !hideChrome) {
                 val (looping, toggleLoop) = com.yenaly.han1meviewer.ui.component.player.rememberPlayerLoop(exoPlayer)
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
@@ -881,6 +880,11 @@ fun FapFolderVideoPlayerScreen(
                         positionMs = pos
                         if (dur > 0L) durationMs = dur
                     },
+                    site = com.yenaly.han1meviewer.SiteType.FAPFOLDER,
+                    title = title,
+                    onBack = { if (isFullscreen) exitFullscreen() else onDismiss() },
+                    speed = playbackSpeed,
+                    onSpeedSelect = { playbackSpeed = it },
                 )
             }
         }

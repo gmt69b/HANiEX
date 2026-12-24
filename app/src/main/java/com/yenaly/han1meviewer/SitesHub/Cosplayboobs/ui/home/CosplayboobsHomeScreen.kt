@@ -28,7 +28,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -50,50 +50,38 @@ fun CosplayboobsHomeScreen(
         viewModel.setSource(CosplayboobsSource.Page(selected.path, selected.collectTerms))
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = SiteType.COSPLAYBOOBS,
-                hint = stringResource(R.string.cosplayboobs_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.History,
-                        contentDescription = stringResource(R.string.watch_history),
-                        onClick = onNavigateToHistory,
-                    )
-                },
+    SiteHomeScaffold(
+        site = SiteType.COSPLAYBOOBS,
+        hint = stringResource(R.string.cosplayboobs_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            SiteBarIconButton(
+                imageVector = Icons.Default.History,
+                contentDescription = stringResource(R.string.watch_history),
+                onClick = onNavigateToHistory,
             )
         },
-    ) { padding ->
-        val gridState = rememberLazyGridState()
-        Box(modifier = modifier.fillMaxSize().padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                CosplayboobsCardGrid(
-                    header = {
-                        SiteChipRow(
-                            options = CosplayboobsConstants.HOME_SECTIONS,
-                            selected = selected,
-                            label = { it.title },
-                            onSelect = { selectedKey = it.key },
-                            key = { it.key },
-                            horizontalPadding = 0.dp,
-                        )
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenPost = onNavigateToPost,
-                    onOpenTerm = onNavigateToTerm,
+    ) { gridState ->
+        CosplayboobsCardGrid(
+            header = {
+                SiteChipRow(
+                    options = CosplayboobsConstants.HOME_SECTIONS,
+                    selected = selected,
+                    label = { it.title },
+                    onSelect = { selectedKey = it.key },
+                    key = { it.key },
+                    horizontalPadding = 0.dp,
                 )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenPost = onNavigateToPost,
+            onOpenTerm = onNavigateToTerm,
+        )
     }
 }

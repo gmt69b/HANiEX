@@ -24,7 +24,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
@@ -51,53 +51,37 @@ fun XHamsterHomeScreen(
         viewModel.setSource(XHamsterSource.Path(selected.path))
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.XHAMSTER,
-                hint = stringResource(R.string.xhamster_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    com.yenaly.han1meviewer.SitesHub.XHamster.ui.settings.XHamsterPreferencesButton()
-                },
-            )
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.XHAMSTER,
+        hint = stringResource(R.string.xhamster_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            com.yenaly.han1meviewer.SitesHub.XHamster.ui.settings.XHamsterPreferencesButton()
         },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                XHamsterVideoGrid(
+    ) { gridState ->
+        XHamsterVideoGrid(
 
-                    header = {
-                        Column {
-                            SiteChipRow(
-                                options = XHamsterConstants.TABS,
-                                selected = selected,
-                                label = { it.title },
-                                onSelect = { selectedKey = it.key },
-                                key = { it.key },
-                                horizontalPadding = 0.dp,
-                            )
-                            XHamsterDiscoverStrips(discover, showFeed = false)
-                        }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+            header = {
+                Column {
+                    SiteChipRow(
+                        options = XHamsterConstants.TABS,
+                        selected = selected,
+                        label = { it.title },
+                        onSelect = { selectedKey = it.key },
+                        key = { it.key },
+                        horizontalPadding = 0.dp,
+                    )
+                    XHamsterDiscoverStrips(discover, showFeed = false)
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

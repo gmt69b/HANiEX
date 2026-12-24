@@ -21,7 +21,7 @@ import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteListScaffold
 
 @Composable
 fun CandidShinyListScreen(
@@ -41,46 +41,30 @@ fun CandidShinyListScreen(
         viewModel.setSource(CandidShinyListSource.Path(path.trimEnd('/') + sort.path))
     }
 
-    Scaffold(
-        topBar = {
-            SiteTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                CandidShinyVideoGrid(
-                    header = if (sorted) {
-                        {
-                            SiteChipRow(
-                                options = CandidShinyConstants.ORDERS,
-                                selected = sort,
-                                label = { it.title },
-                                onSelect = { sortKey = it.key },
-                                key = { it.key },
-                                horizontalPadding = 0.dp,
-                            )
-                        }
-                    } else null,
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+    SiteListScaffold(
+        title = title,
+        onBack = onBack,
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+    ) { gridState ->
+        CandidShinyVideoGrid(
+            header = if (sorted) {
+                {
+                    SiteChipRow(
+                        options = CandidShinyConstants.ORDERS,
+                        selected = sort,
+                        label = { it.title },
+                        onSelect = { sortKey = it.key },
+                        key = { it.key },
+                        horizontalPadding = 0.dp,
+                    )
+                }
+            } else null,
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

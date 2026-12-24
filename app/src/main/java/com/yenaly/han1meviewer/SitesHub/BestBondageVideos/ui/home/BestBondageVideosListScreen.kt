@@ -15,7 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteListScaffold
 
 @Composable
 fun BestBondageVideosListScreen(
@@ -31,34 +31,18 @@ fun BestBondageVideosListScreen(
         viewModel.setSource(BestBondageVideosListSource.Path(path.trimEnd('/')))
     }
 
-    Scaffold(
-        topBar = {
-            SiteTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                BestBondageVideosVideoGrid(
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+    SiteListScaffold(
+        title = title,
+        onBack = onBack,
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+    ) { gridState ->
+        BestBondageVideosVideoGrid(
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

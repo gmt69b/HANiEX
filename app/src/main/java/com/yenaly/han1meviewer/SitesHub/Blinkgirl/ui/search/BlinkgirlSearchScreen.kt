@@ -37,10 +37,7 @@ import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.home.BlinkgirlAlbumGrid
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.home.BlinkgirlListViewModel
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.home.BlinkgirlSource
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun BlinkgirlSearchScreen(
@@ -50,61 +47,36 @@ fun BlinkgirlSearchScreen(
     viewModel: BlinkgirlListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-        val code = BlinkgirlConstants.parseAlbumReference(submitted)
-        if (code != null) {
-            onNavigateToAlbum(code)
-            submitted = ""
-        } else {
-            viewModel.setSource(BlinkgirlSource.Search(submitted))
-        }
-    }
-    LaunchedEffect(Unit) { if (initialQuery.isNullOrBlank()) focus.requestFocus() }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.BLINKGIRL,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.blinkgirl_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (submitted.isBlank()) {
-                SiteSearchPrompt(
-    stringResource(R.string.blinkgirl_search_prompt),
-    site = SiteType.BLINKGIRL,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
+    SiteSimpleSearchScreen(
+        site = SiteType.BLINKGIRL,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.blinkgirl_search_hint),
+        prompt = stringResource(R.string.blinkgirl_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = BlinkgirlConstants.parseAlbumReference(submitted)
+            if (code != null) {
+                onNavigateToAlbum(code)
+                clear()
             } else {
-                state.heading?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-                BlinkgirlAlbumGrid(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenAlbum = onNavigateToAlbum,
-                    emptyHint = stringResource(R.string.blinkgirl_no_results),
-                )
+                viewModel.setSource(BlinkgirlSource.Search(submitted))
             }
+        },
+    ) {
+        state.heading?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         }
+        BlinkgirlAlbumGrid(
+            state = state,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenAlbum = onNavigateToAlbum,
+            emptyHint = stringResource(R.string.blinkgirl_no_results),
+        )
     }
 }

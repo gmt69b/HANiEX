@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
@@ -56,64 +56,50 @@ fun JavGuruHomeScreen(
         )
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.JAVGURU,
-                hint = stringResource(R.string.javguru_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.History,
-                        contentDescription = stringResource(R.string.watch_history),
-                        onClick = onNavigateToHistory,
-                    )
-                },
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.JAVGURU,
+        hint = stringResource(R.string.javguru_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            SiteBarIconButton(
+                imageVector = Icons.Default.History,
+                contentDescription = stringResource(R.string.watch_history),
+                onClick = onNavigateToHistory,
             )
         },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(modifier = modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                JavGuruVideoGrid(
+    ) { gridState ->
+        JavGuruVideoGrid(
 
-                    header = {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            SiteChipRow(
-                                options = JavGuruConstants.SECTIONS,
-                                selected = selected,
-                                label = { it.title },
-                                onSelect = { selectedKey = it.key },
-                                key = { it.key },
-                                horizontalPadding = 0.dp,
-                            )
-                            if (selected.sortable) {
-                                SiteChipRow(
-                                    options = JavGuruConstants.SORTS,
-                                    selected = sort,
-                                    label = { it.title },
-                                    onSelect = { sortKey = it.key },
-                                    key = { it.key },
-                                    horizontalPadding = 0.dp,
-                                )
-                            }
-                        }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+            header = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SiteChipRow(
+                        options = JavGuruConstants.SECTIONS,
+                        selected = selected,
+                        label = { it.title },
+                        onSelect = { selectedKey = it.key },
+                        key = { it.key },
+                        horizontalPadding = 0.dp,
+                    )
+                    if (selected.sortable) {
+                        SiteChipRow(
+                            options = JavGuruConstants.SORTS,
+                            selected = sort,
+                            label = { it.title },
+                            onSelect = { sortKey = it.key },
+                            key = { it.key },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

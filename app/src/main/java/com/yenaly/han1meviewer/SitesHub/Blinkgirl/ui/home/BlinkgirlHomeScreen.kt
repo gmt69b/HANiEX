@@ -26,7 +26,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -45,56 +45,44 @@ fun BlinkgirlHomeScreen(
 
     LaunchedEffect(selectedKey) { viewModel.setSource(BlinkgirlSource.Category(selected.path)) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = SiteType.BLINKGIRL,
-                hint = stringResource(R.string.blinkgirl_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    Row {
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.Category,
-                            contentDescription = stringResource(R.string.blinkgirl_drawer_categories),
-                            onClick = onNavigateToBrowse,
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.History,
-                            contentDescription = stringResource(R.string.watch_history),
-                            onClick = onNavigateToHistory,
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        val gridState = rememberLazyGridState()
-        Box(modifier = modifier.fillMaxSize().padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                BlinkgirlAlbumGrid(
-                    header = {
-                        SiteChipRow(
-                            options = BlinkgirlConstants.CATEGORIES,
-                            selected = selected,
-                            label = { it.title },
-                            onSelect = { selectedKey = it.key },
-                            key = { it.key },
-                            horizontalPadding = 0.dp,
-                        )
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenAlbum = onNavigateToAlbum,
+    SiteHomeScaffold(
+        site = SiteType.BLINKGIRL,
+        hint = stringResource(R.string.blinkgirl_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            Row {
+                SiteBarIconButton(
+                    imageVector = Icons.Default.Category,
+                    contentDescription = stringResource(R.string.blinkgirl_drawer_categories),
+                    onClick = onNavigateToBrowse,
+                )
+                SiteBarIconButton(
+                    imageVector = Icons.Default.History,
+                    contentDescription = stringResource(R.string.watch_history),
+                    onClick = onNavigateToHistory,
                 )
             }
-            SiteScrollToTopButton(gridState)
-        }
+        },
+    ) { gridState ->
+        BlinkgirlAlbumGrid(
+            header = {
+                SiteChipRow(
+                    options = BlinkgirlConstants.CATEGORIES,
+                    selected = selected,
+                    label = { it.title },
+                    onSelect = { selectedKey = it.key },
+                    key = { it.key },
+                    horizontalPadding = 0.dp,
+                )
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenAlbum = onNavigateToAlbum,
+        )
     }
 }

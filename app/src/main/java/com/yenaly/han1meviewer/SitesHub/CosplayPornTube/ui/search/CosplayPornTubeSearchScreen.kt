@@ -22,8 +22,7 @@ import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeCo
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.home.CosplayPornTubeListSource
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.home.CosplayPornTubeListViewModel
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.home.CosplayPornTubeVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun CosplayPornTubeSearchScreen(
@@ -33,59 +32,28 @@ fun CosplayPornTubeSearchScreen(
     videoViewModel: CosplayPornTubeListViewModel = hiltViewModel(),
 ) {
     val videoState by videoViewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = CosplayPornTubeConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-            return@LaunchedEffect
-        }
-        videoViewModel.setSource(CosplayPornTubeListSource.Search(submitted))
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.COSPLAYPORNTUBE,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.cosplayporntube_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when {
-                submitted.isBlank() -> SiteSearchPrompt(
-                    stringResource(R.string.cosplayporntube_search_prompt),
-                    site = SiteType.COSPLAYPORNTUBE,
-                    query = query,
-                    onPick = { query = it; submitted = it.trim() },
-                )
-
-                else -> CosplayPornTubeVideoGrid(
-                    state = videoState,
-                    onRetry = { videoViewModel.refresh() },
-                    onLoadMore = { videoViewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.cosplayporntube_no_results),
-                )
+    SiteSimpleSearchScreen(
+        site = SiteType.COSPLAYPORNTUBE,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.cosplayporntube_search_hint),
+        prompt = stringResource(R.string.cosplayporntube_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = CosplayPornTubeConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
+                return@SiteSimpleSearchScreen
             }
-        }
+            videoViewModel.setSource(CosplayPornTubeListSource.Search(submitted))
+        },
+    ) {
+        CosplayPornTubeVideoGrid(
+            state = videoState,
+            onRetry = { videoViewModel.refresh() },
+            onLoadMore = { videoViewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.cosplayporntube_no_results),
+        )
     }
 }

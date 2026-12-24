@@ -28,7 +28,7 @@ import com.yenaly.han1meviewer.SitesHub.XFetish.common.XFetishConstants
 import com.yenaly.han1meviewer.SitesHub.XFetish.common.XFetishSettings
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -50,69 +50,53 @@ fun XFetishHomeScreen(
         viewModel.setSource(XFetishListSource.Path(section.path))
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.XFETISH,
-                hint = stringResource(R.string.xfetish_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    Row {
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.People,
-                            contentDescription = stringResource(R.string.xfetish_models),
-                            onClick = { onNavigateToEntities(XFetishConstants.EntityKind.MODELS) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.PhotoLibrary,
-                            contentDescription = stringResource(R.string.xfetish_albums),
-                            onClick = { onNavigateToEntities(XFetishConstants.EntityKind.ALBUMS) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.History,
-                            contentDescription = stringResource(R.string.watch_history),
-                            onClick = onNavigateToHistory,
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                XFetishVideoGrid(
-                    header = {
-                        Column {
-                            if (sections.size > 1) {
-                                SiteChipRow(
-                                    options = sections,
-                                    selected = section,
-                                    label = { it.title },
-                                    onSelect = { sectionKey = it.key },
-                                    key = { it.key },
-                                    horizontalPadding = 0.dp,
-                                )
-                            }
-                        }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.XFETISH,
+        hint = stringResource(R.string.xfetish_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            Row {
+                SiteBarIconButton(
+                    imageVector = Icons.Default.People,
+                    contentDescription = stringResource(R.string.xfetish_models),
+                    onClick = { onNavigateToEntities(XFetishConstants.EntityKind.MODELS) },
+                )
+                SiteBarIconButton(
+                    imageVector = Icons.Default.PhotoLibrary,
+                    contentDescription = stringResource(R.string.xfetish_albums),
+                    onClick = { onNavigateToEntities(XFetishConstants.EntityKind.ALBUMS) },
+                )
+                SiteBarIconButton(
+                    imageVector = Icons.Default.History,
+                    contentDescription = stringResource(R.string.watch_history),
+                    onClick = onNavigateToHistory,
                 )
             }
-            SiteScrollToTopButton(gridState)
-        }
+        },
+    ) { gridState ->
+        XFetishVideoGrid(
+            header = {
+                Column {
+                    if (sections.size > 1) {
+                        SiteChipRow(
+                            options = sections,
+                            selected = section,
+                            label = { it.title },
+                            onSelect = { sectionKey = it.key },
+                            key = { it.key },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

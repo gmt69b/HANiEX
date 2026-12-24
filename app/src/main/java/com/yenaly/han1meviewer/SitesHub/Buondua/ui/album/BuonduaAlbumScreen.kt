@@ -1,12 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.ui.album
 
+import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerLifecycleEffect
 import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.pm.ActivityInfo
-import android.os.Build
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,14 +33,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,9 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
@@ -83,7 +79,6 @@ import com.yenaly.han1meviewer.ui.component.player.PipSupport
 import com.yenaly.han1meviewer.ui.component.player.SitePipEffect
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
-import com.yenaly.han1meviewer.util.PlayerOrientation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -124,37 +119,15 @@ fun BuonduaAlbumScreen(
 
     LaunchedEffect(code) { viewModel.load(code) }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
-                viewModel.setPlaying(false)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            if (viewModel.playerState.value.isFullscreen) {
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    activity?.window?.insetsController?.show(
-                        android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                }
-                viewModel.setFullscreen(false)
-            }
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            exoPlayer.value?.release()
-            exoPlayer.value = null
-            currentMediaUrl.value = null
-        }
-    }
+    SitePlayerLifecycleEffect(
+        activity = activity,
+        isPlaying = { viewModel.playerState.value.isPlaying },
+        isFullscreen = { viewModel.playerState.value.isFullscreen },
+        onPause = { viewModel.setPlaying(false) },
+        onLeaveFullscreen = { viewModel.setFullscreen(false) },
+    )
+
+    SitePlayerReleaseEffect(exoPlayer, currentMediaUrl)
 
     LaunchedEffect(playerState.url) {
         val url = playerState.url
@@ -187,28 +160,12 @@ fun BuonduaAlbumScreen(
     }
 
     fun enterFullscreen() {
-        PlayerOrientation.instance().enterFullscreen(activity)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.hide(
-                android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        enterSiteFullscreen(activity)
         viewModel.setFullscreen(true)
     }
 
     fun exitFullscreen() {
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.show(
-                android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        exitSiteFullscreen(activity)
         viewModel.setFullscreen(false)
     }
 

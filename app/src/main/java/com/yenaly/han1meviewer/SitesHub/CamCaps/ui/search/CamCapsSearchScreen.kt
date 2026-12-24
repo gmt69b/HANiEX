@@ -36,10 +36,7 @@ import com.yenaly.han1meviewer.SitesHub.CamCaps.common.CamCapsConstants
 import com.yenaly.han1meviewer.SitesHub.CamCaps.ui.home.CamCapsListViewModel
 import com.yenaly.han1meviewer.SitesHub.CamCaps.ui.home.CamCapsListSource
 import com.yenaly.han1meviewer.SitesHub.CamCaps.ui.home.CamCapsVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun CamCapsSearchScreen(
@@ -49,58 +46,28 @@ fun CamCapsSearchScreen(
     viewModel: CamCapsListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = CamCapsConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-        } else {
-            viewModel.setSource(CamCapsListSource.Search(submitted))
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.CAMCAPS,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.camcaps_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            if (submitted.isBlank()) {
-                SiteSearchPrompt(
-    stringResource(R.string.camcaps_search_prompt),
-    site = SiteType.CAMCAPS,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
+    SiteSimpleSearchScreen(
+        site = SiteType.CAMCAPS,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.camcaps_search_hint),
+        prompt = stringResource(R.string.camcaps_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = CamCapsConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
             } else {
-                CamCapsVideoGrid(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.camcaps_no_results),
-                )
+                viewModel.setSource(CamCapsListSource.Search(submitted))
             }
-        }
+        },
+    ) {
+        CamCapsVideoGrid(
+            state = state,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.camcaps_no_results),
+        )
     }
 }

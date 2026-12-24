@@ -1,16 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.AzNude.ui.home
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import com.yenaly.han1meviewer.ui.viewmodel.SiteListUiState
+import com.yenaly.han1meviewer.ui.viewmodel.SitePagedListViewModel
 import com.yenaly.han1meviewer.SitesHub.AzNude.data.model.AzNudeListPage
 import com.yenaly.han1meviewer.SitesHub.AzNude.data.remote.AzNudeRepo
-import com.yenaly.han1meviewer.logic.model.HanimeInfo
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
@@ -21,76 +14,18 @@ sealed interface AzNudeListSource {
     data class Search(val query: String) : AzNudeListSource
 }
 
-data class AzNudeListUiState(
-    val items: List<HanimeInfo> = emptyList(),
-    val isLoading: Boolean = false,
-    val isLoadingMore: Boolean = false,
-    val hasNext: Boolean = false,
-    val error: String? = null,
-)
+typealias AzNudeListUiState = SiteListUiState
 
 @HiltViewModel
 class AzNudeListViewModel @Inject constructor(
     private val azNudeRepo: Lazy<AzNudeRepo>,
-) : ViewModel() {
+) : SitePagedListViewModel<AzNudeListSource, AzNudeListPage>() {
 
-    private val _state = MutableStateFlow(AzNudeListUiState())
-    val state: StateFlow<AzNudeListUiState> = _state.asStateFlow()
+    override fun itemsOf(result: AzNudeListPage) = result.items
 
-    private var source: AzNudeListSource? = null
-    private var page = 1
-    private var job: Job? = null
+    override fun hasNextOf(result: AzNudeListPage) = result.hasNext
 
-    fun setSource(newSource: AzNudeListSource, force: Boolean = false) {
-        if (!force && newSource == source && _state.value.items.isNotEmpty()) return
-        source = newSource
-        page = 1
-        job?.cancel()
-        _state.value = AzNudeListUiState(isLoading = true)
-        job = viewModelScope.launch {
-            fetch(newSource, 1)
-                .onSuccess { applyFirst(it) }
-                .onFailure { e ->
-                    _state.value = AzNudeListUiState(error = e.message ?: e.javaClass.simpleName)
-                }
-        }
-    }
-
-    fun refresh() {
-        source?.let { setSource(it, force = true) }
-    }
-
-    fun loadMore() {
-        val current = _state.value
-        val src = source ?: return
-        if (current.isLoading || current.isLoadingMore || !current.hasNext) return
-        _state.update { it.copy(isLoadingMore = true) }
-        job = viewModelScope.launch {
-            val next = page + 1
-            fetch(src, next)
-                .onSuccess { result ->
-                    page = next
-                    _state.update { old ->
-                        val merged = (old.items + result.items).distinctBy { it.videoCode }
-                        old.copy(
-                            items = merged,
-                            isLoadingMore = false,
-                            hasNext = result.hasNext && result.items.isNotEmpty(),
-                        )
-                    }
-                }
-                .onFailure { _state.update { old -> old.copy(isLoadingMore = false) } }
-        }
-    }
-
-    private fun applyFirst(result: AzNudeListPage) {
-        _state.value = AzNudeListUiState(
-            items = result.items,
-            hasNext = result.hasNext && result.items.isNotEmpty(),
-        )
-    }
-
-    private suspend fun fetch(src: AzNudeListSource, page: Int): Result<AzNudeListPage> = when (src) {
+    override suspend fun fetch(src: AzNudeListSource, page: Int): Result<AzNudeListPage> = when (src) {
         is AzNudeListSource.Path -> azNudeRepo.get().listing(src.path, page)
         is AzNudeListSource.Search -> azNudeRepo.get().search(src.query, page)
     }

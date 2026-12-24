@@ -36,10 +36,7 @@ import com.yenaly.han1meviewer.SitesHub.CandidShiny.common.CandidShinyConstants
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.home.CandidShinyListViewModel
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.home.CandidShinyListSource
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.home.CandidShinyVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun CandidShinySearchScreen(
@@ -49,58 +46,28 @@ fun CandidShinySearchScreen(
     viewModel: CandidShinyListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = CandidShinyConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-        } else {
-            viewModel.setSource(CandidShinyListSource.Search(submitted))
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.CANDIDSHINY,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.candidshiny_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            if (submitted.isBlank()) {
-                SiteSearchPrompt(
-    stringResource(R.string.candidshiny_search_prompt),
-    site = SiteType.CANDIDSHINY,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
+    SiteSimpleSearchScreen(
+        site = SiteType.CANDIDSHINY,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.candidshiny_search_hint),
+        prompt = stringResource(R.string.candidshiny_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = CandidShinyConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
             } else {
-                CandidShinyVideoGrid(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.candidshiny_no_results),
-                )
+                viewModel.setSource(CandidShinyListSource.Search(submitted))
             }
-        }
+        },
+    ) {
+        CandidShinyVideoGrid(
+            state = state,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.candidshiny_no_results),
+        )
     }
 }

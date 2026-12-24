@@ -36,10 +36,7 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionCons
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.home.FuckingSessionListViewModel
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.home.FuckingSessionListSource
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.home.FuckingSessionVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun FuckingSessionSearchScreen(
@@ -49,58 +46,28 @@ fun FuckingSessionSearchScreen(
     viewModel: FuckingSessionListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = FuckingSessionConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-        } else {
-            viewModel.setSource(FuckingSessionListSource.Search(submitted))
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.FUCKINGSESSION,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.fuckingsession_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            if (submitted.isBlank()) {
-                SiteSearchPrompt(
-    stringResource(R.string.fuckingsession_search_prompt),
-    site = SiteType.FUCKINGSESSION,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
+    SiteSimpleSearchScreen(
+        site = SiteType.FUCKINGSESSION,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.fuckingsession_search_hint),
+        prompt = stringResource(R.string.fuckingsession_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = FuckingSessionConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
             } else {
-                FuckingSessionVideoGrid(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.fuckingsession_no_results),
-                )
+                viewModel.setSource(FuckingSessionListSource.Search(submitted))
             }
-        }
+        },
+    ) {
+        FuckingSessionVideoGrid(
+            state = state,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.fuckingsession_no_results),
+        )
     }
 }

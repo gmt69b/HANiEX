@@ -409,6 +409,11 @@ fun SiteVideoPlayer(
                     isFullscreen = isFullscreen,
                     onToggleFullscreen = onToggleFullscreen,
                     onPositionUpdate = onPositionUpdate,
+                    site = siteType,
+                    title = title,
+                    onBack = onBack,
+                    speed = state.speed,
+                    onSpeedSelect = onSpeedSelect,
                 )
             }
         } else {

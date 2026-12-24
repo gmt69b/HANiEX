@@ -24,7 +24,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -42,49 +42,37 @@ fun BuonduaHomeScreen(
 
     LaunchedEffect(selectedKey) { viewModel.setSource(BuonduaSource.Category(selected.path)) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = SiteType.BUONDUA,
-                hint = stringResource(R.string.buondua_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.History,
-                        contentDescription = stringResource(R.string.watch_history),
-                        onClick = onNavigateToHistory,
-                    )
-                },
+    SiteHomeScaffold(
+        site = SiteType.BUONDUA,
+        hint = stringResource(R.string.buondua_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            SiteBarIconButton(
+                imageVector = Icons.Default.History,
+                contentDescription = stringResource(R.string.watch_history),
+                onClick = onNavigateToHistory,
             )
         },
-    ) { padding ->
-        val gridState = rememberLazyGridState()
-        Box(modifier = modifier.fillMaxSize().padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                BuonduaAlbumGrid(
-                    header = {
-                        SiteChipRow(
-                            options = BuonduaConstants.CATEGORIES,
-                            selected = selected,
-                            label = { it.title },
-                            onSelect = { selectedKey = it.key },
-                            key = { it.key },
-                            horizontalPadding = 0.dp,
-                        )
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenAlbum = onNavigateToAlbum,
+    ) { gridState ->
+        BuonduaAlbumGrid(
+            header = {
+                SiteChipRow(
+                    options = BuonduaConstants.CATEGORIES,
+                    selected = selected,
+                    label = { it.title },
+                    onSelect = { selectedKey = it.key },
+                    key = { it.key },
+                    horizontalPadding = 0.dp,
                 )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenAlbum = onNavigateToAlbum,
+        )
     }
 }

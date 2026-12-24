@@ -31,7 +31,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -66,65 +66,53 @@ fun CoserHomeScreen(
         )
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = SiteType.COSER,
-                hint = stringResource(R.string.coser_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    if (filterable) {
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.FilterList,
-                            contentDescription = stringResource(R.string.coser_filters),
-                            onClick = { showFilters = !showFilters },
-                        )
-                    }
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.History,
-                        contentDescription = stringResource(R.string.watch_history),
-                        onClick = onNavigateToHistory,
-                    )
-                },
-            )
-        },
-    ) { padding ->
-        val gridState = rememberLazyGridState()
-        Box(modifier = modifier.fillMaxSize().padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                CoserCardGrid(
-                    header = {
-                        Column {
-                        SiteChipRow(
-                            options = CoserConstants.HOME_SECTIONS,
-                            selected = selected,
-                            label = { it.title },
-                            onSelect = { selectedKey = it.key },
-                            key = { it.key },
-                            horizontalPadding = 0.dp,
-                        )
-                        if (filterable && showFilters) {
-                            CoserFilterBar(
-                                filters = filters,
-                                onChange = { mins = it.mins; quality = it.quality; sort = it.sort },
-                            )
-                        }
-                        }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenPost = onNavigateToPost,
-                    onOpenTerm = onNavigateToTerm,
+    SiteHomeScaffold(
+        site = SiteType.COSER,
+        hint = stringResource(R.string.coser_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            if (filterable) {
+                SiteBarIconButton(
+                    imageVector = Icons.Default.FilterList,
+                    contentDescription = stringResource(R.string.coser_filters),
+                    onClick = { showFilters = !showFilters },
                 )
             }
-            SiteScrollToTopButton(gridState)
-        }
+            SiteBarIconButton(
+                imageVector = Icons.Default.History,
+                contentDescription = stringResource(R.string.watch_history),
+                onClick = onNavigateToHistory,
+            )
+        },
+    ) { gridState ->
+        CoserCardGrid(
+            header = {
+                Column {
+                SiteChipRow(
+                    options = CoserConstants.HOME_SECTIONS,
+                    selected = selected,
+                    label = { it.title },
+                    onSelect = { selectedKey = it.key },
+                    key = { it.key },
+                    horizontalPadding = 0.dp,
+                )
+                if (filterable && showFilters) {
+                    CoserFilterBar(
+                        filters = filters,
+                        onChange = { mins = it.mins; quality = it.quality; sort = it.sort },
+                    )
+                }
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenPost = onNavigateToPost,
+            onOpenTerm = onNavigateToTerm,
+        )
     }
 }

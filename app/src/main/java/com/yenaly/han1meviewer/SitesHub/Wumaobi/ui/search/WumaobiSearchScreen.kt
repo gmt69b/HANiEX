@@ -36,10 +36,7 @@ import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.home.WumaobiListViewModel
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.home.WumaobiSource
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.home.WumaobiVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun WumaobiSearchScreen(
@@ -49,58 +46,28 @@ fun WumaobiSearchScreen(
     viewModel: WumaobiListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = WumaobiConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-        } else {
-            viewModel.setSource(WumaobiSource.Search(submitted))
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.WUMAOBI,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.wumaobi_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            if (submitted.isBlank()) {
-                SiteSearchPrompt(
-    stringResource(R.string.wumaobi_search_prompt),
-    site = SiteType.WUMAOBI,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
+    SiteSimpleSearchScreen(
+        site = SiteType.WUMAOBI,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.wumaobi_search_hint),
+        prompt = stringResource(R.string.wumaobi_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = WumaobiConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
             } else {
-                WumaobiVideoGrid(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.wumaobi_no_results),
-                )
+                viewModel.setSource(WumaobiSource.Search(submitted))
             }
-        }
+        },
+    ) {
+        WumaobiVideoGrid(
+            state = state,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.wumaobi_no_results),
+        )
     }
 }

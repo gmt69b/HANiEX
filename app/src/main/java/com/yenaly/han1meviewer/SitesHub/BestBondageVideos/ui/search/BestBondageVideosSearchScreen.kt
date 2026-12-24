@@ -36,10 +36,7 @@ import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.common.BestBondageVide
 import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.ui.home.BestBondageVideosListViewModel
 import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.ui.home.BestBondageVideosListSource
 import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.ui.home.BestBondageVideosVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun BestBondageVideosSearchScreen(
@@ -49,58 +46,28 @@ fun BestBondageVideosSearchScreen(
     viewModel: BestBondageVideosListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = BestBondageVideosConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-        } else {
-            viewModel.setSource(BestBondageVideosListSource.Search(submitted))
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.BESTBONDAGEVIDEOS,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.bestbondagevideos_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            if (submitted.isBlank()) {
-                SiteSearchPrompt(
-    stringResource(R.string.bestbondagevideos_search_prompt),
-    site = SiteType.BESTBONDAGEVIDEOS,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
+    SiteSimpleSearchScreen(
+        site = SiteType.BESTBONDAGEVIDEOS,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.bestbondagevideos_search_hint),
+        prompt = stringResource(R.string.bestbondagevideos_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = BestBondageVideosConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
             } else {
-                BestBondageVideosVideoGrid(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.bestbondagevideos_no_results),
-                )
+                viewModel.setSource(BestBondageVideosListSource.Search(submitted))
             }
-        }
+        },
+    ) {
+        BestBondageVideosVideoGrid(
+            state = state,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.bestbondagevideos_no_results),
+        )
     }
 }

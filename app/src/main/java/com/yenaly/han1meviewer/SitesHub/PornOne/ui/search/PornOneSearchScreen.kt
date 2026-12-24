@@ -23,8 +23,7 @@ import com.yenaly.han1meviewer.SitesHub.PornOne.common.PornOneConstants
 import com.yenaly.han1meviewer.SitesHub.PornOne.ui.home.PornOneListSource
 import com.yenaly.han1meviewer.SitesHub.PornOne.ui.home.PornOneListViewModel
 import com.yenaly.han1meviewer.SitesHub.PornOne.ui.home.PornOneVideoGrid
-import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
-import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
+import com.yenaly.han1meviewer.ui.component.SiteSimpleSearchScreen
 
 @Composable
 fun PornOneSearchScreen(
@@ -34,58 +33,28 @@ fun PornOneSearchScreen(
     videoViewModel: PornOneListViewModel = hiltViewModel(),
 ) {
     val videoState by videoViewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    val focus = remember { FocusRequester() }
-
-    LaunchedEffect(submitted) {
-        if (submitted.isBlank()) return@LaunchedEffect
-
-        val code = PornOneConstants.parseVideoReference(submitted)
-        if (code != null) {
-            onNavigateToVideo(code)
-            submitted = ""
-            return@LaunchedEffect
-        }
-        videoViewModel.setSource(PornOneListSource.Search(submitted))
-    }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isNullOrBlank()) focus.requestFocus()
-    }
-
-    Scaffold(
-        topBar = {
-            SiteSearchAppBar(
-                historySite = SiteType.PORNONE,
-                query = query,
-                onQueryChange = { query = it },
-                onSubmit = { submitted = query.trim() },
-                onBack = onBack,
-                hint = stringResource(R.string.pornone_search_hint),
-                focusRequester = focus,
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when {
-                submitted.isBlank() -> SiteSearchPrompt(
-    stringResource(R.string.pornone_search_prompt),
-    site = SiteType.PORNONE,
-    query = query,
-    onPick = { query = it; submitted = it.trim() },
-)
-                else -> PornOneVideoGrid(
-                    state = videoState,
-                    onRetry = { videoViewModel.refresh() },
-                    onLoadMore = { videoViewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
-                    emptyHint = stringResource(R.string.pornone_no_results),
-                )
+    SiteSimpleSearchScreen(
+        site = SiteType.PORNONE,
+        initialQuery = initialQuery,
+        hint = stringResource(R.string.pornone_search_hint),
+        prompt = stringResource(R.string.pornone_search_prompt),
+        onBack = onBack,
+        onSearch = { submitted, clear ->
+            val code = PornOneConstants.parseVideoReference(submitted)
+            if (code != null) {
+                onNavigateToVideo(code)
+                clear()
+                return@SiteSimpleSearchScreen
             }
-        }
+            videoViewModel.setSource(PornOneListSource.Search(submitted))
+        },
+    ) {
+        PornOneVideoGrid(
+            state = videoState,
+            onRetry = { videoViewModel.refresh() },
+            onLoadMore = { videoViewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+            emptyHint = stringResource(R.string.pornone_no_results),
+        )
     }
 }

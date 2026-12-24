@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
@@ -52,52 +52,38 @@ fun JavMostHomeScreen(
         viewModel.setSource(JavMostSource.Listing(selected.type, selected.group))
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.JAVMOST,
-                hint = stringResource(R.string.javmost_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    SiteBarIconButton(
-                        imageVector = Icons.Default.History,
-                        contentDescription = stringResource(R.string.watch_history),
-                        onClick = onNavigateToHistory,
-                    )
-                },
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.JAVMOST,
+        hint = stringResource(R.string.javmost_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            SiteBarIconButton(
+                imageVector = Icons.Default.History,
+                contentDescription = stringResource(R.string.watch_history),
+                onClick = onNavigateToHistory,
             )
         },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(modifier = modifier
-            .fillMaxSize()
-            .padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                JavMostVideoGrid(
+    ) { gridState ->
+        JavMostVideoGrid(
 
-                    header = {
-                        SiteChipRow(
-                            options = JavMostConstants.SECTIONS,
-                            selected = selected,
-                            label = { it.title },
-                            onSelect = { selectedKey = it.key },
-                            key = { it.key },
-                            horizontalPadding = 0.dp,
-                        )
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
+            header = {
+                SiteChipRow(
+                    options = JavMostConstants.SECTIONS,
+                    selected = selected,
+                    label = { it.title },
+                    onSelect = { selectedKey = it.key },
+                    key = { it.key },
+                    horizontalPadding = 0.dp,
                 )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

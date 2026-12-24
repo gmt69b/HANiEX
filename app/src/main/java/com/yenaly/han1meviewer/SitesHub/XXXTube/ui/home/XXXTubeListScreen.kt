@@ -22,7 +22,7 @@ import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.SiteListScaffold
 
 @Composable
 fun XXXTubeListScreen(
@@ -48,44 +48,28 @@ fun XXXTubeListScreen(
         viewModel.setSource(XXXTubeListSource.Path(XXXTubeConstants.withQuery(basePath, sort.path)))
     }
 
-    Scaffold(
-        topBar = {
-            SiteTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                XXXTubeVideoGrid(
-                    header = {
-                        SiteChipRow(
-                            options = XXXTubeConstants.ORDERS,
-                            selected = sort,
-                            label = { it.title },
-                            onSelect = { sortKey = it.key },
-                            key = { it.key },
-                            horizontalPadding = 0.dp,
-                        )
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
+    SiteListScaffold(
+        title = title,
+        onBack = onBack,
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+    ) { gridState ->
+        XXXTubeVideoGrid(
+            header = {
+                SiteChipRow(
+                    options = XXXTubeConstants.ORDERS,
+                    selected = sort,
+                    label = { it.title },
+                    onSelect = { sortKey = it.key },
+                    key = { it.key },
+                    horizontalPadding = 0.dp,
                 )
-            }
-            SiteScrollToTopButton(gridState)
-        }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }

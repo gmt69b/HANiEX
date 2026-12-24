@@ -10,22 +10,10 @@ import android.view.Surface
 import android.view.TextureView
 import android.view.ViewGroup
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.USER_AGENT
 import com.yenaly.han1meviewer.util.AnimeShaders.getCert
 import `is`.xyz.mpv.MPVLib
@@ -59,6 +48,11 @@ fun MpvInlinePlayer(
     isFullscreen: Boolean = false,
     onToggleFullscreen: () -> Unit = {},
     onPositionUpdate: (positionMs: Long, durationMs: Long) -> Unit = { _, _ -> },
+    site: SiteType = Preferences.siteType,
+    title: String = "",
+    onBack: () -> Unit = {},
+    speed: Float = 1f,
+    onSpeedSelect: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
     val main = remember { Handler(Looper.getMainLooper()) }
@@ -70,10 +64,15 @@ fun MpvInlinePlayer(
     var startSeen by remember(url) { mutableStateOf(false) }
     var started by remember(url) { mutableStateOf(false) }
     var failed by remember(url) { mutableStateOf(false) }
-    var controlsVisible by remember(url) { mutableStateOf(true) }
-    var scrubbing by remember(url) { mutableStateOf(false) }
-    var scrubValue by remember(url) { mutableFloatStateOf(0f) }
-    var tick by remember(url) { mutableStateOf(0) }
+    val config = SitePlayerSettings.config(site)
+    var chosenSpeed by remember(url, speed) { mutableFloatStateOf(speed) }
+    var boostSpeed by remember(url) { mutableStateOf<Float?>(null) }
+    var looping by remember(url) { mutableStateOf(false) }
+    var stretched by remember(url) { mutableStateOf(config.stretchFullscreen) }
+
+    fun seekTo(positionMs: Long) {
+        MPVLib.command(arrayOf("seek", (positionMs / 1000.0).toString(), "absolute", "exact"))
+    }
 
     val observer = remember(url) {
         object : MPVLib.EventObserver {
@@ -135,6 +134,11 @@ fun MpvInlinePlayer(
                 MPVLib.setOptionString("force-window", "no")
                 MPVLib.detachSurface()
                 MPVLib.removeObserver(observer)
+                // mpv is shared: leave nothing of this video's choices behind.
+                MPVLib.setOptionString("keep-open", "no")
+                MPVLib.setOptionString("loop-file", "no")
+                MPVLib.setOptionString("panscan", "0")
+                MPVLib.setOptionString("speed", "1")
             }.onFailure { Log.w(TAG, "release failed", it) }
         }
     }
@@ -148,23 +152,16 @@ fun MpvInlinePlayer(
         }
     }
 
-    LaunchedEffect(tick, paused, scrubbing) {
-        if (!paused && !scrubbing && controlsVisible) {
-            delay(3000)
-            controlsVisible = false
-        }
+    LaunchedEffect(started, chosenSpeed, boostSpeed) {
+        if (started) MPVLib.setPropertyDouble("speed", (boostSpeed ?: chosenSpeed).toDouble())
+    }
+
+    LaunchedEffect(started, stretched, isFullscreen) {
+        if (started) MPVLib.setPropertyString("panscan", if (isFullscreen && stretched) "1.0" else "0.0")
     }
 
     Box(
-        modifier = modifier
-            .background(Color.Black)
-            .clickable(
-                indication = null,
-                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-            ) {
-                controlsVisible = !controlsVisible
-                tick++
-            },
+        modifier = modifier.background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
         AndroidView(
@@ -193,6 +190,9 @@ fun MpvInlinePlayer(
                                     MPVLib.setOptionString("start", (startPositionMs / 1000.0).toString())
                                 }
                                 MPVLib.setOptionString("force-window", "yes")
+                                // Stay on the last frame, so it can be seeked back or replayed.
+                                MPVLib.setOptionString("keep-open", "yes")
+                                MPVLib.setOptionString("loop-file", "no")
                                 MPVLib.attachSurface(s)
                                 MPVLib.setPropertyString("android-surface-size", "${width}x$height")
                                 MPVLib.command(arrayOf("loadfile", url))
@@ -223,9 +223,42 @@ fun MpvInlinePlayer(
             },
         )
 
-        if (buffering) {
-            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(36.dp))
-        }
+        // The same controls as every other player.
+        SitePlayerOverlay(
+            config = config,
+            title = title,
+            isPlaying = started && !paused,
+            isBuffering = buffering,
+            positionMs = (positionSec * 1000).toLong(),
+            durationMs = (durationSec * 1000).toLong(),
+            qualityLabel = "",
+            speed = chosenSpeed,
+            isFullscreen = isFullscreen,
+            onPlayPause = {
+                val ended = durationSec > 0f && positionSec >= durationSec - 0.5f
+                if (ended) seekTo(0L)
+                MPVLib.setPropertyBoolean("pause", !ended && !paused)
+            },
+            onSeekTo = { seekTo(it) },
+            onSeekBy = {
+                MPVLib.command(arrayOf("seek", (it / 1000.0).toString(), "relative", "exact"))
+            },
+            onToggleFullscreen = onToggleFullscreen,
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+            onSpeedSelect = {
+                chosenSpeed = it
+                onSpeedSelect(it)
+            },
+            onTemporarySpeed = { boostSpeed = it },
+            stretched = stretched,
+            onToggleStretch = { stretched = !stretched },
+            isLooping = looping,
+            onToggleLooping = {
+                looping = !looping
+                MPVLib.setPropertyString("loop-file", if (looping) "inf" else "no")
+            },
+        )
 
         if (failed) {
             Text(
@@ -236,71 +269,6 @@ fun MpvInlinePlayer(
                     .background(Color.Black.copy(alpha = 0.6f), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                     .padding(12.dp),
             )
-        }
-
-        if (controlsVisible) {
-            IconButton(
-                onClick = {
-                    MPVLib.setPropertyBoolean("pause", !paused)
-                    tick++
-                },
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(Color.Black.copy(alpha = 0.45f), androidx.compose.foundation.shape.CircleShape),
-            ) {
-                Icon(
-                    imageVector = if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.4f))
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = formatTime(if (scrubbing) scrubValue else positionSec),
-                    color = Color.White,
-                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                )
-                Slider(
-                    value = (if (scrubbing) scrubValue else positionSec)
-                        .coerceIn(0f, durationSec.coerceAtLeast(1f)),
-                    onValueChange = {
-                        scrubbing = true
-                        scrubValue = it
-                        tick++
-                    },
-                    onValueChangeFinished = {
-                        MPVLib.command(
-                            arrayOf("seek", scrubValue.toString(), "absolute", "exact"),
-                        )
-                        scrubbing = false
-                    },
-                    valueRange = 0f..durationSec.coerceAtLeast(1f),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 8.dp),
-                )
-                Text(
-                    text = formatTime(durationSec),
-                    color = Color.White,
-                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                )
-                IconButton(onClick = onToggleFullscreen) {
-                    Icon(
-                        imageVector = if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                        contentDescription = null,
-                        tint = Color.White,
-                    )
-                }
-            }
         }
     }
 }
@@ -342,12 +310,4 @@ private fun initMpv(context: android.content.Context, referer: String?) {
         "pause" to MPVLib.mpvFormat.MPV_FORMAT_FLAG,
         "paused-for-cache" to MPVLib.mpvFormat.MPV_FORMAT_FLAG,
     ).forEach { (name, type) -> MPVLib.observeProperty(name, type) }
-}
-
-private fun formatTime(sec: Float): String {
-    val total = sec.toInt().coerceAtLeast(0)
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }

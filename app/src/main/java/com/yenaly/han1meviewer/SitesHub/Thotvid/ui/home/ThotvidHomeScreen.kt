@@ -28,7 +28,7 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidSettings
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
-import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
+import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
@@ -50,69 +50,53 @@ fun ThotvidHomeScreen(
         viewModel.setSource(ThotvidListSource.Path(section.path))
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            SiteHomeTopBar(
-                site = com.yenaly.han1meviewer.SiteType.THOTVID,
-                hint = stringResource(R.string.thotvid_search_hint),
-                onSearchClick = { onNavigateToSearch(null) },
-                action = {
-                    Row {
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.People,
-                            contentDescription = stringResource(R.string.thotvid_models),
-                            onClick = { onNavigateToEntities(ThotvidConstants.EntityKind.MODELS) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.Category,
-                            contentDescription = stringResource(R.string.thotvid_categories),
-                            onClick = { onNavigateToEntities(ThotvidConstants.EntityKind.CATEGORIES) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.History,
-                            contentDescription = stringResource(R.string.watch_history),
-                            onClick = onNavigateToHistory,
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                ThotvidVideoGrid(
-                    header = {
-                        Column {
-                            if (sections.size > 1) {
-                                SiteChipRow(
-                                    options = sections,
-                                    selected = section,
-                                    label = { it.title },
-                                    onSelect = { sectionKey = it.key },
-                                    key = { it.key },
-                                    horizontalPadding = 0.dp,
-                                )
-                            }
-                        }
-                    },
-                    state = state,
-                    gridState = gridState,
-                    onRetry = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
+    SiteHomeScaffold(
+        site = com.yenaly.han1meviewer.SiteType.THOTVID,
+        hint = stringResource(R.string.thotvid_search_hint),
+        onSearchClick = { onNavigateToSearch(null) },
+        loading = state.isLoading,
+        onRefresh = { viewModel.refresh() },
+        modifier = modifier,
+        action = {
+            Row {
+                SiteBarIconButton(
+                    imageVector = Icons.Default.People,
+                    contentDescription = stringResource(R.string.thotvid_models),
+                    onClick = { onNavigateToEntities(ThotvidConstants.EntityKind.MODELS) },
+                )
+                SiteBarIconButton(
+                    imageVector = Icons.Default.Category,
+                    contentDescription = stringResource(R.string.thotvid_categories),
+                    onClick = { onNavigateToEntities(ThotvidConstants.EntityKind.CATEGORIES) },
+                )
+                SiteBarIconButton(
+                    imageVector = Icons.Default.History,
+                    contentDescription = stringResource(R.string.watch_history),
+                    onClick = onNavigateToHistory,
                 )
             }
-            SiteScrollToTopButton(gridState)
-        }
+        },
+    ) { gridState ->
+        ThotvidVideoGrid(
+            header = {
+                Column {
+                    if (sections.size > 1) {
+                        SiteChipRow(
+                            options = sections,
+                            selected = section,
+                            label = { it.title },
+                            onSelect = { sectionKey = it.key },
+                            key = { it.key },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                }
+            },
+            state = state,
+            gridState = gridState,
+            onRetry = { viewModel.refresh() },
+            onLoadMore = { viewModel.loadMore() },
+            onOpenVideo = onNavigateToVideo,
+        )
     }
 }
