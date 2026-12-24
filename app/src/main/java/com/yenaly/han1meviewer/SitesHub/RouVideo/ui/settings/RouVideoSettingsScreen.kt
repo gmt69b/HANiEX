@@ -1,30 +1,17 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import com.yenaly.han1meviewer.ui.component.SiteSettingsScaffold
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -41,8 +28,6 @@ import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
 import com.yenaly.han1meviewer.ui.component.SettingRadioItem
 import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
 import com.yenaly.han1meviewer.ui.component.SettingSwitchItem
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.PawSwitch
 
 @Composable
@@ -54,99 +39,86 @@ fun RouVideoSettingsScreen(onBack: () -> Unit) {
     var cookiesCleared by remember { mutableStateOf(false) }
     val tabs = remember { RouVideoConstants.DEFAULT_TABS.associateBy { it.key } }
 
-    Scaffold(
-        topBar = {
-            SiteTopAppBar(
-                title = { Text(stringResource(R.string.site_settings_2, stringResource(R.string.site_rouvideo_name))) },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
+    SiteSettingsScaffold(title = stringResource(R.string.site_settings_2, stringResource(R.string.site_rouvideo_name)), onBack = onBack) {
+        item { SectionHeader(stringResource(R.string.rouvideo_home_tabs)) }
+        item { HintText(stringResource(R.string.rouvideo_home_tabs_hint)) }
+        order.forEachIndexed { index, key ->
+            val tab = tabs[key] ?: return@forEachIndexed
+            item(key = "tab_$key") {
+                TabRow(
+                    title = tab.title,
+                    enabled = key !in hidden,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < order.lastIndex,
+                    onToggle = { on ->
+                        hidden = if (on) hidden - key else hidden + key
+                        RouVideoSettings.hiddenTabs = hidden
+                    },
+                    onMoveUp = {
+                        order = order.toMutableList().apply { add(index - 1, removeAt(index)) }
+                        RouVideoSettings.tabOrder = order
+                    },
+                    onMoveDown = {
+                        order = order.toMutableList().apply { add(index + 1, removeAt(index)) }
+                        RouVideoSettings.tabOrder = order
+                    },
+                )
+            }
+        }
+
+        item {
+            SettingChoiceDialogItem(
+                title = stringResource(R.string.rouvideo_title_language),
+                dialogMessage = stringResource(R.string.rouvideo_title_language_hint),
+                options = listOf(
+                    stringResource(R.string.rouvideo_lang_traditional) to RouVideoSettings.LANG_TRADITIONAL,
+                    stringResource(R.string.rouvideo_lang_simplified) to RouVideoSettings.LANG_SIMPLIFIED,
+                ),
+                selectedValue = language,
+                onSelect = {
+                    language = it
+                    RouVideoSettings.titleLanguage = it
+                },
             )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            item { SectionHeader(stringResource(R.string.rouvideo_home_tabs)) }
-            item { HintText(stringResource(R.string.rouvideo_home_tabs_hint)) }
-            order.forEachIndexed { index, key ->
-                val tab = tabs[key] ?: return@forEachIndexed
-                item(key = "tab_$key") {
-                    TabRow(
-                        title = tab.title,
-                        enabled = key !in hidden,
-                        canMoveUp = index > 0,
-                        canMoveDown = index < order.lastIndex,
-                        onToggle = { on ->
-                            hidden = if (on) hidden - key else hidden + key
-                            RouVideoSettings.hiddenTabs = hidden
-                        },
-                        onMoveUp = {
-                            order = order.toMutableList().apply { add(index - 1, removeAt(index)) }
-                            RouVideoSettings.tabOrder = order
-                        },
-                        onMoveDown = {
-                            order = order.toMutableList().apply { add(index + 1, removeAt(index)) }
-                            RouVideoSettings.tabOrder = order
-                        },
-                    )
-                }
-            }
+        }
 
-            item {
-                SettingChoiceDialogItem(
-                    title = stringResource(R.string.rouvideo_title_language),
-                    dialogMessage = stringResource(R.string.rouvideo_title_language_hint),
-                    options = listOf(
-                        stringResource(R.string.rouvideo_lang_traditional) to RouVideoSettings.LANG_TRADITIONAL,
-                        stringResource(R.string.rouvideo_lang_simplified) to RouVideoSettings.LANG_SIMPLIFIED,
-                    ),
-                    selectedValue = language,
-                    onSelect = {
-                        language = it
-                        RouVideoSettings.titleLanguage = it
-                    },
-                )
-            }
+        item { SectionHeader(stringResource(R.string.rouvideo_playback)) }
+        item {
+            SwitchRow(
+                title = stringResource(R.string.rouvideo_report_plays),
+                subtitle = stringResource(R.string.rouvideo_report_plays_summary),
+                checked = reportPlays,
+                onChange = {
+                    reportPlays = it
+                    RouVideoSettings.reportPlays = it
+                },
+            )
+        }
 
-            item { SectionHeader(stringResource(R.string.rouvideo_playback)) }
-            item {
-                SwitchRow(
-                    title = stringResource(R.string.rouvideo_report_plays),
-                    subtitle = stringResource(R.string.rouvideo_report_plays_summary),
-                    checked = reportPlays,
-                    onChange = {
-                        reportPlays = it
-                        RouVideoSettings.reportPlays = it
-                    },
-                )
-            }
-
-            item { SectionHeader(stringResource(R.string.rouvideo_troubleshooting)) }
-            item {
-                SettingNavigationItem(
-                    title = if (cookiesCleared) stringResource(R.string.rouvideo_cf_cleared)
-                    else stringResource(R.string.rouvideo_cf_clear),
-                    icon = Icons.Filled.CleaningServices,
-                    onClick = {
-                        RouVideoNetwork.get().clearCookies()
-                        cookiesCleared = true
-                    },
-                )
-            }
-            item {
-                SettingNavigationItem(
-                    title = stringResource(R.string.rouvideo_reset_defaults),
-                    icon = Icons.Filled.Restore,
-                    onClick = {
-                        RouVideoSettings.resetToDefaults()
-                        order = RouVideoSettings.tabOrder
-                        hidden = RouVideoSettings.hiddenTabs
-                        language = RouVideoSettings.titleLanguage
-                        reportPlays = RouVideoSettings.reportPlays
-                    },
-                )
-            }
+        item { SectionHeader(stringResource(R.string.rouvideo_troubleshooting)) }
+        item {
+            SettingNavigationItem(
+                title = if (cookiesCleared) stringResource(R.string.rouvideo_cf_cleared)
+                else stringResource(R.string.rouvideo_cf_clear),
+                icon = Icons.Filled.CleaningServices,
+                onClick = {
+                    RouVideoNetwork.get().clearCookies()
+                    cookiesCleared = true
+                },
+            )
+        }
+        item {
+            SettingNavigationItem(
+                title = stringResource(R.string.rouvideo_reset_defaults),
+                icon = Icons.Filled.Restore,
+                onClick = {
+                    RouVideoSettings.resetToDefaults()
+                    order = RouVideoSettings.tabOrder
+                    hidden = RouVideoSettings.hiddenTabs
+                    language = RouVideoSettings.titleLanguage
+                    reportPlays = RouVideoSettings.reportPlays
+                },
+            )
         }
     }
 }

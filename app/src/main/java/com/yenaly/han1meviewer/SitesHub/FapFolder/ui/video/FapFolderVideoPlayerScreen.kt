@@ -798,7 +798,10 @@ fun FapFolderVideoPlayerScreen(
 
 
             if (playbackError == null && !hideChrome) {
+                val (looping, toggleLoop) = com.yenaly.han1meviewer.ui.component.player.rememberPlayerLoop(exoPlayer)
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
+                    isLooping = looping,
+                    onToggleLooping = toggleLoop,
                     tracksKey = title,
                     config = com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
                         .config(com.yenaly.han1meviewer.SiteType.FAPFOLDER),

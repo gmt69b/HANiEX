@@ -45,8 +45,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.material.icons.filled.Check
@@ -464,6 +462,8 @@ fun StrawberryVideoPlayer(
                     StrawberryQuality.order(state.streamsByQuality.keys)
                 }
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
+                    isLooping = state.isLooping,
+                    onToggleLooping = onToggleLoop,
                     tracksKey = title,
                     config = playerConfig,
                     title = title,
@@ -498,15 +498,6 @@ fun StrawberryVideoPlayer(
                                 else Icons.AutoMirrored.Filled.VolumeUp,
                                 contentDescription = if (state.isMuted) stringResource(R.string.site_unmute) else stringResource(R.string.site_mute),
                                 tint = Color.White,
-                            )
-                        }
-                        IconButton(onClick = onToggleLoop, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                imageVector = if (state.isLooping) Icons.Filled.RepeatOne
-                                else Icons.Filled.Repeat,
-                                contentDescription = stringResource(R.string.site_loop),
-                                tint = if (state.isLooping) MaterialTheme.colorScheme.primary
-                                else Color.White,
                             )
                         }
                     },

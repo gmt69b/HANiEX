@@ -1,39 +1,17 @@
 package com.yenaly.han1meviewer.SitesHub.JavMost.ui.home
 
-import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
+import com.yenaly.han1meviewer.ui.component.SiteVideoGridLayout
 import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.yenaly.han1meviewer.ui.component.SiteEmptyContent
-import com.yenaly.han1meviewer.ui.component.SiteErrorContent
-import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostImageLoader
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 
 @Composable
 fun JavMostVideoGrid(
@@ -47,76 +25,28 @@ fun JavMostVideoGrid(
     gridState: LazyGridState = rememberLazyGridState(),
 ) {
     val imageLoader = JavMostImageLoader.get(LocalContext.current)
-    when {
-        state.items.isEmpty() -> {
-
-            Column(modifier = modifier.fillMaxSize()) {
-                if (header != null) {
-                    Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
-                        header()
-                    }
-                }
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    when {
-                        state.isLoading -> SiteLoadingContent()
-                        state.error != null -> SiteErrorContent(
-                            message = state.error,
-                            onRetry = onRetry,
-                        )
-
-                        else -> SiteEmptyContent(hint = emptyHint)
-                    }
-                }
-            }
-        }
-        else -> {
-            val nearEnd by remember(gridState) {
-                derivedStateOf {
-                    val info = gridState.layoutInfo
-                    val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-                    info.totalItemsCount > 0 && last >= info.totalItemsCount - 6
-                }
-            }
-            LaunchedEffect(gridState, state.items.size) {
-                snapshotFlow { nearEnd }
-                    .distinctUntilChanged()
-                    .filter { it }
-                    .collect { onLoadMore() }
-            }
-            val videoColumns = rememberVideoGridColumns()
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(videoColumns),
-                state = gridState,
-                modifier = modifier.fillMaxSize(),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (header != null) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { header() }
-                }
-                items(state.items, key = { it.videoCode }) { video ->
-                    SiteVideoCard(
-                        title = video.title,
-                        coverUrl = video.coverUrl,
-                        onClick = { onOpenVideo(video.videoCode) },
-                        aspectRatio = 320f / 216f,
-                        imageLoader = imageLoader,
-                        playlistCode = video.videoCode,
-                        playlistSite = com.yenaly.han1meviewer.SiteType.JAVMOST,
-                    )
-                }
-                if (state.isLoadingMore) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { CircularProgressIndicator() }
-                    }
-                }
-            }
-        }
-    }
+    SiteVideoGridLayout(
+        items = state.items,
+        itemKey = { it.videoCode },
+        isLoading = state.isLoading,
+        isLoadingMore = state.isLoadingMore,
+        error = state.error,
+        onRetry = onRetry,
+        onLoadMore = onLoadMore,
+        header = header,
+        emptyHint = emptyHint,
+        gridState = gridState,
+        modifier = modifier,
+        card = { video ->
+            SiteVideoCard(
+                title = video.title,
+                coverUrl = video.coverUrl,
+                onClick = { onOpenVideo(video.videoCode) },
+                aspectRatio = 320f / 216f,
+                imageLoader = imageLoader,
+                playlistCode = video.videoCode,
+                playlistSite = com.yenaly.han1meviewer.SiteType.JAVMOST,
+            )
+        },
+    )
 }

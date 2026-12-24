@@ -70,12 +70,13 @@ import androidx.compose.foundation.layout.widthIn
 internal fun FrostedGlassBar(
     modifier: Modifier = Modifier,
     rounded: Int = 20,
+    alpha: Float = 0.30f,
     content: @Composable () -> Unit,
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(rounded.dp))
-            .background(Color.Black.copy(alpha = 0.30f))
+            .background(Color.Black.copy(alpha = alpha))
             .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(rounded.dp)),
     ) {
         content()
@@ -187,18 +188,24 @@ private fun batteryIcon(pct: Int): ImageVector = when {
 internal fun PlayerTopBar(
     isFullscreen: Boolean,
     title: String,
-    showHKeyframeButton: Boolean,
-    showSuperResolution: Boolean,
     speedLabel: String,
-    superResLabel: String,
     onBack: () -> Unit,
     onGoHome: () -> Unit,
     onSpeedClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
-    onKeyframeClick: () -> Unit,
-    onKeyframeLongClick: () -> Unit,
-    onSuperResolutionClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
     trackButtons: @Composable () -> Unit = {},
+    showHKeyframeButton: Boolean = false,
+    onKeyframeClick: () -> Unit = {},
+    onKeyframeLongClick: () -> Unit = {},
+    showSuperResolution: Boolean = false,
+    superResLabel: String = "",
+    onSuperResolutionClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit = {},
+    showSpeed: Boolean = true,
+    showTitle: Boolean = true,
+    showClock: Boolean = true,
+    homeInFullscreen: Boolean = false,
+    glassAlpha: Float = 0.30f,
+    compactActions: @Composable () -> Unit = {},
 ) {
     if (isFullscreen) {
         val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
@@ -213,8 +220,10 @@ internal fun PlayerTopBar(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
             }
-            CompactChip(text = speedLabel, onClick = onSpeedClick)
-            Spacer(modifier = Modifier.width(6.dp))
+            if (showSpeed) {
+                CompactChip(text = speedLabel, onClick = onSpeedClick)
+                Spacer(modifier = Modifier.width(6.dp))
+            }
             if (showSuperResolution) {
                 CompactChip(text = superResLabel, onClick = onSuperResolutionClick)
                 Spacer(modifier = Modifier.width(10.dp))
@@ -225,6 +234,7 @@ internal fun PlayerTopBar(
                 .fillMaxWidth()
                 .displayCutoutPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
+            alpha = glassAlpha,
         ) {
             Column {
             Row(
@@ -242,9 +252,19 @@ internal fun PlayerTopBar(
                         modifier = Modifier.size(24.dp),
                     )
                 }
+                if (homeInFullscreen) {
+                    IconButton(onClick = onGoHome, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Home,
+                            contentDescription = stringResource(R.string.site_home),
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = title,
+                    text = if (showTitle) title else "",
                     color = Color.White.copy(alpha = 0.95f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -254,7 +274,7 @@ internal fun PlayerTopBar(
                 Spacer(modifier = Modifier.width(10.dp))
                 if (!portrait) {
                     actions()
-                    BatteryTimeChip()
+                    if (showClock) BatteryTimeChip()
                 }
             }
             if (portrait) {
@@ -293,6 +313,8 @@ internal fun PlayerTopBar(
                     modifier = Modifier.size(22.dp),
                 )
             }
+            Spacer(modifier = Modifier.weight(1f))
+            compactActions()
         }
     }
 }
@@ -303,19 +325,22 @@ internal fun PlayerBottomBar(
     totalTime: String,
     progress: Float,
     buffered: Float,
-    isLooping: Boolean,
-    versionTitle: String?,
     qualityLabel: String,
     isFullscreen: Boolean,
     onProgressChange: (Float) -> Unit,
     onProgressChangeFinished: (Float) -> Unit,
     onProgressDragCancelled: () -> Unit,
-    onToggleLooping: () -> Unit,
-    onVersionClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
     onQualityClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
     onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
     stretchButton: @Composable () -> Unit = {},
+    isLooping: Boolean = false,
+    onToggleLooping: (() -> Unit)? = null,
+    versionTitle: String? = null,
+    onVersionClick: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit = {},
+    rotateButton: @Composable () -> Unit = {},
+    showFullscreenButton: Boolean = true,
+    glassAlpha: Float = 0.30f,
 ) {
     FrostedGlassBar(
         modifier = modifier
@@ -323,6 +348,7 @@ internal fun PlayerBottomBar(
             .then(if (isFullscreen) Modifier.displayCutoutPadding() else Modifier)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         rounded = 18,
+        alpha = glassAlpha,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -347,22 +373,24 @@ internal fun PlayerBottomBar(
                     style = MaterialTheme.typography.labelMedium,
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                IconButton(
-                    onClick = onToggleLooping,
-                    modifier = Modifier.size(34.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Repeat,
-                        contentDescription = stringResource(R.string.loop_play),
-                        tint = if (isLooping) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            Color.White
-                        },
-                        modifier = Modifier.size(20.dp),
-                    )
+                if (onToggleLooping != null) {
+                    IconButton(
+                        onClick = onToggleLooping,
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Repeat,
+                            contentDescription = stringResource(R.string.loop_play),
+                            tint = if (isLooping) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                Color.White
+                            },
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(2.dp))
                 }
-                Spacer(modifier = Modifier.width(2.dp))
                 if (versionTitle != null) {
                     BarTextButton(
                         text = versionTitle,
@@ -371,10 +399,13 @@ internal fun PlayerBottomBar(
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                 }
-                BarTextButton(text = qualityLabel, onClick = onQualityClick)
-                Spacer(modifier = Modifier.width(2.dp))
+                if (qualityLabel.isNotBlank()) {
+                    BarTextButton(text = qualityLabel, onClick = onQualityClick)
+                    Spacer(modifier = Modifier.width(2.dp))
+                }
                 if (isFullscreen) stretchButton()
-                IconButton(
+                rotateButton()
+                if (showFullscreenButton) IconButton(
                     onClick = onToggleFullscreen,
                     modifier = Modifier.size(34.dp),
                 ) {

@@ -1,33 +1,40 @@
 package com.yenaly.han1meviewer.SitesHub.CamCaps.data.repository
 
+import com.yenaly.han1meviewer.sites.BaseSiteHistoryStore
 import com.yenaly.han1meviewer.SitesHub.CamCaps.data.local.CamCapsHistoryDao
 import com.yenaly.han1meviewer.SitesHub.CamCaps.data.local.CamCapsHistoryEntity
 import com.yenaly.han1meviewer.sites.SiteHistoryRow
-import com.yenaly.han1meviewer.sites.SiteHistoryStore
 import dagger.Lazy
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 
 @Singleton
 class CamCapsHistoryStore @Inject constructor(
     private val repo: Lazy<CamCapsHistoryRepo>,
     private val dao: Lazy<CamCapsHistoryDao>,
-) : SiteHistoryStore {
+) : BaseSiteHistoryStore<CamCapsHistoryEntity>(CamCapsHistoryEntity.serializer()) {
 
-    private val json = Json { ignoreUnknownKeys = true }
-    private val listSerializer = ListSerializer(CamCapsHistoryEntity.serializer())
+    override fun entries() = repo.get().loadAll()
 
-    override fun observe(): Flow<List<SiteHistoryRow>> =
-        repo.get().loadAll().map { list -> list.map { it.toRow() } }
+    override suspend fun page(limit: Int) = dao.get().getPage(limit, 0)
 
-    override suspend fun recent(limit: Int): List<SiteHistoryRow> =
-        withContext(Dispatchers.IO) { dao.get().getPage(limit, 0).map { it.toRow() } }
+    override suspend fun all() = dao.get().getAllHistorySync()
+
+    override suspend fun replaceAll(list: List<CamCapsHistoryEntity>) {
+        dao.get().deleteAll()
+        dao.get().insertAll(list)
+    }
+
+    override fun row(item: CamCapsHistoryEntity) = with(item) {
+        SiteHistoryRow(
+            videoCode = videoCode,
+            title = title,
+            coverUrl = coverUrl,
+            watchDate = watchDate,
+            lastPosition = lastPosition,
+            totalDuration = totalDuration,
+        )
+    }
 
     override suspend fun delete(videoCode: String) = repo.get().deleteByVideoCode(videoCode)
 
@@ -46,25 +53,4 @@ class CamCapsHistoryStore @Inject constructor(
             videoCode, title, coverUrl, positionMs, durationMs, isPlaying, completed,
         )
     }
-
-    override suspend fun exportJson(): String = withContext(Dispatchers.IO) {
-        json.encodeToString(listSerializer, dao.get().getAllHistorySync())
-    }
-
-    override suspend fun importJson(json: String) {
-        val list = this.json.decodeFromString(listSerializer, json)
-        withContext(Dispatchers.IO) {
-            dao.get().deleteAll()
-            dao.get().insertAll(list)
-        }
-    }
-
-    private fun CamCapsHistoryEntity.toRow() = SiteHistoryRow(
-        videoCode = videoCode,
-        title = title,
-        coverUrl = coverUrl,
-        watchDate = watchDate,
-        lastPosition = lastPosition,
-        totalDuration = totalDuration,
-    )
 }

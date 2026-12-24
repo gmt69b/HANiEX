@@ -1,4 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.video
+import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerSourceEffect
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerLifecycleEffect
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.history.RouVideoHistoryViewModel
 import androidx.compose.material.icons.rounded.Tag
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
@@ -9,19 +14,12 @@ import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
 import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
-import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
-import com.yenaly.han1meviewer.util.PlayerOrientation
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.pm.ActivityInfo
-import android.os.Build
-import android.util.Log
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -36,18 +34,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,14 +54,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
@@ -79,25 +69,20 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoFormat
-import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoSettings
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.model.RouVideoDetail
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoAuth
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.login.rememberRouVideoLoginLauncher
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import com.yenaly.han1meviewer.SitesHub.RouVideo.data.repository.RouVideoHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.home.RouVideoCardItem
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -112,7 +97,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
 
 private const val PLAYER_TAG = "RouVideoPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -166,64 +150,23 @@ fun RouVideoVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
-                viewModel.setPlaying(false)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            if (viewModel.playerState.value.isFullscreen) {
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    activity?.window?.insetsController?.show(
-                        android.view.WindowInsets.Type.statusBars() or
-                                android.view.WindowInsets.Type.navigationBars()
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                }
-                viewModel.setFullscreen(false)
-            }
-        }
-    }
+    SitePlayerLifecycleEffect(
+        activity = activity,
+        isPlaying = { viewModel.playerState.value.isPlaying },
+        isFullscreen = { viewModel.playerState.value.isFullscreen },
+        onPause = { viewModel.setPlaying(false) },
+        onLeaveFullscreen = { viewModel.setFullscreen(false) },
+    )
 
-    DisposableEffect(Unit) {
-        onDispose {
-            Log.d(PLAYER_TAG, "Screen disposing: releasing player")
-            exoPlayer.value?.release()
-            exoPlayer.value = null
-            currentMediaUrl.value = null
-        }
-    }
+    SitePlayerReleaseEffect(exoPlayer, currentMediaUrl, PLAYER_TAG)
 
-    LaunchedEffect(playerState.url) {
-        val url = playerState.url
-        if (!playerState.isReady || url.isBlank()) return@LaunchedEffect
-        val existing = exoPlayer.value
-        if (existing != null && currentMediaUrl.value == url) return@LaunchedEffect
-
-        if (existing == null) {
-            val player = createSitePlayer(context)
-            player.setMediaSource(buildRouVideoMediaSource(context, url))
-            player.prepare()
-            player.setPlaybackSpeed(playerState.speed)
-            exoPlayer.value = player
-            currentMediaUrl.value = url
-        } else {
-            val wasPlaying = existing.playWhenReady
-            val pos = existing.currentPosition
-            existing.setMediaSource(buildRouVideoMediaSource(context, url))
-            existing.prepare()
-            existing.seekTo(pos)
-            existing.playWhenReady = wasPlaying
-            currentMediaUrl.value = url
-        }
-    }
+    SitePlayerSourceEffect(
+        url = playerState.url,
+        isReady = playerState.isReady,
+        speed = playerState.speed,
+        exoPlayer = exoPlayer,
+        currentMediaUrl = currentMediaUrl,
+    ) { url -> buildRouVideoMediaSource(context, url) }
 
     val playerConfig = SitePlayerSettings.config(SiteType.ROUVIDEO)
     val inPip = PipSupport.instance().inPip
@@ -330,30 +273,12 @@ fun RouVideoVideoScreen(
     }
 
     fun enterFullscreen() {
-        PlayerOrientation.instance().enterFullscreen(activity)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.hide(
-                android.view.WindowInsets.Type.statusBars() or
-                        android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        enterSiteFullscreen(activity)
         viewModel.setFullscreen(true)
     }
 
     fun exitFullscreen() {
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.show(
-                android.view.WindowInsets.Type.statusBars() or
-                        android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        exitSiteFullscreen(activity)
         viewModel.setFullscreen(false)
     }
 

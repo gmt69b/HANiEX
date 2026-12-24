@@ -363,7 +363,10 @@ fun SiteVideoPlayer(
             }
 
             if (!showResumeButton && !hideChrome) {
+                val (looping, toggleLoop) = rememberPlayerLoop(if (useMpv) null else exoPlayer)
                 SitePlayerOverlay(
+                    isLooping = looping,
+                    onToggleLooping = toggleLoop,
                     config = config,
                     title = title,
                     isPlaying = state.isPlaying,

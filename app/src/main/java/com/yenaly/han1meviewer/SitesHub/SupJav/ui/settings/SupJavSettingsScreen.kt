@@ -1,37 +1,27 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.ui.settings
 
+import com.yenaly.han1meviewer.ui.component.SiteSettingsScaffold
 import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.home.MissAvSubtitleSettingsRepo
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants
@@ -46,8 +36,6 @@ import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
 import com.yenaly.han1meviewer.ui.component.SettingRadioItem
 import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
 import com.yenaly.han1meviewer.ui.component.SettingSwitchItem
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
-import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.PawSwitch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,162 +77,149 @@ fun SupJavSettingsScreen(onBack: () -> Unit) {
         )
     }
 
-    Scaffold(
-        topBar = {
-            SiteTopAppBar(
-                title = { Text(stringResource(R.string.site_settings_2, "SupJav")) },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
+    SiteSettingsScaffold(title = stringResource(R.string.site_settings_2, "SupJav"), onBack = onBack) {
+        item {
+            SettingChoiceDialogItem(
+                title = stringResource(R.string.supjav_pref_quality),
+                dialogMessage = stringResource(R.string.supjav_pref_quality_hint),
+                options = SupJavConstants.QUALITIES.map { it to it },
+                selectedValue = quality,
+                onSelect = {
+                    quality = it
+                    SupJavSettings.preferredQuality = it
+                },
             )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            item {
-                SettingChoiceDialogItem(
-                    title = stringResource(R.string.supjav_pref_quality),
-                    dialogMessage = stringResource(R.string.supjav_pref_quality_hint),
-                    options = SupJavConstants.QUALITIES.map { it to it },
-                    selectedValue = quality,
-                    onSelect = {
-                        quality = it
-                        SupJavSettings.preferredQuality = it
+        }
+
+        item { SectionHeader(stringResource(R.string.supjav_servers)) }
+        item {
+            HintText(
+                stringResource(R.string.supjav_servers_hint)
+            )
+        }
+        order.forEachIndexed { index, name ->
+            val info = SupJavConstants.SERVERS.firstOrNull { it.name == name }
+            item(key = "server_$name") {
+                ServerRow(
+                    title = info?.title ?: name,
+                    description = info?.description.orEmpty(),
+                    enabled = name !in disabled,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < order.lastIndex,
+                    onToggle = { on ->
+                        disabled = if (on) disabled - name else disabled + name
+                        SupJavSettings.disabledServers = disabled
+                    },
+                    onMoveUp = {
+                        order = order.toMutableList().apply {
+                            add(index - 1, removeAt(index))
+                        }
+                        SupJavSettings.serverOrder = order
+                    },
+                    onMoveDown = {
+                        order = order.toMutableList().apply {
+                            add(index + 1, removeAt(index))
+                        }
+                        SupJavSettings.serverOrder = order
                     },
                 )
             }
+        }
+        item {
+            SwitchRow(
+                title = stringResource(R.string.supjav_auto_fallback),
+                subtitle = stringResource(R.string.supjav_auto_fallback_summary),
+                checked = fallback,
+                onChange = {
+                    fallback = it
+                    SupJavSettings.autoFallback = it
+                },
+            )
+        }
 
-            item { SectionHeader(stringResource(R.string.supjav_servers)) }
-            item {
-                HintText(
-                    stringResource(R.string.supjav_servers_hint)
-                )
-            }
-            order.forEachIndexed { index, name ->
-                val info = SupJavConstants.SERVERS.firstOrNull { it.name == name }
-                item(key = "server_$name") {
-                    ServerRow(
-                        title = info?.title ?: name,
-                        description = info?.description.orEmpty(),
-                        enabled = name !in disabled,
-                        canMoveUp = index > 0,
-                        canMoveDown = index < order.lastIndex,
-                        onToggle = { on ->
-                            disabled = if (on) disabled - name else disabled + name
-                            SupJavSettings.disabledServers = disabled
-                        },
-                        onMoveUp = {
-                            order = order.toMutableList().apply {
-                                add(index - 1, removeAt(index))
-                            }
-                            SupJavSettings.serverOrder = order
-                        },
-                        onMoveDown = {
-                            order = order.toMutableList().apply {
-                                add(index + 1, removeAt(index))
-                            }
-                            SupJavSettings.serverOrder = order
+        item {
+            SettingChoiceDialogItem(
+                title = stringResource(R.string.supjav_site_language),
+                dialogMessage = stringResource(R.string.supjav_site_language_hint),
+                options = SupJavConstants.LANGUAGES.map { (code, title) -> title to code },
+                selectedValue = language,
+                onSelect = {
+                    language = it
+                    SupJavSettings.language = it
+                },
+            )
+        }
+
+        item { SectionHeader(stringResource(R.string.supjav_subtitles)) }
+        item {
+            HintText(
+                stringResource(R.string.supjav_subtitles_hint)
+            )
+        }
+        MissAvSubtitleSettingsRepo.sources.forEach { source ->
+            item(key = "subsource_${source.value}") {
+                Column {
+                    RadioRow(
+                        title = source.label,
+                        selected = subSource == source.value,
+                        onClick = {
+                            subSource = source.value
+                            SupJavSettings.subtitleSource = source.value
                         },
                     )
+                    HintText(source.description)
                 }
             }
-            item {
+        }
+        if (subSource == MissAvSubtitleSettingsRepo.SOURCE_SUBTITLECAT) {
+            item(key = "sublang") {
+                SettingNavigationItem(
+                    title = stringResource(R.string.supjav_subtitle_language),
+                    valueText = MissAvSubtitleSettingsRepo.languageName(subLanguage),
+                    onClick = { showLanguageDialog = true },
+                )
+            }
+            item(key = "subtranslate") {
                 SwitchRow(
-                    title = stringResource(R.string.supjav_auto_fallback),
-                    subtitle = stringResource(R.string.supjav_auto_fallback_summary),
-                    checked = fallback,
+                    title = stringResource(R.string.supjav_subtitle_translate),
+                    subtitle = stringResource(R.string.supjav_subtitle_translate_summary),
+                    checked = subTranslate,
                     onChange = {
-                        fallback = it
-                        SupJavSettings.autoFallback = it
+                        subTranslate = it
+                        SupJavSettings.subtitleTranslate = it
                     },
                 )
             }
+        }
 
-            item {
-                SettingChoiceDialogItem(
-                    title = stringResource(R.string.supjav_site_language),
-                    dialogMessage = stringResource(R.string.supjav_site_language_hint),
-                    options = SupJavConstants.LANGUAGES.map { (code, title) -> title to code },
-                    selectedValue = language,
-                    onSelect = {
-                        language = it
-                        SupJavSettings.language = it
-                    },
-                )
-            }
-
-            item { SectionHeader(stringResource(R.string.supjav_subtitles)) }
-            item {
-                HintText(
-                    stringResource(R.string.supjav_subtitles_hint)
-                )
-            }
-            MissAvSubtitleSettingsRepo.sources.forEach { source ->
-                item(key = "subsource_${source.value}") {
-                    Column {
-                        RadioRow(
-                            title = source.label,
-                            selected = subSource == source.value,
-                            onClick = {
-                                subSource = source.value
-                                SupJavSettings.subtitleSource = source.value
-                            },
-                        )
-                        HintText(source.description)
-                    }
-                }
-            }
-            if (subSource == MissAvSubtitleSettingsRepo.SOURCE_SUBTITLECAT) {
-                item(key = "sublang") {
-                    SettingNavigationItem(
-                        title = stringResource(R.string.supjav_subtitle_language),
-                        valueText = MissAvSubtitleSettingsRepo.languageName(subLanguage),
-                        onClick = { showLanguageDialog = true },
-                    )
-                }
-                item(key = "subtranslate") {
-                    SwitchRow(
-                        title = stringResource(R.string.supjav_subtitle_translate),
-                        subtitle = stringResource(R.string.supjav_subtitle_translate_summary),
-                        checked = subTranslate,
-                        onChange = {
-                            subTranslate = it
-                            SupJavSettings.subtitleTranslate = it
-                        },
-                    )
-                }
-            }
-
-            item { SectionHeader(stringResource(R.string.supjav_troubleshooting)) }
-            item {
-                SettingNavigationItem(
-                    title = if (cookiesCleared) stringResource(R.string.supjav_cf_cleared)
-                    else stringResource(R.string.supjav_cf_clear),
-                    icon = Icons.Filled.CleaningServices,
-                    onClick = {
-                        SupJavNetwork.get().clearCookies()
-                        cookiesCleared = true
-                    },
-                )
-            }
-            item {
-                SettingNavigationItem(
-                    title = stringResource(R.string.supjav_reset_defaults),
-                    icon = Icons.Filled.Restore,
-                    onClick = {
-                        SupJavSettings.resetToDefaults()
-                        quality = SupJavSettings.preferredQuality
-                        order = SupJavSettings.serverOrder
-                        disabled = SupJavSettings.disabledServers
-                        fallback = SupJavSettings.autoFallback
-                        language = SupJavSettings.language
-                        subSource = SupJavSettings.subtitleSource
-                        subLanguage = SupJavSettings.subtitleLanguage
-                        subTranslate = SupJavSettings.subtitleTranslate
-                    },
-                )
-            }
+        item { SectionHeader(stringResource(R.string.supjav_troubleshooting)) }
+        item {
+            SettingNavigationItem(
+                title = if (cookiesCleared) stringResource(R.string.supjav_cf_cleared)
+                else stringResource(R.string.supjav_cf_clear),
+                icon = Icons.Filled.CleaningServices,
+                onClick = {
+                    SupJavNetwork.get().clearCookies()
+                    cookiesCleared = true
+                },
+            )
+        }
+        item {
+            SettingNavigationItem(
+                title = stringResource(R.string.supjav_reset_defaults),
+                icon = Icons.Filled.Restore,
+                onClick = {
+                    SupJavSettings.resetToDefaults()
+                    quality = SupJavSettings.preferredQuality
+                    order = SupJavSettings.serverOrder
+                    disabled = SupJavSettings.disabledServers
+                    fallback = SupJavSettings.autoFallback
+                    language = SupJavSettings.language
+                    subSource = SupJavSettings.subtitleSource
+                    subLanguage = SupJavSettings.subtitleLanguage
+                    subTranslate = SupJavSettings.subtitleTranslate
+                },
+            )
         }
     }
 }

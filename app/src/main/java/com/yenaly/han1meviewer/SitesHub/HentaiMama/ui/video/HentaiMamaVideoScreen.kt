@@ -1,36 +1,30 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.video
 
+import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
+import com.yenaly.han1meviewer.ui.component.player.SitePlayerLifecycleEffect
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.history.HentaiMamaHistoryViewModel
 import com.yenaly.han1meviewer.util.logHost
 
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
-import com.yenaly.han1meviewer.util.PlayerOrientation
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.SiteType
 import kotlinx.coroutines.flow.first
 import com.yenaly.han1meviewer.ui.component.SiteVideoActionBar
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
-import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import android.content.pm.ActivityInfo
-import android.os.Build
 import android.util.Log
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.yenaly.han1meviewer.ui.theme.VideoSimplifiedCardMinWidth
 import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
-import com.yenaly.han1meviewer.ui.component.SiteVideoCard
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SimilarCard
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
@@ -53,20 +47,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -87,15 +78,12 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.source.MediaSource
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettings
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.components.HentaiMamaSeriesCardView
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SeriesCard
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
 import com.yenaly.han1meviewer.ui.component.player.PipSupport
 import com.yenaly.han1meviewer.ui.component.player.SitePipEffect
@@ -103,7 +91,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaUrlUtils
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaEpisode
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
 import com.yenaly.han1meviewer.R
@@ -184,40 +171,15 @@ fun HentaiMamaVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
-                viewModel.setPlaying(false)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            if (viewModel.playerState.value.isFullscreen) {
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    activity?.window?.insetsController?.show(
-                        android.view.WindowInsets.Type.statusBars() or
-                                android.view.WindowInsets.Type.navigationBars()
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                }
-                viewModel.setFullscreen(false)
-            }
-        }
-    }
+    SitePlayerLifecycleEffect(
+        activity = activity,
+        isPlaying = { viewModel.playerState.value.isPlaying },
+        isFullscreen = { viewModel.playerState.value.isFullscreen },
+        onPause = { viewModel.setPlaying(false) },
+        onLeaveFullscreen = { viewModel.setFullscreen(false) },
+    )
 
-    DisposableEffect(Unit) {
-        onDispose {
-            Log.d(PLAYER_TAG, "Screen disposing: releasing player")
-            exoPlayer.value?.release()
-            exoPlayer.value = null
-            currentMediaUrl.value = null
-        }
-    }
+    SitePlayerReleaseEffect(exoPlayer, currentMediaUrl, PLAYER_TAG)
 
     LaunchedEffect(playerState.url) {
         val url = playerState.url
@@ -328,30 +290,12 @@ fun HentaiMamaVideoScreen(
     }
 
     fun enterFullscreen() {
-        PlayerOrientation.instance().enterFullscreen(activity)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.hide(
-                android.view.WindowInsets.Type.statusBars() or
-                        android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        enterSiteFullscreen(activity)
         viewModel.setFullscreen(true)
     }
 
     fun exitFullscreen() {
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity?.window?.insetsController?.show(
-                android.view.WindowInsets.Type.statusBars() or
-                        android.view.WindowInsets.Type.navigationBars()
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        }
+        exitSiteFullscreen(activity)
         viewModel.setFullscreen(false)
     }
 

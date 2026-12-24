@@ -480,7 +480,10 @@ fun MissAvVideoPlayer(
                     qualityMap.entries.distinctBy { it.value }.map { it.key }
                         .filter { it != QUALITY_UNAVAILABLE }
                 }
+                val (looping, toggleLoop) = com.yenaly.han1meviewer.ui.component.player.rememberPlayerLoop(exoPlayer)
                 com.yenaly.han1meviewer.ui.component.player.SitePlayerOverlay(
+                    isLooping = looping,
+                    onToggleLooping = toggleLoop,
                     tracksKey = trackKey,
                     config = playerConfig,
                     title = title,
