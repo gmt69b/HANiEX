@@ -60,6 +60,7 @@ fun SiteCommentCard(
     onReply: (() -> Unit)? = null,
     onReport: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    onDislike: (() -> Unit)? = null,
 ) {
     ElevatedCard(
         modifier = modifier
@@ -165,7 +166,7 @@ fun SiteCommentCard(
                 Text(text = text, style = MaterialTheme.typography.bodyMedium)
             }
 
-            if (onLike != null || onReply != null) {
+            if (onLike != null || onDislike != null || onReply != null) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -180,6 +181,14 @@ fun SiteCommentCard(
                                 contentDescription = stringResource(R.string.xh_comment_like),
                             )
                             if (likes > 0) Text(" $likes")
+                        }
+                    }
+                    if (onDislike != null) {
+                        TextButton(onClick = onDislike) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_baseline_thumb_down_off_alt_24),
+                                contentDescription = stringResource(R.string.pornhub_act_comment_down),
+                            )
                         }
                     }
                     if (onReply != null) {

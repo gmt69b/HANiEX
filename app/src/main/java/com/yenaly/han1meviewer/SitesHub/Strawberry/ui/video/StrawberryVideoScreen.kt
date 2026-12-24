@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.video
 
+import androidx.compose.foundation.layout.imePadding
+import com.yenaly.han1meviewer.ui.component.SiteVideoTabsPage
+import com.yenaly.han1meviewer.ui.component.SiteCommentsPage
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -459,6 +462,10 @@ private fun VideoDetailContent(
     }
     Column(modifier = Modifier.fillMaxSize()) {
     header()
+    SiteVideoTabsPage(
+        contentKey = detail.videoId.toString(),
+        commentCount = detail.comments.size,
+        introduction = {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 32.dp),
@@ -535,54 +542,6 @@ private fun VideoDetailContent(
             }
         }
 
-        item(key = "comments_header") {
-            SiteVideoSectionHeader(title = stringResource(R.string.strawberry_comments))
-        }
-        if (detail.commentForm != null) {
-            item(key = "comment_composer") {
-                SiteCommentComposer(
-                    replyingTo = null,
-                    sending = posting,
-                    enabled = true,
-                    onCancelReply = {},
-                    placeholder = stringResource(R.string.strawberry_add_comment),
-                    draft = draft,
-                    onDraftChange = { draft = it },
-                    onSend = { body ->
-                        posting = true
-                        scope.launch {
-                            val r = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
-                                .StrawberryNetworkRepo.instance().postComment(detail, body)
-                            posting = false
-                            if (r.ok) draft = ""
-                            toast(r.ok, if (r.ok) sentText else (r.message ?: failedText))
-                        }
-                    },
-                )
-            }
-        }
-        if (detail.comments.isEmpty()) {
-            item(key = "no_comments") {
-                Text(
-                    text = stringResource(R.string.strawberry_no_comments),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        items(detail.comments.size, key = { "comment_$it" }) { i ->
-            val c = detail.comments[i]
-            val username = com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryUrlUtils
-                .extractUsername(c.authorUrl)
-            SiteCommentCard(
-                author = c.author.orEmpty(),
-                avatarUrl = null,
-                text = c.body,
-                dateText = c.time,
-                onAuthorClick = username?.let { { onOpenUser(it) } },
-            )
-        }
-
         if (detail.recommendedVideos.isNotEmpty()) {
             item(key = "related_header") {
                 SiteVideoSectionHeader(title = stringResource(R.string.strawberry_more_videos))
@@ -610,6 +569,53 @@ private fun VideoDetailContent(
             }
         }
     }
+        },
+        comments = {
+            var showComposer by rememberSaveable(detail.videoId) { mutableStateOf(false) }
+            SiteCommentsPage(
+                comments = detail.comments,
+                composerVisible = showComposer && detail.commentForm != null,
+                onOpenComposer = if (detail.commentForm != null) {
+                    { showComposer = true }
+                } else null,
+                composer = {
+                    SiteCommentComposer(
+                        replyingTo = null,
+                        sending = posting,
+                        enabled = true,
+                        onCancelReply = {},
+                        placeholder = stringResource(R.string.strawberry_add_comment),
+                        draft = draft,
+                        onDraftChange = { draft = it },
+                        onSend = { body ->
+                            posting = true
+                            scope.launch {
+                                val r = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
+                                    .StrawberryNetworkRepo.instance().postComment(detail, body)
+                                posting = false
+                                if (r.ok) {
+                                    draft = ""
+                                    showComposer = false
+                                }
+                                toast(r.ok, if (r.ok) sentText else (r.message ?: failedText))
+                            }
+                        },
+                        modifier = Modifier.imePadding(),
+                    )
+                },
+            ) { c ->
+                val username = com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryUrlUtils
+                    .extractUsername(c.authorUrl)
+                SiteCommentCard(
+                    author = c.author.orEmpty(),
+                    avatarUrl = null,
+                    text = c.body,
+                    dateText = c.time,
+                    onAuthorClick = username?.let { { onOpenUser(it) } },
+                )
+            }
+        },
+    )
     }
 }
 

@@ -516,25 +516,13 @@ private fun PornHubVideoContent(
         modifier = Modifier.fillMaxSize(),
     ) { page ->
         when (tabs.getOrNull(page)?.kind) {
-            VideoTabKind.COMMENT -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 12.dp,
-                    top = 12.dp,
-                    end = 12.dp,
-                    bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues()
-                        .calculateBottomPadding(),
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                pornHubComments(
-                    state = commentsState,
-                    onSort = { viewModel.setCommentsSort(it) },
-                    onLoadMore = { viewModel.loadMoreComments() },
-                    onRate = { comment, up -> viewModel.rateComment(comment, up) },
-                    onReport = { commentToReport = it },
-                )
-            }
+            VideoTabKind.COMMENT -> PornHubCommentsPage(
+                state = commentsState,
+                onSort = { viewModel.setCommentsSort(it) },
+                onLoadMore = { viewModel.loadMoreComments() },
+                onRate = { comment, up -> viewModel.rateComment(comment, up) },
+                onReport = { commentToReport = it },
+            )
 
             else -> introduction()
         }

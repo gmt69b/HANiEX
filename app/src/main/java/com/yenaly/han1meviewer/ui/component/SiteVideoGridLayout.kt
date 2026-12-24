@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.layout.size
+import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +48,7 @@ fun <T : Any> SiteVideoGridLayout(
     if (items.isEmpty()) {
         Column(modifier = modifier.fillMaxSize()) {
             if (header != null) {
-                Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
+                Box(modifier = Modifier.padding(start = SpacingNormal, end = SpacingNormal, top = SpacingNormal)) {
                     header()
                 }
             }
@@ -79,9 +81,9 @@ fun <T : Any> SiteVideoGridLayout(
         columns = GridCells.Fixed(columns),
         state = gridState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(SpacingNormal),
+        horizontalArrangement = Arrangement.spacedBy(SpacingNormal),
+        verticalArrangement = Arrangement.spacedBy(SpacingNormal),
     ) {
         if (header != null) {
             item(span = { GridItemSpan(maxLineSpan) }) { header() }
@@ -94,7 +96,7 @@ fun <T : Any> SiteVideoGridLayout(
                         .fillMaxWidth()
                         .padding(16.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
             }
         }
     }

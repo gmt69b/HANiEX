@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.component
 
+import com.yenaly.han1meviewer.ui.component.appbar.hanimeTopAppBarColors
+import com.yenaly.han1meviewer.ui.component.appbar.HanimeAppBarSurface
+import androidx.compose.material3.FilledIconButton
 import com.yenaly.han1meviewer.ui.component.animation.SittingCatLoadingAnimation
 import com.yenaly.han1meviewer.ui.navigation.NavigationManager
 import com.yenaly.han1meviewer.util.translatedTitle
@@ -645,7 +648,7 @@ fun SiteBackWithHomeButton(onBack: () -> Unit) {
 
 @Composable
 fun SiteBackButton(onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick) {
+    FilledIconButton(onClick = onClick) {
         Icon(
             painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
             contentDescription = stringResource(R.string.back),
@@ -661,17 +664,14 @@ fun SiteTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    TopAppBar(
-        modifier = modifier,
-        title = title,
-        navigationIcon = navigationIcon,
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    )
+    HanimeAppBarSurface(modifier = modifier) {
+        TopAppBar(
+            title = title,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            colors = hanimeTopAppBarColors(),
+        )
+    }
 }
 
 @Composable

@@ -71,6 +71,7 @@ A new site writes only its data and its own rows. Paths are relative to R. If a 
 | Any other settings page | `SiteSettingsScaffold(title, onBack) { item { .. } }` (same file) | the rows |
 | Video player | `ui/component/player/SiteVideoPlayer.kt` (controls: `SitePlayerOverlay`, same look as Hanime through `ui/player/video/PlayerBase.kt`, `PlayerControls.kt`) | state, `ExoPlayer`, image loader, referer |
 | Video screen plumbing | `ui/component/player/SiteVideoScreenParts.kt` | see below |
+| Video page tabs and comments (Hanime look) | `ui/component/SiteVideoPage.kt` (`SiteVideoTabsPage`, `SiteCommentsPage`, `SiteCommentSortButton`, `SiteCommentThread`), `ui/component/SiteCommentCard.kt` (`SiteCommentCard`, `SiteCommentComposer`) | comment list, card mapping, loading/error/load-more state, sort options, send action. Reference: `PornHubCommentsPage` |
 | Home page frame (search bar, pull to refresh, scroll to top) | `ui/component/SiteHomeScaffold.kt` | `site`, `hint`, `onSearchClick`, `loading`, `onRefresh`, `modifier`, `action` buttons, and the grid (pass it the given `gridState`) |
 | Titled list page | `ui/component/SiteListScaffold.kt` | `title`, `onBack`, `loading`, `onRefresh`, and the grid (pass it the given `gridState`) |
 | Search page (one query box, one result list) | `ui/component/SiteSimpleSearchScreen.kt` | `site`, `initialQuery`, `hint`, `prompt`, `onBack`, `onSearch(submitted, clear)`, results. Call `clear()` after opening a pasted link. Pages with filters or chips keep their own screen |

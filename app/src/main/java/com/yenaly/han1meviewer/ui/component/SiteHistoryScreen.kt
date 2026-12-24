@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.component
 
+import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -234,9 +235,9 @@ fun SiteHistoryScreen(
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 160.dp),
                         modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(SpacingNormal),
+                        verticalArrangement = Arrangement.spacedBy(SpacingNormal),
+                        contentPadding = PaddingValues(SpacingNormal),
                     ) {
                         items(visible, key = { it.videoCode }) { entry ->
                             val tags = if (site != null) {

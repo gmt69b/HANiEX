@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.video
 
+import com.yenaly.han1meviewer.ui.component.SiteCommentThread
+import com.yenaly.han1meviewer.ui.component.SiteCommentsPage
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSourceEffect
@@ -759,7 +761,6 @@ private fun XHamsterCommentsPage(
 ) {
     val context = LocalContext.current
     val imageLoader = XHamsterImageLoader.get(context)
-    val listState = rememberLazyListState()
     val expanded = remember { mutableStateOf(setOf<String>()) }
     var replyTo by remember { mutableStateOf<XHamsterComment?>(null) }
     var showComposer by remember { mutableStateOf(false) }
@@ -769,165 +770,74 @@ private fun XHamsterCommentsPage(
     }
     val composerVisible = !state.writeDenied && (showComposer || replyTo != null)
 
-    LaunchedEffect(listState, state.hasMore, state.loading, state.items.size) {
-        snapshotFlow {
-            val layout = listState.layoutInfo
-            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
-            last >= layout.totalItemsCount - 3
-        }.collect { nearEnd ->
-            if (nearEnd && state.hasMore && !state.loading && state.error == null) onLoadMore()
-        }
-    }
-
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when {
-                    state.items.isEmpty() && state.loading -> SiteLoadingContent()
-                    state.items.isEmpty() && state.error != null ->
-                        SiteErrorContent(message = state.error, onRetry = onRetry)
-                    state.items.isEmpty() ->
-                        SiteEmptyContent(hint = stringResource(R.string.comment_not_found))
-                    else -> LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = 8.dp,
-                            top = 8.dp,
-                            end = 8.dp,
-                            bottom = 88.dp,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (state.writeDenied) {
-                            item(key = "comments_closed") {
-                                Text(
-                                    text = stringResource(R.string.xhamster_comments_closed),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 4.dp),
-                                )
-                            }
-                        }
-                        items(state.items, key = { it.id }) { comment ->
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                XHamsterCommentRow(
-                                    comment, imageLoader, onOpenAuthor,
-                                    onReply = { replyTo = it },
-                                )
-                                if (comment.replies.isNotEmpty()) {
-                                    val open = comment.id in expanded.value
-                                    Box(modifier = Modifier.padding(start = 16.dp)) {
-                                        TextButton(
-                                            onClick = {
-                                                expanded.value = if (open) expanded.value - comment.id
-                                                else expanded.value + comment.id
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(
-                                                    if (open) R.drawable.ic_video_expand_less_24
-                                                    else R.drawable.ic_video_expand_more_24
-                                                ),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(
-                                                text = if (open) {
-                                                    stringResource(R.string.xhamster_comment_replies_hide)
-                                                } else {
-                                                    stringResource(
-                                                        R.string.xhamster_comment_replies_show,
-                                                        comment.replies.size,
-                                                    )
-                                                },
-                                                style = MaterialTheme.typography.labelMedium,
-                                            )
-                                        }
-                                    }
-                                    if (open) {
-                                        comment.replies.forEach { reply ->
-                                            Box(modifier = Modifier.padding(start = 16.dp)) {
-                                                XHamsterCommentRow(
-                                                    reply, imageLoader, onOpenAuthor,
-                                                    isReply = true, onReply = { replyTo = it },
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        item(key = "comments_footer") {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                when {
-                                    state.loading -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                                    state.error != null -> {
-                                        Text(
-                                            text = stringResource(R.string.xhamster_comments_failed, state.error),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.error,
-                                        )
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            OutlinedButton(onClick = onRetry) {
-                                                Text(stringResource(R.string.xhamster_comments_retry))
-                                            }
-                                            OutlinedButton(onClick = { openSiteWebPage(context, info.pageUrl) }) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.ic_video_open_in_new_24),
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(16.dp),
-                                                )
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(stringResource(R.string.xhamster_open_in_browser))
-                                            }
-                                        }
-                                    }
-                                    state.hasMore -> OutlinedButton(onClick = onLoadMore) {
-                                        Text(stringResource(R.string.xhamster_comments_load_more))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (composerVisible) {
-                SiteCommentComposer(
-                    replyingTo = replyTo?.author,
-                    sending = sending,
-                    enabled = true,
-                    onCancelReply = {
-                        replyTo = null
-                        showComposer = false
-                    },
-                    onSend = { onSend(it, replyTo) },
-                    modifier = Modifier.imePadding(),
+    SiteCommentsPage(
+        comments = state.items,
+        key = { it.id },
+        composerVisible = composerVisible,
+        onOpenComposer = if (state.writeDenied) null else {
+            { showComposer = true }
+        },
+        composer = {
+            SiteCommentComposer(
+                replyingTo = replyTo?.author,
+                sending = sending,
+                enabled = true,
+                onCancelReply = {
+                    replyTo = null
+                    showComposer = false
+                },
+                onSend = { onSend(it, replyTo) },
+                modifier = Modifier.imePadding(),
+            )
+        },
+        header = if (state.writeDenied) {
+            {
+                Text(
+                    text = stringResource(R.string.xhamster_comments_closed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
-        }
-        AnimatedVisibility(
-            visible = !state.writeDenied && !composerVisible,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut() + slideOutVertically { it / 2 },
-        ) {
-            ExtendedFloatingActionButton(
-                text = { Text(stringResource(R.string.comment)) },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_baseline_reply_24),
-                        contentDescription = null,
-                    )
-                },
-                onClick = { showComposer = true },
+        } else null,
+        loading = state.loading,
+        error = state.error?.let {
+            if (state.items.isEmpty()) it else stringResource(R.string.xhamster_comments_failed, it)
+        },
+        onRetry = onRetry,
+        errorActions = {
+            OutlinedButton(onClick = { openSiteWebPage(context, info.pageUrl) }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_video_open_in_new_24),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.xhamster_open_in_browser))
+            }
+        },
+        hasMore = state.hasMore,
+        onLoadMore = onLoadMore,
+        loadMoreText = stringResource(R.string.xhamster_comments_load_more),
+        autoLoadMore = true,
+    ) { comment ->
+        val open = comment.id in expanded.value
+        SiteCommentThread(
+            replies = comment.replies,
+            expanded = open,
+            onToggle = {
+                expanded.value = if (open) expanded.value - comment.id
+                else expanded.value + comment.id
+            },
+            showText = stringResource(R.string.xhamster_comment_replies_show, comment.replies.size),
+            hideText = stringResource(R.string.xhamster_comment_replies_hide),
+            card = {
+                XHamsterCommentRow(comment, imageLoader, onOpenAuthor, onReply = { replyTo = it })
+            },
+        ) { reply ->
+            XHamsterCommentRow(
+                reply, imageLoader, onOpenAuthor,
+                isReply = true, onReply = { replyTo = it },
             )
         }
     }
