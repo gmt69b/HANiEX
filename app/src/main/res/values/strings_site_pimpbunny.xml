@@ -30,4 +30,5 @@
     <string name="pimpbunny_views">%1$s 次觀看</string>
 
     <string name="backup_section_pimpbunny_history">PimpBunny 觀看歷史</string>
+    <string name="pimpbunny_profile_stats">%1$s 位訂閱者 · %2$s 部影片 · %3$s 次觀看</string>
 </resources>

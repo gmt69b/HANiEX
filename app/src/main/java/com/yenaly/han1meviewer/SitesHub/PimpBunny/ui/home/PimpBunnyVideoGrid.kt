@@ -8,10 +8,14 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyImageLoader
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
+
+/** Opens a model page from a card; provided by the nav host. */
+val LocalPimpBunnyModelOpener = staticCompositionLocalOf<(String, String) -> Unit> { { _, _ -> } }
 
 @Composable
 fun PimpBunnyVideoGrid(
@@ -26,6 +30,7 @@ fun PimpBunnyVideoGrid(
 ) {
     val imageLoader = PimpBunnyImageLoader.get(LocalContext.current)
     val watched = rememberPimpBunnyWatched()
+    val openModel = LocalPimpBunnyModelOpener.current
     SiteVideoGridLayout(
         items = state.items,
         itemKey = { it.videoCode },
@@ -51,6 +56,9 @@ fun PimpBunnyVideoGrid(
                 uploadTime = video.uploadTime,
                 isWatched = video.videoCode in watched,
                 imageLoader = imageLoader,
+                onSubtitleClick = video.artistPath?.let { path ->
+                    { openModel(video.currentArtist.orEmpty(), path) }
+                },
                 playlistCode = video.videoCode,
                 playlistSite = com.yenaly.han1meviewer.SiteType.PIMPBUNNY,
             )

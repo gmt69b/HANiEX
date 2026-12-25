@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.entities.PimpBunnyEntityScreen
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.home.LocalPimpBunnyModelOpener
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -49,6 +53,9 @@ data class PimpBunnyVideoRoute(val videoCode: String, val resumePosition: Long =
 object PimpBunnyHistoryRoute : NavKey
 
 @Serializable
+data class PimpBunnyEntityRoute(val kind: String) : NavKey
+
+@Serializable
 data class PimpBunnyListRoute(val title: String, val path: String) : NavKey
 
 @Serializable
@@ -75,6 +82,9 @@ fun PimpBunnyNavHost(
                         navigator.navigateSafely(PimpBunnySearchRoute(query))
                     },
                     onNavigateToHistory = { navigator.navigateSafely(PimpBunnyHistoryRoute) },
+                    onNavigateToEntities = { kind ->
+                        navigator.navigateSafely(PimpBunnyEntityRoute(kind.name))
+                    },
                 )
             }
         }
@@ -94,6 +104,17 @@ fun PimpBunnyNavHost(
                 onBack = { navigator.goBack() },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(PimpBunnyVideoRoute(code))
+                },
+            )
+        }
+
+        screen<PimpBunnyEntityRoute> {
+            val route = it
+            PimpBunnyEntityScreen(
+                kind = PimpBunnyConstants.EntityKind.fromKey(route.kind),
+                onBack = { navigator.goBack() },
+                onOpen = { entity ->
+                    navigator.navigateSafely(PimpBunnyListRoute(entity.title, entity.listingPath))
                 },
             )
         }
@@ -150,10 +171,16 @@ fun PimpBunnyNavHost(
         )
     }
 
-    SiteNavDisplay(
-        navigator = navigator,
-        navigationState = navigationState,
-        entryProvider = entryProvider,
-        modifier = modifier,
-    )
+    CompositionLocalProvider(
+        LocalPimpBunnyModelOpener provides { title, path ->
+            navigator.navigateSafely(PimpBunnyListRoute(title, path))
+        },
+    ) {
+        SiteNavDisplay(
+            navigator = navigator,
+            navigationState = navigationState,
+            entryProvider = entryProvider,
+            modifier = modifier,
+        )
+    }
 }

@@ -6,6 +6,7 @@ import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyDetail
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyEntityPage
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyListPage
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.parser.PimpBunnyParser
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,11 @@ class PimpBunnyRepo @Inject constructor(
     suspend fun videos(url: String): Result<PimpBunnyListPage> = runCatching {
         withContext(Dispatchers.Default) { PimpBunnyParser.parseListPage(fetchHtml(url)) }
     }
+
+    suspend fun entities(url: String, kind: PimpBunnyConstants.EntityKind): Result<PimpBunnyEntityPage> =
+        runCatching {
+            withContext(Dispatchers.Default) { PimpBunnyParser.parseEntityPage(fetchHtml(url), kind) }
+        }
 
     suspend fun detail(code: String): Result<PimpBunnyDetail> = runCatching {
         val parsed = withContext(Dispatchers.Default) {

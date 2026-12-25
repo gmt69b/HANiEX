@@ -87,6 +87,9 @@ import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyNetwork
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import com.yenaly.han1meviewer.R
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ThumbDown
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 
 private const val PLAYER_TAG = "PimpBunnyPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -389,7 +392,10 @@ private fun PimpBunnyVideoContent(
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoTitle(title = info.title)
+                val votes = info.likes + info.dislikes
                 SiteVideoMetaRow(
+                    likeText = if (votes > 0) "${info.likes * 100 / votes}% (${info.likes})" else null,
+                    extras = if (votes > 0) listOf(Icons.Filled.ThumbDown to info.dislikes.toString()) else emptyList(),
                     views = info.views.takeIf { it.isNotBlank() }
                         ?.let { stringResource(R.string.pimpbunny_views, it) },
                     date = info.date.takeIf { it.isNotBlank() },
@@ -401,6 +407,10 @@ private fun PimpBunnyVideoContent(
                     },
                 )
             }
+        }
+
+        if (info.description.isNotBlank()) {
+            item(key = "description") { ExpandableRichText(info.description) }
         }
 
         item(key = "actions") {
@@ -419,6 +429,12 @@ private fun PimpBunnyVideoContent(
                         }
                 },
             )
+        }
+
+        if (info.models.isNotEmpty()) {
+            item(key = "models") {
+                PimpBunnyModelRow(models = info.models, onOpen = onNavigateToList)
+            }
         }
 
         item(key = "quality") {
@@ -480,19 +496,10 @@ private fun PimpBunnyVideoContent(
             }
         }
 
-        if (info.models.isNotEmpty() || info.categories.isNotEmpty()) {
+        if (info.categories.isNotEmpty() || info.uploader.isNotBlank()) {
             item(key = "info") {
                 SiteVideoInfoBox(
                     rows = listOf(
-                        SiteInfoRow(
-                            label = stringResource(R.string.pimpbunny_models),
-                            values = info.models.map { model ->
-                                SiteInfoValue(
-                                    text = model.title,
-                                    onClick = { onNavigateToList(model.title, model.listingPath) },
-                                )
-                            },
-                        ),
                         SiteInfoRow(
                             label = stringResource(R.string.pimpbunny_categories),
                             values = info.categories.map { category ->
@@ -501,6 +508,11 @@ private fun PimpBunnyVideoContent(
                                     onClick = { onNavigateToList(category.title, category.listingPath) },
                                 )
                             },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_uploader),
+                            values = listOf(info.uploader).filter { it.isNotBlank() }
+                                .map { SiteInfoValue(text = it) },
                         ),
                     ),
                 )
@@ -545,6 +557,11 @@ private fun PimpBunnyVideoContent(
                             isWatched = item.videoCode in watched,
                             imageLoader = com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyImageLoader
                                 .get(LocalContext.current),
+                            subtitle = item.currentArtist?.takeIf { it.isNotBlank() },
+                            reviews = item.reviews,
+                            onSubtitleClick = item.artistPath?.let { path ->
+                                { onNavigateToList(item.currentArtist.orEmpty(), path) }
+                            },
                             playlistCode = item.videoCode,
                             playlistSite = com.yenaly.han1meviewer.SiteType.PIMPBUNNY,
                         )

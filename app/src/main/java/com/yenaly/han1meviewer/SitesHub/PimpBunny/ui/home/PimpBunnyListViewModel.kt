@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyListPage
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyProfile
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyRepo
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import kotlinx.coroutines.Job
@@ -28,6 +29,7 @@ data class PimpBunnyListUiState(
     val isLoadingMore: Boolean = false,
     val hasNext: Boolean = false,
     val error: String? = null,
+    val profile: PimpBunnyProfile? = null,
 )
 
 @HiltViewModel
@@ -87,6 +89,7 @@ class PimpBunnyListViewModel @Inject constructor(
         nextUrl = result.nextUrl
         _state.value = PimpBunnyListUiState(
             items = result.items,
+            profile = result.profile,
             hasNext = result.nextUrl != null && result.items.isNotEmpty(),
         )
     }

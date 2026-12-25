@@ -30,4 +30,5 @@
     <string name="pimpbunny_views">%1$s 次观看</string>
 
     <string name="backup_section_pimpbunny_history">PimpBunny 观看历史</string>
+    <string name="pimpbunny_profile_stats">%1$s 位订阅者 · %2$s 个视频 · %3$s 次观看</string>
 </resources>

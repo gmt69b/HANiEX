@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.People
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -34,6 +37,7 @@ fun PimpBunnyHomeScreen(
     onNavigateToVideo: (String) -> Unit,
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
+    onNavigateToEntities: (PimpBunnyConstants.EntityKind) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PimpBunnyListViewModel = hiltViewModel(),
 ) {
@@ -55,6 +59,16 @@ fun PimpBunnyHomeScreen(
         modifier = modifier,
         action = {
             Row {
+                SiteBarIconButton(
+                    imageVector = Icons.Default.People,
+                    contentDescription = stringResource(R.string.pimpbunny_models),
+                    onClick = { onNavigateToEntities(PimpBunnyConstants.EntityKind.MODELS) },
+                )
+                SiteBarIconButton(
+                    imageVector = Icons.Default.Category,
+                    contentDescription = stringResource(R.string.pimpbunny_categories),
+                    onClick = { onNavigateToEntities(PimpBunnyConstants.EntityKind.CATEGORIES) },
+                )
                 SiteBarIconButton(
                     imageVector = Icons.Default.History,
                     contentDescription = stringResource(R.string.watch_history),

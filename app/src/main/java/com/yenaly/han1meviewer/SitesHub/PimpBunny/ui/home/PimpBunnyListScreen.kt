@@ -1,6 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -35,17 +37,17 @@ fun PimpBunnyListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val basePath = remember(path) { path.substringBefore('?') }
+    val sortable = PimpBunnyConstants.isSortable(basePath)
     var sortKey by rememberSaveable(path) {
         mutableStateOf(
-            PimpBunnyConstants.ORDERS
-                .firstOrNull { it.path.isNotEmpty() && path.contains(it.path.removePrefix("?")) }?.key
-                ?: PimpBunnyConstants.ORDERS.first().key
+            (PimpBunnyConstants.ORDERS.firstOrNull { path.endsWith(it.path) }
+                ?: PimpBunnyConstants.ORDERS.first()).key
         )
     }
     val sort = PimpBunnyConstants.ORDERS.first { it.key == sortKey }
 
-    LaunchedEffect(basePath, sortKey) {
-        viewModel.setSource(PimpBunnyListSource.Path(PimpBunnyConstants.withQuery(basePath, sort.path)))
+    LaunchedEffect(path, sortKey) {
+        viewModel.setSource(PimpBunnyListSource.Path(if (sortable) basePath + sort.path else path))
     }
 
     SiteListScaffold(
@@ -56,14 +58,19 @@ fun PimpBunnyListScreen(
     ) { gridState ->
         PimpBunnyVideoGrid(
             header = {
-                if (basePath == "/videos/") SiteChipRow(
-                    options = PimpBunnyConstants.ORDERS,
-                    selected = sort,
-                    label = { it.title },
-                    onSelect = { sortKey = it.key },
-                    key = { it.key },
-                    horizontalPadding = 0.dp,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.profile?.let { PimpBunnyProfileHeader(it) }
+                    if (sortable) {
+                        SiteChipRow(
+                            options = PimpBunnyConstants.ORDERS,
+                            selected = sort,
+                            label = { it.title },
+                            onSelect = { sortKey = it.key },
+                            key = { it.key },
+                            horizontalPadding = 0.dp,
+                        )
+                    }
+                }
             },
             state = state,
             gridState = gridState,

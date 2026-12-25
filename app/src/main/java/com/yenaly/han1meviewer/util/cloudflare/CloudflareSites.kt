@@ -25,6 +25,7 @@ import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.PornOne.common.PornOneConstants
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants
+import com.yenaly.han1meviewer.SitesHub.Sxyprn.common.SxyprnConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.SitesHub.XFetish.common.XFetishConstants
@@ -246,6 +247,12 @@ object CloudflareSites {
         key = "xxxTube", tag = "XXX", prefix = "xxx",
         hostnames = { XXXTubeConstants.HOSTNAME },
         baseUrl = { XXXTubeConstants.BASE_URL },
+    )
+
+    val sxyprn = site(
+        key = "sxyprn", tag = "SXY", prefix = "sxy",
+        hostnames = { SxyprnConstants.HOSTNAME },
+        baseUrl = { SxyprnConstants.BASE_URL },
     )
 
     val missAv = site(

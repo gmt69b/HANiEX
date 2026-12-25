@@ -404,6 +404,9 @@
                 <!-- PimpBunny -->
                 <data android:host="pimpbunny.com" />
                 <data android:host="*.pimpbunny.com" />
+                <!-- Sxyprn -->
+                <data android:host="sxyprn.com" />
+                <data android:host="*.sxyprn.com" />
                 <!-- PornOne -->
                 <data android:host="pornone.com" />
                 <data android:host="*.pornone.com" />

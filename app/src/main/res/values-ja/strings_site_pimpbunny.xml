@@ -30,4 +30,5 @@
     <string name="pimpbunny_views">%1$s 回視聴</string>
 
     <string name="backup_section_pimpbunny_history">PimpBunny 視聴履歴</string>
+    <string name="pimpbunny_profile_stats">登録者 %1$s · 動画 %2$s · 再生 %3$s</string>
 </resources>

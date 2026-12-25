@@ -4,6 +4,10 @@ import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.People
+import androidx.compose.ui.res.stringResource
+import com.yenaly.han1meviewer.R
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Whatshot
@@ -25,6 +29,22 @@ fun pimpBunnyHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCon
             SiteHubSection(
                 null,
                 listOf(
+                    SiteHubEntry(
+                        key = "models",
+                        title = stringResource(R.string.pimpbunny_models),
+                        icon = Icons.Filled.People,
+                        onClick = {
+                            navigator.navigateSafely(PimpBunnyEntityRoute("MODELS"))
+                        },
+                    ),
+                    SiteHubEntry(
+                        key = "categories",
+                        title = stringResource(R.string.pimpbunny_categories),
+                        icon = Icons.Filled.Category,
+                        onClick = {
+                            navigator.navigateSafely(PimpBunnyEntityRoute("CATEGORIES"))
+                        },
+                    ),
                     SiteHubEntry(
                         key = "latest",
                         title = "Latest",

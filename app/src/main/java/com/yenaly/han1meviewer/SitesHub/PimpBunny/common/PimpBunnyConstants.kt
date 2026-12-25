@@ -20,10 +20,25 @@ object PimpBunnyConstants {
     )
 
     val ORDERS: List<Section> = listOf(
-        Section("latest", "Latest", ""),
+        Section("latest", "Most Recent", "?sort_by=post_date"),
         Section("viewed", "Most Viewed", "?sort_by=video_viewed"),
         Section("rating", "Best Rated", "?sort_by=rating"),
     )
+
+    enum class EntityKind(val listPath: String) {
+        MODELS("/onlyfans-creators/"),
+        CATEGORIES("/categories/");
+
+        companion object {
+            fun fromKey(key: String?): EntityKind =
+                entries.firstOrNull { it.name == key } ?: MODELS
+        }
+    }
+
+    /** The video index, one model or one category: the pages that offer sorting. */
+    private val SORTABLE = Regex("""^/(videos|(onlyfans-creators|models|categories)/[^/]+)/$""")
+
+    fun isSortable(path: String): Boolean = SORTABLE.matches(path)
 
     private val VIDEO_PATH = Regex("""^/videos/([^/?#]+)/?$""")
 

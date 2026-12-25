@@ -1,0 +1,33 @@
+<resources>
+
+    <string name="site_sxyprn_description">Adult video site with direct streaming</string>
+    <string name="sxyprn_settings_playback_title">Site options</string>
+    <string name="sxyprn_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="sxyprn_history_title">Watch history</string>
+    <string name="sxyprn_history_summary">Videos you watched on Sxyprn</string>
+    <string name="sxyprn_search_hint">Search Sxyprn</string>
+    <string name="sxyprn_search_prompt">Type a keyword, or paste an Sxyprn video link</string>
+    <string name="sxyprn_search_videos">Videos</string>
+    <string name="sxyprn_models">Models</string>
+    <string name="sxyprn_categories">Categories</string>
+    <string name="sxyprn_no_results">No results</string>
+    <string name="sxyprn_no_history">No watch history yet</string>
+    <string name="sxyprn_nothing_here">Nothing here</string>
+    <string name="sxyprn_troubleshooting">Troubleshooting</string>
+    <string name="sxyprn_cf_cleared">Cloudflare cookies cleared</string>
+    <string name="sxyprn_cf_clear">Clear Cloudflare cookies</string>
+    <string name="sxyprn_reset_defaults">Reset to defaults</string>
+    <string name="sxyprn_quality_header">Quality</string>
+    <string name="sxyprn_related">Related videos</string>
+    <string name="sxyprn_tags">Tags</string>
+    <string name="sxyprn_subtitles">Subtitles</string>
+    <string name="sxyprn_subtitle_show">Show (%1$d lines)</string>
+    <string name="sxyprn_subtitle_none">No subtitle loaded</string>
+    <string name="sxyprn_subtitle_load_srt">Load .srt file</string>
+    <string name="sxyprn_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="sxyprn_home_sections">Home sections</string>
+    <string name="sxyprn_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="sxyprn_views">%1$s views</string>
+
+    <string name="backup_section_sxyprn_history">Sxyprn watch history</string>
+</resources>

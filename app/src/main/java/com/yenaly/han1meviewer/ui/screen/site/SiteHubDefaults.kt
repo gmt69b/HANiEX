@@ -42,6 +42,7 @@ import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.navigation.WumaobiHistoryRout
 import com.yenaly.han1meviewer.SitesHub.XFetish.ui.navigation.XFetishHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.navigation.PimpBunnyHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.Sxyprn.ui.navigation.SxyprnHistoryRoute
 import com.yenaly.han1meviewer.ui.navigation.CrossSiteNavigator
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
@@ -87,6 +88,7 @@ private fun localHistoryRoute(site: SiteType): NavKey? = when (site) {
     SiteType.XFETISH -> XFetishHistoryRoute
     SiteType.XXXTUBE -> XXXTubeHistoryRoute
     SiteType.PIMPBUNNY -> PimpBunnyHistoryRoute
+    SiteType.SXYPRN -> SxyprnHistoryRoute
     else -> null
 }
 

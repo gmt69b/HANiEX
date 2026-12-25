@@ -62,6 +62,7 @@ interface SiteNetworkEntryPoint {
     fun thotvidNetwork(): ThotvidNetwork
     fun xXXTubeNetwork(): XXXTubeNetwork
     fun pimpBunnyNetwork(): com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyNetwork
+    fun sxyprnNetwork(): com.yenaly.han1meviewer.SitesHub.Sxyprn.data.remote.SxyprnNetwork
     fun pornOneNetwork(): PornOneNetwork
     fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
     fun balbumsNetwork(): BalbumsNetwork
