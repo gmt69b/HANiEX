@@ -29,6 +29,11 @@ class LatestLeaksStreamResolver @Inject constructor(
     )
     private val HEIGHT_REGEX = Regex("""(?:^|[/_-])(\d{3,4})p(?:[/_.-]|$)""", RegexOption.IGNORE_CASE)
 
+    private val IGNORED_HOSTS = listOf(
+        "bkcdn.net", "magsrv.com", "realsrv.com", "pemsrv.com", "exoclick", "juicyads",
+        "trafficjunky", "doubleclick",
+    )
+
     private fun hostOf(url: String): String =
         runCatching { java.net.URI(url).host }.getOrNull().orEmpty().lowercase().removePrefix("www.")
 
@@ -65,27 +70,32 @@ class LatestLeaksStreamResolver @Inject constructor(
             .forEach { el ->
                 el.absUrl("src").takeIf { it.startsWith("http") }?.let(urls::add)
             }
-        return urls.map { url ->
+        val usable = urls.filter { url ->
+            val host = hostOf(url)
+            IGNORED_HOSTS.none { host.contains(it) }
+        }
+        return usable.map { url ->
             val height = HEIGHT_REGEX.find(url.substringBefore('?').substringAfterLast('/'))
                 ?.groupValues?.get(1)?.toIntOrNull() ?: 0
             Candidate(url, referer, if (height > 0) "${height}p" else "Server", height)
         }
     }
 
+    private fun isStreamtapeHost(host: String): Boolean =
+        listOf("streamtape.com", "streamtape.net", "streamtape.to", "streamtape.cc")
+            .any { host == it || host.endsWith(".$it") }
+
     private fun resolveEmbed(embedUrl: String, pageUrl: String): List<Candidate> {
-        val link = if (hostOf(embedUrl).let { it == "streamtape.com" || it.endsWith(".streamtape.com") }) {
+        val link = if (isStreamtapeHost(hostOf(embedUrl))) {
             embedUrl.replace("/v/", "/e/")
         } else {
             embedUrl
         }
         val page = fetch(link, pageUrl) ?: return emptyList()
         val referer = originOf(page.url)
-        val stHost = hostOf(link).let { it == "streamtape.com" || it.endsWith(".streamtape.com") }
-        if (stHost) {
-            val extracted = LatestLeaksExtractors.streamtape(page.html, referer.trimEnd('/'))
-            if (!extracted.isNullOrBlank()) {
-                return listOf(Candidate(extracted, referer, "Streamtape", 0))
-            }
+        val extracted = LatestLeaksExtractors.streamtape(page.html, referer.trimEnd('/'))
+        if (!extracted.isNullOrBlank()) {
+            return listOf(Candidate(extracted, referer, "Streamtape", 0))
         }
         return generic(page.html, link, referer)
     }

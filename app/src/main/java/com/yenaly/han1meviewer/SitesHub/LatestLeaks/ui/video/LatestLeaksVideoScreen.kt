@@ -207,6 +207,7 @@ fun LatestLeaksVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
+        showResumeDialog = false
         val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
@@ -230,6 +231,7 @@ fun LatestLeaksVideoScreen(
 
     LaunchedEffect(videoCode, detailState) {
         val viewed = (detailState as? LatestLeaksDetailState.Success)?.detail ?: return@LaunchedEffect
+        if (viewed.code != videoCode) return@LaunchedEffect
         withContext(Dispatchers.IO) {
             val _ = runCatching { historyRepo.recordView(videoCode, viewed.title, viewed.coverUrl) }
         }
@@ -244,7 +246,7 @@ fun LatestLeaksVideoScreen(
         maxStepMs = DELTA_GUARD_MS,
     ) { pos, total ->
         val detail = (detailState as? LatestLeaksDetailState.Success)?.detail
-        if (detail != null) {
+        if (detail != null && detail.code == videoCode) {
             historyRepo.upsertWatchProgress(
                 videoCode = videoCode,
                 title = detail.title,
