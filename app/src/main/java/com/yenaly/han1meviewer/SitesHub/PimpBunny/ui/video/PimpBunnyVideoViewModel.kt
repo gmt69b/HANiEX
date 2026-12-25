@@ -85,7 +85,7 @@ class PimpBunnyVideoViewModel @Inject constructor(
     }
 
     private fun pick(sources: List<PimpBunnySource>): PimpBunnySource? =
-        sources.maxByOrNull { it.height } ?: sources.firstOrNull()
+        sources.firstOrNull { it.isDefault } ?: sources.maxByOrNull { it.height }
 
     private fun applySources(detail: PimpBunnyDetail) {
         val chosen = pick(detail.sources)

@@ -13,7 +13,8 @@ internal object AgeCookieInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val cookie = request.header("Cookie")
-        val value = if (cookie.isNullOrBlank()) "is_age_ok=1" else "$cookie; is_age_ok=1"
+        val age = "is_age_ok=1; ageVerified=true"
+        val value = if (cookie.isNullOrBlank()) age else "$cookie; $age"
         return chain.proceed(request.newBuilder().header("Cookie", value).build())
     }
 }

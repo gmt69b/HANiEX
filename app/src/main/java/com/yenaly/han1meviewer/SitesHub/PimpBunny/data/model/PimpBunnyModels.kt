@@ -49,6 +49,8 @@ data class PimpBunnySource(
     val url: String,
     val height: Int,
     val referer: String = "",
+    /** The quality the site's own player starts with. */
+    val isDefault: Boolean = false,
 )
 
 data class PimpBunnyDetail(
