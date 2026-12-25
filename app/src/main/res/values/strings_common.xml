@@ -663,4 +663,5 @@
     <string name="auto_play_on_enter_title">進入影片自動播放</string>
     <string name="auto_play_on_enter_summary">進入影片詳情頁後自動開始播放，無需手動點擊播放按鈕</string>
 
+    <string name="app_lock_unlock">解鎖</string>
 </resources>

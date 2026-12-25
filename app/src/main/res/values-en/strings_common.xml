@@ -643,4 +643,5 @@ Recommendations are as follows:\n
     <string name="auto_play_on_enter_title">Auto-play on open</string>
     <string name="auto_play_on_enter_summary">Start playing automatically when a video is opened, without tapping the play button</string>
 
+    <string name="app_lock_unlock">Unlock</string>
 </resources>

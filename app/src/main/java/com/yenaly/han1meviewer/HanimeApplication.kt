@@ -220,7 +220,9 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
             })
             setDefaultsAsync(FirebaseConstants.remoteConfigDefaults)
             fetchAndActivate().addOnCompleteListener {
-                appViewModel.get().getLatestVersion(delayMillis = 200)
+                if (Preferences.autoCheckUpdate) {
+                    appViewModel.get().getLatestVersion(delayMillis = 200)
+                }
             }
         }
         Firebase.database.setPersistenceEnabled(true)

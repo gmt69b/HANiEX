@@ -19,6 +19,7 @@ import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -44,6 +45,11 @@ class AppViewModel @Inject constructor(
 
     private val _versionFlow = MutableStateFlow<WebsiteState<Latest?>>(WebsiteState.Loading)
     val versionFlow = _versionFlow.asStateFlow()
+
+    private val _checkRequested = MutableStateFlow(false)
+    val checkRequested = _checkRequested.asStateFlow()
+
+    private var checkJob: Job? = null
 
     private val _pendingUpdateDialog = MutableSharedFlow<Latest>(extraBufferCapacity = 1)
     val pendingUpdateDialog = _pendingUpdateDialog.asSharedFlow()
@@ -99,7 +105,10 @@ class AppViewModel @Inject constructor(
         forceShow: Boolean = false,
         silent: Boolean = false,
     ) {
-        scope.launch {
+        _checkRequested.value = true
+        // A newer request (e.g. after switching channel) must not be overwritten by an older one.
+        checkJob?.cancel()
+        checkJob = scope.launch {
             delay(delayMillis.milliseconds)
             getLatestVersionSuspend(forceCheck, forceShow, silent)
         }

@@ -240,6 +240,11 @@ class UpdateManager @Inject constructor(
         _state.update { it.copy(phase = UpdatePhase.CANCELLED, error = null, errorDetail = null) }
     }
 
+    /** Forgets the last target, so a result from another channel is not shown. */
+    fun reset() {
+        _state.value = UpdateUiState()
+    }
+
     fun dismiss() {
         _state.update { UpdateUiState(latest = it.latest) }
     }

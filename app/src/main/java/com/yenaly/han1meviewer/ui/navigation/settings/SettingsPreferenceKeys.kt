@@ -11,6 +11,7 @@ object SettingsPreferenceKeys {
     const val UPDATE_POPUP_INTERVAL_DAYS = "update_popup_interval_days"
     const val USE_CI_UPDATE_CHANNEL = "use_ci_update_channel"
     const val UPDATE_INSTALLER = "update_installer"
+    const val AUTO_CHECK_UPDATE = "auto_check_update"
     const val USE_ANALYTICS = "use_analytics"
     const val FAKE_LAUNCHER_ICON = "pref_fake_launcher_icon"
     const val USE_DARK_MODE = "use_dark_mode"

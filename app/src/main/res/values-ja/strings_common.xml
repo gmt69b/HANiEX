@@ -615,4 +615,5 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="auto_play_on_enter_title">開いたら自動再生</string>
     <string name="auto_play_on_enter_summary">動画を開いたら再生ボタンを押さずに自動的に再生を開始します</string>
 
+    <string name="app_lock_unlock">ロックを解除</string>
 </resources>

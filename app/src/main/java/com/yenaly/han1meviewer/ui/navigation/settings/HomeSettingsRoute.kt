@@ -168,7 +168,8 @@ fun SettingsCategoryRouteScreen(
         }
     }
 
-    val updateSummary = remember(versionState, context) {
+    val checkRequested by appViewModel.checkRequested.collectAsStateWithLifecycle()
+    val updateSummary = remember(versionState, checkRequested, context) {
 
         when (val state = versionState) {
             is WebsiteState.Error -> {
@@ -177,7 +178,10 @@ fun SettingsCategoryRouteScreen(
                     ?: context.getString(R.string.check_update_failed)
             }
 
-            is WebsiteState.Loading -> context.getString(R.string.checking_update)
+            is WebsiteState.Loading -> context.getString(
+                if (!checkRequested && !Preferences.autoCheckUpdate) R.string.upd_auto_off_title
+                else R.string.checking_update
+            )
 
             is WebsiteState.Success -> {
                 val info = state.info

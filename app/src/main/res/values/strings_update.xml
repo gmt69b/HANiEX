@@ -130,4 +130,10 @@
     <string name="upd_local_failed">無法使用這個差分檔</string>
     <string name="upd_local_no_installed">無法讀取目前安裝的 APK（可能是分割安裝），無法套用差分檔。</string>
 
+    <string name="upd_settings_title">更新設定</string>
+    <string name="upd_auto_check">自動檢查更新</string>
+    <string name="upd_auto_check_sub">啟動應用程式時檢查更新</string>
+    <string name="upd_auto_off_title">自動檢查更新已關閉</string>
+    <string name="upd_auto_off_sub">你仍可隨時手動檢查。</string>
+    <string name="upd_channel_locked">請先完成或捨棄目前的更新，才能切換頻道。</string>
 </resources>
