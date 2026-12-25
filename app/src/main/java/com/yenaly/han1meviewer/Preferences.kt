@@ -100,6 +100,9 @@ class Preferences @Inject constructor(
     val updatePopupIntervalDays
         get() = preferenceSp.getInt(SettingsPreferenceKeys.UPDATE_POPUP_INTERVAL_DAYS, 0)
 
+    val autoCheckUpdate
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_CHECK_UPDATE, true)
+
     val updateInstaller: String
         get() = preferenceSp.getString(SettingsPreferenceKeys.UPDATE_INSTALLER, "system") ?: "system"
 
@@ -717,6 +720,9 @@ class Preferences @Inject constructor(
 
         val updatePopupIntervalDays
             get() = get().updatePopupIntervalDays
+
+        val autoCheckUpdate
+            get() = get().autoCheckUpdate
 
         val updateInstaller: String
             get() = get().updateInstaller

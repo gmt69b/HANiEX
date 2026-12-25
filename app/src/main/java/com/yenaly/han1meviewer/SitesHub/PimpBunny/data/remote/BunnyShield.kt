@@ -1,92 +1,108 @@
 package com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote
 
+import android.webkit.CookieManager
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
 import okhttp3.Interceptor
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.Protocol
 import okhttp3.Response
-import org.bouncycastle.crypto.generators.Argon2BytesGenerator
-import org.bouncycastle.crypto.params.Argon2Parameters
-import java.io.IOException
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import java.util.concurrent.ConcurrentHashMap
 
-/** Adds the age-gate cookie after the cookie jar has written its own header. */
-internal object AgeCookieInterceptor : Interceptor {
+private fun isSiteHost(host: String): Boolean =
+    host == android.net.Uri.parse(PimpBunnyConstants.BASE_URL).host
+
+/**
+ * Network interceptor: shares the WebView's cookies (shield pass and sign-in) and user agent
+ * with OkHttp, and adds the age-gate cookie.
+ */
+internal object PimpBunnyCookieInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val cookie = request.header("Cookie")
-        val age = "is_age_ok=1; ageVerified=true"
-        val value = if (cookie.isNullOrBlank()) age else "$cookie; $age"
-        return chain.proceed(request.newBuilder().header("Cookie", value).build())
+        val url = request.url.toString()
+        val host = request.url.host
+        if (!isSiteHost(host) && !host.endsWith(".${android.net.Uri.parse(PimpBunnyConstants.BASE_URL).host}")) {
+            return chain.proceed(request)
+        }
+        val manager = CookieManager.getInstance()
+        val cookies = LinkedHashMap<String, String>()
+        listOf(request.header("Cookie"), manager.getCookie(url)).forEach { header ->
+            header.orEmpty().split(';').forEach { part ->
+                val name = part.substringBefore('=').trim()
+                if (name.isNotEmpty()) cookies[name] = part.substringAfter('=', "").trim()
+            }
+        }
+        cookies.putIfAbsent("is_age_ok", "1")
+        cookies.putIfAbsent("ageVerified", "true")
+        val response = chain.proceed(
+            request.newBuilder()
+                .header("Cookie", cookies.entries.joinToString("; ") { "${it.key}=${it.value}" })
+                .header("User-Agent", PimpBunnyWebSession.userAgent)
+                .build()
+        )
+        response.headers("Set-Cookie").forEach { manager.setCookie(url, it) }
+        return response
     }
 }
 
-/** Solves the Bunny Shield proof-of-work page and repeats the blocked request. */
+/**
+ * Application interceptor: when Bunny Shield rejects a direct request (401/403 or a
+ * challenge page), the request is repeated through the WebView.
+ */
 internal class BunnyShieldInterceptor : Interceptor {
+
+    private val redirects = ConcurrentHashMap<String, String>()
+
+    /** Set after the first rejection, so later requests do not waste a round trip. */
+    @Volatile
+    private var useBrowser = false
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        if (!isSiteHost(request.url.host)) return chain.proceed(request)
+        val video = request.url.encodedPath.startsWith("/get_video/")
+        if (video) {
+            redirects[request.url.toString()]?.let {
+                return chain.proceed(request.newBuilder().url(it).build())
+            }
+        }
+        if (!video && useBrowser) return viaBrowser(chain)
         val response = chain.proceed(request)
-        if (request.method != "GET") return response
-        val pow = powOf(response) ?: return response
+        if (!blocked(response)) return response
         response.close()
-        synchronized(this) {
-            // Another request may have passed the check while this one was waiting.
-            val retry = chain.proceed(request)
-            val freshPow = powOf(retry) ?: return retry
-            retry.close()
-            verify(chain, request, freshPow.ifBlank { pow })
+        if (video) {
+            val target = PimpBunnyWebSession.resolveRedirect(request.url.toString())
+                ?: return chain.proceed(request)
+            redirects[request.url.toString()] = target
+            return chain.proceed(request.newBuilder().url(target).build())
         }
-        return chain.proceed(request)
+        useBrowser = true
+        return viaBrowser(chain)
     }
 
-    private fun powOf(response: Response): String? {
-        val type = response.header("Content-Type").orEmpty()
-        if (response.code != 403 && !type.contains("text/html", ignoreCase = true)) return null
-        val body = response.peekBody(PEEK_LIMIT).string()
-        return POW.find(body)?.groupValues?.get(1)
+    private fun blocked(response: Response): Boolean {
+        if (response.code == 401 || response.code == 403) return true
+        if (!response.header("Content-Type").orEmpty().contains("text/html", true)) return false
+        return response.peekBody(20_000L).string().contains("data-pow=\"")
     }
 
-    private fun verify(chain: Interceptor.Chain, original: Request, pow: String) {
-        val answer = solve(pow) ?: throw IOException("Bunny Shield check could not be solved")
-        val url = original.url.resolve("/.bunny-shield/verify-pow") ?: return
-        val verify = Request.Builder()
-            .url(url)
-            .post(ByteArray(0).toRequestBody(null))
-            .header("Content-Type", "application/json")
-            .header("BunnyShield-Challenge-Response", "$pow#$answer")
-            .header("Referer", "${url.scheme}://${url.host}/")
-            .header("Origin", "${url.scheme}://${url.host}")
-            .header("Accept", "*/*")
+    private fun viaBrowser(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val body = request.body?.let { Buffer().also(it::writeTo).readUtf8() }
+        val result = PimpBunnyWebSession.fetch(
+            request.url.toString(),
+            request.method,
+            request.body?.contentType()?.toString(),
+            body,
+        )
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(result.code)
+            .message("browser")
+            .header("Content-Type", result.contentType)
+            .body(result.body.toResponseBody(result.contentType.toMediaTypeOrNull()))
             .build()
-        // The cookie jar stores the pass cookie from this response.
-        chain.proceed(verify).close()
-    }
-
-    private fun solve(pow: String): String? {
-        val parts = pow.split("#")
-        if (parts.size < 2) return null
-        val generator = Argon2BytesGenerator().apply {
-            init(
-                Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
-                    .withVersion(Argon2Parameters.ARGON2_VERSION_13)
-                    .withIterations(2)
-                    .withMemoryAsKB(512)
-                    .withParallelism(1)
-                    .withSalt(parts[0].toByteArray())
-                    .build()
-            )
-        }
-        val out = ByteArray(32)
-        for (i in 0..MAX_TRIES) {
-            generator.generateBytes((parts[1] + i).toByteArray(), out)
-            // Difficulty 13 as in the reference solver: first hash byte must be zero.
-            if (out[0] == 0.toByte()) return i.toString()
-        }
-        return null
-    }
-
-    private companion object {
-        const val PEEK_LIMIT = 20_000L
-        const val MAX_TRIES = 100_000
-        val POW = Regex("""data-pow="([^"]+)"""")
     }
 }

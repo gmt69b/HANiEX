@@ -156,6 +156,7 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
         ProxySelector.setDefault(HProxySelector())
         HProxySelector.rebuildNetwork()
         initFirebase()
+        com.yenaly.han1meviewer.util.NativeCrashReporter.reportLast(this)
         initNotificationChannel()
         MPVLib.create(applicationContext)
         MPVLib.init()
@@ -219,7 +220,9 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
             })
             setDefaultsAsync(FirebaseConstants.remoteConfigDefaults)
             fetchAndActivate().addOnCompleteListener {
-                appViewModel.get().getLatestVersion(delayMillis = 200)
+                if (Preferences.autoCheckUpdate) {
+                    appViewModel.get().getLatestVersion(delayMillis = 200)
+                }
             }
         }
         Firebase.database.setPersistenceEnabled(true)

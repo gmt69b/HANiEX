@@ -8,6 +8,8 @@ import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyProfile
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyLink
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyListPage
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnySource
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyUser
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnySubscription
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import org.json.JSONObject
 import org.jsoup.Jsoup
@@ -166,6 +168,48 @@ object PimpBunnyParser {
             PimpBunnyLink(name.text().trim(), name.absUrl("href"), card.imageUrl())
         }.distinctBy { it.url }
 
+    private fun parseSubscribeButtons(doc: Document): List<PimpBunnySubscription> =
+        doc.select("astro-island[component-url*=ActionButtons]").mapNotNull { island ->
+            val json = runCatching { JSONObject(island.attr("props")) }.getOrNull() ?: return@mapNotNull null
+            if (!json.has("subscribed")) return@mapNotNull null
+            val id = json.optJSONArray("id")?.optLong(1) ?: return@mapNotNull null
+            PimpBunnySubscription(
+                id = id,
+                name = json.optJSONArray("name")?.optString(1).orEmpty(),
+                subscribed = json.optJSONArray("subscribed")?.optBoolean(1) == true,
+            )
+        }.distinctBy { it.id }
+
+    /** The signed-in user from the page header, or null for a guest. */
+    fun parseUser(html: String): PimpBunnyUser? {
+        val doc = Jsoup.parse(html, PimpBunnyConstants.BASE_URL)
+        return doc.select("astro-island[props*=username]").firstNotNullOfOrNull { island ->
+            val user = runCatching {
+                JSONObject(island.attr("props")).getJSONArray("user").getJSONObject(1)
+            }.getOrNull() ?: return@firstNotNullOfOrNull null
+            val id = user.optJSONArray("id")?.optLong(1) ?: 0L
+            val name = user.optJSONArray("username")?.optString(1).orEmpty()
+            if (id <= 0L || name.isBlank()) return@firstNotNullOfOrNull null
+            PimpBunnyUser(
+                id = id,
+                name = name,
+                avatarUrl = user.optJSONArray("avatarUrl")?.optString(1).orEmpty().substringBefore("?format="),
+            )
+        }
+    }
+
+    /** Model links on the subscriptions page. */
+    fun parseSubscriptions(html: String): List<PimpBunnyLink> {
+        val doc = Jsoup.parse(html, PimpBunnyConstants.BASE_URL)
+        return doc.select("main a[href*=/onlyfans-creators/], main a[href*=/models/]").mapNotNull { a ->
+            val path = pathOf(a.absUrl("href"))
+            if (path.trim('/').split('/').size != 2) return@mapNotNull null
+            val name = a.selectFirst("[class*=_title_], [class*=_name_]")?.text()?.trim()
+                .orEmpty().ifBlank { a.selectFirst("img")?.attr("alt").orEmpty() }.ifBlank { a.text().trim() }
+            if (name.isBlank()) null else PimpBunnyLink(name, a.absUrl("href"), a.imageUrl())
+        }.distinctBy { it.url }
+    }
+
     fun parseDetail(html: String, code: String): PimpBunnyDetail? {
         val doc = Jsoup.parse(html, PimpBunnyConstants.BASE_URL)
         val title = doc.meta("og:title").ifBlank { doc.selectFirst("#video-title")?.text().orEmpty() }
@@ -190,6 +234,8 @@ object PimpBunnyParser {
             likes = counts?.optJSONArray("likes")?.optInt(1) ?: 0,
             dislikes = counts?.optJSONArray("dislikes")?.optInt(1) ?: 0,
             uploader = doc.selectFirst("[class*=_uploader_] a")?.text()?.trim().orEmpty(),
+            videoId = props(doc, "OpenPlayer")?.optJSONArray("videoId")?.optLong(1) ?: 0L,
+            subscriptions = parseSubscribeButtons(doc),
         )
     }
 }

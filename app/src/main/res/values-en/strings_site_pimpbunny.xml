@@ -31,4 +31,17 @@
 
     <string name="backup_section_pimpbunny_history">PimpBunny watch history</string>
     <string name="pimpbunny_profile_stats">%1$s subscribers · %2$s videos · %3$s views</string>
+    <string name="pimpbunny_account">My account</string>
+    <string name="pimpbunny_username">Username or email</string>
+    <string name="pimpbunny_password">Password</string>
+    <string name="pimpbunny_sign_in">Sign in</string>
+    <string name="pimpbunny_signing_in">Signing in…</string>
+    <string name="pimpbunny_sign_out">Sign out</string>
+    <string name="pimpbunny_subscriptions">Subscriptions</string>
+    <string name="pimpbunny_like">Like</string>
+    <string name="pimpbunny_dislike">Dislike</string>
+    <string name="pimpbunny_favorite">Favorite</string>
+    <string name="pimpbunny_watch_later">Watch later</string>
+    <string name="pimpbunny_subscribe">Subscribe to %1$s</string>
+    <string name="pimpbunny_subscribed">Subscribed to %1$s</string>
 </resources>

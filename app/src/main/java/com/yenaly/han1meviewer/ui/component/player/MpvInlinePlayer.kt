@@ -198,6 +198,12 @@ fun MpvInlinePlayer(
                                 MPVLib.command(arrayOf("loadfile", url))
                             } else {
                                 MPVLib.attachSurface(s)
+                                // Video output was turned off when the old surface was destroyed.
+                                MPVLib.setOptionString("force-window", "yes")
+                                MPVLib.setPropertyString(
+                                    "vo",
+                                    if (Preferences.enableGPUNextRenderer) "gpu-next" else "gpu",
+                                )
                                 MPVLib.setPropertyString("android-surface-size", "${width}x$height")
                             }
                         }
@@ -211,7 +217,12 @@ fun MpvInlinePlayer(
                         }
 
                         override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-                            ignoreErrors { MPVLib.detachSurface() }
+                            // Stop rendering before the surface goes away.
+                            ignoreErrors {
+                                MPVLib.setPropertyString("vo", "null")
+                                MPVLib.setOptionString("force-window", "no")
+                                MPVLib.detachSurface()
+                            }
                             surface?.release()
                             surface = null
                             return true

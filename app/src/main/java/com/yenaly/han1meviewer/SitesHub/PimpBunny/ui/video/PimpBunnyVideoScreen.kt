@@ -125,6 +125,7 @@ fun PimpBunnyVideoScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToList: (String, String) -> Unit,
     resumePosition: Long = 0L,
+    onSignIn: () -> Unit = {},
     viewModel: PimpBunnyVideoViewModel = hiltViewModel(),
 ) {
     val historyRepo = hiltViewModel<PimpBunnyHistoryViewModel>().repo
@@ -347,6 +348,7 @@ fun PimpBunnyVideoScreen(
                             onNavigateToVideo = onNavigateToVideo,
                             onNavigateToSearch = onNavigateToSearch,
                             onNavigateToList = onNavigateToList,
+                            onSignIn = onSignIn,
                             subtitleCount = subtitles.count,
                             subtitlesVisible = subtitles.visible,
                             onToggleSubtitles = { subtitles.visible = it },
@@ -377,6 +379,7 @@ private fun PimpBunnyVideoContent(
     onToggleSubtitles: (Boolean) -> Unit,
     onPickSubtitleFile: () -> Unit,
     onRemoveSubtitle: () -> Unit,
+    onSignIn: () -> Unit,
 ) {
     LazyColumn(
         state = listState,
@@ -430,6 +433,8 @@ private fun PimpBunnyVideoContent(
                 },
             )
         }
+
+        item(key = "account") { PimpBunnyAccountActions(info = info, onSignIn = onSignIn) }
 
         if (info.models.isNotEmpty()) {
             item(key = "models") {

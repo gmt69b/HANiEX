@@ -130,4 +130,10 @@
     <string name="upd_local_failed">このパッチは使用できません</string>
     <string name="upd_local_no_installed">インストール済み APK を読み取れない（分割インストールの可能性）ため、パッチを適用できません。</string>
 
+    <string name="upd_settings_title">更新の設定</string>
+    <string name="upd_auto_check">更新を自動で確認</string>
+    <string name="upd_auto_check_sub">アプリの起動時に確認します</string>
+    <string name="upd_auto_off_title">更新の自動確認はオフです</string>
+    <string name="upd_auto_off_sub">手動ではいつでも確認できます。</string>
+    <string name="upd_channel_locked">チャンネルを切り替えるには、現在の更新を完了するか破棄してください。</string>
 </resources>

@@ -14,7 +14,7 @@ class PimpBunnyNetwork @Inject constructor(
     baseUrlProvider = { PimpBunnyConstants.BASE_URL },
     cookieKey = "pimpbunny",
     extraInterceptors = listOf(BunnyShieldInterceptor()),
-    networkInterceptors = listOf(AgeCookieInterceptor),
+    networkInterceptors = listOf(PimpBunnyCookieInterceptor),
 ) {
 
     companion object {

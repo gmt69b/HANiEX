@@ -31,4 +31,17 @@
 
     <string name="backup_section_pimpbunny_history">PimpBunny 观看历史</string>
     <string name="pimpbunny_profile_stats">%1$s 位订阅者 · %2$s 个视频 · %3$s 次观看</string>
+    <string name="pimpbunny_account">我的账户</string>
+    <string name="pimpbunny_username">用户名或邮箱</string>
+    <string name="pimpbunny_password">密码</string>
+    <string name="pimpbunny_sign_in">登录</string>
+    <string name="pimpbunny_signing_in">登录中…</string>
+    <string name="pimpbunny_sign_out">退出登录</string>
+    <string name="pimpbunny_subscriptions">订阅</string>
+    <string name="pimpbunny_like">喜欢</string>
+    <string name="pimpbunny_dislike">不喜欢</string>
+    <string name="pimpbunny_favorite">收藏</string>
+    <string name="pimpbunny_watch_later">稍后观看</string>
+    <string name="pimpbunny_subscribe">订阅 %1$s</string>
+    <string name="pimpbunny_subscribed">已订阅 %1$s</string>
 </resources>

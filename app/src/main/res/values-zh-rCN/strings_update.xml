@@ -130,4 +130,10 @@
     <string name="upd_local_failed">无法使用此补丁</string>
     <string name="upd_local_no_installed">无法读取当前安装的 APK（可能是分包安装），无法应用补丁。</string>
 
+    <string name="upd_settings_title">更新设置</string>
+    <string name="upd_auto_check">自动检查更新</string>
+    <string name="upd_auto_check_sub">启动应用时检查更新</string>
+    <string name="upd_auto_off_title">自动检查更新已关闭</string>
+    <string name="upd_auto_off_sub">你仍可随时手动检查。</string>
+    <string name="upd_channel_locked">请先完成或舍弃当前更新，才能切换频道。</string>
 </resources>

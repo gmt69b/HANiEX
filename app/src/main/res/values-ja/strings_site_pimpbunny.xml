@@ -31,4 +31,17 @@
 
     <string name="backup_section_pimpbunny_history">PimpBunny 視聴履歴</string>
     <string name="pimpbunny_profile_stats">登録者 %1$s · 動画 %2$s · 再生 %3$s</string>
+    <string name="pimpbunny_account">マイアカウント</string>
+    <string name="pimpbunny_username">ユーザー名またはメール</string>
+    <string name="pimpbunny_password">パスワード</string>
+    <string name="pimpbunny_sign_in">ログイン</string>
+    <string name="pimpbunny_signing_in">ログイン中…</string>
+    <string name="pimpbunny_sign_out">ログアウト</string>
+    <string name="pimpbunny_subscriptions">登録チャンネル</string>
+    <string name="pimpbunny_like">高評価</string>
+    <string name="pimpbunny_dislike">低評価</string>
+    <string name="pimpbunny_favorite">お気に入り</string>
+    <string name="pimpbunny_watch_later">後で見る</string>
+    <string name="pimpbunny_subscribe">%1$s を登録</string>
+    <string name="pimpbunny_subscribed">%1$s を登録済み</string>
 </resources>

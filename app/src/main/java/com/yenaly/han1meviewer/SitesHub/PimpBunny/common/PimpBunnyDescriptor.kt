@@ -5,6 +5,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyNetwork
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyRepo
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.navigation.PimpBunnyAccountRoute
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.navigation.PimpBunnyEntityRoute
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.navigation.PimpBunnyHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.navigation.PimpBunnyHomeRoute
@@ -65,6 +66,7 @@ object PimpBunnyDescriptor {
                         listOf(
                             d.home,
                             d.checkIn,
+                            d.entry(d.str(R.string.pimpbunny_account), R.drawable.baseline_grid_24, PimpBunnyAccountRoute),
                             d.entry(d.str(R.string.search), R.drawable.ic_baseline_search_24, PimpBunnySearchRoute()),
                             d.entry(d.str(R.string.pimpbunny_models), R.drawable.baseline_grid_24, PimpBunnyEntityRoute("MODELS")),
                             d.entry(d.str(R.string.pimpbunny_categories), R.drawable.baseline_grid_24, PimpBunnyEntityRoute("CATEGORIES")),

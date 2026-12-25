@@ -3,6 +3,8 @@ package com.yenaly.han1meviewer.ui.activity
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.ui.component.player.PlayerMediaControl
 import com.yenaly.han1meviewer.ui.component.player.PipSupport
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.stringResource
 import android.view.KeyEvent
 import dagger.hilt.android.AndroidEntryPoint
 import android.Manifest
@@ -149,7 +151,11 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     private var showSetup by mutableStateOf(false)
 
     private var lastStopElapsed = 0L
-    private var relockInProgress = false
+    /** True while the app lock is closed: on a cold start or after the relock timeout. */
+    private var awaitingUnlock = false
+    private var authInProgress = false
+    private var autoPrompt = false
+    private var autoRetried = false
     private var showLockCover by mutableStateOf(false)
 
     private val pendingNavigationRequests = Channel<Intent>(Channel.BUFFERED)
@@ -187,6 +193,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         private const val SITE_SWITCH_SETTLE_DELAY_MS = 450L
         private const val SITE_SWITCH_NAVIGATION_DELAY_MS = 50L
         private const val SITE_SWITCH_TOAST_DELAY_MS = 650L
+        private const val UNLOCK_RETRY_DELAY_MS = 500L
     }
 
     private val loginDataLauncher =
@@ -266,14 +273,58 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             if (showLockCover) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                        .clickable(enabled = true, onClick = {}),
-                )
+                LockCover()
             }
         }
+    }
+
+    @Composable
+    private fun LockCover() {
+        BackHandler { moveTaskToBack(true) }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .clickable(enabled = true, onClick = {}),
+            contentAlignment = Alignment.Center,
+        ) {
+            Button(onClick = { startUnlock() }) {
+                Text(stringResource(R.string.app_lock_unlock))
+            }
+        }
+    }
+
+    private fun startUnlock() {
+        if (!awaitingUnlock || authInProgress || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        authInProgress = true
+        authenticate(
+            this,
+            onSuccess = {
+                authInProgress = false
+                awaitingUnlock = false
+                autoRetried = false
+                lastStopElapsed = 0L
+                showLockCover = false
+                // First unlock of this activity: the real content has not been set up yet.
+                if (!hasAuthenticated) {
+                    hasAuthenticated = true
+                    showAuthGuard = false
+                    initData()
+                }
+            },
+            // Never close the app here. It stays locked, and the button asks again.
+            onFailed = { errorCode ->
+                authInProgress = false
+                val cancelled = errorCode == BiometricPrompt.ERROR_CANCELED ||
+                        errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                if (cancelled && !autoRetried) {
+                    autoRetried = true
+                    window.decorView.postDelayed({
+                        if (hasWindowFocus()) startUnlock()
+                    }, UNLOCK_RETRY_DELAY_MS)
+                }
+            },
+        )
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -284,7 +335,8 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     override fun onCreate(savedInstanceState: Bundle?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             installSplashScreen().apply {
-                setKeepOnScreenCondition { !hasAuthenticated }
+                // The lock screen must be drawn, otherwise the window never gets focus for the prompt.
+                setKeepOnScreenCondition { !hasAuthenticated && !awaitingUnlock }
             }
         }
         // State saved by a previously installed build may not be readable by this one
@@ -300,17 +352,11 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
         if (useLock && isDeviceSecureCompat(this)) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                authenticate(
-                    this,
-                    onSuccess = {
-                        hasAuthenticated = true
-                        showAuthGuard = false
-                        initData()
-                    },
-                    onFailed = {
-                        finish()
-                    }
-                )
+                // The prompt starts in onWindowFocusChanged: when opened from Recents, a prompt
+                // shown from onCreate is cancelled by the system during the task transition.
+                awaitingUnlock = true
+                autoPrompt = true
+                setContent { LockCover() }
             } else {
                 GlobalToasts.show(
                     getString(R.string.not_compact_lock_screen),
@@ -673,7 +719,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     private fun authenticate(
         activity: FragmentActivity,
         onSuccess: () -> Unit,
-        onFailed: () -> Unit
+        onFailed: (Int) -> Unit
     ) {
         val executor = ContextCompat.getMainExecutor(activity)
         val biometricPrompt = BiometricPrompt(
@@ -687,7 +733,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 override fun onAuthenticationFailed() {}
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    onFailed()
+                    onFailed(errorCode)
                 }
             }
         )
@@ -710,10 +756,14 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         registerPipReceiver()
         pendingClipboardCheck = true
         maybeRelock()
+        if (awaitingUnlock) {
+            autoPrompt = true
+            autoRetried = false
+        }
     }
 
     private fun maybeRelock() {
-        if (!hasAuthenticated || relockInProgress || showSetup || lastStopElapsed == 0L) return
+        if (!hasAuthenticated || awaitingUnlock || showSetup || lastStopElapsed == 0L) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || isInPictureInPictureMode) return
         val prefs = SettingsStore.sharedPreferencesFor(this)
         if (!prefs.getBoolean(PrefKeys.USE_LOCK_SCREEN, false)) return
@@ -721,20 +771,8 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         if (timeout < 0) return
         if (SystemClock.elapsedRealtime() - lastStopElapsed < timeout * 1000L) return
         if (!isDeviceSecureCompat(this)) return
-        relockInProgress = true
+        awaitingUnlock = true
         showLockCover = true
-        authenticate(
-            this,
-            onSuccess = {
-                relockInProgress = false
-                showLockCover = false
-                lastStopElapsed = 0L
-            },
-            onFailed = {
-                relockInProgress = false
-                finish()
-            },
-        )
     }
 
     override fun onResume() {
@@ -746,7 +784,12 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
 
-        if (hasFocus && pendingClipboardCheck) {
+        if (hasFocus && awaitingUnlock && autoPrompt) {
+            autoPrompt = false
+            startUnlock()
+        }
+
+        if (hasFocus && pendingClipboardCheck && !awaitingUnlock) {
             pendingClipboardCheck = false
             ClipboardVideoLinkGuard.instance().findNewVideoCode()?.let(::showClipboardLinkSnackbar)
         }
@@ -769,7 +812,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
     override fun onStop() {
         super.onStop()
-        if (!relockInProgress) lastStopElapsed = SystemClock.elapsedRealtime()
+        if (!awaitingUnlock) lastStopElapsed = SystemClock.elapsedRealtime()
         PipSupport.instance().updateInPip(isInPictureInPictureMode)
         ignoreErrors { unregisterReceiver(pipActionReceiver) }
     }

@@ -130,4 +130,10 @@
     <string name="upd_local_failed">Couldn\'t use this patch</string>
     <string name="upd_local_no_installed">The installed APK can\'t be read (possibly a split install), so patches can\'t be applied.</string>
 
+    <string name="upd_settings_title">Update settings</string>
+    <string name="upd_auto_check">Check for updates automatically</string>
+    <string name="upd_auto_check_sub">Checks each time the app starts</string>
+    <string name="upd_auto_off_title">Automatic update checks are off</string>
+    <string name="upd_auto_off_sub">You can still check manually at any time.</string>
+    <string name="upd_channel_locked">Finish or discard the current update to switch channels.</string>
 </resources>

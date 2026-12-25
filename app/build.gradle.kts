@@ -223,7 +223,6 @@ dependencies {
 
     implementation(libs.serialization.json)
     implementation(libs.jsoup)
-    implementation(libs.bouncycastle.bcprov)
 
     // network
 

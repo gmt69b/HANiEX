@@ -74,6 +74,16 @@ import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 import com.yenaly.han1meviewer.util.requestPostNotificationPermission
 import kotlinx.coroutines.launch
 import com.yenaly.han1meviewer.util.ignoreErrors
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import com.yenaly.han1meviewer.shizuku.ShizukuInstallResult
+import com.yenaly.han1meviewer.shizuku.ShizukuUpdateInstaller
+import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
+import com.yenaly.han1meviewer.ui.navigation.settings.saveBoolean
+import com.yenaly.han1meviewer.ui.navigation.settings.saveInt
+import com.yenaly.han1meviewer.ui.navigation.settings.saveString
+import kotlin.math.roundToInt
 
 @Composable
 fun UpdateStatusScreen(activity: MainActivity) {
@@ -87,6 +97,11 @@ fun UpdateStatusScreen(activity: MainActivity) {
     val availableFromCheck = (versionState as? WebsiteState.Success)?.info
     val latest: Latest? = ui.latest ?: availableFromCheck
 
+    val checkRequested by appViewModel.checkRequested.collectAsStateWithLifecycle()
+    var autoCheck by remember { mutableStateOf(Preferences.autoCheckUpdate) }
+    var useCi by remember { mutableStateOf(Preferences.useCIUpdateChannel) }
+    var installer by remember { mutableStateOf(Preferences.updateInstaller) }
+    var intervalDays by remember { mutableStateOf(Preferences.updatePopupIntervalDays) }
     var showDiscardConfirm by rememberSaveable { mutableStateOf(false) }
     val localPatch by UpdateManager.instance().localPatch.collectAsStateWithLifecycle()
 
@@ -155,6 +170,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
                 ui = ui,
                 latest = latest,
                 versionState = versionState,
+                checkingOff = !autoCheck && !checkRequested,
                 onCheck = { appViewModel.getLatestVersion(forceCheck = true, silent = true) },
                 onDownload = startDownload,
                 onCancelDownload = { UpdateManager.instance().cancel(activity) },
@@ -162,6 +178,56 @@ fun UpdateStatusScreen(activity: MainActivity) {
                 onDiscard = { showDiscardConfirm = true },
                 onDismiss = { UpdateManager.instance().dismiss() },
                 onStopWaiting = { UpdateManager.instance().stopWaiting() },
+            )
+        }
+        item {
+            UpdateSettingsCard(
+                autoCheck = autoCheck,
+                useCi = useCi,
+                installer = installer,
+                intervalDays = intervalDays,
+                channelEnabled = ui.phase == UpdatePhase.IDLE ||
+                        ui.phase == UpdatePhase.FAILED || ui.phase == UpdatePhase.CANCELLED,
+                onAutoCheckChange = { value ->
+                    saveBoolean(SettingsPreferenceKeys.AUTO_CHECK_UPDATE, value)
+                    autoCheck = value
+                    if (value && !checkRequested) {
+                        appViewModel.getLatestVersion(forceCheck = true, silent = true)
+                    }
+                },
+                onChannelChange = { value ->
+                    if (value != useCi) {
+                        saveBoolean(SettingsPreferenceKeys.USE_CI_UPDATE_CHANNEL, value)
+                        useCi = value
+                        UpdateManager.instance().reset()
+                        appViewModel.getLatestVersion(forceCheck = true, silent = true)
+                    }
+                },
+                onInstallerChange = { value ->
+                    scope.launch {
+                        val errorRes = if (value != UpdateInstaller.SHIZUKU) null else {
+                            when (ShizukuUpdateInstaller.instance().requestPermission(context)) {
+                                ShizukuInstallResult.Success -> null
+                                ShizukuInstallResult.NotInstalled -> R.string.shizuku_not_installed_short
+                                ShizukuInstallResult.NotRunning -> R.string.shizuku_not_running_short
+                                else -> R.string.shizuku_permission_denied_short
+                            }
+                        }
+                        if (errorRes == null) {
+                            saveString(SettingsPreferenceKeys.UPDATE_INSTALLER, value)
+                            installer = value
+                        } else {
+                            GlobalToasts.show(
+                                context.getString(errorRes),
+                                level = GlobalToasts.ToastLevel.WARNING,
+                            )
+                        }
+                    }
+                },
+                onIntervalChange = { intervalDays = it },
+                onIntervalChangeFinished = {
+                    saveInt(SettingsPreferenceKeys.UPDATE_POPUP_INTERVAL_DAYS, intervalDays)
+                },
             )
         }
         if (ui.phase != UpdatePhase.DOWNLOADING && ui.phase != UpdatePhase.INSTALLING) {
@@ -178,7 +244,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
             item { PlanCard(plan = plan, showSmallerHint = ui.phase == UpdatePhase.DOWNLOADING) }
         }
         item { HowDeltaWorksCard() }
-        item { VersionInfoCard(latest = latest) }
+        item { VersionInfoCard(latest = latest, useCi = useCi, installer = installer) }
         if (latest != null && latest.changelog.isNotBlank()) {
             item { ChangelogCard(latest = latest) }
         }
@@ -317,6 +383,7 @@ private fun StatusCard(
     ui: UpdateUiState,
     latest: Latest?,
     versionState: WebsiteState<Latest?>,
+    checkingOff: Boolean,
     onCheck: () -> Unit,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -374,7 +441,12 @@ private fun StatusCard(
         }
 
         UpdatePhase.IDLE -> when (versionState) {
-            is WebsiteState.Loading -> {
+            is WebsiteState.Loading -> if (checkingOff) {
+                title = stringResource(R.string.upd_auto_off_title)
+                subtitle = stringResource(R.string.upd_auto_off_sub)
+                icon = R.drawable.ic_baseline_update_24
+                isError = false
+            } else {
                 title = stringResource(R.string.upd_status_checking)
                 subtitle = null
                 icon = R.drawable.ic_baseline_update_24
@@ -438,7 +510,7 @@ private fun StatusCard(
                 UpdatePhase.DOWNLOADING -> DownloadProgress(ui)
                 UpdatePhase.INSTALLING -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 UpdatePhase.IDLE ->
-                    if (versionState is WebsiteState.Loading) {
+                    if (versionState is WebsiteState.Loading && !checkingOff) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
 
@@ -468,6 +540,7 @@ private fun StatusCard(
             ActionRow(
                 ui = ui,
                 versionState = versionState,
+                checkingOff = checkingOff,
                 onCheck = onCheck,
                 onDownload = onDownload,
                 onCancelDownload = onCancelDownload,
@@ -534,6 +607,7 @@ private fun DownloadProgress(ui: UpdateUiState) {
 private fun ActionRow(
     ui: UpdateUiState,
     versionState: WebsiteState<Latest?>,
+    checkingOff: Boolean,
     onCheck: () -> Unit,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -600,7 +674,7 @@ private fun ActionRow(
                     OutlinedButton(onClick = onCheck) {
                         Text(stringResource(R.string.upd_btn_check))
                     }
-                } else if (versionState !is WebsiteState.Loading) {
+                } else if (versionState !is WebsiteState.Loading || checkingOff) {
                     Button(onClick = onCheck, modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.upd_btn_check))
                     }
@@ -768,6 +842,89 @@ private fun PlanCard(plan: UpdatePlan, showSmallerHint: Boolean) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UpdateSettingsCard(
+    autoCheck: Boolean,
+    useCi: Boolean,
+    installer: String,
+    intervalDays: Int,
+    channelEnabled: Boolean,
+    onAutoCheckChange: (Boolean) -> Unit,
+    onChannelChange: (Boolean) -> Unit,
+    onInstallerChange: (String) -> Unit,
+    onIntervalChange: (Int) -> Unit,
+    onIntervalChangeFinished: () -> Unit,
+) {
+    SectionCard(
+        title = stringResource(R.string.upd_settings_title),
+        iconRes = R.drawable.ic_baseline_update_24,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.upd_auto_check), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(R.string.upd_auto_check_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(checked = autoCheck, onCheckedChange = onAutoCheckChange)
+        }
+
+        Text(
+            text = stringResource(R.string.update_popup_interval_days) + ": " +
+                    if (intervalDays == 0) stringResource(R.string.at_any_time)
+                    else stringResource(R.string.which_days, intervalDays),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Slider(
+            value = intervalDays.toFloat(),
+            onValueChange = { onIntervalChange(it.roundToInt()) },
+            onValueChangeFinished = onIntervalChangeFinished,
+            valueRange = 0f..30f,
+            enabled = autoCheck,
+        )
+
+        HorizontalDivider()
+        Text(stringResource(R.string.upd_info_channel), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(false to R.string.upd_channel_release, true to R.string.upd_channel_ci)
+                .forEach { (ci, label) ->
+                    FilterChip(
+                        selected = useCi == ci,
+                        enabled = channelEnabled,
+                        onClick = { onChannelChange(ci) },
+                        label = { Text(stringResource(label)) },
+                    )
+                }
+        }
+        if (!channelEnabled) {
+            Text(
+                text = stringResource(R.string.upd_channel_locked),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        HorizontalDivider()
+        Text(stringResource(R.string.update_installer), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                UpdateInstaller.SYSTEM to R.string.update_installer_system,
+                UpdateInstaller.SHIZUKU to R.string.update_installer_shizuku,
+            ).forEach { (value, label) ->
+                FilterChip(
+                    selected = installer == value,
+                    onClick = { onInstallerChange(value) },
+                    label = { Text(stringResource(label)) },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun HowDeltaWorksCard() {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -800,12 +957,12 @@ private fun HowDeltaWorksCard() {
 }
 
 @Composable
-private fun VersionInfoCard(latest: Latest?) {
+private fun VersionInfoCard(latest: Latest?, useCi: Boolean, installer: String) {
     val installerLabel = stringResource(
-        if (Preferences.updateInstaller == UpdateInstaller.SHIZUKU) R.string.update_installer_shizuku
+        if (installer == UpdateInstaller.SHIZUKU) R.string.update_installer_shizuku
         else R.string.update_installer_system
     )
-    val isCi = latest?.isCi ?: Preferences.useCIUpdateChannel
+    val isCi = latest?.isCi ?: useCi
     SectionCard(
         title = stringResource(R.string.upd_info_title),
         iconRes = R.drawable.ic_baseline_info_24,
