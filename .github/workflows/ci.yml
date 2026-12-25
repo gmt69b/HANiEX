@@ -1,4 +1,5 @@
 # Release workflow: commit message must contain [release] to publish a GitHub Release.
+# Builds embed HA_GITHUB_TOKEN into BuildConfig for authenticated GitHub API requests (in-app updates).
 permissions:
   contents: write
   actions: read
