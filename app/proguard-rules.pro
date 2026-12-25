@@ -64,3 +64,6 @@
 -keep class kotlinx.serialization.** { *; }
 # 保留应用自身类名：即使仍有反射失败，崩溃信息里也能看到真实类名
 -keepnames class com.yenaly.han1meviewer.**
+
+# Bouncy Castle (PimpBunny Bunny Shield)
+-dontwarn javax.naming.**

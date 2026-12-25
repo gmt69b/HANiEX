@@ -1,0 +1,33 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_pimpbunny_description">創作者影片站，直接串流播放</string>
+    <string name="pimpbunny_settings_playback_title">網站選項</string>
+    <string name="pimpbunny_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="pimpbunny_history_title">觀看紀錄</string>
+    <string name="pimpbunny_history_summary">你在 PimpBunny 觀看過的影片</string>
+    <string name="pimpbunny_search_hint">搜尋 PimpBunny</string>
+    <string name="pimpbunny_search_prompt">輸入關鍵字，或貼上 PimpBunny 影片連結</string>
+    <string name="pimpbunny_search_videos">影片</string>
+    <string name="pimpbunny_models">模特兒</string>
+    <string name="pimpbunny_categories">分類</string>
+    <string name="pimpbunny_no_results">沒有結果</string>
+    <string name="pimpbunny_no_history">尚無觀看紀錄</string>
+    <string name="pimpbunny_nothing_here">這裡沒有內容</string>
+    <string name="pimpbunny_troubleshooting">疑難排解</string>
+    <string name="pimpbunny_cf_cleared">已清除 Cookies</string>
+    <string name="pimpbunny_cf_clear">清除 Cookies</string>
+    <string name="pimpbunny_reset_defaults">還原為預設值</string>
+    <string name="pimpbunny_quality_header">畫質</string>
+    <string name="pimpbunny_related">相關影片</string>
+    <string name="pimpbunny_tags">標籤</string>
+    <string name="pimpbunny_subtitles">字幕</string>
+    <string name="pimpbunny_subtitle_show">顯示（%1$d 行）</string>
+    <string name="pimpbunny_subtitle_none">尚未載入字幕</string>
+    <string name="pimpbunny_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="pimpbunny_err_no_link">找不到可直接播放的連結，請稍後重試</string>
+    <string name="pimpbunny_home_sections">首頁分頁</string>
+    <string name="pimpbunny_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="pimpbunny_views">%1$s 次觀看</string>
+
+    <string name="backup_section_pimpbunny_history">PimpBunny 觀看歷史</string>
+</resources>

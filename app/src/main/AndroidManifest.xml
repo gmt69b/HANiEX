@@ -401,6 +401,9 @@
                 <!-- XXXTube -->
                 <data android:host="x-x-x.tube" />
                 <data android:host="*.x-x-x.tube" />
+                <!-- PimpBunny -->
+                <data android:host="pimpbunny.com" />
+                <data android:host="*.pimpbunny.com" />
                 <!-- PornOne -->
                 <data android:host="pornone.com" />
                 <data android:host="*.pornone.com" />

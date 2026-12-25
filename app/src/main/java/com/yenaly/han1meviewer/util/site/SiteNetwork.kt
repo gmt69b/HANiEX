@@ -24,6 +24,8 @@ open class SiteNetwork<S : Any>(
     private val defaultHeaders: Map<String, String> = emptyMap(),
     private val userAgent: String? = null,
     private val onCookiesSaved: (() -> Unit)? = null,
+    private val extraInterceptors: List<okhttp3.Interceptor> = emptyList(),
+    private val networkInterceptors: List<okhttp3.Interceptor> = emptyList(),
 ) {
 
     @Volatile private var _service: S? = null
@@ -95,6 +97,8 @@ open class SiteNetwork<S : Any>(
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(cookieJar())
         cloudflareInterceptor?.let { builder.addInterceptor(it(applicationContext)) }
+        extraInterceptors.forEach { builder.addInterceptor(it) }
+        networkInterceptors.forEach { builder.addNetworkInterceptor(it) }
         val client = builder
             .dns(HDns())
             .proxySelector(HProxySelector())

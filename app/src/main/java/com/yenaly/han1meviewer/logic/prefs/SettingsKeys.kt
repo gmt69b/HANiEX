@@ -61,6 +61,7 @@ object SettingsKeys {
         "thotvid_section_order", "thotvid_sections_hidden",
         "wumaobi_pref_quality", "wumaobi_section_order", "wumaobi_sections_hidden",
         "xxxtube_section_order", "xxxtube_sections_hidden",
+        "pimpbunny_section_order", "pimpbunny_sections_hidden",
         "pornone_section_order", "pornone_sections_hidden",
         "cosplayporntube_section_order", "cosplayporntube_sections_hidden",
         "candidshiny_section_order", "candidshiny_sections_hidden",
