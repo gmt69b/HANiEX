@@ -1,3 +1,4 @@
+# Release workflow: commit message must contain [release] to publish a GitHub Release.
 permissions:
   contents: write
   actions: read
