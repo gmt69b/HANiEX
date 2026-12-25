@@ -27,7 +27,7 @@ import kotlin.time.ExperimentalTime
 enum class SiteSwitchLayout { GRID, LIST }
 
 enum class SiteType {
-    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS, BESTBONDAGEVIDEOS, XFETISH, CANDIDSHINY, PORNONE, CAMCAPS, AZNUDE, PORNHUB, PIMPBUNNY, SXYPRN
+    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS, BESTBONDAGEVIDEOS, XFETISH, CANDIDSHINY, PORNONE, CAMCAPS, AZNUDE, PORNHUB, PIMPBUNNY, SXYPRN, LATESTLEAKS
 }
 
 object MissAvConstants {
@@ -264,6 +264,10 @@ class Preferences @Inject constructor(
         get() = SiteNetworkPrefs.baseUrl(SiteType.PIMPBUNNY)
     val sxyprnBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.SXYPRN)
+
+    val latestLeaksBaseUrl: String
+        get() = SiteNetworkPrefs.baseUrl(SiteType.LATESTLEAKS)
+
     val pornOneBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.PORNONE)
 
@@ -852,6 +856,8 @@ class Preferences @Inject constructor(
             get() = get().pimpBunnyBaseUrl
         val sxyprnBaseUrl: String
             get() = get().sxyprnBaseUrl
+        val latestLeaksBaseUrl: String
+            get() = get().latestLeaksBaseUrl
         val pornOneBaseUrl: String
             get() = get().pornOneBaseUrl
         val pornHubBaseUrl: String

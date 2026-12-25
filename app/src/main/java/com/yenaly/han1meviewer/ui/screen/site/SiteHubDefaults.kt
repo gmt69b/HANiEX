@@ -27,6 +27,7 @@ import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpHistory
 import com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.LatestLeaks.ui.navigation.LatestLeaksHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGalleryHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirHistoryRoute
@@ -89,6 +90,7 @@ private fun localHistoryRoute(site: SiteType): NavKey? = when (site) {
     SiteType.XXXTUBE -> XXXTubeHistoryRoute
     SiteType.PIMPBUNNY -> PimpBunnyHistoryRoute
     SiteType.SXYPRN -> SxyprnHistoryRoute
+    SiteType.LATESTLEAKS -> LatestLeaksHistoryRoute
     else -> null
 }
 

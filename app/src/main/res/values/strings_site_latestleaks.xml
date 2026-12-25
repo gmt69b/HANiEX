@@ -1,0 +1,27 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_latestleaks_description">影視洩漏與成人影片，直接串流播放</string>
+    <string name="latestleaks_settings_playback_title">網站選項</string>
+    <string name="latestleaks_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="latestleaks_search_hint">搜尋 LatestLeaks</string>
+    <string name="latestleaks_search_prompt">輸入關鍵字，或貼上 LatestLeaks 影片連結</string>
+    <string name="latestleaks_no_results">沒有結果</string>
+    <string name="latestleaks_no_history">尚無觀看紀錄</string>
+    <string name="latestleaks_nothing_here">這裡沒有內容</string>
+    <string name="latestleaks_troubleshooting">疑難排解</string>
+    <string name="latestleaks_cf_cleared">已清除 Cloudflare Cookies</string>
+    <string name="latestleaks_cf_clear">清除 Cloudflare Cookies</string>
+    <string name="latestleaks_reset_defaults">還原為預設值</string>
+    <string name="latestleaks_quality_header">畫質</string>
+    <string name="latestleaks_related">相關影片</string>
+    <string name="latestleaks_downloads">下載連結</string>
+    <string name="latestleaks_subtitles">字幕</string>
+    <string name="latestleaks_subtitle_show">顯示（%1$d 行）</string>
+    <string name="latestleaks_subtitle_none">尚未載入字幕</string>
+    <string name="latestleaks_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="latestleaks_err_no_link">找不到可直接播放的連結，請稍後重試</string>
+    <string name="latestleaks_home_sections">首頁分頁</string>
+    <string name="latestleaks_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+
+    <string name="backup_section_latestleaks_history">LatestLeaks 觀看歷史</string>
+</resources>
