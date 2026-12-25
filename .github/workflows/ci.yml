@@ -1,5 +1,5 @@
 permissions:
-  contents: read
+  contents: write
   actions: read
 name: CI
 
@@ -273,4 +273,4 @@ jobs:
           files: |
             app/build/outputs/apk/release/HANiEX-v*.apk
             ${{ steps.release_delta.outputs.zip }}
-          token: ${{ secrets.APP_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
