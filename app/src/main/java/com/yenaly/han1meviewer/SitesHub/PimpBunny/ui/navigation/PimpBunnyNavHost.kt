@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.account.PimpBunnyAccountScreen
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.history.PimpBunnyHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.home.PimpBunnyHomeScreen
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.home.PimpBunnyListScreen
@@ -61,6 +62,9 @@ data class PimpBunnyListRoute(val title: String, val path: String) : NavKey
 @Serializable
 object PimpBunnySettingsRoute : NavKey
 
+@Serializable
+object PimpBunnyAccountRoute : NavKey
+
 @Composable
 fun PimpBunnyNavHost(
     activity: MainActivity,
@@ -97,6 +101,13 @@ fun PimpBunnyNavHost(
             PimpBunnySettingsScreen(onBack = { navigator.goBack() })
         }
 
+        screen<PimpBunnyAccountRoute> {
+            PimpBunnyAccountScreen(
+                onBack = { navigator.goBack() },
+                onOpenModel = { title, path -> navigator.navigateSafely(PimpBunnyListRoute(title, path)) },
+            )
+        }
+
         screen<PimpBunnySearchRoute> {
             val route = it
             PimpBunnySearchScreen(
@@ -124,6 +135,7 @@ fun PimpBunnyNavHost(
             PimpBunnyVideoScreen(
                 videoCode = route.videoCode,
                 resumePosition = route.resumePosition,
+                onSignIn = { navigator.navigateSafely(PimpBunnyAccountRoute) },
                 onBack = { navigator.goBack() },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(PimpBunnyVideoRoute(code))

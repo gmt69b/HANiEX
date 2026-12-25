@@ -156,6 +156,7 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
         ProxySelector.setDefault(HProxySelector())
         HProxySelector.rebuildNetwork()
         initFirebase()
+        com.yenaly.han1meviewer.util.NativeCrashReporter.reportLast(this)
         initNotificationChannel()
         MPVLib.create(applicationContext)
         MPVLib.init()

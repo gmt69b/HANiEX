@@ -70,4 +70,19 @@ data class PimpBunnyDetail(
     val likes: Int = 0,
     val dislikes: Int = 0,
     val uploader: String = "",
+    /** The site's numeric video id, needed by every account action. */
+    val videoId: Long = 0L,
+    val subscriptions: List<PimpBunnySubscription> = emptyList(),
+)
+
+data class PimpBunnySubscription(val id: Long, val name: String, val subscribed: Boolean)
+
+data class PimpBunnyUser(val id: Long, val name: String, val avatarUrl: String)
+
+data class PimpBunnyPlaylist(val id: Long, val name: String, val added: Boolean)
+
+data class PimpBunnySaveState(
+    val favorite: Boolean = false,
+    val watchLater: Boolean = false,
+    val playlists: List<PimpBunnyPlaylist> = emptyList(),
 )

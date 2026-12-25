@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnySettings
-import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyNetwork
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyAccount
 import com.yenaly.han1meviewer.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +32,7 @@ fun PimpBunnySettingsScreen(onBack: () -> Unit) {
         writeOrder = { PimpBunnySettings.sectionOrder = it },
         readHidden = { PimpBunnySettings.hiddenSections },
         writeHidden = { PimpBunnySettings.hiddenSections = it },
-        onClearCookies = { PimpBunnyNetwork.get().clearCookies() },
+        onClearCookies = { PimpBunnyAccount.clearSession() },
         onReset = { PimpBunnySettings.resetToDefaults() },
     )
 }

@@ -331,6 +331,20 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         }
     }
 
+    SiteType.PIMPBUNNY -> {
+        val user = com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyAccount.user.value
+        SiteLoginStatus(
+            title = user?.name ?: context.getString(R.string.not_logged_in),
+            subtitle = if (user != null) context.getString(R.string.login_status_tap_account)
+            else context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.PIMPBUNNY)),
+            avatarUrl = user?.avatarUrl,
+            loggedIn = user != null,
+            onClick = {
+                it.navigateSafely(com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.navigation.PimpBunnyAccountRoute)
+            },
+        )
+    }
+
     SiteType.HANIME, SiteType.JAVCHU -> SiteLoginStatus(
         title = context.getString(R.string.not_logged_in),
         subtitle = "",

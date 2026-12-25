@@ -238,14 +238,14 @@ class MpvKernel(
                 (MPVLib.getPropertyInt("video-params/h") ?: 0)
     }
 
+    private val voName: String
+        get() = parseCustomMpvParams()["vo"]
+            ?: if (Preferences.enableGPUNextRenderer) "gpu-next" else "gpu"
+
     private val mpvOptions: Map<String, String>
         get() = buildMap {
 
-            if (Preferences.enableGPUNextRenderer) {
-                put("vo", "gpu-next")
-            } else {
-                put("vo", "gpu")
-            }
+            put("vo", voName)
 
             put("profile", when (Preferences.mpvProfile) {
                 "gpu-hq" -> "gpu-hq"
@@ -486,6 +486,9 @@ class MpvKernel(
         if (myGeneration == 0L || myGeneration != mpvGeneration.get()) return
         if (surface != null) {
             MPVLib.attachSurface(surface)
+            // Bring video output back after a surface loss turned it off.
+            MPVLib.setOptionString("force-window", "yes")
+            MPVLib.setPropertyString("vo", voName)
 
             val path = pendingPath
             val request = pendingRequest
@@ -495,6 +498,9 @@ class MpvKernel(
                 loadFile(path, request)
             }
         } else {
+            // Stop rendering first: the video output must not outlive its surface.
+            MPVLib.setPropertyString("vo", "null")
+            MPVLib.setOptionString("force-window", "no")
             MPVLib.detachSurface()
         }
     }
