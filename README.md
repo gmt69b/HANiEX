@@ -34,11 +34,13 @@ This app does not accept any form of public promotion. If public promotion, re-p
 
 HANiEX (Han1meViewer Extended) is an extended fork of Han1meViewer. The app is named **HANiEX** and its application ID (applicationId) is `com.yenaly.hani.extended`. It is an Android client written in Kotlin for browsing, searching, playing and managing publicly available video and image pages. Besides the original Hanime1 support it now bundles **nineteen site modules** (twenty `SiteType` entries; Javchu shares the Hanime1 module) (see "Supported Sites") behind one app shell: a site switcher, per-site home/search/video/history screens, per-site mirror and network settings, cross-site link opening, unified history and local playlists. The project is built mainly on Jetpack Compose, Navigation Compose, ViewModel, StateFlow, Retrofit, Jsoup, Room, WorkManager and Media3 ExoPlayer / libmpv (both used through a Compose player).
 
-This app has no official website. The GitHub Releases and CI build artifacts of this fork, [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX), are the only download and update channels.
+This app has no official website. The GitHub Releases and CI build artifacts of this fork, [gmt69b/HANiEX](https://github.com/gmt69b/HANiEX), are the only download and update channels of this fork (the original upstream fork is [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX)).
 
 ## 📜 Origin and License
 
 This project was originally forked from [YenalyLiew/Han1meViewer](https://github.com/YenalyLiew/Han1meViewer). The current direct upstream is [misaka10032w/Han1meViewer](https://github.com/misaka10032w/Han1meViewer), and this fork is [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX). Thanks to all the authors for their contributions. The original project uses the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+This repository, [gmt69b/HANiEX](https://github.com/gmt69b/HANiEX), is a personal fork of [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX). Its `main` branch mirrors the upstream `main` branch (upstream author and history are preserved), while local changes (CI configuration, etc.) live on top of it and are synced with upstream regularly.
 
 Main changes in this fork compared with upstream:
 
@@ -205,7 +207,7 @@ Maintenance tips:
 
 ## 🔄 App Updates
 
-The app checks for and downloads updates through GitHub, with no need to open the GitHub page. Updates come from this fork, `lwprfs/HANiEX` (see `HA1_GITHUB_URL` / `HA1_GITHUB_API_URL` in `Constants.kt`).
+The app checks for and downloads updates through GitHub, with no need to open the GitHub page. Updates come from this fork, `gmt69b/HANiEX` (see `HA1_GITHUB_URL` / `HA1_GITHUB_API_URL` in `Constants.kt`). The upstream repository is `lwprfs/HANiEX`.
 
 📡 Update channels (Settings → Update):
 
@@ -369,7 +371,7 @@ Versions follow `gradle/libs.versions.toml` and `app/build.gradle.kts`:
 1. Clone the project:
 
    ```bash
-   git clone https://github.com/lwprfs/HANiEX.git
+   git clone https://github.com/gmt69b/HANiEX.git
    ```
 
 2. Open the project root in Android Studio.

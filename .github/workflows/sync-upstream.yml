@@ -1,0 +1,47 @@
+name: Sync upstream
+
+# Keeps gmt69b/HANiEX main in sync with lwprfs/HANiEX main.
+# Merges upstream main into local main without force-pushing, so personal
+# commits are preserved. If the merge conflicts, the job fails and nothing is
+# pushed; resolve the conflict locally, push main, and the next run continues.
+on:
+  schedule:
+    - cron: '0 3 * * *' # daily at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/lwprfs/HANiEX.git
+          git fetch upstream main
+
+      - name: Merge upstream main
+        id: ff
+        run: |
+          BEFORE=$(git rev-parse HEAD)
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            merge --no-edit upstream/main
+          AFTER=$(git rev-parse HEAD)
+          if [ "$BEFORE" = "$AFTER" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Already up to date."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Synced $BEFORE -> $AFTER"
+          fi
+
+      - name: Push main
+        if: steps.ff.outputs.changed == 'true'
+        run: git push origin main

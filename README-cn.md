@@ -36,11 +36,13 @@ OnAir 和 Strawberry 站点需要 [Tor VPN](https://play.google.com/store/apps/d
 
 HANiEX（Han1meViewer Extended）是基于 Han1meViewer 的扩展分支，应用名称为 **HANiEX**，应用包名（applicationId）为 `com.yenaly.hani.extended`。它是一个使用 Kotlin 开发的 Android 客户端，用于浏览、搜索、播放和管理公开的视频与图集页面内容。除原有的 Hanime1 外，现在内置 **十九个站点模块**（共 20 个 `SiteType`，Javchu 与 Hanime1 共用模块）（见「支持的站点」），共用同一个应用外壳：站点切换器、各站点独立的首页/搜索/视频/历史页面、按站点配置的镜像与网络设置、跨站点链接打开、统一历史记录和本地播放列表。当前项目以 Jetpack Compose、Navigation Compose、ViewModel、StateFlow、Retrofit、Jsoup、Room、WorkManager、Media3 ExoPlayer / libmpv（通过 Compose 播放器统一使用）为主要技术栈。
 
-本应用没有任何官方网站。本分支仓库 [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX) 的 GitHub Release 与 CI 构建产物是唯一下载及更新渠道。
+本应用没有任何官方网站。本分支仓库 [gmt69b/HANiEX](https://github.com/gmt69b/HANiEX) 的 GitHub Release 与 CI 构建产物是本分支唯一下载及更新渠道（原始上游分支为 [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX)）。
 
 ## 📜 项目来源与许可
 
 此项目最初 Fork 自 [YenalyLiew/Han1meViewer](https://github.com/YenalyLiew/Han1meViewer)，当前直接上游为 [misaka10032w/Han1meViewer](https://github.com/misaka10032w/Han1meViewer)，本分支为 [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX)。感谢各位作者的贡献。原项目采用 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)。
+
+本仓库 [gmt69b/HANiEX](https://github.com/gmt69b/HANiEX) 是 [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX) 的个人 Fork。`main` 分支与上游 `main` 保持一致（保留上游作者与提交历史），本地修改（CI 配置等）叠加在其上并定期与上游同步。
 
 本分支相对上游的主要修改：
 
@@ -203,7 +205,7 @@ Telegram 群组：[https://t.me/Han1meViewer](https://t.me/Han1meViewer)
 
 ## 🔄 应用更新
 
-应用通过 GitHub 检查并下载更新，无需打开 GitHub 页面。更新源是本分支 `lwprfs/HANiEX`（见 `Constants.kt` 中的 `HA1_GITHUB_URL` / `HA1_GITHUB_API_URL`）。
+应用通过 GitHub 检查并下载更新，无需打开 GitHub 页面。更新源是本分支 `gmt69b/HANiEX`（见 `Constants.kt` 中的 `HA1_GITHUB_URL` / `HA1_GITHUB_API_URL`）。上游仓库为 `lwprfs/HANiEX`。
 
 📡 更新渠道（设置 → 更新）：
 
@@ -368,7 +370,7 @@ DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager Wo
 1. 克隆项目：
 
    ```bash
-   git clone https://github.com/lwprfs/HANiEX.git
+   git clone https://github.com/gmt69b/HANiEX.git
    ```
 
 2. 使用 Android Studio 打开项目根目录。
