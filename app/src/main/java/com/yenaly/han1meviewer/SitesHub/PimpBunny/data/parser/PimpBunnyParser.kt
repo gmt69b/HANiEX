@@ -119,12 +119,12 @@ object PimpBunnyParser {
         return PimpBunnyEntityPage(items.distinctBy { it.path }, nextUrl(doc))
     }
 
-    private fun source(url: String, label: String): PimpBunnySource? {
+    private fun source(url: String, label: String, referer: String): PimpBunnySource? {
         val u = url.replace("\\/", "/").trim()
         if (!u.startsWith("http") || u.contains("_preview.mp4", ignoreCase = true)) return null
         val height = HEIGHT.find("$label $u")?.groupValues?.get(1)?.toIntOrNull() ?: 0
         val name = if (height > 0) "${height}p" else label.ifBlank { "Default" }
-        return PimpBunnySource(name, u, height, PimpBunnyConstants.BASE_URL + "/")
+        return PimpBunnySource(name, u, height, referer)
     }
 
     private fun props(doc: Document, component: String): JSONObject? = runCatching {
@@ -132,19 +132,22 @@ object PimpBunnyParser {
     }.getOrNull()
 
     /** The player keeps its sources in the island props: `sources: [1, [[0, {name, src}]]]`. */
-    private fun parseSources(doc: Document): List<PimpBunnySource> {
+    private fun parseSources(doc: Document, referer: String): List<PimpBunnySource> {
         val player = props(doc, "OpenPlayer") ?: return emptyList()
         val list = player.optJSONArray("sources")?.optJSONArray(1)
+        val initial = player.optJSONArray("initialSource")?.optString(1).orEmpty()
         val found = (0 until (list?.length() ?: 0)).mapNotNull { i ->
             val item = list?.optJSONArray(i)?.optJSONObject(1) ?: return@mapNotNull null
             source(
                 item.optJSONArray("src")?.optString(1).orEmpty(),
                 item.optJSONArray("name")?.optString(1).orEmpty(),
+                referer,
             )
         }.ifEmpty {
-            listOfNotNull(source(player.optJSONArray("initialSource")?.optString(1).orEmpty(), ""))
+            listOfNotNull(source(initial, "", referer))
         }
         return found.distinctBy { it.url }.distinctBy { it.label }
+            .map { it.copy(isDefault = it.url == initial) }
     }
 
     private fun Document.meta(property: String): String =
@@ -181,7 +184,7 @@ object PimpBunnyParser {
             models = parseModels(doc),
             categories = titledLinks(doc, "categories"),
             tags = titledLinks(doc, "tags"),
-            sources = parseSources(doc),
+            sources = parseSources(doc, PimpBunnyConstants.videoUrl(code)),
             related = parseVideoCards(doc).filter { it.videoCode != code },
             description = doc.meta("og:description"),
             likes = counts?.optJSONArray("likes")?.optInt(1) ?: 0,

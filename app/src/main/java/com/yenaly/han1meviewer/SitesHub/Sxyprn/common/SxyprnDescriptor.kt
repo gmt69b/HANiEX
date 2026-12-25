@@ -77,9 +77,9 @@ object SxyprnDescriptor {
             },
             deepLink = { r ->
                 val path = r.encodedPath
-                val search = Regex("""^/search/([^/]+)\.html$""").find(path)?.groupValues?.get(1)
+                val search = Regex("""^/([^/]+)\.html$""").find(path)?.groupValues?.get(1)
                 if (search != null) {
-                    SiteDeepLinkTarget.Search(java.net.URLDecoder.decode(search, "UTF-8"))
+                    SiteDeepLinkTarget.Search(java.net.URLDecoder.decode(search, "UTF-8").replace('-', ' '))
                 } else {
                     SxyprnConstants.codeFromPath(path)?.let { SiteDeepLinkTarget.Video(it) }
                 }

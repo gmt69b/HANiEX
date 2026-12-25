@@ -106,7 +106,8 @@ object PimpBunnyDescriptor {
                 headers = { code -> mapOf("Referer" to network.get().streamRefererFor(code)) },
                 resolveStream = { code ->
                     val detail = repo.get().detail(code).getOrThrow()
-                    detail.sources.maxByOrNull { it.height }?.let {
+                    (detail.sources.firstOrNull { it.isDefault }
+                        ?: detail.sources.maxByOrNull { it.height })?.let {
                         SiteStream(it.url, it.label, detail.title, detail.coverUrl)
                     }
                 },
