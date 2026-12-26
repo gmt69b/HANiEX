@@ -1,0 +1,27 @@
+<resources>
+
+    <string name="site_xxxparodyhd_description">XXX パロディ映画を HD で無料視聴</string>
+    <string name="xxxparodyhd_settings_playback_title">サイトオプション</string>
+    <string name="xxxparodyhd_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="xxxparodyhd_search_hint">XXXParodyHD を検索</string>
+    <string name="xxxparodyhd_search_prompt">キーワードを入力、または XXXParodyHD の動画リンクを貼り付け</string>
+    <string name="xxxparodyhd_no_results">結果なし</string>
+    <string name="xxxparodyhd_no_history">視聴履歴はまだありません</string>
+    <string name="xxxparodyhd_nothing_here">ここには何もありません</string>
+    <string name="xxxparodyhd_troubleshooting">トラブルシューティング</string>
+    <string name="xxxparodyhd_cf_cleared">Cookie を消去しました</string>
+    <string name="xxxparodyhd_cf_clear">Cookie を消去</string>
+    <string name="xxxparodyhd_reset_defaults">初期設定に戻す</string>
+    <string name="xxxparodyhd_quality_header">画質</string>
+    <string name="xxxparodyhd_related">関連動画</string>
+    <string name="xxxparodyhd_downloads">ダウンロードリンク</string>
+    <string name="xxxparodyhd_subtitles">字幕</string>
+    <string name="xxxparodyhd_subtitle_show">表示（%1$d 行）</string>
+    <string name="xxxparodyhd_subtitle_none">字幕が読み込まれていません</string>
+    <string name="xxxparodyhd_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="xxxparodyhd_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="xxxparodyhd_home_sections">ホームのタブ</string>
+    <string name="xxxparodyhd_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+
+    <string name="backup_section_xxxparodyhd_history">XXXParodyHD 視聴履歴</string>
+</resources>

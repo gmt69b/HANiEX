@@ -410,6 +410,9 @@
                 <!-- LatestLeaks -->
                 <data android:host="latestleaks.co" />
                 <data android:host="*.latestleaks.co" />
+                <!-- XXXParodyHD -->
+                <data android:host="xxxparodyhd.net" />
+                <data android:host="*.xxxparodyhd.net" />
                 <!-- PornOne -->
                 <data android:host="pornone.com" />
                 <data android:host="*.pornone.com" />
