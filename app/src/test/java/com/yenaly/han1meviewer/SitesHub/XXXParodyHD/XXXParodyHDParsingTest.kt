@@ -64,9 +64,10 @@ class XXXParodyHDParsingTest {
 
     @Test
     fun parsesDetailMetadataServersAndDownloads() {
-        val servers = "[{\"u\":\"https://seen.st/e/xtFYiglFD5zz\",\"t\":\"iframe\",\"l\":\"Seen\",\"h\":\"056da492a6\",\"g\":\"top\",\"x\":\"seen\"}," +
-            "{\"u\":\"https://flyfile.app/embed/KIzcoaESkQ05Spq\",\"t\":\"iframe\",\"l\":\"FlyFile\",\"h\":\"7faf74dfaf\",\"g\":\"top\",\"x\":\"flyfile\"}]"
-            .replace("\"", "&quot;")
+        val servers = (
+            "[{\"u\":\"https://seen.st/e/xtFYiglFD5zz\",\"t\":\"iframe\",\"l\":\"Seen\",\"h\":\"056da492a6\",\"g\":\"top\",\"x\":\"seen\"}," +
+                "{\"u\":\"https://flyfile.app/embed/KIzcoaESkQ05Spq\",\"t\":\"iframe\",\"l\":\"FlyFile\",\"h\":\"7faf74dfaf\",\"g\":\"top\",\"x\":\"flyfile\"}]"
+            ).replace("\"", "&quot;")
         val html = """
             <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
               {"@type":"VideoObject","name":"Pl4y XXX Parody HD","duration":"PT2H52M",
@@ -90,7 +91,7 @@ class XXXParodyHDParsingTest {
                 <div class="row"><b>Genres</b><div class="row__v"><a class="chip" href="https://xxxparodyhd.net/genre/4k-ultra-hd/">4K Ultra HD</a></div></div>
               </div>
             </article>
-            <section class="sec"><h2>Related Movies</h2>$card</section>
+            <section class="sec"><h2>Related Movies</h2>${card.replace("pl4y-8", "iconic-eve-sweet")}</section>
         """.trimIndent()
         val detail = XXXParodyHDParser.parseDetail(html, "pl4y-8")!!
         assertEquals("Pl4y - XXX Parody", detail.title)
