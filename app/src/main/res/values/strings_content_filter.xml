@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="special_follow">特別關注</string>
+    <string name="special_follow_added">已設為特別關注</string>
+    <string name="special_follow_removed">已取消特別關注</string>
+    <string name="special_follow_help">長按已訂閱作者的頭像，即可設為「特別關注」；再次長按可取消。\n\n特別關注的作者會顯示圖釘圖示，並置頂排在列表最前面。\n\n此標記僅儲存在本機，不會改變網站上的訂閱狀態。</string>
+    <string name="saf_mode_warning_title">SAF 模式提示</string>
+    <string name="saf_mode_warning">注意：SAF（儲存存取架構）模式受 Android 系統限制，影片需經系統文件提供器讀取，載入速度會比應用私有目錄慢。</string>
+    <string name="settings_category_content_filter">內容過濾</string>
+    <string name="settings_category_content_filter_desc">關鍵詞封鎖與顯示方式</string>
+    <string name="keyword_filter_enabled_title">啟用關鍵詞封鎖</string>
+    <string name="keyword_filter_enabled_summary">關閉後暫時不封鎖任何內容</string>
+    <string name="keyword_filter_hide_title">直接隱藏命中內容</string>
+    <string name="keyword_filter_hide_summary">關閉時使用模糊遮罩；開啟後直接隱藏</string>
+    <string name="keyword_filter_titles_title">封鎖標題</string>
+    <string name="keyword_filter_titles_summary">列表和詳情頁的標題命中時處理</string>
+    <string name="keyword_filter_tags_title">封鎖標籤</string>
+    <string name="keyword_filter_tags_summary">影片詳情頁的標籤命中時遮罩整個詳情</string>
+    <string name="keyword_filter_comments_title">封鎖評論</string>
+    <string name="keyword_filter_comments_summary">評論內容命中時按上方方式處理</string>
+    <string name="keyword_filter_section_title">封鎖關鍵詞（%1$d）</string>
+    <string name="keyword_filter_add">新增關鍵詞</string>
+    <string name="keyword_filter_add_summary">每行一個關鍵詞，儲存後立即生效</string>
+    <string name="keyword_filter_input_label">關鍵詞</string>
+    <string name="keyword_filter_input_hint">每行一個關鍵詞</string>
+    <string name="keyword_filter_remove">刪除關鍵詞「%1$s」</string>
+    <string name="keyword_filter_empty">還沒有關鍵詞</string>
+    <string name="keyword_filter_scope_note">關鍵詞按字面匹配，忽略大小寫和簡繁差異，不使用正規表示式。作用於首頁、搜尋、訂閱、相關推薦，以及影片詳情和評論。</string>
+    <string name="keyword_filter_all_results_blocked">目前結果已全部被關鍵詞封鎖</string>
+    <string name="keyword_blocked_title">標題命中封鎖關鍵詞</string>
+    <string name="keyword_blocked_tag">標籤命中封鎖關鍵詞：%1$s</string>
+    <string name="keyword_blocked_tag_separator">、</string>
+    <string name="keyword_blocked_comment">評論命中封鎖關鍵詞</string>
+    <string name="keyword_blocked_detail_title">已封鎖此內容</string>
+    <string name="keyword_blocked_back">返回上一頁</string>
+    <plurals name="keyword_blocked_comments_count">
+        <item quantity="other">已封鎖 %1$d 則評論</item>
+    </plurals>
+</resources>

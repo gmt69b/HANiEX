@@ -82,7 +82,7 @@ fun WelcomeStep(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_launcher_new),
+                    painter = painterResource(R.drawable.ic_launcher_preview_new),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

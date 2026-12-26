@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import com.yenaly.han1meviewer.logic.filter.applyKeywordDisplayFilter
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.minimumInteractiveComponentSize
 import com.yenaly.han1meviewer.ui.component.forwardPlaceholderScroll
@@ -1696,13 +1698,18 @@ internal fun RelatedVideosSection(
     videos: List<HanimeInfo>,
     onOpenVideo: (HanimeInfo) -> Unit,
 ) {
+    val contentFilter = rememberContentFilter()
+    val visibleVideos = remember(videos, contentFilter) {
+        videos.applyKeywordDisplayFilter(contentFilter)
+    }
+    if (visibleVideos.isEmpty()) return
     Column(
         verticalArrangement = Arrangement.spacedBy(SpacingNormal),
     ) {
         SectionHeader(title = stringResource(R.string.related_video))
 
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val isNormal = videos.firstOrNull()?.itemType == HanimeInfo.NORMAL
+            val isNormal = visibleVideos.firstOrNull()?.itemType == HanimeInfo.NORMAL
             val minCardWidth =
                 if (isNormal) VideoNormalCardMinWidth else VideoSimplifiedCardMinWidth
             val spacing = SpacingNormal
@@ -1714,7 +1721,7 @@ internal fun RelatedVideosSection(
                 horizontalArrangement = Arrangement.spacedBy(spacing),
                 verticalArrangement = Arrangement.spacedBy(spacing)
             ) {
-                videos.forEach { item ->
+                visibleVideos.forEach { item ->
                     VideoCardItem(
                         modifier = Modifier.width(itemWidth),
                         videoItem = item,

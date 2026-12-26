@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.homepage
 
+import com.yenaly.han1meviewer.logic.filter.applyKeywordDisplayFilter
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -43,11 +45,15 @@ fun HomePageContent(
     val announcements = remember(data.announcements) {
         data.announcements.filter { it.isActive }
     }
-    val categories = remember(data.page) {
-        buildCategoryList(data.page)
+    val contentFilter = rememberContentFilter()
+    val categories = remember(data.page, contentFilter) {
+        buildCategoryList(data.page).map { category ->
+            category.copy(videos = category.videos.applyKeywordDisplayFilter(contentFilter))
+        }.filter { it.videos.isNotEmpty() }
     }
-    val heroItems = remember(data.page, categories) {
-        buildHomeHeroItems(data.page, categories)
+    val heroItems = remember(data.page, categories, contentFilter) {
+        // The carousel and queue have no mask, so matches are left out of them.
+        buildHomeHeroItems(data.page, categories).filterNot { contentFilter.matchesTitle(it.title) }
     }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     val heroSpec = rememberHomeHeroSpec(

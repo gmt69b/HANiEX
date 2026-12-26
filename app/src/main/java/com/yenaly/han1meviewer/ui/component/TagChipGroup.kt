@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.component
 
+import com.yenaly.han1meviewer.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -56,6 +59,7 @@ fun TagChipGroup(
     headerTitle: String? = null,
     onTagLongClick: ((String) -> Unit)? = null,
     pinnedTags: Set<String> = emptySet(),
+    onTagRemove: ((String) -> Unit)? = null,
 ) {
     require(!collapsible || collapsedMaxLines > 0)
 
@@ -108,7 +112,8 @@ fun TagChipGroup(
                 } else {
                     TagChip(
                         tag = tag,
-                        onTagClick = onTagClick,
+                        onTagClick = onTagRemove ?: onTagClick,
+                        showRemove = onTagRemove != null,
                         colors = tagColors[tag] ?: AssistChipDefaults.assistChipColors(),
                     )
                 }
@@ -289,11 +294,23 @@ private enum class TagChipSlot {
 private fun TagChip(
     tag: String,
     onTagClick: ((String) -> Unit)?,
+    showRemove: Boolean,
     colors: ChipColors,
 ) {
     AssistChip(
         onClick = { onTagClick?.invoke(tag) ?: Unit },
         label = { Text(tag) },
+        trailingIcon = if (showRemove) {
+            {
+                Icon(
+                    painter = painterResource(R.drawable.ic_baseline_close_24),
+                    contentDescription = stringResource(R.string.keyword_filter_remove, tag),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            null
+        },
         colors = colors,
     )
 }
