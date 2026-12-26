@@ -105,7 +105,13 @@ data class HanimeVideo(
     data class Playlist(
         val playlistName: String?,
         val video: List<HanimeInfo>,
-    )
+    ) {
+        // The site sometimes repeats a video. The lists and auto-play both use this order.
+        fun inPlaybackOrder(reverse: Boolean): Playlist {
+            val unique = video.distinctBy(HanimeInfo::videoCode)
+            return copy(video = if (reverse) unique.asReversed() else unique)
+        }
+    }
 
     @Serializable
     data class Version(

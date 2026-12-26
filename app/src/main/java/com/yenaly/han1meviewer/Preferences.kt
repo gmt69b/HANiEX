@@ -368,6 +368,9 @@ class Preferences @Inject constructor(
     val autoPlayNext: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, false)
 
+    val reverseSeriesOrder: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.REVERSE_SERIES_ORDER, false)
+
     val autoPlayOnEnter: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_PLAY_ON_ENTER, false)
 
@@ -940,6 +943,9 @@ class Preferences @Inject constructor(
 
         val autoPlayNext: Boolean
             get() = get().autoPlayNext
+
+        val reverseSeriesOrder: Boolean
+            get() = get().reverseSeriesOrder
 
         val autoPlayOnEnter: Boolean
             get() = get().autoPlayOnEnter
