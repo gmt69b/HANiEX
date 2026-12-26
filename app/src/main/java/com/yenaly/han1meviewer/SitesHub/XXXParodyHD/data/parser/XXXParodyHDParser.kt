@@ -6,6 +6,9 @@ import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDDownlo
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDEmbed
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDLink
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDListPage
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDTerm
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDTermOption
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDTermsPage
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import org.json.JSONArray
 import org.json.JSONObject
@@ -169,6 +172,67 @@ object XXXParodyHDParser {
         doc.select("section.sec article.card").mapNotNull(::parseCard)
             .filter { it.videoCode != currentCode }
             .distinctBy { it.videoCode }
+
+    private fun termOptions(selector: String, doc: Document): List<XXXParodyHDTermOption> =
+        doc.select(selector).mapNotNull { a ->
+            val title = a.text().trim()
+            val url = a.absUrl("href").ifBlank { a.attr("href") }
+            if (title.isBlank() || !url.startsWith("http")) null
+            else XXXParodyHDTermOption(title, url, a.hasClass("on") || a.hasAttr("aria-current"))
+        }.distinctBy { it.title }
+
+    /** Parses the term directories (studios, genres, directors, pornstars, years, A-Z). */
+    fun parseTermsPage(html: String): XXXParodyHDTermsPage {
+        val doc = Jsoup.parse(html, XXXParodyHDConstants.BASE_URL)
+        val termsArticle = doc.selectFirst("article.page-c--terms")
+        if (termsArticle != null) {
+            val title = termsArticle.selectFirst(".page-c__t")?.text()?.trim().orEmpty()
+                .ifBlank { "Directory" }
+            val terms = LinkedHashSet<XXXParodyHDTerm>()
+            termsArticle.select(".tgrid a.tcard").forEach { a ->
+                val url = a.absUrl("href").ifBlank { a.attr("href") }
+                if (!url.startsWith("http")) return@forEach
+                val name = a.selectFirst("b")?.text()?.trim().orEmpty()
+                    .ifBlank { a.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
+                if (name.isBlank()) return@forEach
+                terms += XXXParodyHDTerm(
+                    title = name,
+                    url = url,
+                    count = a.selectFirst("small")?.text()?.trim().orEmpty(),
+                    coverUrl = a.selectFirst("img")?.realImageUrl().orEmpty(),
+                )
+            }
+            termsArticle.select(".chips--lg a.chip").forEach { a ->
+                val url = a.absUrl("href").ifBlank { a.attr("href") }
+                if (!url.startsWith("http")) return@forEach
+                val count = a.selectFirst("small")?.text()?.trim().orEmpty()
+                val name = a.text().trim().removeSuffix(count).trim()
+                if (name.isBlank()) return@forEach
+                terms += XXXParodyHDTerm(title = name, url = url, count = count)
+            }
+            return XXXParodyHDTermsPage(
+                title = title,
+                terms = terms.toList(),
+                letters = termOptions("nav.az a[href]", termsArticle),
+                sorts = termOptions(".tabs a[href]", termsArticle),
+            )
+        }
+        val azb = doc.selectFirst("nav.azb--big")
+        if (azb != null) {
+            val terms = azb.select("a[href]").mapNotNull { a ->
+                val url = a.absUrl("href").ifBlank { a.attr("href") }
+                val name = a.selectFirst("b")?.text()?.trim().orEmpty()
+                if (!url.startsWith("http") || name.isBlank()) null
+                else XXXParodyHDTerm(
+                    title = name,
+                    url = url,
+                    count = a.selectFirst("small")?.text()?.trim().orEmpty(),
+                )
+            }.distinctBy { it.url }
+            return XXXParodyHDTermsPage(title = "Parody Titles A-Z", terms = terms)
+        }
+        return XXXParodyHDTermsPage(title = "Directory", terms = emptyList())
+    }
 
     fun parseDetail(html: String, code: String): XXXParodyHDDetail? {
         val doc = Jsoup.parse(html, XXXParodyHDConstants.BASE_URL)

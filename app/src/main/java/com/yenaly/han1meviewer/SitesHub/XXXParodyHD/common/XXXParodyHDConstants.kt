@@ -24,7 +24,7 @@ object XXXParodyHDConstants {
         Section("long", "Long Parodies", "/long-parodies/"),
     )
 
-    val POPULAR: List<Section> = listOf(
+    val BROWSE_PAGES: List<Section> = listOf(
         Section("movies", "Movies", "/movies/"),
         Section("gay", "Gay", "/category/gay-porn-movies/"),
         Section("jav-censored", "JAV Censored", "/category/jav-censored/"),
@@ -32,12 +32,44 @@ object XXXParodyHDConstants {
         Section("most-viewed", "Most Viewed", "/most-viewed/"),
         Section("most-rating", "Most Rating", "/most-rating/"),
         Section("long", "Long Parodies", "/long-parodies/"),
+        Section("random", "Random Parody", "/random-parody/"),
+    )
+
+    val INDEX_PAGES: List<Section> = listOf(
         Section("studios", "Studios", "/parody-studios/"),
         Section("genres", "Genres", "/parody-genres/"),
         Section("directors", "Directors", "/parody-directors/"),
+        Section("pornstars", "Pornstars", "/parody-pornstars/"),
         Section("years", "Years", "/parody-years/"),
         Section("a-z", "A-Z", "/parody-a-z/"),
     )
+
+    val POPULAR: List<Section> = BROWSE_PAGES + INDEX_PAGES
+
+    private val TERMS_PATHS = setOf(
+        "/parody-studios/", "/parody-genres/", "/parody-directors/",
+        "/parody-pornstars/", "/parody-years/", "/parody-a-z/",
+    )
+
+    fun isTermsPath(path: String): Boolean =
+        "/" + path.substringBefore('?').trim('/') + "/" in TERMS_PATHS
+
+    fun termsUrl(
+        path: String,
+        letter: String? = null,
+        sort: String? = null,
+        search: String? = null,
+    ): String {
+        val root = absUrl(path.substringBefore('?'))
+        val params = linkedMapOf<String, String>()
+        if (!letter.isNullOrBlank()) params["l"] = letter
+        if (!sort.isNullOrBlank()) params["sort"] = sort
+        if (!search.isNullOrBlank()) params["ts"] = search
+        if (params.isEmpty()) return root
+        return root + "?" + params.entries.joinToString("&") { (k, v) ->
+            "$k=${java.net.URLEncoder.encode(v, "UTF-8")}"
+        }
+    }
 
     private val RESERVED_SEGMENTS = setOf(
         "movies", "category", "director", "genre", "release-year", "pornstar", "studio",

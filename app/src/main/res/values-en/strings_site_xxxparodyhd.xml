@@ -24,4 +24,9 @@
     <string name="xxxparodyhd_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
 
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD watch history</string>
+    <string name="xxxparodyhd_terms_search">Find…</string>
+    <string name="xxxparodyhd_terms_empty">Nothing here</string>
+    <string name="xxxparodyhd_terms_refresh">Refresh</string>
+    <string name="xxxparodyhd_pages_browse">Browse</string>
+    <string name="xxxparodyhd_pages_indexes">Browse by</string>
 </resources>

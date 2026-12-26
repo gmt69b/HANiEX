@@ -24,4 +24,9 @@
     <string name="xxxparodyhd_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
 
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD 視聴履歴</string>
+    <string name="xxxparodyhd_terms_search">検索…</string>
+    <string name="xxxparodyhd_terms_empty">ここには何もありません</string>
+    <string name="xxxparodyhd_terms_refresh">更新</string>
+    <string name="xxxparodyhd_pages_browse">ブラウズ</string>
+    <string name="xxxparodyhd_pages_indexes">カテゴリー別</string>
 </resources>

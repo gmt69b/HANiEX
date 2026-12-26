@@ -13,6 +13,26 @@ data class XXXParodyHDLink(val title: String, val url: String) {
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
+data class XXXParodyHDTerm(
+    val title: String,
+    val url: String,
+    val count: String = "",
+    val coverUrl: String = "",
+) {
+
+    val path: String
+        get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
+}
+
+data class XXXParodyHDTermOption(val title: String, val url: String, val selected: Boolean)
+
+data class XXXParodyHDTermsPage(
+    val title: String,
+    val terms: List<XXXParodyHDTerm>,
+    val letters: List<XXXParodyHDTermOption> = emptyList(),
+    val sorts: List<XXXParodyHDTermOption> = emptyList(),
+)
+
 data class XXXParodyHDDownload(
     val label: String,
     val url: String,

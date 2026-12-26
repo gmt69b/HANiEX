@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.browse.XXXParodyHDTermsScreen
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.history.XXXParodyHDHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.home.XXXParodyHDHomeScreen
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.home.XXXParodyHDListScreen
@@ -44,6 +45,9 @@ object XXXParodyHDHistoryRoute : NavKey
 
 @Serializable
 data class XXXParodyHDListRoute(val title: String, val path: String) : NavKey
+
+@Serializable
+data class XXXParodyHDTermsRoute(val title: String, val path: String) : NavKey
 
 @Serializable
 object XXXParodyHDSettingsRoute : NavKey
@@ -118,6 +122,18 @@ fun XXXParodyHDNavHost(
                 onBack = { navigator.goBack() },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(XXXParodyHDVideoRoute(code))
+                },
+            )
+        }
+
+        screen<XXXParodyHDTermsRoute> {
+            val route = it
+            XXXParodyHDTermsScreen(
+                title = route.title,
+                path = route.path,
+                onBack = { navigator.goBack() },
+                onOpenTerm = { title, path ->
+                    navigator.navigateSafely(XXXParodyHDListRoute(title, path))
                 },
             )
         }

@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.common.XXXParodyHDConstants
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDDetail
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDListPage
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDTermsPage
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.parser.XXXParodyHDParser
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
@@ -37,6 +38,19 @@ class XXXParodyHDRepo @Inject constructor(
         withContext(Dispatchers.Default) {
             XXXParodyHDParser.parseListPage(
                 fetchHtml(XXXParodyHDConstants.searchUrl(query, page))
+            )
+        }
+    }
+
+    suspend fun terms(
+        path: String,
+        letter: String? = null,
+        sort: String? = null,
+        search: String? = null,
+    ): Result<XXXParodyHDTermsPage> = runCatching {
+        withContext(Dispatchers.Default) {
+            XXXParodyHDParser.parseTermsPage(
+                fetchHtml(XXXParodyHDConstants.termsUrl(path, letter, sort, search))
             )
         }
     }

@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote.XXXParodyHDRepo
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDHomeRoute
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDListRoute
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDTermsRoute
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDNavHost
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDSearchRoute
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.navigation.XXXParodyHDSettingsRoute
@@ -66,7 +67,12 @@ object XXXParodyHDDescriptor {
                             d.checkIn,
                             d.entry(d.str(R.string.search), R.drawable.ic_baseline_search_24, XXXParodyHDSearchRoute()),
                         ) + XXXParodyHDConstants.POPULAR.map {
-                            d.entry(it.title, R.drawable.baseline_grid_24, XXXParodyHDListRoute(it.title, it.path))
+                            val route = if (XXXParodyHDConstants.isTermsPath(it.path)) {
+                                XXXParodyHDTermsRoute(it.title, it.path)
+                            } else {
+                                XXXParodyHDListRoute(it.title, it.path)
+                            }
+                            d.entry(it.title, R.drawable.baseline_grid_24, route)
                         },
                     ),
                     SiteDrawerSection(

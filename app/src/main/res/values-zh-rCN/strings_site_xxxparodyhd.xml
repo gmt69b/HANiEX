@@ -24,4 +24,9 @@
     <string name="xxxparodyhd_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
 
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD 观看历史</string>
+    <string name="xxxparodyhd_terms_search">查找…</string>
+    <string name="xxxparodyhd_terms_empty">这里没有内容</string>
+    <string name="xxxparodyhd_terms_refresh">刷新</string>
+    <string name="xxxparodyhd_pages_browse">浏览</string>
+    <string name="xxxparodyhd_pages_indexes">分类浏览</string>
 </resources>

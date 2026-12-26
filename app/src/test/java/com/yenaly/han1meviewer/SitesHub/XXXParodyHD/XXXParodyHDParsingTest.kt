@@ -111,6 +111,60 @@ class XXXParodyHDParsingTest {
     }
 
     @Test
+    fun parsesTermDirectoriesAndLetterIndex() {
+        val studios = """
+            <article class="page-c page-c--terms">
+              <h1 class="page-c__t">Porn Studios</h1>
+              <div class="tbar">
+                <nav class="az"><a href="https://xxxparodyhd.net/parody-studios/" class="on">All</a>
+                  <a href="https://xxxparodyhd.net/parody-studios/?l=a">A</a></nav>
+                <div class="tabs"><a href="https://xxxparodyhd.net/parody-studios/?sort=pop" class="on">Popular</a>
+                  <a href="https://xxxparodyhd.net/parody-studios/?sort=az">A-Z</a></div>
+              </div>
+              <div class="tgrid tgrid--logos">
+                <a class="tcard" href="https://xxxparodyhd.net/director/elegant-angel/">
+                  <span class="tcard__l"><img src="https://i0.wp.com/example.com/1.jpg?resize=160,240" alt="Elegant Angel"></span>
+                  <b>Elegant Angel</b><small>2,019 movies</small>
+                </a>
+              </div>
+            </article>
+        """.trimIndent()
+        val studioPage = XXXParodyHDParser.parseTermsPage(studios)
+        assertEquals("Porn Studios", studioPage.title)
+        assertEquals(1, studioPage.terms.size)
+        assertEquals("Elegant Angel", studioPage.terms.first().title)
+        assertEquals("2,019 movies", studioPage.terms.first().count)
+        assertEquals("/director/elegant-angel/", studioPage.terms.first().path)
+        assertEquals(2, studioPage.letters.size)
+        assertEquals(2, studioPage.sorts.size)
+
+        val genres = """
+            <article class="page-c page-c--terms"><h1 class="page-c__t">Porn Genres</h1>
+              <div class="chips chips--lg">
+                <a class="chip" href="https://xxxparodyhd.net/genre/70s/">&#039;70s <small>733</small></a>
+              </div>
+            </article>
+        """.trimIndent()
+        val genrePage = XXXParodyHDParser.parseTermsPage(genres)
+        assertEquals("'70s", genrePage.terms.first().title)
+        assertEquals("733", genrePage.terms.first().count)
+
+        val az = """
+            <nav class="azb azb--big"><a href="https://xxxparodyhd.net/parody-a-z/a/"><b>A</b><small>10,202 movies</small></a></nav>
+        """.trimIndent()
+        val azPage = XXXParodyHDParser.parseTermsPage(az)
+        assertEquals("A", azPage.terms.first().title)
+        assertEquals("/parody-a-z/a/", azPage.terms.first().path)
+
+        assertTrue(XXXParodyHDConstants.isTermsPath("/parody-studios/"))
+        assertFalse(XXXParodyHDConstants.isTermsPath("/movies/"))
+        assertEquals(
+            "https://xxxparodyhd.net/parody-studios/?l=a&sort=az&ts=private",
+            XXXParodyHDConstants.termsUrl("/parody-studios/", "a", "az", "private"),
+        )
+    }
+
+    @Test
     fun extractsSeenAndMixDropAndVinovo() {
         assertEquals(
             "https://cdn.seen.st/m/xtFYiglFD5zz/index.m3u8?e=1&s=x",

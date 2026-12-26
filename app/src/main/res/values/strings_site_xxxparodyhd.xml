@@ -24,4 +24,9 @@
     <string name="xxxparodyhd_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
 
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD 觀看歷史</string>
+    <string name="xxxparodyhd_terms_search">尋找…</string>
+    <string name="xxxparodyhd_terms_empty">這裡沒有內容</string>
+    <string name="xxxparodyhd_terms_refresh">重新整理</string>
+    <string name="xxxparodyhd_pages_browse">瀏覽</string>
+    <string name="xxxparodyhd_pages_indexes">依分類瀏覽</string>
 </resources>
