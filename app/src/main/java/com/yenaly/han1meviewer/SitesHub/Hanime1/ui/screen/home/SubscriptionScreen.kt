@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledIconButton
+import com.yenaly.han1meviewer.ui.component.ConfirmDialog
+import com.yenaly.han1meviewer.logic.filter.SpecialFollowStore
 import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -46,12 +51,14 @@ fun SubscriptionScreen(
     navigateBack: () -> Unit,
     viewModel: MySubscriptionsViewModel,
     onClickArtist: (String) -> Unit,
-    onLongClickArtist: (String) -> Unit,
+    onToggleSpecialFollow: (String) -> Unit,
     onClickVideosItem: (String) -> Unit,
     onLongClickVideosItem: (String, String) -> Unit,
 ) {
     val state by viewModel.subscriptionsState.collectAsStateWithLifecycle()
     val loadedPage by viewModel.loadedPage.collectAsStateWithLifecycle()
+    val specialFollowArtists by SpecialFollowStore.artists.collectAsStateWithLifecycle()
+    var helpDialogVisible by rememberSaveable { mutableStateOf(false) }
     val cachedArtists = rememberSaveable { mutableStateOf<List<SubscriptionItem>>(emptyList()) }
     val cachedVideos = rememberSaveable { mutableStateOf<List<SubscriptionVideosItem>>(emptyList()) }
     val scrollBehavior = rememberPinnedAppBarScrollBehavior()
@@ -98,7 +105,7 @@ fun SubscriptionScreen(
         when (event) {
             SubscriptionEvent.OnBack -> navigateBack()
             is SubscriptionEvent.OnClickArtist -> onClickArtist(event.artistName)
-            is SubscriptionEvent.OnLongClickArtist -> onLongClickArtist(event.artistName)
+            is SubscriptionEvent.OnLongClickArtist -> onToggleSpecialFollow(event.artistName)
             is SubscriptionEvent.OnClickVideo -> onClickVideosItem(event.videoCode)
             is SubscriptionEvent.OnLongClickVideo -> onLongClickVideosItem(event.videoCode, event.title)
             SubscriptionEvent.OnRefresh -> {
@@ -110,11 +117,29 @@ fun SubscriptionScreen(
         }
     }
 
+    ConfirmDialog(
+        visible = helpDialogVisible,
+        title = stringResource(R.string.help),
+        message = stringResource(R.string.special_follow_help),
+        confirmText = stringResource(R.string.ok),
+        dismissText = stringResource(R.string.close),
+        onConfirm = { helpDialogVisible = false },
+        onDismiss = { helpDialogVisible = false },
+    )
+
     HanimeScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         title = stringResource(R.string.my_subscribe),
         onBack = null,
         scrollBehavior = scrollBehavior,
+        actions = {
+            FilledIconButton(onClick = { helpDialogVisible = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_baseline_help_24),
+                    contentDescription = stringResource(R.string.help),
+                )
+            }
+        },
     ) { innerPadding ->
         HanimePullToRefreshBox(
             isRefreshing = isRefreshing,
@@ -132,6 +157,7 @@ fun SubscriptionScreen(
                     } else {
                         SubscriptionContent(
                             uiState = uiState,
+                            specialFollowArtists = specialFollowArtists,
                             onEvent = handleEvent,
                             gridState = gridState,
                         )
@@ -160,6 +186,7 @@ fun SubscriptionScreen(
                     } else {
                         SubscriptionContent(
                             uiState = uiState,
+                            specialFollowArtists = specialFollowArtists,
                             onEvent = handleEvent,
                             gridState = gridState,
                         )
@@ -175,6 +202,7 @@ fun SubscriptionScreen(
                     } else {
                         SubscriptionContent(
                             uiState = uiState,
+                            specialFollowArtists = specialFollowArtists,
                             onEvent = handleEvent,
                             gridState = gridState,
                         )

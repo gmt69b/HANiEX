@@ -280,7 +280,8 @@ fun HomeSettingsScreen(
 
             SettingsCategory.Network,
             SettingsCategory.Download,
-            SettingsCategory.Keyframes -> Unit
+            SettingsCategory.Keyframes,
+            SettingsCategory.ContentFilter -> Unit
 
             SettingsCategory.Privacy -> {
                 privacySettings(

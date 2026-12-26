@@ -1,5 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.blur
+import com.yenaly.han1meviewer.ui.component.filter.BlockedVideoDetailOverlay
+import com.yenaly.han1meviewer.logic.filter.ContentFilterStore
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.core.animateIntAsState
@@ -459,6 +465,10 @@ fun VideoRouteHostScreen(
 
                     is VideoLoadingState.Success -> {
                         videoTitle = state.info.title
+                        val keywordFilter = ContentFilterStore.filter.value
+                        val blockedByKeyword = keywordFilter.matchesTitle(state.info.title) ||
+                                keywordFilter.matchesTitle(state.info.chineseTitle) ||
+                                keywordFilter.matchingTags(state.info.tags).isNotEmpty()
                         val history = DatabaseRepo.WatchHistory.findBy(route.videoCode)
                         controller.setMedia(
                             title = state.info.title,
@@ -466,7 +476,7 @@ fun VideoRouteHostScreen(
                             savedProgressMs = history?.progress ?: 0L,
                             posterUrl = state.info.coverUrl,
                         )
-                        if (!viewModel.fromDownload) {
+                        if (!viewModel.fromDownload && !blockedByKeyword) {
                             val version = state.info.currentVersion ?: state.info.versions.firstOrNull()
                             viewModel.insertWatchHistoryWithCover(
                                 WatchHistoryEntity(
@@ -482,12 +492,11 @@ fun VideoRouteHostScreen(
                                 )
                             )
                         }
-                        val autoPlay = route.autoPlay ||
-                                (Preferences.autoPlayOnEnter && currentIsBackStackTop)
+                        val autoPlay = !blockedByKeyword && (route.autoPlay ||
+                                (Preferences.autoPlayOnEnter && currentIsBackStackTop))
                         if (autoPlay) {
                             controller.startVideo()
-                        } else if (currentIsBackStackTop) {
-
+                        } else if (currentIsBackStackTop && !blockedByKeyword) {
                             controller.preload()
                         }
                     }
@@ -669,6 +678,7 @@ fun VideoRouteHostScreen(
     }
 
     val hanimeVideo by viewModel.hanimeVideoFlow.collectAsStateWithLifecycle()
+    val contentFilter = rememberContentFilter()
 
     LaunchedEffect(controller, hanimeVideo?.videoUrls) {
         hanimeVideo?.videoUrls?.let(controller::switchVideoUrls)
@@ -897,7 +907,36 @@ fun VideoRouteHostScreen(
             !miniDismissed && !showSplitLayout && !isFullscreen && !isInPipMode &&
             !showFullscreenOverlay
 
+    val blockedTags = remember(hanimeVideo, contentFilter) {
+        hanimeVideo?.let { contentFilter.matchingTags(it.tags) }.orEmpty()
+    }
+    val titleBlocked = remember(hanimeVideo, contentFilter) {
+        hanimeVideo?.let {
+            contentFilter.matchesTitle(it.title) || contentFilter.matchesTitle(it.chineseTitle)
+        } == true
+    }
+    val detailBlocked = titleBlocked || blockedTags.isNotEmpty()
+    LaunchedEffect(detailBlocked, controller) {
+        if (detailBlocked) {
+            if (isFullscreen) exitFullscreen()
+            controller.pause()
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    when {
+                        !detailBlocked -> Modifier
+                        contentFilter.hideBlocked -> Modifier.clearAndSetSemantics { }
+                        else -> Modifier
+                            .blur(16.dp)
+                            .clearAndSetSemantics { }
+                    }
+                )
+        ) {
         when {
 
             isInPipMode -> {
@@ -1175,6 +1214,22 @@ fun VideoRouteHostScreen(
             ) {
                 PlayerSlot(modifier = Modifier.fillMaxSize(), fullscreen = true)
             }
+        }
+        }
+
+        if (detailBlocked) {
+            BlockedVideoDetailOverlay(
+                reason = if (titleBlocked) {
+                    stringResource(R.string.keyword_blocked_title)
+                } else {
+                    stringResource(
+                        R.string.keyword_blocked_tag,
+                        blockedTags.joinToString(stringResource(R.string.keyword_blocked_tag_separator)),
+                    )
+                },
+                blurred = !contentFilter.hideBlocked,
+                onBack = { activity.onBackPressedDispatcher.onBackPressed() },
+            )
         }
     }
 

@@ -46,10 +46,10 @@ private const val ALIAS_PREFIX = "com.yenaly.han1meviewer."
 private data class AliasOption(val alias: String, val nameRes: Int, val iconRes: Int)
 
 private val aliasOptions = listOf(
-    AliasOption("${ALIAS_PREFIX}LauncherAliasDefault", R.string.hanime_app_name, R.drawable.ic_launcher_new),
-    AliasOption("${ALIAS_PREFIX}LauncherFakeCalc", R.string.app_name_fake_calc, R.drawable.ic_launcher_calc),
-    AliasOption("${ALIAS_PREFIX}LauncherFakeCornhub", R.string.app_name_fake_cornhub, R.drawable.ic_launcher_cornhub),
-    AliasOption("${ALIAS_PREFIX}LauncherFakeXxt", R.string.app_name_fake_xxt, R.drawable.ic_launcher_xxt),
+    AliasOption("${ALIAS_PREFIX}LauncherAliasDefault", R.string.hanime_app_name, R.drawable.ic_launcher_preview_new),
+    AliasOption("${ALIAS_PREFIX}LauncherFakeCalc", R.string.app_name_fake_calc, R.drawable.ic_launcher_preview_calc),
+    AliasOption("${ALIAS_PREFIX}LauncherFakeCornhub", R.string.app_name_fake_cornhub, R.drawable.ic_launcher_preview_cornhub),
+    AliasOption("${ALIAS_PREFIX}LauncherFakeXxt", R.string.app_name_fake_xxt, R.drawable.ic_launcher_preview_xxt),
 )
 
 private enum class LockSupport { SUPPORTED, NO_SCREEN_LOCK, UNSUPPORTED_OS }

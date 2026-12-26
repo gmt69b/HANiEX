@@ -1,5 +1,12 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -30,6 +37,7 @@ fun ArtistItem(
     onClickArtist: (String) -> Unit,
     onLongClickArtist: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isSpecialFollow: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -40,16 +48,36 @@ fun ArtistItem(
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        RetryableImage(
-            model = artist.avatar,
-            contentDescription = artist.artistName,
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .border(4.dp, MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            placeholder = painterResource(R.drawable.h_chan_loading_small),
-            error = painterResource(R.drawable.h_chan_load_failed_small),
-        )
+        Box {
+            RetryableImage(
+                model = artist.avatar,
+                contentDescription = artist.artistName,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .border(4.dp, MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                placeholder = painterResource(R.drawable.h_chan_loading_small),
+                error = painterResource(R.drawable.h_chan_load_failed_small),
+            )
+            if (isSpecialFollow) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(18.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PushPin,
+                        contentDescription = stringResource(R.string.special_follow),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier
+                            .size(12.dp)
+                            .rotate(45f),
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(4.dp))
         Text(
             text = artist.artistName,

@@ -40,9 +40,9 @@
     <string name="import_fail_reason_missing_info">Missing info.json</string>
     <string name="import_fail_reason_exception">Failed to read or parse</string>
     <string name="import_fail_suggestion">Please check the corresponding folders to make sure they contain info.json and the video files (xxx.mp4, xxx.png). Missing or corrupted files will cause the import to fail.</string>
-    <string name="import_warning">Do not close APP during export to avoid file corruption!</string>
-    <string name="import_progress">Export Progress</string>
-    <string name="import_complete">Export completed, total %d items</string>
+    <string name="import_warning">Download items in the private directory will be migrated to the current custom download directory.\n\nDo not close the app during migration to avoid file corruption!</string>
+    <string name="import_progress">Migration Progress</string>
+    <string name="import_complete">Migration complete, %d download items in total</string>
     <string name="download_complete">Download Complete</string>
     <string name="download_progress_size">%1$s / %2$s</string>
     <string name="download_auto_group">Auto-create series group when downloading</string>
