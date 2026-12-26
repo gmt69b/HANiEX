@@ -407,6 +407,9 @@
                 <!-- Sxyprn -->
                 <data android:host="sxyprn.com" />
                 <data android:host="*.sxyprn.com" />
+                <!-- LatestLeaks -->
+                <data android:host="latestleaks.co" />
+                <data android:host="*.latestleaks.co" />
                 <!-- PornOne -->
                 <data android:host="pornone.com" />
                 <data android:host="*.pornone.com" />

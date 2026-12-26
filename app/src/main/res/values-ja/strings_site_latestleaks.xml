@@ -1,0 +1,27 @@
+<resources>
+
+    <string name="site_latestleaks_description">リーク動画やアダルト動画を直接ストリーミング再生</string>
+    <string name="latestleaks_settings_playback_title">サイトオプション</string>
+    <string name="latestleaks_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="latestleaks_search_hint">LatestLeaks を検索</string>
+    <string name="latestleaks_search_prompt">キーワードを入力、または LatestLeaks の動画リンクを貼り付け</string>
+    <string name="latestleaks_no_results">結果なし</string>
+    <string name="latestleaks_no_history">視聴履歴はまだありません</string>
+    <string name="latestleaks_nothing_here">ここには何もありません</string>
+    <string name="latestleaks_troubleshooting">トラブルシューティング</string>
+    <string name="latestleaks_cf_cleared">Cloudflare の Cookie を消去しました</string>
+    <string name="latestleaks_cf_clear">Cloudflare の Cookie を消去</string>
+    <string name="latestleaks_reset_defaults">初期設定に戻す</string>
+    <string name="latestleaks_quality_header">画質</string>
+    <string name="latestleaks_related">関連動画</string>
+    <string name="latestleaks_downloads">ダウンロードリンク</string>
+    <string name="latestleaks_subtitles">字幕</string>
+    <string name="latestleaks_subtitle_show">表示（%1$d 行）</string>
+    <string name="latestleaks_subtitle_none">字幕が読み込まれていません</string>
+    <string name="latestleaks_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="latestleaks_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="latestleaks_home_sections">ホームのタブ</string>
+    <string name="latestleaks_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+
+    <string name="backup_section_latestleaks_history">LatestLeaks 視聴履歴</string>
+</resources>
