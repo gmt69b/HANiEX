@@ -525,7 +525,8 @@ fun VideoRouteHostScreen(
 
     fun autoPlayNextIfEnabled() {
         if (viewModel.fromDownload || !Preferences.autoPlayNext) return
-        val videos = viewModel.hanimeVideoFlow.value?.playlist?.video.orEmpty()
+        val videos = viewModel.hanimeVideoFlow.value?.playlist
+            ?.inPlaybackOrder(Preferences.reverseSeriesOrder)?.video.orEmpty()
         if (videos.isEmpty()) return
         val currentIndex = videos.indexOfFirst { it.videoCode == route.videoCode }
         if (currentIndex < 0) return
