@@ -215,6 +215,7 @@ object XXXParodyHDParser {
                 terms = terms.toList(),
                 letters = termOptions("nav.az a[href]", termsArticle),
                 sorts = termOptions(".tabs a[href]", termsArticle),
+                hasSearch = termsArticle.selectFirst("form.tsearch") != null,
             )
         }
         val azb = doc.selectFirst("nav.azb--big")

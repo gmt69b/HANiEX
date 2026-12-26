@@ -20,6 +20,7 @@ data class XXXParodyHDTermsUiState(
     val terms: List<XXXParodyHDTerm> = emptyList(),
     val letters: List<XXXParodyHDTermOption> = emptyList(),
     val sorts: List<XXXParodyHDTermOption> = emptyList(),
+    val hasSearch: Boolean = false,
     val letter: String? = null,
     val sort: String? = null,
     val search: String? = null,
@@ -83,6 +84,7 @@ class XXXParodyHDTermsViewModel @Inject constructor(
                             terms = page.terms,
                             letters = page.letters,
                             sorts = page.sorts,
+                            hasSearch = page.hasSearch,
                             isLoading = false,
                             error = null,
                         )

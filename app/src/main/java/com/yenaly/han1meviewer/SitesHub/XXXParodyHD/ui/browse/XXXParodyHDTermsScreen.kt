@@ -107,7 +107,7 @@ fun XXXParodyHDTermsScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            if (state.letters.isNotEmpty() || state.sorts.isNotEmpty()) {
+            if (state.hasSearch) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

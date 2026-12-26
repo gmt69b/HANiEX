@@ -116,6 +116,7 @@ class XXXParodyHDParsingTest {
             <article class="page-c page-c--terms">
               <h1 class="page-c__t">Porn Studios</h1>
               <div class="tbar">
+                <form class="tsearch" method="get" action="https://xxxparodyhd.net/parody-studios/"><input name="ts"></form>
                 <nav class="az"><a href="https://xxxparodyhd.net/parody-studios/" class="on">All</a>
                   <a href="https://xxxparodyhd.net/parody-studios/?l=a">A</a></nav>
                 <div class="tabs"><a href="https://xxxparodyhd.net/parody-studios/?sort=pop" class="on">Popular</a>
@@ -137,6 +138,7 @@ class XXXParodyHDParsingTest {
         assertEquals("/director/elegant-angel/", studioPage.terms.first().path)
         assertEquals(2, studioPage.letters.size)
         assertEquals(2, studioPage.sorts.size)
+        assertTrue(studioPage.hasSearch)
 
         val genres = """
             <article class="page-c page-c--terms"><h1 class="page-c__t">Porn Genres</h1>

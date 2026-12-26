@@ -31,6 +31,7 @@ data class XXXParodyHDTermsPage(
     val terms: List<XXXParodyHDTerm>,
     val letters: List<XXXParodyHDTermOption> = emptyList(),
     val sorts: List<XXXParodyHDTermOption> = emptyList(),
+    val hasSearch: Boolean = false,
 )
 
 data class XXXParodyHDDownload(
