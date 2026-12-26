@@ -170,7 +170,8 @@ fun DownloadSettingsRouteScreen(
         TripleButtonDialog(
             visible = showDownloadPathDialog,
             title = stringResource(R.string.select_download_folder),
-            message = stringResource(R.string.select_folder_message),
+            message = stringResource(R.string.select_folder_message) + "\n\n⚠ " +
+                    stringResource(R.string.saf_mode_warning),
             negativeText = stringResource(R.string.cancel),
             neutralText = stringResource(R.string.restore_default_path),
             positiveText = stringResource(R.string.ok),
@@ -189,7 +190,8 @@ fun DownloadSettingsRouteScreen(
         ConfirmDialog(
             visible = showDownloadPathDialog,
             title = stringResource(R.string.select_download_folder),
-            message = stringResource(R.string.select_folder_message),
+            message = stringResource(R.string.select_folder_message) + "\n\n⚠ " +
+                    stringResource(R.string.saf_mode_warning),
             confirmText = stringResource(R.string.ok),
             dismissText = stringResource(R.string.cancel),
             onConfirm = {
@@ -336,6 +338,7 @@ private fun buildDownloadSettingsUiState(context: Context): DownloadSettingsUiSt
                 ].toDownloadSpeedPrettyString(context),
                 downloadAutoGroup = Preferences.downloadAutoGroup,
                 collapseDownloadedGroup = Preferences.collapseDownloadedGroup,
+                isSafMode = !Preferences.isUsePrivateStorage,
                 downloadWifiOnly = Preferences.downloadWifiOnly,
             )
         )?.name ?: uri.toString()
@@ -356,6 +359,7 @@ private fun buildDownloadSettingsUiState(context: Context): DownloadSettingsUiSt
             .toDownloadSpeedPrettyString(context),
         downloadAutoGroup = Preferences.downloadAutoGroup,
         collapseDownloadedGroup = Preferences.collapseDownloadedGroup,
+        isSafMode = !Preferences.isUsePrivateStorage,
         downloadWifiOnly = Preferences.downloadWifiOnly,
     )
 }

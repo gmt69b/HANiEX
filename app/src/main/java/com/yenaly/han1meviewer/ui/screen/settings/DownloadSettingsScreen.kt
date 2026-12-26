@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.ui.component.SettingInfoItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ data class DownloadSettingsUiState(
     val downloadSpeedLimitSummary: String,
     val downloadAutoGroup: Boolean = true,
     val collapseDownloadedGroup: Boolean = false,
+    val isSafMode: Boolean = false,
     val downloadWifiOnly: Boolean = false,
 )
 
@@ -49,6 +51,16 @@ fun DownloadSettingsScreen(
                 iconRes = R.drawable.baseline_path_24,
                 onClick = onOpenDownloadPath,
             )
+        }
+
+        if (state.isSafMode) {
+            item {
+                SettingInfoItem(
+                    title = stringResource(R.string.saf_mode_warning_title),
+                    summary = stringResource(R.string.saf_mode_warning),
+                    iconRes = R.drawable.baseline_error_outline_24,
+                )
+            }
         }
 
         item {

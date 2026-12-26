@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.subscription
 
+import com.yenaly.han1meviewer.logic.filter.applyKeywordDisplayFilter
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -72,7 +74,12 @@ fun SubscriptionContent(
     onEvent: (SubscriptionEvent) -> Unit,
     gridState: LazyGridState,
     modifier: Modifier = Modifier,
+    specialFollowArtists: Set<String> = emptySet(),
 ) {
+    val contentFilter = rememberContentFilter()
+    val visibleVideos = remember(uiState.videos, contentFilter) {
+        uiState.videos.applyKeywordDisplayFilter(contentFilter)
+    }
     val density = LocalDensity.current
     val windowInfo = LocalWindowInfo.current
     val screenWidthPx = windowInfo.containerSize.width
@@ -124,8 +131,13 @@ fun SubscriptionContent(
                         fadeIn(tween(300)) togetherWith fadeOut(tween(200))
                     }
                 ) { artists ->
+                    // Special follows go first; the rest keep the site's order.
+                    val orderedArtists = remember(artists, specialFollowArtists) {
+                        artists.sortedByDescending { it.artistName in specialFollowArtists }
+                    }
                     ArtistListSection(
-                        artists = artists,
+                        artists = orderedArtists,
+                        specialFollowArtists = specialFollowArtists,
                         artistRows = artistRows,
                         artistColumns = artistColumns,
                         onClickArtist = {
@@ -149,7 +161,7 @@ fun SubscriptionContent(
             }
 
             items(
-                items = uiState.videos,
+                items = visibleVideos,
                 key = { it.videoCode }
             ) { video ->
                 Box(
@@ -194,6 +206,7 @@ fun SubscriptionContent(
 @Composable
 private fun ArtistListSection(
     artists: List<SubscriptionItem>,
+    specialFollowArtists: Set<String>,
     artistRows: Int,
     artistColumns: Int,
     onClickArtist: (String) -> Unit,
@@ -257,6 +270,7 @@ private fun ArtistListSection(
                             if (artist != null) {
                                 ArtistItem(
                                     artist = artist,
+                                    isSpecialFollow = artist.artistName in specialFollowArtists,
                                     onClickArtist = { onClickArtist(artist.artistName) },
                                     onLongClickArtist = { onLongClickArtist(artist.artistName) },
                                 )

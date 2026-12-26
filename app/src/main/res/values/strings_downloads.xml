@@ -40,9 +40,9 @@
     <string name="import_fail_reason_missing_info">缺少 info.json</string>
     <string name="import_fail_reason_exception">讀取或解析失敗</string>
     <string name="import_fail_suggestion">請檢查對應文件夾，確保包含 info.json 與視頻文件（xxx.mp4、xxx.png）。缺少或損壞的文件會導致導入失敗。</string>
-    <string name="import_warning">導出中請勿關閉 APP，以免造成檔案損壞！</string>
-    <string name="import_progress">導出進度</string>
-    <string name="import_complete">導出完成，共計%d個</string>
+    <string name="import_warning">應用私有目錄中的下載項將遷移至目前的自訂下載目錄。\n\n遷移過程中請勿關閉 APP，以免造成檔案損壞！</string>
+    <string name="import_progress">遷移進度</string>
+    <string name="import_complete">遷移完成，共 %d 個下載項</string>
     <string name="import_progress_format" translatable="false">%d / %d（%d%%）</string>
     <string name="download_complete">下載完成</string>
     <string name="download_progress_percent" translatable="false">%1$d%%</string>

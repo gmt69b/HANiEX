@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.ui.res.pluralStringResource
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import com.yenaly.han1meviewer.ui.component.forwardPlaceholderScroll
@@ -137,8 +139,19 @@ fun CommentScreen(
         }
     }
 
-    val sortedComments = remember(comments, sortType) {
+    val contentFilter = rememberContentFilter()
+    val allSortedComments = remember(comments, sortType) {
         sortComments(comments, sortType)
+    }
+    val blockedCommentCount = remember(allSortedComments, contentFilter) {
+        allSortedComments.count { contentFilter.matchesComment(it.content) }
+    }
+    val sortedComments = remember(allSortedComments, contentFilter) {
+        if (contentFilter.hideBlocked) {
+            allSortedComments.filterNot { contentFilter.matchesComment(it.content) }
+        } else {
+            allSortedComments
+        }
     }
     val showCommentFab by rememberCommentFabVisibility(listState)
 
@@ -259,17 +272,17 @@ fun CommentScreen(
 
                 @Composable
                 fun BoxScope.ListBody() {
-                    val loadError = state is WebsiteState.Error && sortedComments.isEmpty()
+                    val loadError = state is WebsiteState.Error && comments.isEmpty()
                     PageContent(
                         modifier = if (headerScrollConnection != null) {
                             Modifier
                                 .fillMaxSize()
                                 .nestedScroll(headerScrollConnection)
-                                .forwardPlaceholderScroll(sortedComments.isEmpty())
+                                .forwardPlaceholderScroll(comments.isEmpty())
                         } else Modifier,
                         isLoading = false,
                         isError = loadError,
-                        isEmpty = sortedComments.isEmpty(),
+                        isEmpty = comments.isEmpty(),
                         errorMessage = (state as? WebsiteState.Error)?.throwable?.message ?: "",
                         onRetry = onRefresh,
                         error = {
@@ -312,9 +325,22 @@ fun CommentScreen(
                                 }
                             }
 
+                            if (blockedCommentCount > 0) {
+                                item(key = "blocked_comment_count") {
+                                    Text(
+                                        text = pluralStringResource(
+                            R.plurals.keyword_blocked_comments_count, blockedCommentCount, blockedCommentCount,
+                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                             items(sortedComments, key = { it.stableKey }) { comment ->
                                 VideoCommentCard(
                                     comment = comment,
+                                    isKeywordBlocked = contentFilter.matchesComment(comment.content),
                                     onReply = {
                                         if (!isAlreadyLogin) {
                                             scope.launch {

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.search
 
+import com.yenaly.han1meviewer.logic.filter.applyKeywordDisplayFilter
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.util.SparseArray
@@ -134,6 +136,7 @@ fun SearchScreen(
     var isCriteriaVisible by rememberSaveable { mutableStateOf(true) }
     var isLeavingScreen by remember { mutableStateOf(false) }
     var hideWatched by rememberSaveable { mutableStateOf(viewModel.hideWatched) }
+    val contentFilter = rememberContentFilter()
 
     val refreshState = rememberPullToRefreshState()
     val gridState = rememberLazyGridState(
@@ -400,14 +403,19 @@ fun SearchScreen(
                         (searchState as? PageLoadingState.Success)?.info?.list ?: emptyList()
                     }
 
-                    val showResults =
+                    val resultsAfterWatched =
                         if (hideWatched) rawResults.filterNot { it.watched == true } else rawResults
+                    val showResults = resultsAfterWatched.applyKeywordDisplayFilter(contentFilter)
                     val allResultsWatched =
-                        hideWatched && rawResults.isNotEmpty() && showResults.isEmpty()
+                        hideWatched && rawResults.isNotEmpty() && resultsAfterWatched.isEmpty()
+                    val allResultsBlocked =
+                        resultsAfterWatched.isNotEmpty() && showResults.isEmpty()
                     Box(Modifier.fillMaxSize()) {
                         if (!isRefreshing) {
                             if (allResultsWatched) {
                                 EmptyContent(hint = stringResource(R.string.search_all_results_watched_hidden))
+                            } else if (allResultsBlocked) {
+                                EmptyContent(hint = stringResource(R.string.keyword_filter_all_results_blocked))
                             } else {
                                 SearchStateIndicator(searchState, showResults.size)
                             }

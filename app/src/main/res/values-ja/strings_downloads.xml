@@ -40,9 +40,9 @@
     <string name="import_fail_reason_missing_info">info.jsonがありません</string>
     <string name="import_fail_reason_exception">読み取り・解析に失敗</string>
     <string name="import_fail_suggestion">対象フォルダにinfo.jsonと動画ファイル（xxx.mp4、xxx.png）が含まれているか確認してください。ファイルの欠落や破損は読み込み失敗の原因になります。</string>
-    <string name="import_warning">エクスポート中はAPPを閉じないで！ファイル破損の原因に！</string>
-    <string name="import_progress">エクスポート進捗</string>
-    <string name="import_complete">エクスポート完了、計%d個</string>
+    <string name="import_warning">プライベートディレクトリ内のダウンロード項目を現在のカスタムダウンロードディレクトリへ移行します。\n\n移行中は APP を閉じないでください。ファイルが破損する可能性があります！</string>
+    <string name="import_progress">移行進捗</string>
+    <string name="import_complete">移行完了、計%d個のダウンロード項目</string>
     <string name="download_complete">ダウンロード完了</string>
     <string name="download_progress_size">%1$s / %2$s</string>
     <string name="download_group_script_traditional">繁体字</string>
