@@ -95,7 +95,7 @@ import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.isDecoderProblem
 import com.yenaly.han1meviewer.ui.component.player.rememberSiteSubtitles
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
-import com.yenaly.han1meviewer.util.copyTextToClipboard
+import com.yenaly.han1meviewer.util.copyToClipboard
 import com.yenaly.han1meviewer.util.ignoreErrors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -429,6 +429,11 @@ private fun XXXParodyHDVideoContent(
 ) {
     val context = LocalContext.current
     val copiedText = stringResource(R.string.xxxparodyhd_copied)
+    val categoryLabel = stringResource(R.string.xxxparodyhd_info_category)
+    val genresLabel = stringResource(R.string.xxxparodyhd_info_genres)
+    val studioLabel = stringResource(R.string.xxxparodyhd_info_studio)
+    val directorLabel = stringResource(R.string.xxxparodyhd_info_director)
+    val yearLabel = stringResource(R.string.xxxparodyhd_info_year)
     val ratingText = listOfNotNull(
         engagement.likes.takeIf { it.isNotBlank() },
         engagement.pct.takeIf { it.isNotBlank() }?.let { "$it%" },
@@ -640,11 +645,6 @@ private fun XXXParodyHDVideoContent(
             }
         }
 
-        val categoryLabel = stringResource(R.string.xxxparodyhd_info_category)
-        val genresLabel = stringResource(R.string.xxxparodyhd_info_genres)
-        val studioLabel = stringResource(R.string.xxxparodyhd_info_studio)
-        val directorLabel = stringResource(R.string.xxxparodyhd_info_director)
-        val yearLabel = stringResource(R.string.xxxparodyhd_info_year)
         val infoRows = buildList {
             info.category.takeIf { it.isNotEmpty() }?.let { links ->
                 add(

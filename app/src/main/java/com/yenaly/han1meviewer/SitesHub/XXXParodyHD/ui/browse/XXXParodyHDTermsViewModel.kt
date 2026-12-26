@@ -69,6 +69,8 @@ class XXXParodyHDTermsViewModel @Inject constructor(
         fetch()
     }
 
+    fun refresh() = fetch()
+
     private fun fetch() {
         val p = path
         if (p.isBlank()) return
