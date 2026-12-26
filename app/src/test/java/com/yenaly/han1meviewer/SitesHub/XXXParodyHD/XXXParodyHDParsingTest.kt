@@ -115,7 +115,7 @@ class XXXParodyHDParsingTest {
             "https://cdn.seen.st/m/xtFYiglFD5zz/index.m3u8?e=1&s=x",
             XXXParodyHDExtractors.seen("""{"id":"xtFYiglFD5zz","src":"https://cdn.seen.st/m/xtFYiglFD5zz/index.m3u8?e=1&s=x"}"""),
         )
-        val packed = """eval(function(p,a,c,k,e,d){while(c--)if(k[c])p=p.replace(new RegExp('\b'+c.toString(a)+'\b','g'),k[c]);return p}('1.9="//3.8.2/5.4.mp4?s=7";',10,10,'|MDCore|net|cdn|677ko6olbz6e09|v2|mp4|sig|mxcontent|wurl'.split('|'),0,{}))"""
+        val packed = """eval(function(p,a,c,k,e,d){while(c--)if(k[c])p=p.replace(new RegExp('\b'+c.toString(a)+'\b','g'),k[c]);return p}('1.9="//3.8.2/5/4.6?s=7";',10,10,'|MDCore|net|cdn|677ko6olbz6e09|v2|mp4|sig|mxcontent|wurl'.split('|'),0,{}))"""
         assertEquals(
             "https://cdn.mxcontent.net/v2/677ko6olbz6e09.mp4?s=sig",
             XXXParodyHDExtractors.mixdrop(packed),
