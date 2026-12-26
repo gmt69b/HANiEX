@@ -53,6 +53,12 @@ data class XXXParodyHDSource(
     val referer: String = "",
 )
 
+data class XXXParodyHDVote(
+    val up: Int = 0,
+    val down: Int = 0,
+    val pct: Int = 0,
+)
+
 data class XXXParodyHDDetail(
     val code: String,
     val title: String,
@@ -62,6 +68,20 @@ data class XXXParodyHDDetail(
     val durationSeconds: Long,
     val resolution: String,
     val studio: String,
+    val postId: String = "",
+    val views: String = "",
+    val year: String = "",
+    val description: String = "",
+    val likes: String = "",
+    val dislikes: String = "",
+    val ratingPercent: String = "",
+    val embedUrl: String = "",
+    val embedCode: String = "",
+    val category: List<XXXParodyHDLink> = emptyList(),
+    val genres: List<XXXParodyHDLink> = emptyList(),
+    val director: List<XXXParodyHDLink> = emptyList(),
+    val releaseYear: List<XXXParodyHDLink> = emptyList(),
+    val recentSearches: List<XXXParodyHDLink> = emptyList(),
     val categories: List<XXXParodyHDLink>,
     val tags: List<XXXParodyHDLink>,
     val downloads: List<XXXParodyHDDownload>,

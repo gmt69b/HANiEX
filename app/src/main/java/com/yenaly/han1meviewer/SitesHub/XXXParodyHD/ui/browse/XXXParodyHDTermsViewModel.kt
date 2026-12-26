@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class XXXParodyHDTermsUiState(
+    val routeTitle: String = "",
     val title: String = "",
     val terms: List<XXXParodyHDTerm> = emptyList(),
     val letters: List<XXXParodyHDTermOption> = emptyList(),
@@ -40,11 +41,12 @@ class XXXParodyHDTermsViewModel @Inject constructor(
     private var job: Job? = null
 
     fun load(title: String, path: String) {
-        if (this.path == path && _state.value.title == title && !_state.value.isLoading &&
+        // Keep the loaded directory when returning from a term's video list.
+        if (this.path == path && _state.value.routeTitle == title &&
             (_state.value.terms.isNotEmpty() || _state.value.error != null)
         ) return
         this.path = path
-        _state.value = XXXParodyHDTermsUiState(title = title, isLoading = true)
+        _state.value = XXXParodyHDTermsUiState(routeTitle = title, title = title, isLoading = true)
         fetch()
     }
 
@@ -66,8 +68,6 @@ class XXXParodyHDTermsViewModel @Inject constructor(
         _state.update { it.copy(search = trimmed) }
         fetch()
     }
-
-    fun refresh() = fetch()
 
     private fun fetch() {
         val p = path

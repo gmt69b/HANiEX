@@ -22,8 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,6 +67,8 @@ import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote.PeePlayerSession
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote.XXXParodyHDNetwork
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.ui.history.XXXParodyHDHistoryViewModel
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -77,6 +79,7 @@ import com.yenaly.han1meviewer.ui.component.SiteVideoActionBar
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
 import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoRatingButtons
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
 import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
@@ -92,6 +95,7 @@ import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.isDecoderProblem
 import com.yenaly.han1meviewer.ui.component.player.rememberSiteSubtitles
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
+import com.yenaly.han1meviewer.util.copyTextToClipboard
 import com.yenaly.han1meviewer.util.ignoreErrors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -159,6 +163,7 @@ fun XXXParodyHDVideoScreen(
     val activity = remember(context) { context.findHostActivity() }
 
     val detailState by viewModel.detailState.collectAsStateWithLifecycle()
+    val engagement by viewModel.engagement.collectAsStateWithLifecycle()
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val streamState by viewModel.streamState.collectAsStateWithLifecycle()
     val referer by viewModel.referer.collectAsStateWithLifecycle()
@@ -383,6 +388,7 @@ fun XXXParodyHDVideoScreen(
                             info = info,
                             listState = listState,
                             streamState = streamState,
+                            engagement = engagement,
                             playerState = playerState,
                             videoCode = videoCode,
                             viewModel = viewModel,
@@ -408,6 +414,7 @@ private fun XXXParodyHDVideoContent(
     info: XXXParodyHDDetail,
     listState: androidx.compose.foundation.lazy.LazyListState,
     streamState: XXXParodyHDStreamState,
+    engagement: XXXParodyHDEngagement,
     playerState: XXXParodyHDPlayerState,
     videoCode: String,
     viewModel: XXXParodyHDVideoViewModel,
@@ -421,6 +428,12 @@ private fun XXXParodyHDVideoContent(
     onRemoveSubtitle: () -> Unit,
 ) {
     val context = LocalContext.current
+    val copiedText = stringResource(R.string.xxxparodyhd_copied)
+    val ratingText = listOfNotNull(
+        engagement.likes.takeIf { it.isNotBlank() },
+        engagement.pct.takeIf { it.isNotBlank() }?.let { "$it%" },
+    ).joinToString(" · ")
+
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -436,6 +449,20 @@ private fun XXXParodyHDVideoContent(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoTitle(title = info.title)
                 SiteVideoMetaRow(
+                    leading = if (info.postId.isNotBlank() || ratingText.isNotBlank()) {
+                        {
+                            SiteVideoRatingButtons(
+                                text = ratingText.ifBlank { stringResource(R.string.xxxparodyhd_rate) },
+                                liked = engagement.userVote == "up",
+                                disliked = engagement.userVote == "down",
+                                enabled = engagement.userVote == null && !engagement.submitting,
+                                onLike = { viewModel.vote("up") },
+                                onDislike = { viewModel.vote("down") },
+                            )
+                        }
+                    } else null,
+                    views = info.views.takeIf { it.isNotBlank() }
+                        ?.let { "$it ${context.getString(R.string.xxxparodyhd_views)}" },
                     date = info.date.takeIf { it.isNotBlank() },
                     duration = info.durationSeconds.takeIf { it > 0 }?.let { secs ->
                         val h = secs / 3600
@@ -448,6 +475,8 @@ private fun XXXParodyHDVideoContent(
                             ?.let { Icons.Default.HighQuality to it },
                         info.studio.takeIf { it.isNotBlank() }
                             ?.let { Icons.Rounded.Storage to it },
+                        info.year.takeIf { it.isNotBlank() }
+                            ?.let { Icons.Filled.DateRange to it },
                     ),
                 )
             }
@@ -469,6 +498,15 @@ private fun XXXParodyHDVideoContent(
                         }
                 },
             )
+        }
+
+        if (info.description.isNotBlank()) {
+            item(key = "description") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SiteVideoSectionHeader(title = stringResource(R.string.xxxparodyhd_description))
+                    ExpandableRichText(text = info.description)
+                }
+            }
         }
 
         if (info.downloads.isNotEmpty()) {
@@ -537,6 +575,37 @@ private fun XXXParodyHDVideoContent(
             }
         }
 
+        if (info.embedCode.isNotBlank() || info.embedUrl.isNotBlank()) {
+            item(key = "embed") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteVideoSectionHeader(title = stringResource(R.string.xxxparodyhd_embed))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (info.embedCode.isNotBlank()) {
+                            AssistChip(
+                                onClick = {
+                                    info.embedCode.copyToClipboard("XXXParodyHD embed")
+                                    GlobalToasts.show(copiedText)
+                                },
+                                label = { Text(stringResource(R.string.xxxparodyhd_embed_copy_code)) },
+                            )
+                        }
+                        if (info.embedUrl.isNotBlank()) {
+                            AssistChip(
+                                onClick = {
+                                    info.embedUrl.copyToClipboard("XXXParodyHD player")
+                                    GlobalToasts.show(copiedText)
+                                },
+                                label = { Text(stringResource(R.string.xxxparodyhd_embed_copy_link)) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         item(key = "subtitles") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.xxxparodyhd_subtitles))
@@ -571,22 +640,75 @@ private fun XXXParodyHDVideoContent(
             }
         }
 
-        if (info.categories.isNotEmpty()) {
-            item(key = "info") {
-                SiteVideoInfoBox(
-                    rows = listOf(
-                        SiteInfoRow(
-                            label = stringResource(R.string.site_info_categories),
-                            values = info.categories.map { category ->
-                                SiteInfoValue(
-                                    text = category.title,
-                                    onClick = { onNavigateToList(category.title, category.path) },
-                                )
-                            },
-                        ),
+        val categoryLabel = stringResource(R.string.xxxparodyhd_info_category)
+        val genresLabel = stringResource(R.string.xxxparodyhd_info_genres)
+        val studioLabel = stringResource(R.string.xxxparodyhd_info_studio)
+        val directorLabel = stringResource(R.string.xxxparodyhd_info_director)
+        val yearLabel = stringResource(R.string.xxxparodyhd_info_year)
+        val infoRows = buildList {
+            info.category.takeIf { it.isNotEmpty() }?.let { links ->
+                add(
+                    SiteInfoRow(
+                        label = categoryLabel,
+                        values = links.map { link ->
+                            SiteInfoValue(
+                                text = link.title,
+                                onClick = { onNavigateToList(link.title, link.path) },
+                            )
+                        },
                     ),
                 )
             }
+            info.genres.takeIf { it.isNotEmpty() }?.let { links ->
+                add(
+                    SiteInfoRow(
+                        label = genresLabel,
+                        values = links.map { link ->
+                            SiteInfoValue(
+                                text = link.title,
+                                onClick = { onNavigateToList(link.title, link.path) },
+                            )
+                        },
+                    ),
+                )
+            }
+            info.studio.takeIf { it.isNotBlank() }?.let { studio ->
+                add(
+                    SiteInfoRow(
+                        label = studioLabel,
+                        values = listOf(SiteInfoValue(text = studio)),
+                    ),
+                )
+            }
+            info.director.takeIf { it.isNotEmpty() }?.let { links ->
+                add(
+                    SiteInfoRow(
+                        label = directorLabel,
+                        values = links.map { link ->
+                            SiteInfoValue(
+                                text = link.title,
+                                onClick = { onNavigateToList(link.title, link.path) },
+                            )
+                        },
+                    ),
+                )
+            }
+            info.releaseYear.takeIf { it.isNotEmpty() }?.let { links ->
+                add(
+                    SiteInfoRow(
+                        label = yearLabel,
+                        values = links.map { link ->
+                            SiteInfoValue(
+                                text = link.title,
+                                onClick = { onNavigateToList(link.title, link.path) },
+                            )
+                        },
+                    ),
+                )
+            }
+        }
+        if (infoRows.isNotEmpty()) {
+            item(key = "info") { SiteVideoInfoBox(rows = infoRows) }
         }
 
         if (info.tags.isNotEmpty()) {
@@ -598,6 +720,25 @@ private fun XXXParodyHDVideoContent(
                             ?.let { onNavigateToList(it.title, it.path) }
                     },
                 )
+            }
+        }
+
+        if (info.recentSearches.isNotEmpty()) {
+            item(key = "recent_searches") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteVideoSectionHeader(title = stringResource(R.string.xxxparodyhd_recent_searches))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        info.recentSearches.forEach { term ->
+                            AssistChip(
+                                onClick = { onNavigateToSearch(term.title) },
+                                label = { Text(term.title) },
+                            )
+                        }
+                    }
+                }
             }
         }
 

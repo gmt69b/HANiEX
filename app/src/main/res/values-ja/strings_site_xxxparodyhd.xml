@@ -26,7 +26,19 @@
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD 視聴履歴</string>
     <string name="xxxparodyhd_terms_search">検索…</string>
     <string name="xxxparodyhd_terms_empty">ここには何もありません</string>
-    <string name="xxxparodyhd_terms_refresh">更新</string>
     <string name="xxxparodyhd_pages_browse">ブラウズ</string>
     <string name="xxxparodyhd_pages_indexes">カテゴリー別</string>
+    <string name="xxxparodyhd_description">あらすじ</string>
+    <string name="xxxparodyhd_embed">埋め込み</string>
+    <string name="xxxparodyhd_embed_copy_code">埋め込みコードをコピー</string>
+    <string name="xxxparodyhd_embed_copy_link">プレイヤーURLをコピー</string>
+    <string name="xxxparodyhd_recent_searches">最近の検索</string>
+    <string name="xxxparodyhd_info_category">カテゴリー</string>
+    <string name="xxxparodyhd_info_genres">ジャンル</string>
+    <string name="xxxparodyhd_info_studio">スタジオ</string>
+    <string name="xxxparodyhd_info_director">監督</string>
+    <string name="xxxparodyhd_info_year">公開年</string>
+    <string name="xxxparodyhd_views">回視聴</string>
+    <string name="xxxparodyhd_rate">評価</string>
+    <string name="xxxparodyhd_copied">クリップボードにコピーしました</string>
 </resources>

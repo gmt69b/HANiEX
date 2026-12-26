@@ -26,7 +26,19 @@
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD 观看历史</string>
     <string name="xxxparodyhd_terms_search">查找…</string>
     <string name="xxxparodyhd_terms_empty">这里没有内容</string>
-    <string name="xxxparodyhd_terms_refresh">刷新</string>
     <string name="xxxparodyhd_pages_browse">浏览</string>
     <string name="xxxparodyhd_pages_indexes">分类浏览</string>
+    <string name="xxxparodyhd_description">简介</string>
+    <string name="xxxparodyhd_embed">嵌入播放器</string>
+    <string name="xxxparodyhd_embed_copy_code">复制嵌入代码</string>
+    <string name="xxxparodyhd_embed_copy_link">复制播放器链接</string>
+    <string name="xxxparodyhd_recent_searches">热门搜索</string>
+    <string name="xxxparodyhd_info_category">分类</string>
+    <string name="xxxparodyhd_info_genres">标签</string>
+    <string name="xxxparodyhd_info_studio">片商</string>
+    <string name="xxxparodyhd_info_director">导演</string>
+    <string name="xxxparodyhd_info_year">发行年份</string>
+    <string name="xxxparodyhd_views">次观看</string>
+    <string name="xxxparodyhd_rate">评分</string>
+    <string name="xxxparodyhd_copied">已复制到剪贴板</string>
 </resources>

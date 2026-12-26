@@ -38,7 +38,16 @@ object XXXParodyHDSettings {
         return ordered.filter { it.key !in hidden }.ifEmpty { ordered }
     }
 
+    fun savedVote(postId: String): String? =
+        sp.getString("${KEY_VOTE_PREFIX}$postId", null)
+
+    fun rememberVote(postId: String, choice: String) {
+        sp.edit().putString("${KEY_VOTE_PREFIX}$postId", choice).apply()
+    }
+
     fun resetToDefaults() {
         sp.edit().remove(KEY_SECTION_ORDER).remove(KEY_SECTION_HIDDEN).apply()
     }
+
+    private const val KEY_VOTE_PREFIX = "xxxparodyhd_vote_"
 }

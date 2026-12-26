@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.common.XXXParodyHDSettings
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDDetail
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDSource
 import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote.XXXParodyHDRepo
@@ -33,6 +34,14 @@ sealed interface XXXParodyHDStreamState {
     data object Success : XXXParodyHDStreamState
 }
 
+data class XXXParodyHDEngagement(
+    val likes: String = "",
+    val dislikes: String = "",
+    val pct: String = "",
+    val userVote: String? = null,
+    val submitting: Boolean = false,
+)
+
 @HiltViewModel
 class XXXParodyHDVideoViewModel @Inject constructor(
     private val xxxParodyHdRepo: Lazy<XXXParodyHDRepo>,
@@ -44,6 +53,9 @@ class XXXParodyHDVideoViewModel @Inject constructor(
 
     private val _detailState = MutableStateFlow<XXXParodyHDDetailState>(XXXParodyHDDetailState.Loading)
     val detailState: StateFlow<XXXParodyHDDetailState> = _detailState.asStateFlow()
+
+    private val _engagement = MutableStateFlow(XXXParodyHDEngagement())
+    val engagement: StateFlow<XXXParodyHDEngagement> = _engagement.asStateFlow()
 
     private val _playerState = MutableStateFlow(XXXParodyHDPlayerState())
     val playerState: StateFlow<XXXParodyHDPlayerState> = _playerState.asStateFlow()
@@ -59,13 +71,18 @@ class XXXParodyHDVideoViewModel @Inject constructor(
 
     private var currentCode: String = ""
     private var loadJob: Job? = null
+    private var viewJob: Job? = null
+    private var voteJob: Job? = null
 
     fun load(code: String, force: Boolean = false) {
         if (!force && currentCode == code && _detailState.value is XXXParodyHDDetailState.Success) return
         currentCode = code
         loadJob?.cancel()
+        viewJob?.cancel()
+        voteJob?.cancel()
         failedUrls.clear()
         _detailState.value = XXXParodyHDDetailState.Loading
+        _engagement.value = XXXParodyHDEngagement()
         _streamState.value = XXXParodyHDStreamState.Idle
         _referer.value = ""
         currentSources = emptyList()
@@ -84,12 +101,62 @@ class XXXParodyHDVideoViewModel @Inject constructor(
             xxxParodyHdRepo.get().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = XXXParodyHDDetailState.Success(detail)
+                    _engagement.value = XXXParodyHDEngagement(
+                        likes = detail.likes,
+                        dislikes = detail.dislikes,
+                        pct = detail.ratingPercent,
+                        userVote = if (detail.postId.isNotBlank()) {
+                            XXXParodyHDSettings.savedVote(detail.postId)
+                        } else null,
+                    )
+                    if (detail.postId.isNotBlank()) {
+                        registerView(detail)
+                    }
                     applySources(detail)
                 }
                 .onFailure {
                     Log.e(TAG, "detail failed", it)
                     _detailState.value =
                         XXXParodyHDDetailState.Error(it.message ?: it.javaClass.simpleName)
+                }
+        }
+    }
+
+    private fun registerView(detail: XXXParodyHDDetail) {
+        viewJob?.cancel()
+        viewJob = viewModelScope.launch {
+            xxxParodyHdRepo.get().registerView(detail.postId)
+                .onSuccess { views ->
+                    if (views.isBlank()) return@onSuccess
+                    val current = _detailState.value
+                    if (current is XXXParodyHDDetailState.Success && current.detail.code == currentCode) {
+                        _detailState.value = current.copy(detail = current.detail.copy(views = views))
+                    }
+                }
+        }
+    }
+
+    fun vote(choice: String) {
+        val detail = (_detailState.value as? XXXParodyHDDetailState.Success)?.detail ?: return
+        if (detail.postId.isBlank() || choice !in setOf("up", "down")) return
+        val cur = _engagement.value
+        if (cur.userVote != null || cur.submitting) return
+        voteJob?.cancel()
+        _engagement.value = cur.copy(submitting = true)
+        voteJob = viewModelScope.launch {
+            xxxParodyHdRepo.get().vote(detail.postId, choice)
+                .onSuccess { result ->
+                    XXXParodyHDSettings.rememberVote(detail.postId, choice)
+                    _engagement.value = XXXParodyHDEngagement(
+                        likes = result.up.toString(),
+                        dislikes = result.down.toString(),
+                        pct = result.pct.toString(),
+                        userVote = choice,
+                    )
+                }
+                .onFailure {
+                    Log.w(TAG, "vote failed", it)
+                    _engagement.update { it.copy(submitting = false) }
                 }
         }
     }
@@ -159,5 +226,7 @@ class XXXParodyHDVideoViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         loadJob?.cancel()
+        viewJob?.cancel()
+        voteJob?.cancel()
     }
 }

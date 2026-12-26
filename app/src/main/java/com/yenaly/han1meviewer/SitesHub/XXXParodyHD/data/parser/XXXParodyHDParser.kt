@@ -269,12 +269,45 @@ object XXXParodyHDParser {
 
         val resolution = doc.selectFirst(".vid__k")?.text()?.trim().orEmpty()
         val info = doc.selectFirst(".info")
-        val categories = listOf(
-            linksInRow(info, "Category"),
-            linksInRow(info, "Genres"),
-        ).flatten().distinctBy { it.url }
+        val category = linksInRow(info, "Category")
+        val genres = linksInRow(info, "Genres")
+        val categories = (category + genres).distinctBy { it.url }
         val tags = linksInRow(info, "Pornstars")
         val studio = linksInRow(info, "Studio").firstOrNull()?.title.orEmpty()
+        val director = linksInRow(info, "Director")
+        val releaseYear = linksInRow(info, "Release Year")
+        val year = doc.selectFirst(".st--year")?.text()?.trim().orEmpty()
+            .ifBlank { releaseYear.firstOrNull()?.title.orEmpty() }
+        val postId = doc.selectFirst(".vote[data-id]")?.attr("data-id")?.trim().orEmpty()
+            .ifBlank {
+                doc.selectFirst("article.vid[class*=post-]")?.classNames()
+                    ?.firstOrNull { it.matches(Regex("""post-\d+""")) }
+                    ?.removePrefix("post-").orEmpty()
+            }
+        val views = doc.selectFirst(".st--views [data-views], .st--views b")?.text()?.trim().orEmpty()
+            .ifBlank {
+                doc.selectFirst(".st--views")?.text()?.trim()
+                    ?.replace(Regex("""(?i)\s*views?$"""), "").orEmpty()
+            }
+        val vote = doc.selectFirst(".vote")
+        val likes = vote?.selectFirst("[data-c=up]")?.text()?.trim().orEmpty()
+        val dislikes = vote?.selectFirst("[data-c=down]")?.text()?.trim().orEmpty()
+        val ratingPercent = vote?.selectFirst("[data-c=pct]")?.text()?.trim()
+            ?.removeSuffix("%").orEmpty()
+            .takeIf { it.toIntOrNull() != null }.orEmpty()
+        val description = doc.selectFirst("meta[name=description]")?.attr("content")?.trim().orEmpty()
+            .ifBlank { doc.selectFirst("meta[property=og:description]")?.attr("content")?.trim().orEmpty() }
+        val embedUrl = doc.selectFirst(".embx[data-u]")?.attr("data-u")?.trim().orEmpty()
+        val embedCode = doc.selectFirst(".embx__code")?.wholeText()?.trim().orEmpty()
+        val recentSearches = doc.select("section.rs--single .rs__l a.chip[href]").mapNotNull { a ->
+            val url = a.absUrl("href").ifBlank { a.attr("href") }
+            val q = runCatching {
+                java.net.URLDecoder.decode(java.net.URI(url).query.orEmpty(), "UTF-8")
+                    .substringAfter("s=", "").replace('+', ' ')
+            }.getOrDefault("")
+            val title = q.ifBlank { a.text().trim() }
+            if (title.isBlank() || !url.startsWith("http")) null else XXXParodyHDLink(title, url)
+        }.distinctBy { it.url }
 
         return XXXParodyHDDetail(
             code = code,
@@ -285,6 +318,20 @@ object XXXParodyHDParser {
             durationSeconds = durationSeconds,
             resolution = resolution,
             studio = studio,
+            postId = postId,
+            views = views,
+            year = year,
+            description = description,
+            likes = likes,
+            dislikes = dislikes,
+            ratingPercent = ratingPercent,
+            embedUrl = embedUrl,
+            embedCode = embedCode,
+            category = category,
+            genres = genres,
+            director = director,
+            releaseYear = releaseYear,
+            recentSearches = recentSearches,
             categories = categories,
             tags = tags,
             downloads = parseDownloads(doc),

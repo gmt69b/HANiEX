@@ -74,11 +74,20 @@ class XXXParodyHDParsingTest {
                "thumbnailUrl":"https://i0.wp.com/pandanetwork.club/movies/wp-content/uploads/2026/10/16/18/4969332.jpg?resize=720,1080",
                "uploadDate":"2026-12-25T05:06:15+00:00"}
             ]}</script>
+            <meta name="description" content="Pl4y is a 2025 XXX parody from DORCEL.">
             <article class="vid post-133394">
               <span class="vid__k">4K Ultra HD</span>
               <h1 class="vid__t">Pl4y - XXX Parody</h1>
-              <div class="vid__bar"><span class="st st--duration">2:52:00</span>
-                <time datetime="2026-12-25T05:06:15+00:00">December 25, 2026</time></div>
+              <div class="vid__bar">
+                <span class="st st--views"><b data-views>42</b> views</span>
+                <span class="st st--duration">2:52:00</span>
+                <time datetime="2026-12-25T05:06:15+00:00">December 25, 2026</time>
+                <span class="st st--year">2025</span>
+              </div>
+              <div class="vote" data-id="133394"><span data-c="up">7</span><span data-c="down">3</span><span data-c="pct">70%</span></div>
+              <div class="embx" data-u="https://xxxparodyhd.net/video-embed/133394/">
+                <textarea class="embx__code">&lt;iframe src="https://xxxparodyhd.net/video-embed/133394/"&gt;&lt;/iframe&gt;</textarea>
+              </div>
               <section class="hlm" data-post="133394" data-servers="$servers"></section>
               <div class="hlm-row hlm-row--download">
                 <a class="hlm-btn" href="https://rapidgator.net/file/84f534f982910d73fa3294edf4c5107b" data-x="rapidgator">
@@ -89,8 +98,12 @@ class XXXParodyHDParsingTest {
                 <div class="row row--stars"><b>Pornstars</b><div class="row__v"><a class="chip chip--star" href="https://xxxparodyhd.net/pornstar/alex-charger/">Alex Charger</a></div></div>
                 <div class="row"><b>Studio</b><div class="row__v"><a class="chip" href="https://xxxparodyhd.net/director/dorcel-english/">DORCEL (English)</a></div></div>
                 <div class="row"><b>Genres</b><div class="row__v"><a class="chip" href="https://xxxparodyhd.net/genre/4k-ultra-hd/">4K Ultra HD</a></div></div>
+                <div class="row"><b>Category</b><div class="row__v"><a class="chip" href="https://xxxparodyhd.net/category/porn-movies/">Porn Movies</a></div></div>
+                <div class="row"><b>Director</b><div class="row__v"><a class="chip" href="https://xxxparodyhd.net/directors/frank-major/">Frank Major</a></div></div>
+                <div class="row"><b>Release Year</b><div class="row__v"><a class="chip" href="https://xxxparodyhd.net/release-year/2025/">2025</a></div></div>
               </div>
             </article>
+            <section class="rs rs--single"><div class="rs__l"><a class="chip" href="https://xxxparodyhd.net/?s=havoc+studio">havoc studio</a></div></section>
             <section class="sec"><h2>Related Movies</h2>${card.replace("pl4y-8", "iconic-eve-sweet")}</section>
         """.trimIndent()
         val detail = XXXParodyHDParser.parseDetail(html, "pl4y-8")!!
@@ -107,6 +120,18 @@ class XXXParodyHDParsingTest {
         assertEquals(1, detail.categories.size)
         assertEquals(1, detail.tags.size)
         assertEquals(1, detail.related.size)
+        assertEquals("133394", detail.postId)
+        assertEquals("42", detail.views)
+        assertEquals("2025", detail.year)
+        assertEquals("7", detail.likes)
+        assertEquals("3", detail.dislikes)
+        assertEquals("70", detail.ratingPercent)
+        assertEquals("Pl4y is a 2025 XXX parody from DORCEL.", detail.description)
+        assertEquals("https://xxxparodyhd.net/video-embed/133394/", detail.embedUrl)
+        assertTrue(detail.embedCode.contains("<iframe"))
+        assertEquals("Frank Major", detail.director.first().title)
+        assertEquals("2025", detail.releaseYear.first().title)
+        assertEquals("havoc studio", detail.recentSearches.first().title)
         assertFalse(detail.coverUrl.isBlank())
     }
 

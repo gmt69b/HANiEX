@@ -26,7 +26,19 @@
     <string name="backup_section_xxxparodyhd_history">XXXParodyHD watch history</string>
     <string name="xxxparodyhd_terms_search">Find…</string>
     <string name="xxxparodyhd_terms_empty">Nothing here</string>
-    <string name="xxxparodyhd_terms_refresh">Refresh</string>
     <string name="xxxparodyhd_pages_browse">Browse</string>
     <string name="xxxparodyhd_pages_indexes">Browse by</string>
+    <string name="xxxparodyhd_description">Description</string>
+    <string name="xxxparodyhd_embed">Embed</string>
+    <string name="xxxparodyhd_embed_copy_code">Copy embed code</string>
+    <string name="xxxparodyhd_embed_copy_link">Copy player link</string>
+    <string name="xxxparodyhd_recent_searches">Recent searches</string>
+    <string name="xxxparodyhd_info_category">Category</string>
+    <string name="xxxparodyhd_info_genres">Genres</string>
+    <string name="xxxparodyhd_info_studio">Studio</string>
+    <string name="xxxparodyhd_info_director">Director</string>
+    <string name="xxxparodyhd_info_year">Release year</string>
+    <string name="xxxparodyhd_views">views</string>
+    <string name="xxxparodyhd_rate">Rate</string>
+    <string name="xxxparodyhd_copied">Copied to clipboard</string>
 </resources>
