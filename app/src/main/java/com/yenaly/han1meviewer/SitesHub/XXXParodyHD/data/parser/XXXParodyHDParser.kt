@@ -173,8 +173,8 @@ object XXXParodyHDParser {
             .filter { it.videoCode != currentCode }
             .distinctBy { it.videoCode }
 
-    private fun termOptions(selector: String, doc: Document): List<XXXParodyHDTermOption> =
-        doc.select(selector).mapNotNull { a ->
+    private fun termOptions(selector: String, root: Element): List<XXXParodyHDTermOption> =
+        root.select(selector).mapNotNull { a ->
             val title = a.text().trim()
             val url = a.absUrl("href").ifBlank { a.attr("href") }
             if (title.isBlank() || !url.startsWith("http")) null

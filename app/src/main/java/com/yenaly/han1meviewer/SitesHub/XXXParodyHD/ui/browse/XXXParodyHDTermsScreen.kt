@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ElevatedCard
@@ -20,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.KeyboardActions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -50,7 +49,6 @@ import com.yenaly.han1meviewer.ui.component.SiteEmptyContent
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
-import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 
 private fun XXXParodyHDTermOption.queryValue(key: String): String? =
     runCatching {
@@ -111,11 +109,11 @@ fun XXXParodyHDTermsScreen(
         ) {
             if (state.letters.isNotEmpty() || state.sorts.isNotEmpty()) {
                 OutlinedTextField(
-                    state = rememberSyncedTextFieldState(query, { query = it }),
-                    lineLimits = TextFieldLineLimits.SingleLine,
+                    value = query,
+                    onValueChange = { query = it },
                     label = { Text(stringResource(R.string.xxxparodyhd_terms_search)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    onKeyboardAction = { viewModel.submitSearch(query) },
+                    keyboardActions = KeyboardActions(onSearch = { viewModel.submitSearch(query) }),
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
