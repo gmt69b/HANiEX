@@ -48,6 +48,19 @@ object LatestLeaksParser {
 
     private fun isStreamHost(host: String): Boolean = matchesHost(host, STREAM_HOSTS)
 
+    internal fun normalizeImageUrl(raw: String): String {
+        val url = raw.trim()
+        val host = hostOf(url)
+        val normalized = if (host == "pixhost.cc" || host.endsWith(".pixhost.cc") ||
+            host == "pixhost.to" || host.endsWith(".pixhost.to")
+        ) {
+            url.replace("%20", "_", ignoreCase = true).replace(' ', '_')
+        } else {
+            url
+        }
+        return normalized.replace(" ", "%20")
+    }
+
     private fun Element.realImageUrl(): String {
         for (name in listOf("data-src", "data-lazy-src", "data-original", "src")) {
             val raw = attr(name).trim()
@@ -58,7 +71,7 @@ object LatestLeaksParser {
                 resolved.startsWith("http://") || resolved.startsWith("https://") -> resolved
                 else -> continue
             }
-            return url.replace(" ", "%20")
+            return normalizeImageUrl(url)
         }
         return ""
     }
@@ -205,6 +218,7 @@ object LatestLeaksParser {
         val ogCover = doc.selectFirst("meta[property=og:image]")
             ?.attr("content").orEmpty().trim()
             .takeIf { it.startsWith("http") }
+            ?.let { normalizeImageUrl(it) }
         val contentCover = content?.select("img").orEmpty()
             .firstNotNullOfOrNull { img -> img.realImageUrl().takeIf { it.isNotBlank() } }
         val cover = ogCover ?: contentCover

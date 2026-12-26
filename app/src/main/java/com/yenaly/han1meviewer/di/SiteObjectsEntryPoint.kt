@@ -116,6 +116,7 @@ interface SiteObjectsEntryPoint {
     fun pimpBunnyRepo(): com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyRepo
     fun sxyprnRepo(): com.yenaly.han1meviewer.SitesHub.Sxyprn.data.remote.SxyprnRepo
     fun latestLeaksRepo(): com.yenaly.han1meviewer.SitesHub.LatestLeaks.data.remote.LatestLeaksRepo
+    fun xxxParodyHdRepo(): com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote.XXXParodyHDRepo
     fun pornOneRepo(): com.yenaly.han1meviewer.SitesHub.PornOne.data.remote.PornOneRepo
     fun cosplayPornTubeRepo(): com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeRepo
     fun balbumsRepo(): com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsRepo

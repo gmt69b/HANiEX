@@ -64,6 +64,7 @@ object SettingsKeys {
         "pimpbunny_section_order", "pimpbunny_sections_hidden",
         "sxyprn_section_order", "sxyprn_sections_hidden",
         "latestleaks_section_order", "latestleaks_sections_hidden",
+        "xxxparodyhd_section_order", "xxxparodyhd_sections_hidden",
         "pornone_section_order", "pornone_sections_hidden",
         "cosplayporntube_section_order", "cosplayporntube_sections_hidden",
         "candidshiny_section_order", "candidshiny_sections_hidden",

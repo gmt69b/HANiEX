@@ -1,0 +1,44 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_xxxparodyhd_description">XXX 惡搞電影，線上高清免費觀看</string>
+    <string name="xxxparodyhd_settings_playback_title">網站選項</string>
+    <string name="xxxparodyhd_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="xxxparodyhd_search_hint">搜尋 XXXParodyHD</string>
+    <string name="xxxparodyhd_search_prompt">輸入關鍵字，或貼上 XXXParodyHD 影片連結</string>
+    <string name="xxxparodyhd_no_results">沒有結果</string>
+    <string name="xxxparodyhd_no_history">尚無觀看紀錄</string>
+    <string name="xxxparodyhd_nothing_here">這裡沒有內容</string>
+    <string name="xxxparodyhd_troubleshooting">疑難排解</string>
+    <string name="xxxparodyhd_cf_cleared">已清除 Cookies</string>
+    <string name="xxxparodyhd_cf_clear">清除 Cookies</string>
+    <string name="xxxparodyhd_reset_defaults">還原為預設值</string>
+    <string name="xxxparodyhd_quality_header">畫質</string>
+    <string name="xxxparodyhd_related">相關影片</string>
+    <string name="xxxparodyhd_downloads">下載連結</string>
+    <string name="xxxparodyhd_subtitles">字幕</string>
+    <string name="xxxparodyhd_subtitle_show">顯示（%1$d 行）</string>
+    <string name="xxxparodyhd_subtitle_none">尚未載入字幕</string>
+    <string name="xxxparodyhd_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="xxxparodyhd_err_no_link">找不到可直接播放的連結，請稍後重試</string>
+    <string name="xxxparodyhd_home_sections">首頁分頁</string>
+    <string name="xxxparodyhd_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+
+    <string name="backup_section_xxxparodyhd_history">XXXParodyHD 觀看歷史</string>
+    <string name="xxxparodyhd_terms_search">尋找…</string>
+    <string name="xxxparodyhd_terms_empty">這裡沒有內容</string>
+    <string name="xxxparodyhd_pages_browse">瀏覽</string>
+    <string name="xxxparodyhd_pages_indexes">依分類瀏覽</string>
+    <string name="xxxparodyhd_description">劇情簡介</string>
+    <string name="xxxparodyhd_embed">嵌入播放器</string>
+    <string name="xxxparodyhd_embed_copy_code">複製嵌入程式碼</string>
+    <string name="xxxparodyhd_embed_copy_link">複製播放器連結</string>
+    <string name="xxxparodyhd_recent_searches">熱門搜尋</string>
+    <string name="xxxparodyhd_info_category">分類</string>
+    <string name="xxxparodyhd_info_genres">標籤</string>
+    <string name="xxxparodyhd_info_studio">片商</string>
+    <string name="xxxparodyhd_info_director">導演</string>
+    <string name="xxxparodyhd_info_year">發行年份</string>
+    <string name="xxxparodyhd_views">次觀看</string>
+    <string name="xxxparodyhd_rate">評分</string>
+    <string name="xxxparodyhd_copied">已複製到剪貼簿</string>
+</resources>

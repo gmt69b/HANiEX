@@ -1,0 +1,44 @@
+<resources>
+
+    <string name="site_xxxparodyhd_description">XXX parody movies in HD, free to watch online</string>
+    <string name="xxxparodyhd_settings_playback_title">Site options</string>
+    <string name="xxxparodyhd_settings_playback_summary">Home sections and troubleshooting</string>
+    <string name="xxxparodyhd_search_hint">Search XXXParodyHD</string>
+    <string name="xxxparodyhd_search_prompt">Type a keyword, or paste a XXXParodyHD video link</string>
+    <string name="xxxparodyhd_no_results">No results</string>
+    <string name="xxxparodyhd_no_history">No watch history yet</string>
+    <string name="xxxparodyhd_nothing_here">Nothing here</string>
+    <string name="xxxparodyhd_troubleshooting">Troubleshooting</string>
+    <string name="xxxparodyhd_cf_cleared">Cookies cleared</string>
+    <string name="xxxparodyhd_cf_clear">Clear cookies</string>
+    <string name="xxxparodyhd_reset_defaults">Reset to defaults</string>
+    <string name="xxxparodyhd_quality_header">Quality</string>
+    <string name="xxxparodyhd_related">Related videos</string>
+    <string name="xxxparodyhd_downloads">Download links</string>
+    <string name="xxxparodyhd_subtitles">Subtitles</string>
+    <string name="xxxparodyhd_subtitle_show">Show (%1$d lines)</string>
+    <string name="xxxparodyhd_subtitle_none">No subtitle loaded</string>
+    <string name="xxxparodyhd_subtitle_load_srt">Load .srt file</string>
+    <string name="xxxparodyhd_err_no_link">No directly playable link found. Please try again later.</string>
+    <string name="xxxparodyhd_home_sections">Home sections</string>
+    <string name="xxxparodyhd_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+
+    <string name="backup_section_xxxparodyhd_history">XXXParodyHD watch history</string>
+    <string name="xxxparodyhd_terms_search">Find…</string>
+    <string name="xxxparodyhd_terms_empty">Nothing here</string>
+    <string name="xxxparodyhd_pages_browse">Browse</string>
+    <string name="xxxparodyhd_pages_indexes">Browse by</string>
+    <string name="xxxparodyhd_description">Description</string>
+    <string name="xxxparodyhd_embed">Embed</string>
+    <string name="xxxparodyhd_embed_copy_code">Copy embed code</string>
+    <string name="xxxparodyhd_embed_copy_link">Copy player link</string>
+    <string name="xxxparodyhd_recent_searches">Recent searches</string>
+    <string name="xxxparodyhd_info_category">Category</string>
+    <string name="xxxparodyhd_info_genres">Genres</string>
+    <string name="xxxparodyhd_info_studio">Studio</string>
+    <string name="xxxparodyhd_info_director">Director</string>
+    <string name="xxxparodyhd_info_year">Release year</string>
+    <string name="xxxparodyhd_views">views</string>
+    <string name="xxxparodyhd_rate">Rate</string>
+    <string name="xxxparodyhd_copied">Copied to clipboard</string>
+</resources>
