@@ -85,9 +85,18 @@ class LatestLeaksStreamResolver @Inject constructor(
         listOf("streamtape.com", "streamtape.net", "streamtape.to", "streamtape.cc")
             .any { host == it || host.endsWith(".$it") }
 
+    private fun streamtapeEmbedUrl(embedUrl: String): String {
+        val uri = runCatching { java.net.URI(embedUrl) }.getOrNull() ?: return embedUrl
+        val parts = uri.path.orEmpty().split('/').filter { it.isNotBlank() }
+        if (parts.size < 2 || parts[0].lowercase() !in setOf("v", "e", "d")) return embedUrl
+        val scheme = uri.scheme?.takeIf { it.isNotBlank() } ?: "https"
+        val host = uri.host?.takeIf { it.isNotBlank() } ?: return embedUrl
+        return "$scheme://$host/e/${parts[1]}/"
+    }
+
     private fun resolveEmbed(embedUrl: String, pageUrl: String): List<Candidate> {
         val link = if (isStreamtapeHost(hostOf(embedUrl))) {
-            embedUrl.replace("/v/", "/e/")
+            streamtapeEmbedUrl(embedUrl)
         } else {
             embedUrl
         }

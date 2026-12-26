@@ -29,6 +29,24 @@ object LatestLeaksParser {
         RegexOption.IGNORE_CASE,
     )
     private val PART_REGEX = Regex("""(?i)part(\d+)""")
+    private val STREAMTAPE_HOSTS = listOf(
+        "streamtape.com", "streamtape.net", "streamtape.to", "streamtape.cc",
+    )
+    private val DOWNLOAD_HOSTS = STREAMTAPE_HOSTS + listOf(
+        "frdl.io", "rapidgator.net", "katfile.com",
+    )
+    private val STREAM_HOSTS = STREAMTAPE_HOSTS + listOf(
+        "filemoon.sx", "filemoon.to", "filemoon.in", "filemoon.lv",
+    )
+
+    private fun hostOf(url: String): String =
+        runCatching { java.net.URI(url).host }.getOrNull()
+            .orEmpty().lowercase().removePrefix("www.")
+
+    private fun matchesHost(host: String, allowed: List<String>): Boolean =
+        allowed.any { host == it || host.endsWith(".$it") }
+
+    private fun isStreamHost(host: String): Boolean = matchesHost(host, STREAM_HOSTS)
 
     private fun Element.realImageUrl(): String {
         for (name in listOf("data-src", "data-lazy-src", "data-original", "src")) {
@@ -106,21 +124,54 @@ object LatestLeaksParser {
             .filter { it.title.isNotBlank() && it.url.isNotBlank() }
             .distinctBy { it.url }
 
-    private fun downloadLabel(url: String, index: Int): String {
+    private fun downloadHostLabel(host: String): String = when {
+        host == "frdl.io" || host.endsWith(".frdl.io") -> "Frdl.io"
+        host == "rapidgator.net" || host.endsWith(".rapidgator.net") -> "Rapidgator"
+        host == "katfile.com" || host.endsWith(".katfile.com") -> "Katfile"
+        matchesHost(host, STREAMTAPE_HOSTS) -> "Streamtape"
+        else -> host.substringAfterLast('.').replaceFirstChar { it.titlecase() }
+    }
+
+    private fun downloadLabel(anchorText: String, url: String, host: String, index: Int): String {
         val filename = runCatching { java.net.URI(url).path }.getOrNull()
             .orEmpty().substringAfterLast('/')
         val part = PART_REGEX.find(filename)?.groupValues?.get(1)
-        return if (part != null) "Part $part" else "Download ${index + 1}"
+        val text = anchorText.trim().replace(Regex("""\s+"""), " ")
+        val hostLabel = downloadHostLabel(host)
+        return when {
+            text.isNotBlank() && !text.startsWith("http", ignoreCase = true) && text.length <= 40 ->
+                if (part != null && !text.contains(part, ignoreCase = true)) "$text (Part $part)" else text
+            part != null -> "$hostLabel Part $part"
+            hostLabel.isNotBlank() -> hostLabel
+            else -> "Download ${index + 1}"
+        }
     }
 
-    private fun parseDownloads(content: Element?): List<LatestLeaksDownload> =
-        content?.select("a[href]").orEmpty().mapIndexedNotNull { index, a ->
+    private fun parseDownloads(content: Element?): List<LatestLeaksDownload> {
+        val downloads = mutableListOf<LatestLeaksDownload>()
+        content?.select("a[href]").orEmpty().forEach { a ->
             val url = a.absUrl("href").ifBlank { a.attr("href") }.trim()
-            if (url.isBlank()) return@mapIndexedNotNull null
-            val host = runCatching { java.net.URI(url).host }.getOrNull().orEmpty().lowercase()
-            if (host != "frdl.io" && !host.endsWith(".frdl.io")) return@mapIndexedNotNull null
-            LatestLeaksDownload(downloadLabel(url, index), url)
-        }.distinctBy { it.url }
+            if (url.isBlank()) return@forEach
+            val host = hostOf(url)
+            if (!matchesHost(host, DOWNLOAD_HOSTS)) return@forEach
+            downloads.add(LatestLeaksDownload(downloadLabel(a.text(), url, host, downloads.size), url))
+        }
+        return downloads.distinctBy { it.url }
+    }
+
+    private fun parseEmbeds(content: Element?): List<String> {
+        if (content == null) return emptyList()
+        val urls = mutableListOf<String>()
+        content.select("a[href]").forEach { a ->
+            val url = a.absUrl("href").ifBlank { a.attr("href") }.trim()
+            if (url.startsWith("http") && isStreamHost(hostOf(url))) urls.add(url)
+        }
+        content.select("iframe[src]").forEach { iframe ->
+            val url = iframe.absUrl("src").ifBlank { iframe.attr("src") }.trim()
+            if (url.startsWith("http")) urls.add(url)
+        }
+        return urls.distinct()
+    }
 
     private fun parseRelated(doc: Document, currentCode: String): List<HanimeInfo> =
         doc.select("a.crp_link[href]").mapNotNull { a ->
@@ -175,10 +226,7 @@ object LatestLeaksParser {
             h * 3600 + min * 60 + s
         } ?: 0L
 
-        val embeds = content?.select("iframe[src]").orEmpty()
-            .map { it.absUrl("src").ifBlank { it.attr("src") }.trim() }
-            .filter { it.startsWith("http") }
-            .distinct()
+        val embeds = parseEmbeds(content)
 
         return LatestLeaksDetail(
             code = code,

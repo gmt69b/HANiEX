@@ -478,37 +478,39 @@ private fun LatestLeaksVideoContent(
             }
         }
 
-        item(key = "quality") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (playerState.qualityOptions.isNotEmpty()) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.latestleaks_quality_header))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        playerState.qualityOptions.keys.forEach { label ->
-                            FilterChip(
-                                selected = label == playerState.quality,
-                                onClick = { viewModel.setQuality(label) },
-                                label = { Text(label) },
-                            )
+        if (playerState.qualityOptions.isNotEmpty() || streamState is LatestLeaksStreamState.Failed) {
+            item(key = "quality") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (playerState.qualityOptions.isNotEmpty()) {
+                        SiteVideoSectionHeader(title = stringResource(R.string.latestleaks_quality_header))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            playerState.qualityOptions.keys.forEach { label ->
+                                FilterChip(
+                                    selected = label == playerState.quality,
+                                    onClick = { viewModel.setQuality(label) },
+                                    label = { Text(label) },
+                                )
+                            }
                         }
                     }
-                }
-                if (streamState is LatestLeaksStreamState.Failed) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = streamState.reason,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            TextButton(onClick = { viewModel.retry() }) {
-                                Text(stringResource(R.string.retry))
+                    if (streamState is LatestLeaksStreamState.Failed) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = streamState.reason,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                                TextButton(onClick = { viewModel.retry() }) {
+                                    Text(stringResource(R.string.retry))
+                                }
                             }
                         }
                     }

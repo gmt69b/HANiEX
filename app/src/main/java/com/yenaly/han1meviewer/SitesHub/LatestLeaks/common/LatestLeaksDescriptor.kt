@@ -30,7 +30,7 @@ object LatestLeaksDescriptor {
         category = SiteCategory.CREATOR,
         logoRes = R.drawable.s_switch_latestleaks,
         descriptionRes = R.string.site_latestleaks_description,
-        accentColor = Color(0xFFE53935),
+        accentColor = Color(0xFFFF0088),
         defaultUrls = listOf("https://latestleaks.co"),
         cloudflareFronted = true,
         downloadFolder = "LatestLeaks",
