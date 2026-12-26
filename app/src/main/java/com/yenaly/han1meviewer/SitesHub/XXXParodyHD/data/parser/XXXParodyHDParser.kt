@@ -83,7 +83,7 @@ object XXXParodyHDParser {
     }
 
     private fun parseJsonLd(doc: Document): JSONObject? {
-        for (el in doc.select("script[type=application/ld+json]")) {
+        for (el in doc.select("""script[type="application/ld+json"]""")) {
             val raw = el.data().trim()
             runCatching {
                 val obj = JSONObject(raw)
@@ -181,9 +181,16 @@ object XXXParodyHDParser {
             ?: doc.selectFirst("meta[property=og:title]")?.attr("content")?.trim()
         if (title.isNullOrBlank()) return null
 
+        val ldCover = runCatching {
+            val raw = ld?.opt("thumbnailUrl")
+            when (raw) {
+                is org.json.JSONArray -> raw.optString(0)
+                else -> raw?.toString().orEmpty()
+            }
+        }.getOrDefault("").ifBlank { ld?.optString("contentUrl").orEmpty() }
         val cover = normalizeImageUrl(
             doc.selectFirst(".hlm-screen__poster")?.absUrl("src").orEmpty().ifBlank {
-                ld?.optString("thumbnailUrl").orEmpty().ifBlank {
+                ldCover.ifBlank {
                     doc.selectFirst("meta[property=og:image]")?.attr("content").orEmpty()
                 }
             }

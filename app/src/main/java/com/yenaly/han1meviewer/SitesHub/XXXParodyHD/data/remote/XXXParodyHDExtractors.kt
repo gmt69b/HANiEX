@@ -7,7 +7,7 @@ import org.json.JSONObject
 object XXXParodyHDExtractors {
 
     private val PACKED_REGEX = Regex(
-        """eval\(function\(p,a,c,k,e,d\)\{.*?\}\('((?:[^'\\]|\\.)*)',(\d+),(\d+),'((?:[^'\\]|\\.)*)'\.split\('\|'\)\)""",
+        """eval\(function\(p,a,c,k,e,d\)\{.*?\}\('((?:[^'\\]|\\.)*)',(\d+),(\d+),'((?:[^'\\]|\\.)*)'\.split\('\|'\)""",
         RegexOption.DOT_MATCHES_ALL,
     )
     private val MIXDROP_WURL = Regex("""MDCore\.wurl\s*=\s*["']([^"']+)["']""")
@@ -15,7 +15,7 @@ object XXXParodyHDExtractors {
     private val SEEN_SRC = Regex(""""src"\s*:\s*"(https?://[^"]+)"""")
     private val VOE_REDIRECT = Regex("""window\.location\.href\s*=\s*['"](https?://[^'"]+)['"]""")
     private val VOE_BLOB = Regex(
-        """<script[^>]*type=["']application/json["'][^>]*>\s*\[?\s*"([A-Za-z0-9+/=\-_@^~%!?&#$]+)"\s*\]?\s*</script>""",
+        """<script[^>]*type=["']application/json["'][^>]*>\s*\[?\s*"([A-Za-z0-9+/=\-_@^~%!?*&#$]+)"\s*\]?\s*</script>""",
         RegexOption.DOT_MATCHES_ALL,
     )
     private val META_CONTENT = Regex("""<meta\s+name=["']([^"']+)["']\s+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
