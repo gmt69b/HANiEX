@@ -2,6 +2,7 @@ package com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote
 
 import android.util.Base64
 import android.util.Log
+import com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.model.XXXParodyHDSource
 
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -70,9 +71,9 @@ private fun hostOf(url: String): String =
 /** PeePlayer / PeeStream handshake shared with other sites. */
 class XXXParodyHDPeePlayer(private val clientProvider: () -> OkHttpClient) {
 
-    class Result(val sources: List<XXXParodyHDSource>)
+    class PlayerResult(val sources: List<XXXParodyHDSource>)
 
-    fun resolve(embedUrl: String, pageUrl: String, firstHtml: String? = null): Result {
+    fun resolve(embedUrl: String, pageUrl: String, firstHtml: String? = null): PlayerResult {
         val host = hostOf(embedUrl)
         var html = firstHtml.orEmpty()
         var attempt = 0
@@ -159,14 +160,14 @@ class XXXParodyHDPeePlayer(private val clientProvider: () -> OkHttpClient) {
             height = 0,
             referer = embedUrl,
         )
-        return Result(listOf(source))
+        return PlayerResult(listOf(source))
     }
 
     private fun isReady(html: String): Boolean =
         html.contains("var MSG_ID") && html.contains("VID_DURS")
 
     private fun fetchPage(url: String, pageUrl: String): String {
-        val host = CandidShinyConstants.hostOf(url)
+        val host = hostOf(url)
         val builder = Request.Builder().url(url)
             .header("Referer", pageUrl)
             .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")

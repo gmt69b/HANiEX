@@ -84,18 +84,15 @@ object XXXParodyHDParser {
 
     private fun parseJsonLd(doc: Document): JSONObject? {
         for (el in doc.select("""script[type="application/ld+json"]""")) {
-            val raw = el.data().trim()
-            runCatching {
-                val obj = JSONObject(raw)
-                if (obj.has("@graph")) {
-                    val graph = obj.optJSONArray("@graph") ?: return@runCatching null
-                    for (i in 0 until graph.length()) {
-                        val node = graph.optJSONObject(i) ?: continue
-                        if (node.optString("@type") == "VideoObject") return node
-                    }
+            val obj = runCatching { JSONObject(el.data().trim()) }.getOrNull() ?: continue
+            if (obj.has("@graph")) {
+                val graph = obj.optJSONArray("@graph") ?: continue
+                for (i in 0 until graph.length()) {
+                    val node = graph.optJSONObject(i) ?: continue
+                    if (node.optString("@type") == "VideoObject") return node
                 }
-                if (obj.optString("@type") == "VideoObject") return obj
-            }.getOrNull()?.let { return it }
+            }
+            if (obj.optString("@type") == "VideoObject") return obj
         }
         return null
     }
