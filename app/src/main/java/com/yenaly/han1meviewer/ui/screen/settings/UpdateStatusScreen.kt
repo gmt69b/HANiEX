@@ -54,6 +54,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.BuildConfig
 import com.yenaly.han1meviewer.Preferences
@@ -74,8 +85,6 @@ import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 import com.yenaly.han1meviewer.util.requestPostNotificationPermission
 import kotlinx.coroutines.launch
 import com.yenaly.han1meviewer.util.ignoreErrors
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import com.yenaly.han1meviewer.shizuku.ShizukuInstallResult
 import com.yenaly.han1meviewer.shizuku.ShizukuUpdateInstaller
@@ -83,7 +92,6 @@ import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 import com.yenaly.han1meviewer.ui.navigation.settings.saveBoolean
 import com.yenaly.han1meviewer.ui.navigation.settings.saveInt
 import com.yenaly.han1meviewer.ui.navigation.settings.saveString
-import kotlin.math.roundToInt
 
 @Composable
 fun UpdateStatusScreen(activity: MainActivity) {
@@ -224,9 +232,9 @@ fun UpdateStatusScreen(activity: MainActivity) {
                         }
                     }
                 },
-                onIntervalChange = { intervalDays = it },
-                onIntervalChangeFinished = {
-                    saveInt(SettingsPreferenceKeys.UPDATE_POPUP_INTERVAL_DAYS, intervalDays)
+                onIntervalChange = { value ->
+                    intervalDays = value
+                    saveInt(SettingsPreferenceKeys.UPDATE_POPUP_INTERVAL_DAYS, value)
                 },
             )
         }
@@ -842,7 +850,6 @@ private fun PlanCard(plan: UpdatePlan, showSmallerHint: Boolean) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UpdateSettingsCard(
     autoCheck: Boolean,
@@ -854,71 +861,159 @@ private fun UpdateSettingsCard(
     onChannelChange: (Boolean) -> Unit,
     onInstallerChange: (String) -> Unit,
     onIntervalChange: (Int) -> Unit,
-    onIntervalChangeFinished: () -> Unit,
 ) {
-    SectionCard(
-        title = stringResource(R.string.upd_settings_title),
-        iconRes = R.drawable.ic_baseline_update_24,
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val channels = listOf(
+        false to stringResource(R.string.upd_channel_release),
+        true to stringResource(R.string.upd_channel_ci),
+    )
+    val installers = listOf(
+        UpdateInstaller.SYSTEM to stringResource(R.string.update_installer_system),
+        UpdateInstaller.SHIZUKU to stringResource(R.string.update_installer_shizuku),
+    )
+    // Keeps a value saved elsewhere (the main settings slider) visible in the list.
+    val intervals = (listOf(0, 1, 3, 7, 14, 30) + intervalDays).distinct().sorted().map { days ->
+        days to if (days == 0) stringResource(R.string.at_any_time)
+        else stringResource(R.string.which_days, days)
+    }
+    val channelLabel = channels.first { it.first == useCi }.second
+    val installerLabel = installers.firstOrNull { it.first == installer }?.second ?: installer
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_baseline_update_24),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.upd_auto_check), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = stringResource(R.string.upd_auto_check_sub),
+                    text = stringResource(R.string.upd_settings_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "$channelLabel · $installerLabel",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.width(12.dp))
-            Switch(checked = autoCheck, onCheckedChange = onAutoCheckChange)
-        }
-
-        Text(
-            text = stringResource(R.string.update_popup_interval_days) + ": " +
-                    if (intervalDays == 0) stringResource(R.string.at_any_time)
-                    else stringResource(R.string.which_days, intervalDays),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Slider(
-            value = intervalDays.toFloat(),
-            onValueChange = { onIntervalChange(it.roundToInt()) },
-            onValueChangeFinished = onIntervalChangeFinished,
-            valueRange = 0f..30f,
-            enabled = autoCheck,
-        )
-
-        HorizontalDivider()
-        Text(stringResource(R.string.upd_info_channel), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(false to R.string.upd_channel_release, true to R.string.upd_channel_ci)
-                .forEach { (ci, label) ->
-                    FilterChip(
-                        selected = useCi == ci,
-                        enabled = channelEnabled,
-                        onClick = { onChannelChange(ci) },
-                        label = { Text(stringResource(label)) },
-                    )
-                }
-        }
-        if (!channelEnabled) {
-            Text(
-                text = stringResource(R.string.upd_channel_locked),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = stringResource(
+                    if (expanded) R.string.upd_show_less else R.string.upd_show_more
+                ),
+                modifier = Modifier.rotate(if (expanded) 180f else 0f),
             )
         }
 
-        HorizontalDivider()
-        Text(stringResource(R.string.update_installer), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                UpdateInstaller.SYSTEM to R.string.update_installer_system,
-                UpdateInstaller.SHIZUKU to R.string.update_installer_shizuku,
-            ).forEach { (value, label) ->
-                FilterChip(
-                    selected = installer == value,
-                    onClick = { onInstallerChange(value) },
-                    label = { Text(stringResource(label)) },
+        AnimatedVisibility(visible = expanded) {
+            Column {
+                HorizontalDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = autoCheck,
+                            role = Role.Switch,
+                            onValueChange = onAutoCheckChange,
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.upd_auto_check), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = stringResource(R.string.upd_auto_check_sub),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(checked = autoCheck, onCheckedChange = null)
+                }
+                DropdownSettingRow(
+                    label = stringResource(R.string.update_popup_interval_days),
+                    selected = intervalDays,
+                    options = intervals,
+                    enabled = autoCheck,
+                    onSelect = onIntervalChange,
+                )
+                DropdownSettingRow(
+                    label = stringResource(R.string.upd_info_channel),
+                    selected = useCi,
+                    options = channels,
+                    enabled = channelEnabled,
+                    note = if (channelEnabled) null else stringResource(R.string.upd_channel_locked),
+                    onSelect = onChannelChange,
+                )
+                DropdownSettingRow(
+                    label = stringResource(R.string.update_installer),
+                    selected = installer,
+                    options = installers,
+                    onSelect = onInstallerChange,
+                )
+            }
+        }
+    }
+}
+
+/** A settings row showing the current value; tapping it opens the choices. */
+@Composable
+private fun <T> DropdownSettingRow(
+    label: String,
+    selected: T,
+    options: List<Pair<T, String>>,
+    onSelect: (T) -> Unit,
+    enabled: Boolean = true,
+    note: String? = null,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = enabled) { open = true }
+                .alpha(if (enabled) 1f else 0.5f)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = options.firstOrNull { it.first == selected }?.second.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (note != null) {
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
+            options.forEach { (value, text) ->
+                DropdownMenuItem(
+                    text = { Text(text) },
+                    onClick = {
+                        open = false
+                        onSelect(value)
+                    },
                 )
             }
         }

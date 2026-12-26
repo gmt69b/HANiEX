@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.yenaly.han1meviewer.ui.component.forwardPlaceholderScroll
 import com.yenaly.han1meviewer.ui.component.text.NoNewlineTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -345,9 +347,22 @@ private fun VideoIntroductionContent(
         )
     }
 
+    var reverseSeriesOrder by remember { mutableStateOf(Preferences.reverseSeriesOrder) }
+    val openedReversed = remember { reverseSeriesOrder }
+    val orderedPlaylist = remember(video.playlist, reverseSeriesOrder) {
+        video.playlist?.inPlaybackOrder(reverseSeriesOrder)
+    }
+
     if (showPlaylistSheet && video.playlist != null) {
         PlaylistBottomSheet(
             playlist = video.playlist,
+            reverseSeriesOrder = reverseSeriesOrder,
+            onReverseSeriesOrderChange = { checked ->
+                reverseSeriesOrder = checked
+                Preferences.preferenceSp.edit {
+                    putBoolean(SettingsPreferenceKeys.REVERSE_SERIES_ORDER, checked)
+                }
+            },
             onDismiss = { showPlaylistSheet = false },
             onOpenVideo = {
                 showPlaylistSheet = false
@@ -457,8 +472,8 @@ private fun VideoIntroductionContent(
         if (!fromDownload && video.playlist != null && video.playlist.video.isNotEmpty()) {
             item(key = "playlist") {
                 PlaylistSection(
-                    playlist = video.playlist,
-                    initialIndex = playlistInitialIndex,
+                    playlist = orderedPlaylist ?: video.playlist,
+                    initialIndex = playlistInitialIndex.takeIf { reverseSeriesOrder == openedReversed },
                     onOpenVideo = onOpenVideo,
                     onShowAllPlaylist = if (onShowAllPlaylist != null) {
                         { showPlaylistSheet = true }
@@ -989,6 +1004,8 @@ private fun MyListDialog(
 @Composable
 private fun PlaylistBottomSheet(
     playlist: HanimeVideo.Playlist,
+    reverseSeriesOrder: Boolean,
+    onReverseSeriesOrderChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     onOpenVideo: (HanimeInfo) -> Unit,
 ) {
@@ -996,8 +1013,11 @@ private fun PlaylistBottomSheet(
     val uniquePlaylistVideos = remember(playlist) {
         playlist.video.distinctBy { it.videoCode }
     }
-    val playingIndex = remember(uniquePlaylistVideos) {
-        uniquePlaylistVideos.indexOfFirst { it.isPlaying }.coerceAtLeast(0)
+    val orderedVideos = remember(playlist, reverseSeriesOrder) {
+        playlist.inPlaybackOrder(reverseSeriesOrder).video
+    }
+    val playingIndex = remember(orderedVideos) {
+        orderedVideos.indexOfFirst { it.isPlaying }.coerceAtLeast(0)
     }
     var autoPlayNext by remember { mutableStateOf(Preferences.autoPlayNext) }
 
@@ -1047,27 +1067,29 @@ private fun PlaylistBottomSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+            }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.auto_play_next),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    PawSwitch(
-                        checked = autoPlayNext,
-                        onCheckedChange = { checked ->
-                            autoPlayNext = checked
-                            Preferences.preferenceSp.edit {
-                                putBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, checked)
-                            }
-                        },
-                    )
-                }
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                PlaylistSwitch(
+                    label = stringResource(R.string.reverse_series_order),
+                    checked = reverseSeriesOrder,
+                    onCheckedChange = onReverseSeriesOrderChange,
+                )
+                PlaylistSwitch(
+                    label = stringResource(R.string.auto_play_next),
+                    checked = autoPlayNext,
+                    onCheckedChange = { checked ->
+                        autoPlayNext = checked
+                        Preferences.preferenceSp.edit {
+                            putBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, checked)
+                        }
+                    },
+                )
             }
 
             PlaylistDownloadButton(
@@ -1078,10 +1100,10 @@ private fun PlaylistBottomSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            val listState = remember(playlist, playingIndex) {
+            val listState = remember(orderedVideos, playingIndex) {
                 LazyListState(firstVisibleItemIndex = playingIndex)
             }
-            LaunchedEffect(playingIndex) {
+            LaunchedEffect(listState) {
                 listState.scrollToItem(playingIndex)
             }
 
@@ -1091,7 +1113,7 @@ private fun PlaylistBottomSheet(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(uniquePlaylistVideos, key = { it.videoCode }) { item ->
+                items(orderedVideos, key = { it.videoCode }) { item ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1588,6 +1610,28 @@ private fun TagsSection(
         modifier = Modifier.fillMaxWidth(),
         onTagClick = onTagClick,
     )
+}
+
+@Composable
+private fun PlaylistSwitch(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .minimumInteractiveComponentSize(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PawSwitch(checked = checked, onCheckedChange = null)
+    }
 }
 
 @Composable

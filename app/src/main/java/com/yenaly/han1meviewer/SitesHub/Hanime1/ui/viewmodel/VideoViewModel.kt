@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
+import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 
 import android.content.Context
@@ -90,6 +91,7 @@ class VideoViewModel @Inject constructor(
 
     private data class VideoIntroUiState(
         val playlistFirstVisibleIndex: Int? = null,
+        val reverseSeriesOrder: Boolean = false,
         val cachedVideo: HanimeVideo? = null,
         val introRestored: Boolean = false,
         val scrollState: IntroScrollState = IntroScrollState(),
@@ -153,11 +155,16 @@ class VideoViewModel @Inject constructor(
     }
 
     fun getPlaylistFirstVisibleIndex(videoCode: String): Int? {
-        return videoIntroUiStateMap[videoCode]?.playlistFirstVisibleIndex
+        // A position saved in the other order would point at the wrong video.
+        return videoIntroUiStateMap[videoCode]
+            ?.takeIf { it.reverseSeriesOrder == Preferences.reverseSeriesOrder }
+            ?.playlistFirstVisibleIndex
     }
 
     fun setPlaylistFirstVisibleIndex(videoCode: String, index: Int) {
-        updateVideoIntroUiState(videoCode) { copy(playlistFirstVisibleIndex = index) }
+        updateVideoIntroUiState(videoCode) {
+            copy(playlistFirstVisibleIndex = index, reverseSeriesOrder = Preferences.reverseSeriesOrder)
+        }
     }
 
     fun setVideoIntroCachedData(videoCode: String, video: HanimeVideo?) {
