@@ -8,19 +8,19 @@ Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder ·
 
 <table>
   <tr>
-    <td><img src="images/readme_08.jpg" width="100%" style="object-fit: cover;"></td>
-    <td><img src="images/readme_09.jpg" width="100%" style="object-fit: cover;"></td>
-    <td><img src="images/readme_10.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_08.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_09.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_10.jpg" width="100%" style="object-fit: cover;"></td>
   </tr>
   <tr>
-    <td><img src="images/readme_11.jpg" width="100%" style="object-fit: cover;"></td>
-    <td><img src="images/readme_12.jpg" width="100%" style="object-fit: cover;"></td>
-    <td><img src="images/readme_13.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_11.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_12.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_13.jpg" width="100%" style="object-fit: cover;"></td>
   </tr>
   <tr>
-    <td><img src="images/readme_14.jpg" width="100%" style="object-fit: cover;"></td>
-    <td><img src="images/readme_15.jpg" width="100%" style="object-fit: cover;"></td>
-    <td><img src="images/readme_16.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_14.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_15.jpg" width="100%" style="object-fit: cover;"></td>
+    <td><img src="docs/images/readme_16.jpg" width="100%" style="object-fit: cover;"></td>
   </tr>
 </table>
 
@@ -246,17 +246,17 @@ After the update package is downloaded, it is installed with the "Install method
 
 <table>
   <tr>
-    <td><img src="images/readme_01.png" width="100%" height="150"></td>
-    <td><img src="images/readme_02.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_01.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_02.png" width="100%" height="150"></td>
   </tr>
   <tr>
-    <td><img src="images/readme_03.png" width="100%" height="150"></td>
-    <td><img src="images/readme_04.png" width="100%" height="150"></td>
-    <td><img src="images/readme_05.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_03.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_04.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_05.png" width="100%" height="150"></td>
   </tr>
   <tr>
-    <td><img src="images/readme_06.png" width="100%" height="150"></td>
-    <td><img src="images/readme_07.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_06.png" width="100%" height="150"></td>
+    <td><img src="docs/images/readme_07.png" width="100%" height="150"></td>
     <td></td>
   </tr>
 </table>
@@ -316,7 +316,7 @@ HUpdater checks for updates -> HUpdateWorker / UpdateManager -> (HDeltaUpdater d
 DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager Worker -> Room -> Flow -> UI
 ```
 
-For more detail see [README_TECH.md](README_TECH.md).
+For more detail see [docs/tech/README_TECH.md](docs/tech/README_TECH.md).
 
 ## 🛠️ Tech Stack
 
@@ -443,7 +443,7 @@ Incremental patches are produced by `.github/scripts/make-delta.sh` (requires `b
 - Do not access Retrofit services or Room DAOs from Composables.
 - When appending to network page lists, deduplicate by a stable business key to avoid Compose `Lazy*` list key conflicts.
 - When using stable keys in `LazyColumn`, `LazyVerticalGrid` and `LazyRow`, make sure the data source is unique.
-- A new site belongs in its own package following the existing site layout; see the "new site" checklist in [README_TECH.md](README_TECH.md).
+- A new site belongs in its own package following the existing site layout; see the "new site" checklist in [docs/tech/README_TECH.md](docs/tech/README_TECH.md).
 
 ## 🗺️ Directory Overview
 
@@ -472,7 +472,7 @@ HANiEX/                          Repository root
 ├── yenaly_libs/                 Unused leftover of the old common library (not built)
 ├── README.md                    Project description (English)
 ├── README-cn.md                 Project description (Chinese)
-└── README_TECH.md               Technical documentation for maintainers (Chinese)
+└── docs/tech/README_TECH.md               Technical documentation for maintainers (Chinese)
 ```
 
 ## 🤝 Contributing
