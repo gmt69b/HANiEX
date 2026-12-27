@@ -34,6 +34,7 @@ fun PornHoarderListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channel by viewModel.channel.collectAsStateWithLifecycle()
     val channelBusy by viewModel.channelBusy.collectAsStateWithLifecycle()
+    val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
 
     LaunchedEffect(path) {
         viewModel.clearChannel()
@@ -79,6 +80,19 @@ fun PornHoarderListScreen(
         null
     }
 
+    val emptyHint = when {
+        path.startsWith("/favourite-videos") ->
+            stringResource(R.string.pornhoarder_empty_favourites)
+
+        path.startsWith("/subscriptions") ->
+            stringResource(R.string.pornhoarder_empty_subscriptions)
+
+        path.startsWith("/watchlist") ->
+            stringResource(R.string.pornhoarder_empty_watchlist)
+
+        else -> stringResource(R.string.pornhoarder_nothing_here)
+    }
+
     SiteListScaffold(
         title = title,
         onBack = onBack,
@@ -92,6 +106,10 @@ fun PornHoarderListScreen(
             onLoadMore = { viewModel.loadMore() },
             onOpenVideo = onNavigateToVideo,
             header = channelHeader,
+            emptyHint = emptyHint,
+            cardActions = cardActions,
+            onToggleWatchlist = { viewModel.toggleCardWatchlist(it) },
+            onToggleFavourite = { viewModel.toggleCardFavourite(it) },
         )
     }
 }

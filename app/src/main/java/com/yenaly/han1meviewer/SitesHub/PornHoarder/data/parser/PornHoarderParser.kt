@@ -1,6 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser
 
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAccountSettings
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAjaxResult
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderCardActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannel
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetailActions
@@ -71,7 +74,27 @@ object PornHoarderParser {
         return h * 3600 + min * 60 + s
     }
 
-    internal fun parseCard(el: Element): HanimeInfo? {
+    private fun optionAction(el: Element?): String {
+        if (el == null) return "add"
+        return el.attr("data-action").trim()
+            .ifBlank { if (el.hasClass("remove")) "remove" else "add" }
+    }
+
+    private fun parseCardActions(el: Element): PornHoarderCardActions =
+        PornHoarderCardActions(
+            watchlistAction = optionAction(el.selectFirst(".js_options_watchlist_add")),
+            favouriteAction = optionAction(el.selectFirst(".js_options_favourites_add")),
+        )
+
+    private fun cardCode(el: Element): String? {
+        val link = el.selectFirst("a.video-link[href]")
+            ?: el.selectFirst("a[href*=/video/]")
+            ?: return null
+        val url = link.absUrl("href").ifBlank { link.attr("href") }
+        return PornHoarderConstants.codeFromUrl(url)
+    }
+
+    private fun parseCard(el: Element): HanimeInfo? {
         if (el.hasClass("category")) return null
         val link = el.selectFirst("a.video-link[href]")
             ?: el.selectFirst("a[href*=/video/]")
@@ -129,9 +152,15 @@ object PornHoarderParser {
 
     fun parseListPage(html: String, page: Int = 1): PornHoarderListPage {
         val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
-        val items = doc.select(".video-list .video:not(.category)")
+        val cards = doc.select(".video-list .video:not(.category)")
+        val items = cards
             .mapNotNull(::parseCard)
             .distinctBy { it.videoCode }
+        val cardActions = linkedMapOf<String, PornHoarderCardActions>()
+        cards.forEach { card ->
+            val code = cardCode(card) ?: return@forEach
+            if (code !in cardActions) cardActions[code] = parseCardActions(card)
+        }
         val subscribe = doc.selectFirst(".js_channel_favourites_add")
         val channel = subscribe?.let { el ->
             val id = el.attr("data-id").trim()
@@ -146,6 +175,7 @@ object PornHoarderParser {
             items = items,
             hasNext = items.isNotEmpty() && hasNextPagination(doc, page),
             channel = channel,
+            cardActions = cardActions,
         )
     }
 
@@ -302,6 +332,18 @@ object PornHoarderParser {
             .filter { it.videoCode != currentCode }
             .distinctBy { it.videoCode }
 
+    private fun parseRelatedActions(
+        doc: Document,
+        currentCode: String,
+    ): Map<String, PornHoarderCardActions> {
+        val actions = linkedMapOf<String, PornHoarderCardActions>()
+        doc.select(".video-list .video:not(.category)").forEach { card ->
+            val code = cardCode(card) ?: return@forEach
+            if (code != currentCode && code !in actions) actions[code] = parseCardActions(card)
+        }
+        return actions
+    }
+
     fun parseDetail(html: String, code: String): PornHoarderDetail? {
         val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
         val ld = parseJsonLd(doc)
@@ -357,6 +399,16 @@ object PornHoarderParser {
                     doc.selectFirst(".video-info .item[title*=duration]")?.attr("title").orEmpty()
                 )
 
+        val authorAnchor = doc.selectFirst(
+            ".video-detail-meta .author-name a[href], .video-detail-meta .video-author a.user-avatar-link[href]"
+        )
+        val authorName = cleanText(authorAnchor?.text())
+            .ifBlank { cleanText(doc.selectFirst(".video-detail-meta .author-name")?.text()) }
+            .ifBlank { cleanText(doc.selectFirst(".video-detail-meta .video-author a.user-avatar-link[href]")?.attr("href")) }
+        val authorUrl = authorAnchor?.absUrl("href").orEmpty().ifBlank {
+            authorAnchor?.attr("href").orEmpty()
+        }
+
         val descriptionContainer = doc.selectFirst(".video-detail-description")
         val description = parseDetailDescription(descriptionContainer)
             .ifBlank {
@@ -396,6 +448,8 @@ object PornHoarderParser {
             age = age,
             host = host,
             size = size,
+            authorName = authorName,
+            authorUrl = authorUrl,
             durationSeconds = durationSeconds,
             description = description,
             embedUrl = embedUrl,
@@ -409,6 +463,39 @@ object PornHoarderParser {
             studios = studios,
             servers = servers,
             related = parseRelated(doc, code),
+            relatedActions = parseRelatedActions(doc, code),
+        )
+    }
+
+    /** Reads the signed-in `/settings/` page (general preferences, e-mail and My Feed keywords). */
+    fun parseAccountSettings(html: String): PornHoarderAccountSettings {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        fun checked(name: String, default: Int): Int =
+            doc.selectFirst("input[name='$name'][checked]")?.attr("value")?.toIntOrNull() ?: default
+        val email = doc.selectFirst("input[name=email]")?.attr("value").orEmpty()
+        val keywords = doc.selectFirst("textarea[name=keywords]")?.wholeText().orEmpty().trim()
+        return PornHoarderAccountSettings(
+            orientation = checked("sexual-orientation", 2),
+            theme = checked("theme", 0),
+            imageSize = checked("size", 0),
+            interfaceSize = checked("web_size", 1),
+            email = email,
+            feedKeywords = keywords,
+        )
+    }
+
+    /** Reads the site's `.alert` banner returned after a settings/profile POST. */
+    fun parseFormMessage(html: String): PornHoarderAjaxResult {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        val alert = doc.selectFirst(".alert-success, .alert-error, .alert-danger, .alert")
+        val message = cleanText(alert?.text())
+        val ok = alert != null &&
+            !alert.hasClass("alert-error") &&
+            !alert.hasClass("alert-danger")
+        return PornHoarderAjaxResult(
+            ok = ok,
+            code = if (ok) "1" else "0",
+            message = message,
         )
     }
 

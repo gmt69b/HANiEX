@@ -2,10 +2,35 @@ package com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model
 
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 
+data class PornHoarderSearchFilters(
+    val sort: Int = 0,
+    val date: Int = 0,
+    val author: Int = 0,
+    val servers: Set<Int> = emptySet(),
+)
+
+data class PornHoarderCardActions(
+    val watchlistAction: String = "add",
+    val favouriteAction: String = "add",
+) {
+    val inWatchlist: Boolean get() = watchlistAction == "remove"
+    val favourite: Boolean get() = favouriteAction == "remove"
+}
+
 data class PornHoarderListPage(
     val items: List<HanimeInfo>,
     val hasNext: Boolean,
     val channel: PornHoarderChannel? = null,
+    val cardActions: Map<String, PornHoarderCardActions> = emptyMap(),
+)
+
+data class PornHoarderAccountSettings(
+    val orientation: Int = 2,
+    val theme: Int = 0,
+    val imageSize: Int = 0,
+    val interfaceSize: Int = 1,
+    val email: String = "",
+    val feedKeywords: String = "",
 )
 
 data class PornHoarderChannel(
@@ -84,6 +109,8 @@ data class PornHoarderDetail(
     val age: String = "",
     val host: String = "",
     val size: String = "",
+    val authorName: String = "",
+    val authorUrl: String = "",
     val durationSeconds: Long = 0L,
     val description: String = "",
     val embedUrl: String = "",
@@ -98,4 +125,5 @@ data class PornHoarderDetail(
     val servers: List<PornHoarderServer> = emptyList(),
     val sources: List<PornHoarderSource> = emptyList(),
     val related: List<HanimeInfo> = emptyList(),
+    val relatedActions: Map<String, PornHoarderCardActions> = emptyMap(),
 )

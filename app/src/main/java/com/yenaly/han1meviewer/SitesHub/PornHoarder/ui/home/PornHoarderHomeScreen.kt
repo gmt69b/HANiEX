@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSettings
+import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SiteHomeScaffold
@@ -31,12 +32,17 @@ fun PornHoarderHomeScreen(
     viewModel: PornHoarderListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
     val sections = remember { PornHoarderSettings.visibleSections() }
     var sectionKey by rememberSaveable { mutableStateOf(sections.first().key) }
     val section = sections.firstOrNull { it.key == sectionKey } ?: sections.first()
 
     LaunchedEffect(section.key) {
         viewModel.setSource(PornHoarderListSource.Path(section.path))
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.messages.collect { GlobalToasts.show(it) }
     }
 
     SiteHomeScaffold(
@@ -74,6 +80,9 @@ fun PornHoarderHomeScreen(
             onRetry = { viewModel.refresh() },
             onLoadMore = { viewModel.loadMore() },
             onOpenVideo = onNavigateToVideo,
+            cardActions = cardActions,
+            onToggleWatchlist = { viewModel.toggleCardWatchlist(it) },
+            onToggleFavourite = { viewModel.toggleCardFavourite(it) },
         )
     }
 }

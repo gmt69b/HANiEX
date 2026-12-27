@@ -302,6 +302,81 @@ class PornHoarderParsingTest {
     }
 
     @Test
+    fun parsesUserChannelPathsAndPagination() {
+        assertTrue(PornHoarderConstants.isChannelPath("/user/milon99/"))
+        assertTrue(PornHoarderConstants.isChannelPath("/user/milon99&action=videos"))
+        assertEquals("/user/milon99/", PornHoarderConstants.normalizeListPath("/user/milon99/"))
+        assertEquals(
+            "https://ww8.pornhoarder.org/user/milon99&action=videos&page=2",
+            PornHoarderConstants.pagedUrl("/user/milon99/", 2),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/user/PornHoarder&action=videos&page=1",
+            PornHoarderConstants.pagedUrl("/user/PornHoarder&action=videos", 1),
+        )
+    }
+
+    @Test
+    fun parsesCardActionsAndAccountSettings() {
+        val html = """
+            <div class="video-list">
+              <div class="video">
+                <a class="video-link" href="/video/demo-slug/TOKEN1=">
+                  <div class="video-image-container">
+                    <div class="video-image primary b-lazy" data-src="https://pornhoarder.pics/img/demo.jpg"></div>
+                    <div class="video-length">10:00</div>
+                  </div>
+                  <div class="video-content"><h1>Demo</h1></div>
+                </a>
+                <div class="video-options">
+                  <ul class="video-options-list">
+                    <li class="js_options_watchlist_add" data-id="TOKEN1=" data-action="remove"></li>
+                    <li class="js_options_favourites_add" data-id="TOKEN1=" data-action="add"></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+        """.trimIndent()
+        val page = PornHoarderParser.parseListPage(html, 1)
+        val actions = page.cardActions["demo-slug/TOKEN1="]
+        assertNotNull(actions)
+        assertEquals("remove", actions!!.watchlistAction)
+        assertEquals("add", actions.favouriteAction)
+        assertTrue(actions.inWatchlist)
+        assertFalse(actions.favourite)
+
+        val settingsHtml = """
+            <form>
+              <input type="radio" name="sexual-orientation" value="2" checked="checked">
+              <input type="radio" name="sexual-orientation" value="0">
+              <input type="radio" name="theme" value="1" checked="checked">
+              <input type="radio" name="size" value="1" checked="checked">
+              <input type="radio" name="web_size" value="2" checked="checked">
+              <input type="text" name="email" value="me@example.com">
+              <textarea name="keywords">milf
+anal</textarea>
+            </form>
+            <div class="alert alert-success">General preferences have been updated.</div>
+        """.trimIndent()
+        val settings = PornHoarderParser.parseAccountSettings(settingsHtml)
+        assertEquals(2, settings.orientation)
+        assertEquals(1, settings.theme)
+        assertEquals(1, settings.imageSize)
+        assertEquals(2, settings.interfaceSize)
+        assertEquals("me@example.com", settings.email)
+        assertEquals("milf\nanal", settings.feedKeywords)
+
+        val ok = PornHoarderParser.parseFormMessage(settingsHtml)
+        assertTrue(ok.ok)
+        assertEquals("General preferences have been updated.", ok.message)
+        val error = PornHoarderParser.parseFormMessage(
+            """<div class="alert alert-error">E-mail address is in wrong format.</div>"""
+        )
+        assertFalse(error.ok)
+        assertEquals("E-mail address is in wrong format.", error.message)
+    }
+
+    @Test
     fun extractsGatewayEmbedAndStreamtapeLink() {
         val gateway = """
             <html><body>

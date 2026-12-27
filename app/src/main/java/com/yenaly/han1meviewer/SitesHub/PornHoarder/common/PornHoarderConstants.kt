@@ -52,8 +52,10 @@ object PornHoarderConstants {
 
     val POPULAR: List<Section> = BROWSE_PAGES + INDEX_PAGES
 
-    private val CHANNEL_PATH_REGEX = Regex("""^/(?:tag|pornstar|studio)/[^/]+$""")
-    private val CHANNEL_VIDEOS_REGEX = Regex("""^/(?:tag|pornstar|studio)/[^/]+/videos(?:/.*)?$""")
+    private val CHANNEL_PATH_REGEX = Regex("""^/(?:tag|pornstar|studio|user)/[^/&]+$""")
+    private val CHANNEL_VIDEOS_REGEX = Regex(
+        """^/(?:(?:tag|pornstar|studio)/[^/]+/videos(?:/.*)?|user/[^/&]+&action=videos(?:&page=\d+)?)$"""
+    )
     private val TERMS_PATHS = setOf("/categories/", "/pornstars/", "/studios/")
 
     fun isTermsPath(path: String): Boolean {
@@ -70,9 +72,18 @@ object PornHoarderConstants {
     fun normalizeListPath(path: String): String {
         val withQuery = path.trim()
         val clean = withQuery.substringBefore('?').trimEnd('/')
+        if (clean.startsWith("/user/")) return withQuery
         if (CHANNEL_PATH_REGEX.matches(clean)) return "$clean/videos/"
         if (clean.endsWith("/videos")) return "$clean/"
         return withQuery
+    }
+
+    private fun userChannelName(path: String): String? {
+        val clean = path.trim().trimStart('/')
+        if (!clean.startsWith("user/")) return null
+        val tail = clean.removePrefix("user/")
+        val name = tail.substringBefore('/').substringBefore('&').trim()
+        return name.takeIf { it.isNotEmpty() }
     }
 
     fun absUrl(pathOrUrl: String): String =
@@ -81,6 +92,10 @@ object PornHoarderConstants {
 
     fun pagedUrl(path: String, page: Int): String {
         val raw = normalizeListPath(path.trim())
+        val user = userChannelName(raw)
+        if (user != null) {
+            return "$BASE_URL/user/$user&action=videos&page=${page.coerceAtLeast(1)}"
+        }
         val clean = raw.substringBefore('?').trim('/')
         val query = raw.substringAfter('?', "")
         return when {

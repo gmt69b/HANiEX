@@ -6,6 +6,7 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderRepo
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderAccountRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderAccountSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderHomeRoute
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderListRoute
@@ -85,6 +86,27 @@ object PornHoarderDescriptor {
                                 d.str(R.string.pornhoarder_watchlist),
                                 R.drawable.ic_drawer_bookmark,
                                 PornHoarderListRoute(d.str(R.string.pornhoarder_watchlist), "/watchlist/"),
+                                d.loggedIn,
+                                PornHoarderAccountRoute,
+                            ),
+                            d.gatedEntry(
+                                d.str(R.string.pornhoarder_favourite_videos),
+                                R.drawable.ic_baseline_favorite_24,
+                                PornHoarderListRoute(d.str(R.string.pornhoarder_favourite_videos), "/favourite-videos/"),
+                                d.loggedIn,
+                                PornHoarderAccountRoute,
+                            ),
+                            d.gatedEntry(
+                                d.str(R.string.pornhoarder_subscriptions),
+                                R.drawable.ic_subscribtion,
+                                PornHoarderListRoute(d.str(R.string.pornhoarder_subscriptions), "/subscriptions/"),
+                                d.loggedIn,
+                                PornHoarderAccountRoute,
+                            ),
+                            d.gatedEntry(
+                                d.str(R.string.pornhoarder_account_settings),
+                                R.drawable.ic_baseline_settings_24,
+                                PornHoarderAccountSettingsRoute,
                                 d.loggedIn,
                                 PornHoarderAccountRoute,
                             ),

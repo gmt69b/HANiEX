@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.entryProvider
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.account.PornHoarderAccountScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.account.PornHoarderAccountSettingsScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.browse.PornHoarderTermsScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderHomeScreen
@@ -57,6 +58,9 @@ object PornHoarderSettingsRoute : NavKey
 
 @Serializable
 object PornHoarderAccountRoute : NavKey
+
+@Serializable
+object PornHoarderAccountSettingsRoute : NavKey
 
 @Composable
 fun PornHoarderNavHost(
@@ -158,12 +162,35 @@ fun PornHoarderNavHost(
 
         screen<PornHoarderAccountRoute> {
             val watchlistTitle = stringResource(R.string.pornhoarder_watchlist)
+            val favouritesTitle = stringResource(R.string.pornhoarder_favourite_videos)
+            val subscriptionsTitle = stringResource(R.string.pornhoarder_subscriptions)
+            val username = com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth.currentUsername
             PornHoarderAccountScreen(
                 onBack = { navigator.goBack() },
                 onOpenWatchlist = {
                     navigator.navigateSafely(PornHoarderListRoute(watchlistTitle, "/watchlist/"))
                 },
+                onOpenFavourites = {
+                    navigator.navigateSafely(PornHoarderListRoute(favouritesTitle, "/favourite-videos/"))
+                },
+                onOpenSubscriptions = {
+                    navigator.navigateSafely(PornHoarderListRoute(subscriptionsTitle, "/subscriptions/"))
+                },
+                onOpenSettings = {
+                    navigator.navigateSafely(PornHoarderAccountSettingsRoute)
+                },
+                onOpenProfile = {
+                    if (username.isNotBlank()) {
+                        navigator.navigateSafely(
+                            PornHoarderListRoute(username, "/user/$username/"),
+                        )
+                    }
+                },
             )
+        }
+
+        screen<PornHoarderAccountSettingsRoute> {
+            PornHoarderAccountSettingsScreen(onBack = { navigator.goBack() })
         }
 
         siteHubEntries(

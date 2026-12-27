@@ -19,8 +19,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -66,15 +70,21 @@ import kotlinx.coroutines.launch
 fun PornHoarderAccountScreen(
     onBack: () -> Unit,
     onOpenWatchlist: () -> Unit = {},
+    onOpenFavourites: () -> Unit = {},
+    onOpenSubscriptions: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenProfile: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val loggedIn by PornHoarderAuth.loggedIn.collectAsStateWithLifecycle()
+    val signedInUsername by PornHoarderAuth.username.collectAsStateWithLifecycle()
     val launchLogin = rememberPornHoarderLoginLauncher { signedIn ->
         if (signedIn) PornHoarderAuth.reload()
     }
     var checking by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<String?>(null) }
+    var signingOut by remember { mutableStateOf(false) }
 
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -214,17 +224,29 @@ fun PornHoarderAccountScreen(
                 )
 
                 else -> SignedInCard(
+                    username = signedInUsername,
+                    signingOut = signingOut,
                     onOpenSite = {
                         val uri = Uri.parse(PornHoarderConstants.BASE_URL)
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                     },
                     onOpenWatchlist = onOpenWatchlist,
+                    onOpenFavourites = onOpenFavourites,
+                    onOpenSubscriptions = onOpenSubscriptions,
+                    onOpenSettings = onOpenSettings,
+                    onOpenProfile = onOpenProfile,
                     onSignOut = {
-                        PornHoarderAuth.logout()
-                        message = null
-                        loginError = null
-                        captchaToken = ""
-                        captchaKey++
+                        if (!signingOut) {
+                            signingOut = true
+                            scope.launch {
+                                PornHoarderRepo.instance().logout()
+                                signingOut = false
+                                message = null
+                                loginError = null
+                                captchaToken = ""
+                                captchaKey++
+                            }
+                        }
                     },
                 )
             }
@@ -421,8 +443,14 @@ private fun SignInForm(
 
 @Composable
 private fun SignedInCard(
+    username: String,
+    signingOut: Boolean,
     onOpenSite: () -> Unit,
     onOpenWatchlist: () -> Unit,
+    onOpenFavourites: () -> Unit,
+    onOpenSubscriptions: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenProfile: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     Card(
@@ -447,7 +475,11 @@ private fun SignedInCard(
                 )
                 Column {
                     Text(
-                        text = stringResource(R.string.pornhoarder_account_signed_in),
+                        text = if (username.isNotBlank()) {
+                            stringResource(R.string.pornhoarder_account_signed_in_as, username)
+                        } else {
+                            stringResource(R.string.pornhoarder_account_signed_in)
+                        },
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
@@ -472,6 +504,48 @@ private fun SignedInCard(
                 )
             }
             OutlinedButton(
+                onClick = onOpenFavourites,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.Favorite, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.pornhoarder_favourite_videos),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            OutlinedButton(
+                onClick = onOpenSubscriptions,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.Star, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.pornhoarder_subscriptions),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            OutlinedButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.Settings, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.pornhoarder_account_settings),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            if (username.isNotBlank()) {
+                OutlinedButton(
+                    onClick = onOpenProfile,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null)
+                    Text(
+                        text = stringResource(R.string.pornhoarder_account_profile),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+            OutlinedButton(
                 onClick = onOpenSite,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -483,12 +557,21 @@ private fun SignedInCard(
             }
             OutlinedButton(
                 onClick = onSignOut,
+                enabled = !signingOut,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                if (signingOut) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                } else {
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                }
                 Text(
                     text = stringResource(R.string.pornhoarder_account_sign_out),
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.padding(start = if (signingOut) 0.dp else 8.dp),
                 )
             }
         }

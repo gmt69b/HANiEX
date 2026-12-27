@@ -2,10 +2,12 @@ package com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote
 
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAccountSettings
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAjaxResult
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetailActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderListPage
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderSearchFilters
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderSource
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderTermsPage
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser.PornHoarderParser
@@ -15,7 +17,10 @@ import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
 import okhttp3.Request
+import okhttp3.RequestBody
 import org.jsoup.Jsoup
 import java.io.IOException
 import java.net.URLEncoder
@@ -37,28 +42,39 @@ class PornHoarderRepo @Inject constructor(
         response.body()?.string().orEmpty()
     }
 
-    private suspend fun postForm(
+    private suspend fun postBody(
         url: String,
-        fields: Map<String, String>,
+        body: RequestBody,
         referer: String,
+        xhr: Boolean = true,
     ): String = withContext(Dispatchers.IO) {
         pornHoarderNetwork.get().ensureCookies()
-        val body = FormBody.Builder().apply {
-            fields.forEach { (key, value) -> add(key, value) }
-        }.build()
-        val request = Request.Builder()
+        val builder = Request.Builder()
             .url(url)
             .post(body)
             .header("Referer", referer)
-            .header("X-Requested-With", "XMLHttpRequest")
-            .header("Accept", "*/*")
+            .header("Accept", if (xhr) "*/*" else "text/html,application/xhtml+xml")
             .header("Accept-Language", "en-US,en;q=0.9")
-            .build()
-        pornHoarderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
+        if (xhr) builder.header("X-Requested-With", "XMLHttpRequest")
+        pornHoarderNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             response.body?.string().orEmpty()
         }
     }
+
+    private suspend fun postForm(
+        url: String,
+        fields: Map<String, String>,
+        referer: String,
+        xhr: Boolean = true,
+    ): String = postBody(
+        url = url,
+        body = FormBody.Builder().apply {
+            fields.forEach { (key, value) -> add(key, value) }
+        }.build(),
+        referer = referer,
+        xhr = xhr,
+    )
 
     private suspend fun searchWithParams(
         query: String,
@@ -66,18 +82,19 @@ class PornHoarderRepo @Inject constructor(
         sort: Int,
         date: Int,
         author: Int,
+        servers: Set<Int> = emptySet(),
     ): Result<PornHoarderListPage> = runCatching {
-        val fields = linkedMapOf(
-            "search" to query,
-            "sort" to sort.toString(),
-            "date" to date.toString(),
-            "author" to author.toString(),
-            "page" to page.coerceAtLeast(1).toString(),
-        )
-        val html = postForm(
-            PornHoarderConstants.ajaxSearchUrl(),
-            fields,
-            "${PornHoarderConstants.BASE_URL}/search/",
+        val body = FormBody.Builder()
+            .add("search", query)
+            .add("sort", sort.toString())
+            .add("date", date.toString())
+            .add("author", author.toString())
+            .add("page", page.coerceAtLeast(1).toString())
+        servers.sorted().forEach { body.add("servers[]", it.toString()) }
+        val html = postBody(
+            url = PornHoarderConstants.ajaxSearchUrl(),
+            body = body.build(),
+            referer = "${PornHoarderConstants.BASE_URL}/search/",
         )
         withContext(Dispatchers.Default) {
             PornHoarderParser.parseSearchPage(html, page)
@@ -85,15 +102,23 @@ class PornHoarderRepo @Inject constructor(
     }
 
     suspend fun listing(path: String, page: Int): Result<PornHoarderListPage> {
-        if (path.trim().startsWith("/watchlist")) return watchlist(page)
+        val clean = path.trim().substringBefore('?')
+        if (clean.startsWith("/watchlist")) return watchlist(page)
+        if (clean.startsWith("/favourite-videos")) return favouriteVideos(page)
+        if (clean.startsWith("/subscriptions")) return subscriptions(page)
         if (path.trim().startsWith("/search")) {
             val params = PornHoarderConstants.pathQueryParams(path)
+            val servers = params["servers"].orEmpty()
+                .split(',')
+                .mapNotNull { it.trim().toIntOrNull() }
+                .toSet()
             return searchWithParams(
                 query = params["search"].orEmpty(),
                 page = page,
                 sort = params["sort"]?.toIntOrNull() ?: 0,
                 date = params["date"]?.toIntOrNull() ?: 0,
                 author = params["author"]?.toIntOrNull() ?: 0,
+                servers = servers,
             )
         }
         return runCatching {
@@ -104,8 +129,157 @@ class PornHoarderRepo @Inject constructor(
         }
     }
 
-    suspend fun search(query: String, page: Int): Result<PornHoarderListPage> =
-        searchWithParams(query, page, sort = 0, date = 0, author = 0)
+    private suspend fun accountList(
+        path: String,
+        page: Int,
+        label: String,
+    ): Result<PornHoarderListPage> = runCatching {
+        if (!PornHoarderAuth.isLoggedIn) {
+            val session = PornHoarderAuth.checkSession()
+            if (session != true) throw IOException("Sign in to view your $label")
+        }
+        val html = fetchHtml(PornHoarderConstants.pagedUrl(path, page))
+        val loginPage = withContext(Dispatchers.Default) {
+            val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+            doc.selectFirst("input[name=username], input[type=password], .h-captcha") != null &&
+                doc.selectFirst(".video-list .video") == null
+        }
+        if (loginPage) throw IOException("Sign in to view your $label")
+        withContext(Dispatchers.Default) { PornHoarderParser.parseListPage(html, page) }
+    }
+
+    /** The signed-in account's watchlist, shown in-app as a normal video list. */
+    suspend fun watchlist(page: Int): Result<PornHoarderListPage> =
+        accountList("/watchlist/", page, "watchlist")
+
+    /** The signed-in account's favourite videos. */
+    suspend fun favouriteVideos(page: Int): Result<PornHoarderListPage> =
+        accountList("/favourite-videos/", page, "favourite videos")
+
+    /** Videos from channels the signed-in account is subscribed to. */
+    suspend fun subscriptions(page: Int): Result<PornHoarderListPage> =
+        accountList("/subscriptions/", page, "subscriptions")
+
+    /** Fetches the site's account settings page (general preferences, e-mail, My Feed). */
+    suspend fun accountSettings(): Result<PornHoarderAccountSettings> = runCatching {
+        val html = fetchHtml("${PornHoarderConstants.BASE_URL}/settings/")
+        withContext(Dispatchers.Default) {
+            val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+            if (doc.selectFirst("input[name=username]") != null) {
+                throw IOException("Sign in to change account settings")
+            }
+            PornHoarderParser.parseAccountSettings(html)
+        }
+    }
+
+    private suspend fun saveSettings(
+        fields: Map<String, String>,
+        section: String = "",
+    ): Result<PornHoarderAjaxResult> = runCatching {
+        val html = postForm(
+            url = "${PornHoarderConstants.BASE_URL}/settings/",
+            fields = fields,
+            referer = "${PornHoarderConstants.BASE_URL}/settings/$section",
+            xhr = false,
+        )
+        val result = withContext(Dispatchers.Default) { PornHoarderParser.parseFormMessage(html) }
+        if (!result.ok && result.message.contains("logged in", ignoreCase = true)) {
+            PornHoarderAuth.logout()
+        }
+        result
+    }
+
+    suspend fun savePreferences(settings: PornHoarderAccountSettings): Result<PornHoarderAjaxResult> =
+        saveSettings(
+            fields = linkedMapOf(
+                "sexual-orientation" to settings.orientation.toString(),
+                "theme" to settings.theme.toString(),
+                "size" to settings.imageSize.toString(),
+                "web_size" to settings.interfaceSize.toString(),
+            ),
+        )
+
+    suspend fun saveEmail(email: String): Result<PornHoarderAjaxResult> =
+        saveSettings(fields = linkedMapOf("email" to email.trim()), section = "#a_account")
+
+    suspend fun changePassword(
+        current: String,
+        newPassword: String,
+        confirm: String,
+    ): Result<PornHoarderAjaxResult> =
+        saveSettings(
+            fields = linkedMapOf(
+                "password" to current,
+                "password_new" to newPassword,
+                "password_new2" to confirm,
+            ),
+            section = "#a_account",
+        )
+
+    suspend fun saveFeedKeywords(keywords: String): Result<PornHoarderAjaxResult> =
+        saveSettings(fields = linkedMapOf("keywords" to keywords), section = "#my_feed")
+
+    /** Uploads the channel avatar or background image (multipart form, field `avatar`/`background`). */
+    suspend fun uploadChannelImage(
+        field: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+    ): Result<PornHoarderAjaxResult> = runCatching {
+        val url = "${PornHoarderConstants.BASE_URL}/channel-settings/"
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart(
+                field,
+                fileName,
+                bytes.toRequestBody(mimeType.toMediaTypeOrNull()),
+            )
+            .build()
+        val html = postBody(
+            url = url,
+            body = body,
+            referer = url,
+            xhr = false,
+        )
+        val result = withContext(Dispatchers.Default) { PornHoarderParser.parseFormMessage(html) }
+        if (!result.ok && result.message.contains("logged in", ignoreCase = true)) {
+            PornHoarderAuth.logout()
+        }
+        result
+    }
+
+    /** Hits the site's logout endpoint, then clears the local cookie session. */
+    suspend fun logout() {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                pornHoarderNetwork.get().ensureCookies()
+                val request = Request.Builder()
+                    .url("${PornHoarderConstants.BASE_URL}/login/?action=logout")
+                    .get()
+                    .header("Referer", "${PornHoarderConstants.BASE_URL}/settings/")
+                    .header("Accept", "text/html,application/xhtml+xml")
+                    .build()
+                pornHoarderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
+                    response.body?.string()
+                }
+            }
+        }
+        PornHoarderAuth.logout()
+    }
+
+    suspend fun search(
+        query: String,
+        page: Int,
+        filters: PornHoarderSearchFilters = PornHoarderSearchFilters(),
+    ): Result<PornHoarderListPage> =
+        searchWithParams(
+            query = query,
+            page = page,
+            sort = filters.sort,
+            date = filters.date,
+            author = filters.author,
+            servers = filters.servers,
+        )
 
     suspend fun terms(path: String, page: Int = 1, fallbackTitle: String = ""): Result<PornHoarderTermsPage> =
         runCatching {
@@ -114,22 +288,6 @@ class PornHoarderRepo @Inject constructor(
                 PornHoarderParser.parseTermsPage(html, fallbackTitle, page)
             }
         }
-
-    /** The signed-in account's watchlist, shown in-app as a normal video list. */
-    suspend fun watchlist(page: Int): Result<PornHoarderListPage> = runCatching {
-        if (!PornHoarderAuth.isLoggedIn) {
-            val session = PornHoarderAuth.checkSession()
-            if (session != true) throw IOException("Sign in to view your watchlist")
-        }
-        val html = fetchHtml(PornHoarderConstants.pagedUrl("/watchlist/", page))
-        val loginPage = withContext(Dispatchers.Default) {
-            val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
-            doc.selectFirst(".video-list .video") == null &&
-                doc.selectFirst("input[name=username], input[type=password], .h-captcha") != null
-        }
-        if (loginPage) throw IOException("Sign in to view your watchlist")
-        withContext(Dispatchers.Default) { PornHoarderParser.parseListPage(html, page) }
-    }
 
     /** Reads the current favourite/like button state of a video page without resolving streams. */
     suspend fun detailActions(code: String): Result<PornHoarderDetailActions> = runCatching {

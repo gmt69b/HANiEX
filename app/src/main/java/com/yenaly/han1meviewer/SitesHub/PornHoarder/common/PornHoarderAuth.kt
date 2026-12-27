@@ -28,12 +28,20 @@ object PornHoarderAuth {
 
     private const val KEY_COOKIES = "pornhoarder_auth_cookies"
     private const val KEY_LOGGED_IN = "pornhoarder_auth_logged_in"
+    private const val KEY_USERNAME = "pornhoarder_auth_username"
     private const val SESSION_LIFETIME_MS = 90L * 24 * 60 * 60 * 1000
+    private val USER_LINK_REGEX = Regex("""href=["']/user/([^/"'?]+)/?["']""")
+    private val USER_TITLE_REGEX = Regex("""aside-title[^>]*>\s*([^<]+?)\s*</h4>""")
 
     private val _loggedIn = MutableStateFlow(readLoggedIn())
     val loggedIn: StateFlow<Boolean> = _loggedIn.asStateFlow()
 
+    private val _username = MutableStateFlow(readUsername())
+    val username: StateFlow<String> = _username.asStateFlow()
+
     val isLoggedIn: Boolean get() = _loggedIn.value
+
+    val currentUsername: String get() = _username.value
 
     /** Whether a cookie header was ever saved, without touching the network. */
     val hasSavedSession: Boolean get() = savedHeader().isNotBlank()
@@ -46,6 +54,26 @@ object PornHoarderAuth {
     private fun readLoggedIn(): Boolean = runCatching {
         sp.getBoolean(KEY_LOGGED_IN, false) && hasAnyCookie(savedHeader())
     }.getOrDefault(false)
+
+    private fun readUsername(): String =
+        runCatching { sp.getString(KEY_USERNAME, null).orEmpty() }.getOrDefault("")
+
+    private fun saveUsername(name: String) {
+        val clean = name.trim()
+        if (clean.isBlank()) return
+        sp.edit().putString(KEY_USERNAME, clean).apply()
+        _username.value = clean
+    }
+
+    private fun extractUsername(html: String): String {
+        val fromLink = USER_LINK_REGEX.find(html)?.groupValues?.getOrNull(1)
+        val raw = fromLink?.takeIf { it.isNotBlank() }
+            ?: USER_TITLE_REGEX.find(html)?.groupValues?.getOrNull(1)
+        if (raw.isNullOrBlank()) return ""
+        return runCatching {
+            java.net.URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8")
+        }.getOrDefault(raw).trim()
+    }
 
     fun reload() {
         _loggedIn.value = readLoggedIn()
@@ -173,20 +201,36 @@ object PornHoarderAuth {
                         if (location.contains("/login", ignoreCase = true)) false else true
                     }
                     code != 200 -> false
-                    else -> !LOGIN_MARKERS.any { it.containsMatchIn(response.body?.string().orEmpty()) }
+                    else -> {
+                        val body = response.body?.string().orEmpty()
+                        if (LOGIN_MARKERS.any { it.containsMatchIn(body) }) {
+                            false
+                        } else {
+                            extractUsername(body).takeIf { it.isNotBlank() }?.let(::saveUsername)
+                            true
+                        }
+                    }
                 }
             }
         }.getOrNull()
         if (outcome == null) return@withContext null
+        if (!outcome) {
+            sp.edit().remove(KEY_USERNAME).apply()
+            _username.value = ""
+        }
         _loggedIn.value = outcome
         outcome
     }
 
-    /** Clears the app-side session. The site itself has no usable logout endpoint, so this also
-     * drops the server cookies held by the app; the next request starts anonymous. */
+    /** Clears the app-side session. Callers normally hit the site's logout endpoint first. */
     fun logout() {
-        sp.edit().remove(KEY_COOKIES).putBoolean(KEY_LOGGED_IN, false).apply()
+        sp.edit()
+            .remove(KEY_COOKIES)
+            .remove(KEY_USERNAME)
+            .putBoolean(KEY_LOGGED_IN, false)
+            .apply()
         _loggedIn.value = false
+        _username.value = ""
         runCatching { PornHoarderNetwork.get().clearCookies() }
         clearWebViewCookies()
     }
