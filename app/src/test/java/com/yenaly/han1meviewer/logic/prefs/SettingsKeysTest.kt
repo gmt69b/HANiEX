@@ -28,7 +28,16 @@ class SettingsKeysTest {
                 .findAll(settingsFile(site).readText()).map { it.groupValues[1] }.toList()
         }.toSet()
         assertEquals(46, declared.size)
-        assertTrue(SettingsKeys.SITE_SETTING_KEYS.containsAll(declared))
+        assertEquals(
+            "sensitive-named keys must be excluded from the whitelist",
+            emptySet<String>(),
+            declared.filterTo(mutableSetOf()) { LegacyKeyMapper.isSensitiveKey(it) },
+        )
+        assertEquals(
+            "whitelist must cover every declared site setting key",
+            emptySet<String>(),
+            declared.filterNotTo(mutableSetOf()) { it in SettingsKeys.SITE_SETTING_KEYS },
+        )
         assertTrue("show_played_indicator" in SettingsKeys.SITE_SETTING_KEYS)
     }
 
@@ -54,16 +63,20 @@ class SettingsKeysTest {
             for (base in listOf("proxy_type", "proxy_ip", "proxy_port", "use_doh", "doh_preset",
                 "doh_custom_url", "doh_bootstrap_ips", "doh_timeout_seconds", "use_built_in_hosts",
                 "custom_hosts_data", "use_custom_mirror_site", "custom_mirror_site",
-                "append_custom_mirror_path")) {
+                "append_custom_mirror_path", "site_base_url")) {
                 val key = SettingsKeys.siteKey(base, site)
                 assertTrue("$key must be managed", SettingsKeys.isManaged(key))
                 if (site == SiteType.HANIME) assertEquals(base, key) else
                     assertEquals(base + "__" + site.name.lowercase(), key)
             }
-            assertTrue(SettingsKeys.isManaged("site_base_url__" + site.name.lowercase()))
         }
         listOf("domain_name", "selectedBaseUrl", "last_hanime_domain", "missav_base_url",
             "hentaimama_base_url", "javchu_base_url").forEach { assertTrue(it, SettingsKeys.isManaged(it)) }
+        assertEquals(
+            "sensitive keys must not be managed",
+            emptySet<String>(),
+            SettingsKeys.SITE_SETTING_KEYS.filterTo(mutableSetOf()) { LegacyKeyMapper.isSensitiveKey(it) },
+        )
     }
 
     @Test
