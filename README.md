@@ -2,7 +2,7 @@
 
 # HANiEX
 
-Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Blinkgirl · Cosplaytele · Coser
+Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Blinkgirl · Cosplaytele · Coser · AzNude · Balbums · BestBondageVideos · CamCaps · CandidShiny · CosplayPornTube · Cosplayboobs · HornySimp · JavDock · JavGuru · JavMost · PerverZija · PimpBunny · PornHub · PornOne · StrawberryFields · Sxyprn · Thotvid · XFetish
 
 [Tor VPN](https://play.google.com/store/apps/details?id=org.torproject.android) is required for the OnAir and Strawberry sites (see "Supported Sites").
 
@@ -32,7 +32,7 @@ This app does not accept any form of public promotion. If public promotion, re-p
 
 🔞 R18 warning: downloading and using this app is prohibited for anyone under 18.
 
-HANiEX (Han1meViewer Extended) is an extended fork of Han1meViewer. The app is named **HANiEX** and its application ID (applicationId) is `com.yenaly.hani.extended`. It is an Android client written in Kotlin for browsing, searching, playing and managing publicly available video and image pages. Besides the original Hanime1 support it now bundles **nineteen site modules** (twenty `SiteType` entries; Javchu shares the Hanime1 module) (see "Supported Sites") behind one app shell: a site switcher, per-site home/search/video/history screens, per-site mirror and network settings, cross-site link opening, unified history and local playlists. The project is built mainly on Jetpack Compose, Navigation Compose, ViewModel, StateFlow, Retrofit, Jsoup, Room, WorkManager and Media3 ExoPlayer / libmpv (both used through a Compose player).
+HANiEX (Han1meViewer Extended) is an extended fork of Han1meViewer. The app is named **HANiEX** and its application ID (applicationId) is `com.yenaly.hani.extended`. It is an Android client written in Kotlin for browsing, searching, playing and managing publicly available video and image pages. Besides the original Hanime1 support it now bundles **39 site modules** (40 `SiteType` entries; Javchu shares the Hanime1 module) (see "Supported Sites") behind one app shell: a site switcher, per-site home/search/video/history screens, per-site mirror and network settings, cross-site link opening, unified history and local playlists. The project is built mainly on Jetpack Compose, Navigation Compose, ViewModel, StateFlow, Retrofit, Jsoup, Room, WorkManager and Media3 ExoPlayer / libmpv (both used through a Compose player).
 
 This app has no official website. The GitHub Releases and CI build artifacts of this fork, [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX), are the only download and update channels.
 
@@ -43,7 +43,7 @@ This project was originally forked from [YenalyLiew/Han1meViewer](https://github
 Main changes in this fork compared with upstream:
 
 - The app was renamed to HANiEX and its application ID changed to `com.yenaly.hani.extended` (the Kotlin source `namespace` is still `com.yenaly.han1meviewer`).
-- Multi-site support: MissAV, HentaiMama, Javchu, OnAir, FapFolder, SupJav, RouVideo, XHamster and Buondua were added next to Hanime1, together with a site switcher, per-site mirrors, cross-site opening, unified history, local playlists and backup/restore.
+- Multi-site support: MissAV, HentaiMama, Javchu, OnAir, FapFolder, SupJav, RouVideo, XHamster and Buondua and many further site modules were added next to Hanime1, together with a site switcher, per-site mirrors, cross-site opening, unified history, local playlists and backup/restore.
 - In-app updates now come from this fork's Releases / CI, and incremental (delta) updates were added.
 - The update package can be installed with the system installer or silently through Shizuku, switchable in settings.
 - CI gained Gradle caching and build optimizations, and generates delta update packages during the build (against up to three previous CI builds and the latest release).
@@ -88,7 +88,7 @@ This application has no affiliation, cooperation or authorization relationship w
 
 If any of the websites considers the behavior of this app inappropriate, it can contact the maintainers through the built-in features of the GitHub repository.
 
-🔄 Last updated: `2026-11-15`
+🔄 Last updated: `2026-12-27`
 
 ℹ️ You are encouraged to support the original site's content through official channels and to click ads to support the site operators.
 
@@ -123,6 +123,7 @@ The site is chosen in the site switcher (drawer / site dialog) and the whole UI 
 | Blinkgirl (`BLINKGIRL`) | Image albums (photos only) | Home sections, category browse, search, album viewer, history, image downloads. |
 | Cosplaytele (`COSPLAYTELE`) | Cosplay photo sets and videos | Home, browse, lists, posts, search, history, site settings, image downloads. |
 | Coser (`COSER`) | Cosplay videos and photos | Home, lists, posts, search, history, site settings. |
+| Other modules | — | AzNude, Balbums, BestBondageVideos, CamCaps, CandidShiny, CosplayPornTube, Cosplayboobs, HornySimp, JavDock, JavGuru, JavMost, PerverZija, PimpBunny, PornHub, PornOne, StrawberryFields, Sxyprn, Thotvid, XFetish. Each has its own package under `SitesHub/`. |
 
 Available features differ by site. The list above comes from the source tree and is not a promise that every function works on every mirror.
 
@@ -154,7 +155,7 @@ The announcement system has two parts:
 - User side: the Hanime1 home page (`HomePageViewModel`) reads the `announcements` node from Firebase Realtime Database. The home page shows valid announcements and lets users open an announcement detail dialog (`ui/screen/home/homepage/component/Announcement*.kt`). OnAir has its own announcement screen.
 - Maintenance side: `HanimeAnnouncementManagerWebUI` maintains the announcement data. It writes, updates or takes down announcements on the same `announcements` node.
 
-The `HanimeAnnouncementManagerWebUI` directory contains two files:
+The `docs/HanimeAnnouncementManagerWebUI` directory contains two files:
 
 - `HanimeAnnouncementManager.html`: the announcement management web page, used to add, delete, edit and query announcements and to toggle their enabled state.
 - `PermitAdmin.py`: writes the `isAdmin` custom claim to Firebase Auth users, which controls who can access the admin page.
@@ -321,11 +322,12 @@ For more detail see [README_TECH.md](README_TECH.md).
 
 Versions follow `gradle/libs.versions.toml` and `app/build.gradle.kts`:
 
-- Kotlin 2.4.x, Java 21 toolchain
-- Android Gradle Plugin 9.1.0
-- Jetpack Compose (BOM 2026.08.00) + Material 3 (1.5.0-beta02, with adaptive navigation suite)
-- Navigation Compose 2.9.x + Kotlin Serialization typed routes
+- Kotlin 2.5.x, Java 21 toolchain
+- Android Gradle Plugin 9.5.3
+- Jetpack Compose (BOM 2026.12.00) + Material 3 (1.5.0, with adaptive navigation suite)
+- Navigation 3 (`NavDisplay`) + Kotlin Serialization typed keys
 - ViewModel + StateFlow + SharedFlow
+- Hilt dependency injection, DataStore
 - Retrofit 3 + kotlinx.serialization converter, OkHttp 5 (with `okhttp-brotli`, DNS-over-HTTPS)
 - Jsoup HTML parsing
 - Room 2.8 + KSP
@@ -342,10 +344,10 @@ Versions follow `gradle/libs.versions.toml` and `app/build.gradle.kts`:
 
 ✅ Recommended environment:
 
-- A recent Android Studio that supports AGP 9.1.
+- A recent Android Studio that supports AGP 9.5.
 - JDK 21.
 - The Gradle Wrapper version bundled in the repository.
-- Compile SDK: `37`.
+- Compile SDK: `37.1`.
 - Minimum supported: Android 8.1, API `27`.
 - Target SDK: `37`.
 
@@ -412,7 +414,7 @@ Three workflows live in `.github/workflows/`:
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
 | `ci.yml` | push to `main` (changes that only touch `*.md` are ignored) | Build and sign the release APK, generate delta patches, upload artifacts, optionally publish a release |
-| `pr_check.yml` | pull request to `main` (`*.md`-only changes ignored) | Debug build check (`./gradlew buildDebug -x lint`) |
+| `pr_check.yml` | pull request to `main` (`*.md`-only changes ignored) | Debug build check (`./gradlew assembleDebug -x lint`) |
 | `debug-apk.yml` | manual (`workflow_dispatch`) | Build an unminified debug APK and upload it as `app-debug-<sha>`, useful for comparing against R8 problems |
 
 `ci.yml` steps:
@@ -453,7 +455,9 @@ HANiEX/                          Repository root
 │   ├── ISSUE_TEMPLATE/          Bug / feature templates (en, zh-CN, zh-TW)
 │   └── PULL_REQUEST_TEMPLATE/   Bug fix, feature, key-frame submission templates
 ├── app/                         Main Android app (the only Gradle module)
-│   ├── src/main/java/.../SitesHub/<Site>/  Site modules: Hanime1, MissAV, HentaiMama, OnAir, Strawberry, FapFolder, SupJav, RouVideo, XHamster, XXXTube, FullVideos, FuckingSession, Wumaobi, RedGifs, Coomer, LeakGallery, Buondua, Cosplaytele, Coser
+│   ├── src/main/java/.../SitesHub/<Site>/  Site modules: AzNude, Balbums, BestBondageVideos, Blinkgirl, Buondua, CamCaps, CandidShiny, Coomer, Coser, CosplayPornTube, Cosplayboobs, Cosplaytele, FapFolder, FuckingSession, FullVideos, Hanime1, HentaiMama, HornySimp, JavDock, JavGuru, JavMost, LeakGallery, MissAV, OnAir, PerverZija, PimpBunny, PornHub, PornOne, RedGifs, RouVideo, Strawberry, StrawberryFields, SupJav, Sxyprn, Thotvid, Wumaobi, XFetish, XHamster, XXXTube
+│   ├── src/main/java/.../sites    Site registry (SiteDescriptor, SiteBehavior)
+│   ├── src/main/java/.../di       Hilt modules and entry points
 │   ├── src/main/java/.../logic    Network, parsing, models, databases, state, backup, update
 │   ├── src/main/java/.../ui       Activities, Compose screens, navigation, components, player, ViewModels
 │   ├── src/main/java/.../util     Utilities (files, cookies, translation, Bspatch, ...)
@@ -462,12 +466,12 @@ HANiEX/                          Repository root
 │   ├── src/main/aidl              IShellInterface (Shizuku)
 │   ├── src/main/assets            h_keyframes, search options, per-site option JSON, Anime4K shaders
 │   └── src/main/res               Resources (values split per category as strings_*.xml in values, values-en, values-ja, values-zh-rCN; drawables in res-split/<category>/), icons, widget
-├── HanimeAnnouncementManagerWebUI/  Announcement admin page and admin-claim script
+├── docs/                        Announcement admin page and script (HanimeAnnouncementManagerWebUI/), analytics events, mpv trim notes
 ├── buildSrc/                    Gradle build helper code
 ├── gradle/libs.versions.toml    Dependency version catalog
 ├── yenaly_libs/                 Unused leftover of the old common library (not built)
-├── README.md                    Project description (Chinese)
-├── README-en.md                 Project description (English)
+├── README.md                    Project description (English)
+├── README-cn.md                 Project description (Chinese)
 └── README_TECH.md               Technical documentation for maintainers (Chinese)
 ```
 

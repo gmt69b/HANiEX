@@ -2,7 +2,7 @@
 
 # HANiEX
 
-Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Blinkgirl · Cosplaytele · Coser
+Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Blinkgirl · Cosplaytele · Coser · AzNude · Balbums · BestBondageVideos · CamCaps · CandidShiny · CosplayPornTube · Cosplayboobs · HornySimp · JavDock · JavGuru · JavMost · PerverZija · PimpBunny · PornHub · PornOne · StrawberryFields · Sxyprn · Thotvid · XFetish
 
 OnAir 和 Strawberry 站点需要 [Tor VPN](https://play.google.com/store/apps/details?id=org.torproject.android)（见「支持的站点」）。
 
@@ -34,7 +34,7 @@ OnAir 和 Strawberry 站点需要 [Tor VPN](https://play.google.com/store/apps/d
 
 🔞 **R18 警告：未满 18 岁禁止下载和使用。**
 
-HANiEX（Han1meViewer Extended）是基于 Han1meViewer 的扩展分支，应用名称为 **HANiEX**，应用包名（applicationId）为 `com.yenaly.hani.extended`。它是一个使用 Kotlin 开发的 Android 客户端，用于浏览、搜索、播放和管理公开的视频与图集页面内容。除原有的 Hanime1 外，现在内置 **十九个站点模块**（共 20 个 `SiteType`，Javchu 与 Hanime1 共用模块）（见「支持的站点」），共用同一个应用外壳：站点切换器、各站点独立的首页/搜索/视频/历史页面、按站点配置的镜像与网络设置、跨站点链接打开、统一历史记录和本地播放列表。当前项目以 Jetpack Compose、Navigation Compose、ViewModel、StateFlow、Retrofit、Jsoup、Room、WorkManager、Media3 ExoPlayer / libmpv（通过 Compose 播放器统一使用）为主要技术栈。
+HANiEX（Han1meViewer Extended）是基于 Han1meViewer 的扩展分支，应用名称为 **HANiEX**，应用包名（applicationId）为 `com.yenaly.hani.extended`。它是一个使用 Kotlin 开发的 Android 客户端，用于浏览、搜索、播放和管理公开的视频与图集页面内容。除原有的 Hanime1 外，现在内置 **39 个站点模块**（`SiteType` 共 40 项，Javchu 与 Hanime1 共用模块）（见「支持的站点」），共用同一个应用外壳：站点切换器、各站点独立的首页/搜索/视频/历史页面、按站点配置的镜像与网络设置、跨站点链接打开、统一历史记录和本地播放列表。当前项目以 Jetpack Compose、Navigation Compose、ViewModel、StateFlow、Retrofit、Jsoup、Room、WorkManager、Media3 ExoPlayer / libmpv（通过 Compose 播放器统一使用）为主要技术栈。
 
 本应用没有任何官方网站。本分支仓库 [lwprfs/HANiEX](https://github.com/lwprfs/HANiEX) 的 GitHub Release 与 CI 构建产物是唯一下载及更新渠道。
 
@@ -86,7 +86,7 @@ HANiEX（Han1meViewer Extended）是基于 Han1meViewer 的扩展分支，应用
 
 若任一目标网站认为本应用行为不当，可通过 GitHub 仓库内置功能联系维护者。
 
-🔄 最后更新日期：`2026-11-15`
+🔄 最后更新日期：`2026-12-27`
 
 ℹ️ 建议通过官方渠道支持原站内容，并点击广告以支持网站运营者。
 
@@ -152,7 +152,7 @@ Telegram 群组：[https://t.me/Han1meViewer](https://t.me/Han1meViewer)
 - 用户侧：Hanime1 首页（`HomePageViewModel`）从 Firebase Realtime Database 读取 `announcements` 节点，首页会展示有效公告，并可点开公告详情弹窗（`ui/screen/home/homepage/component/Announcement*.kt`）。OnAir 有自己的公告页面。
 - 维护侧：`HanimeAnnouncementManagerWebUI` 用于维护公告数据，负责向同一个 `announcements` 节点写入、更新或下线公告。
 
-`HanimeAnnouncementManagerWebUI` 目录包含两个文件：
+`docs/HanimeAnnouncementManagerWebUI` 目录包含两个文件：
 
 - `HanimeAnnouncementManager.html`：公告管理网页，用于增删改查公告、切换启用状态。
 - `PermitAdmin.py`：给 Firebase Auth 用户写入 `isAdmin` 自定义声明，用于控制谁能访问管理端。
@@ -319,11 +319,12 @@ DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager Wo
 
 版本以 `gradle/libs.versions.toml` 和 `app/build.gradle.kts` 为准：
 
-- Kotlin 2.4.x、Java 21 toolchain
-- Android Gradle Plugin 9.1.0
-- Jetpack Compose（BOM 2026.08.00）+ Material 3（1.5.0-beta02，含 adaptive navigation suite）
-- Navigation Compose 2.9.x + Kotlin Serialization typed routes
+- Kotlin 2.5.x、Java 21 toolchain
+- Android Gradle Plugin 9.5.3
+- Jetpack Compose（BOM 2026.12.00）+ Material 3（1.5.0，含 adaptive navigation suite）
+- Navigation 3 (`NavDisplay`) + Kotlin Serialization 类型安全路由键
 - ViewModel + StateFlow + SharedFlow
+- Hilt 依赖注入、DataStore
 - Retrofit 3 + kotlinx.serialization converter、OkHttp 5（含 `okhttp-brotli`、DNS-over-HTTPS）
 - Jsoup HTML 解析
 - Room 2.8 + KSP
@@ -340,10 +341,10 @@ DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager Wo
 
 ✅ 推荐环境：
 
-- 支持 AGP 9.1 的较新版 Android Studio。
+- 支持 AGP 9.5 的较新版 Android Studio。
 - JDK 21。
 - 仓库自带的 Gradle Wrapper 版本。
-- Compile SDK：`37`。
+- Compile SDK：`37.1`。
 - 最低支持：Android 8.1，API `27`。
 - Target SDK：`37`。
 
@@ -355,7 +356,7 @@ DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager Wo
 
 | 配置项 | 值 |
 |:---:|:---:|
-| 编译 SDK | `37` |
+| 编译 SDK | `37.1` |
 | 最低支持 | Android 8.1（API `27`） |
 | 目标 SDK | `37` |
 
@@ -412,7 +413,7 @@ DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager Wo
 | 工作流 | 触发 | 用途 |
 | --- | --- | --- |
 | `ci.yml` | 推送到 `main`（仅修改 `*.md` 时忽略） | 构建并签名 release APK、生成差分补丁、上传构建产物、按需发布 Release |
-| `pr_check.yml` | 向 `main` 提交 PR（仅修改 `*.md` 时忽略） | Debug 构建检查（`./gradlew buildDebug -x lint`） |
+| `pr_check.yml` | 向 `main` 提交 PR（仅修改 `*.md` 时忽略） | Debug 构建检查（`./gradlew assembleDebug -x lint`） |
 | `debug-apk.yml` | 手动触发（`workflow_dispatch`） | 构建未混淆的 debug APK 并上传为 `app-debug-<sha>`，用于排查 R8 相关问题 |
 
 `ci.yml` 的步骤：
@@ -454,6 +455,8 @@ HANiEX/                          仓库根目录
 │   └── PULL_REQUEST_TEMPLATE/   Bug 修复、功能新增、关键帧提交模板
 ├── app/                         主 Android 应用（唯一的 Gradle 模块）
 │   ├── src/main/java/.../SitesHub/<站点>/  站点模块：Hanime1、MissAV、HentaiMama、OnAir、Strawberry、FapFolder、SupJav、RouVideo、XHamster、XXXTube、FullVideos、FuckingSession、Wumaobi、RedGifs、Coomer、LeakGallery、Buondua、Cosplaytele、Coser
+│   ├── src/main/java/.../sites    站点注册表（SiteDescriptor、SiteBehavior）
+│   ├── src/main/java/.../di       Hilt 模块与入口点
 │   ├── src/main/java/.../logic    网络、解析、模型、数据库、状态、备份、更新
 │   ├── src/main/java/.../ui       Activity、Compose 页面、导航、组件、播放器、ViewModel
 │   ├── src/main/java/.../util     通用工具（文件、Cookie、翻译、Bspatch 等）
@@ -462,12 +465,12 @@ HANiEX/                          仓库根目录
 │   ├── src/main/aidl              IShellInterface（Shizuku）
 │   ├── src/main/assets            h_keyframes、搜索选项、各站点选项 JSON、Anime4K shader
 │   └── src/main/res               资源（values、values-en、values-ja、values-zh-rCN，字符串按类别拆分为 strings_*.xml；图片在 res-split/<分类>/）、图标、小组件
-├── HanimeAnnouncementManagerWebUI/  公告管理页与管理员声明脚本
+├── docs/                        公告管理页与脚本（HanimeAnnouncementManagerWebUI/）、统计事件、mpv 裁剪记录
 ├── buildSrc/                    Gradle 构建辅助代码
 ├── gradle/libs.versions.toml    依赖版本目录
 ├── yenaly_libs/                 旧通用库的遗留目录（未参与构建）
-├── README.md                    项目说明（中文）
-├── README-en.md                 项目说明（English）
+├── README.md                    项目说明（English）
+├── README-cn.md                 项目说明（中文）
 └── README_TECH.md               面向维护者的技术文档
 ```
 
@@ -511,7 +514,7 @@ Telegram 群组：[https://t.me/Han1meViewer](https://t.me/Han1meViewer)
 - **用户侧**：应用启动后由 `MainViewModel.loadAnnouncements()` 从 Firebase Realtime Database 读取 `announcements` 节点，首页会展示有效公告，并可点开公告详情弹窗。
 - **维护侧**：`HanimeAnnouncementManagerWebUI` 用于维护公告数据，负责向同一个 `announcements` 节点写入、更新或下线公告。
 
-`HanimeAnnouncementManagerWebUI` 目录包含两个文件：
+`docs/HanimeAnnouncementManagerWebUI` 目录包含两个文件：
 
 - `HanimeAnnouncementManager.html`：公告管理网页，用于增删改查公告、切换启用状态；
 - `PermitAdmin.py`：给 Firebase Auth 用户写入 `isAdmin` 自定义声明，用于控制谁能访问管理端。

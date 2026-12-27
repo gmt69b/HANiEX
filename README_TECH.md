@@ -1,6 +1,6 @@
 # HANiEX 技术文档
 
-本文档面向维护者和贡献者，描述当前项目的技术架构、关键模块、数据流和开发约定。用户侧介绍请看 [README.md](README.md)（中文）或 [README-en.md](README-en.md)（English）。
+本文档面向维护者和贡献者，描述当前项目的技术架构、关键模块、数据流和开发约定。用户侧介绍请看 [README-cn.md](README-cn.md)（中文）或 [README.md](README.md)（English）。
 
 ## 1. 技术概览
 
@@ -8,10 +8,11 @@ HANiEX 是以 Kotlin + Jetpack Compose 为主的 Android 应用，整体采用 M
 
 核心技术（版本以 `gradle/libs.versions.toml` 为准）：
 
-- Kotlin 2.4.x，Java 21。
-- Android Gradle Plugin 9.1.0。
-- Jetpack Compose（BOM 2026.08.00）+ Material 3（1.5.0-beta02）。
-- Navigation Compose 2.9.x typed routes。
+- Kotlin 2.5.x，Java 21。
+- Android Gradle Plugin 9.5.3。
+- Jetpack Compose（BOM 2026.12.00）+ Material 3（1.5.0）。
+- Navigation 3（`NavDisplay`），路由为 `@Serializable` 的 `NavKey`。
+- Hilt 依赖注入、DataStore。
 - ViewModel + StateFlow + SharedFlow。
 - Retrofit 3 + OkHttp 5 + kotlinx.serialization converter。
 - Jsoup 解析 HTML DOM。
@@ -35,7 +36,9 @@ Gradle 模块：
 应用包 `app/src/main/java/com/yenaly/han1meviewer/` 的关键目录：
 
 ```text
-├── SitesHub/<站点>/       全部站点模块：Hanime1（logic / ui）、MissAV、HentaiMama、OnAir、Strawberry、FapFolder、SupJav、RouVideo、XHamster、XXXTube、FullVideos、FuckingSession、Wumaobi、RedGifs、Coomer、LeakGallery、Buondua、Cosplaytele、Coser（结构见第 3 章）
+├── SitesHub/<站点>/       全部站点模块：AzNude、Balbums、BestBondageVideos、Blinkgirl、Buondua、CamCaps、CandidShiny、Coomer、Coser、CosplayPornTube、Cosplayboobs、Cosplaytele、FapFolder、FuckingSession、FullVideos、Hanime1、HentaiMama、HornySimp、JavDock、JavGuru、JavMost、LeakGallery、MissAV、OnAir、PerverZija、PimpBunny、PornHub、PornOne、RedGifs、RouVideo、Strawberry、StrawberryFields、SupJav、Sxyprn、Thotvid、Wumaobi、XFetish、XHamster、XXXTube（结构见第 3 章）
+├── sites/                 站点注册表：SiteDescriptor、SiteBehavior、SiteRegistry
+├── di/                    Hilt 模块与 EntryPoint
 ├── logic/                 跨站点的网络、数据库、状态、备份等基础能力（Hanime 的 NetworkRepo / Parser 位于 SitesHub/Hanime1/logic）
 │   ├── network/           Retrofit Service、OkHttp、DNS/DoH、Cookie、代理、站点网络配置、更新（HUpdater / HDeltaUpdater）
 │   ├── update/            UpdateManager（更新状态机）
@@ -71,7 +74,7 @@ Gradle 模块：
 
 ### 3.1 站点类型与入口
 
-`Preferences.kt` 中的 `SiteType` 枚举列出全部站点（共 20 个）：`HANIME`、`MISSAV`、`HENTAIMAMA`、`JAVCHU`、`ONAIR`、`FAPFOLDER`、`SUPJAV`、`ROUVIDEO`、`XHAMSTER`、`BUONDUA`、`COSPLAYTELE`、`COSER`、`FULLVIDEOS`、`FUCKINGSESSION`、`REDGIFS`、`WUMAOBI`、`XXXTUBE`、`COOMER`、`LEAKGALLERY`、`STRAWBERRY`。新增值只能追加在末尾（枚举按名称保存）。当前站点保存在偏好 `site_type`（`Preferences.siteType`），默认 `HANIME`；可通过 `Preferences.disabledSites` / `setSiteEnabled` 隐藏站点（当前所在站点不能被隐藏）。
+`Preferences.kt` 中的 `SiteType` 枚举列出全部站点（共 40 个）：`HANIME`、`MISSAV`、`HENTAIMAMA`、`JAVCHU`、`ONAIR`、`FAPFOLDER`、`SUPJAV`、`ROUVIDEO`、`XHAMSTER`、`BUONDUA`、`COSPLAYTELE`、`COSER`、`FULLVIDEOS`、`FUCKINGSESSION`、`REDGIFS`、`WUMAOBI`、`XXXTUBE`、`COOMER`、`LEAKGALLERY`、`STRAWBERRY`、`STRAWBERRYFIELDS`、`COSPLAYBOOBS`、`BLINKGIRL`、`HORNYSIMP`、`THOTVID`、`JAVMOST`、`PERVERZIJA`、`JAVDOCK`、`JAVGURU`、`COSPLAYPORNTUBE`、`BALBUMS`、`BESTBONDAGEVIDEOS`、`XFETISH`、`CANDIDSHINY`、`PORNONE`、`CAMCAPS`、`AZNUDE`、`PORNHUB`、`PIMPBUNNY`、`SXYPRN`。新增值只能追加在末尾（枚举按名称保存）。当前站点保存在偏好 `site_type`（`Preferences.siteType`），默认 `HANIME`；可通过 `Preferences.disabledSites` / `setSiteEnabled` 隐藏站点（当前所在站点不能被隐藏）。
 
 - `HANIME` 与 `JAVCHU` 属于同一「站点家族」（`CrossSiteNavigator.isSameSiteFamily`），共用 `SitesHub/Hanime1` 下的 Hanime 实现，仅基础域名不同。
 - 其余站点各自拥有独立的包，全部位于 `app/src/main/java/com/yenaly/han1meviewer/SitesHub/<Site>/`。
@@ -84,7 +87,6 @@ Gradle 模块：
 ```text
 <Site>/
 ├── common/        常量、URL 工具、站点设置、图片加载器（如 HentaiMamaImageLoader）
-├── cloudflare/    该站点的 Cloudflare 验证页面 / 拦截（部分站点没有）
 ├── data/
 │   ├── remote/    Retrofit Service、<Site>Network、CookieJar、Repo / NetworkRepo、认证
 │   ├── parser/    HTML / JSON 解析
@@ -113,18 +115,18 @@ Gradle 模块：
 
 ### 3.3 导航
 
-- `ui/navigation/main/UnifiedMainNavHost.kt` 读取 `Preferences.siteType`，用 `key(siteChangeKey)` 包裹，并 `when (siteType)` 选择 `MainNavHost`（Hanime / Javchu）或 `MissAvNavHost`、`HentaiMamaNavHost`、`OnAirNavHost`、`StrawberryNavHost`、`FapFolderNavHost`、`SupJavNavHost`、`RouVideoNavHost`、`XHamsterNavHost`、`BuonduaNavHost`、`CosplayteleNavHost`、`CoserNavHost`、`FullVideosNavHost`、`FuckingSessionNavHost`、`RedGifsNavHost`、`WumaobiNavHost`、`XXXTubeNavHost`、`CoomerNavHost`、`LeakGalleryNavHost`。
-- 每个站点的 NavHost 位于 `<Site>/ui/navigation/`，通常配有 `<Site>HubConfig.kt`。
-- `NavigationManager`（单例）持有当前 `NavController` 和站点类型：`initialize`、`navigateToVideo`、`navigateToSearch`、`navigateToHome`、`navigateBack`、`clearBackStack`、`switchSite(newSite, thenOpen)`。切换站点后会等待导航图就绪（`isNavigationReady` / `isAtHome` 轮询）再执行待打开的视频。
-- `CrossSiteNavigator` 负责「在另一个站点打开视频」：`PendingVideoOpen`（站点、videoCode、路径、续播位置、标题、是否自动播放）、`needsSwitch`、`validate(site)`（OnAir / Strawberry 检查 Tor 出口，其他站点检查可达性）、`siteLabel`。
-- `ui/component/CrossSiteOpenDialog.kt`、`CrossSiteSearch.kt` 和 `util/ClipboardVideoLinkGuard.kt` 配合剪贴板链接识别与跨站搜索。
+- `ui/navigation/main/UnifiedMainNavHost.kt` 按 `Preferences.siteType` 选择当前站点的 NavHost。带 `behavior` 的站点由 `SiteRegistry` 提供 NavHost，其余仍是硬编码分支。
+- 站点 NavHost 位于 `<Site>/ui/navigation/`，用 `entryProvider<NavKey>` 注册页面，最后交给 `SiteNavDisplay`（`ui/navigation/NavScreen.kt`）渲染。
+- `NavigationManager`（Hilt `@Singleton`）持有当前 `Navigator` 和站点类型：`initializeNavigator`、`navigateToVideo`、`navigateToRoute`、`navigateToSearch`、`navigateToHome`、`navigateBack`、`switchSite(site, thenOpen)`、`navigateOnSite(site, key)`。
+- 首页、视频、搜索的路由键由 `ui/navigation/SiteNavKeys.kt` 生成。
+- `CrossSiteNavigator` 负责在另一个站点打开视频，并用 `validate(site)` 做可达性（OnAir / Strawberry 为 Tor 出口）检查。
 
 ### 3.4 站点 Hub 页
 
 订阅、资料库、个人中心、自定义四个站点级页面由 `ui/screen/site/SiteHubRegistration.kt` 统一渲染：
 
 - `SiteHubConfig` 描述一个站点在各 Hub 页的分区和入口（`subscriptionSections`、`librarySections`、`profileQuickActions`、`profileSections`、`customizeSections`、`customizeExtras`）。
-- `registerSiteHubRoutes(navController, site, config)` 在站点 NavHost 中注册 `SiteSubscriptionRoute`、`SiteLibraryRoute`、`SiteProfileRoute`、`SiteCustomizeRoute`（定义在 `ui/navigation/site/SiteHubRoutes.kt`）。
+- `siteHubEntries(navigator, site) { config }`（`EntryProviderScope<NavKey>` 扩展）在站点 NavHost 中注册订阅、资料库、个人中心和自定义页面。
 - `rememberCommonProfileEntries` 提供所有站点共有的入口：站点设置、打卡、切换站点、自定义、全部历史、离线播放列表、下载。
 - `standardSiteHubConfig` 给出标准配置，站点只需补充自己特有的入口。
 
@@ -148,17 +150,14 @@ Gradle 模块：
 
 ### 3.7 新增站点清单
 
-新增一个站点时通常需要：
+完整的逐文件流程以仓库根目录的 `add.md` 为准。要点：
 
-1. 在 `SiteType`（`Preferences.kt`）末尾加入枚举值，并补齐所有 `when (siteType)` 分支（编译器会提示）。
-2. 创建 `SitesHub/<Site>/` 包，按 3.2 的布局建立 `common`、`data/remote`、`data/parser`、`data/local`、`ui`。
-3. 在 `SiteNetworks.profiles` 中加入 `SiteNetworkProfile`，需要镜像目录时在 `SiteMirrorCatalog` 中加入 `HubSite`。
-4. 实现 NavHost 与 `HubConfig`，并在 `UnifiedMainNavHost` 的 `when` 中接入。
-5. 在 `SiteSwitchDialog.kt` 的 `DefaultSiteSwitchOptions` 加入条目（名称、描述、Logo、主题色），并在 `CrossSiteNavigator.siteLabel`、`SiteDrawer.siteDrawerSections`、`NavigationManager` 的各 `when` 中补充。
-6. 需要历史记录时建立 Room 数据库，并接入 `UnifiedHistoryScreen`、`SiteCheckIn`、`BackupManager`。
-7. 需要 Cloudflare 时复用 `util/cloudflare` 下的基类和拦截器。
-更完整、带逐文件清单的流程见仓库根目录的 `add.md`。
-8. 补全四套语言的字符串资源（`values`、`values-en`、`values-ja`、`values-zh-rCN`）。
+1. 在 `SiteType`（`Preferences.kt`）末尾加入枚举值和对应的 `fooBaseUrl`。
+2. 创建 `SitesHub/<Site>/` 包（布局见 3.2），并在 `di/<Site>Module.kt` 中用 Hilt 提供数据库和 DAO。
+3. 在 `common/<Site>Descriptor.kt` 声明 `SiteDescriptor`，用 `@Provides @IntoSet` 贡献给 `SiteRegistry`；站点行为写在 `descriptor.behavior`。
+4. 有描述符的站点不要再改 `add.md` 第 0 节列出的共享文件。
+5. 实现 NavHost 和 `HubConfig`。
+6. 补全登录状态、Manifest、EntryPoint、图标和四套语言的字符串资源。
 
 ## 4. 分层职责
 
@@ -259,44 +258,20 @@ ViewModel/Worker -> DatabaseRepo -> Room DAO -> Flow / suspend result -> ViewMod
 
 ## 6. 导航架构
 
-主导航基于 Navigation Compose typed routes。多站点场景下，入口为 `UnifiedMainNavHost`（见 3.3），下文的 `MainRoutes` / `MainNavHost` 指 Hanime1 / Javchu 的导航图。
+导航基于 Navigation 3。多站点入口为 `UnifiedMainNavHost`（见 3.3），`MainRoutes` / `MainNavHost` 是 Hanime1 / Javchu 的导航图。
 
-关键文件：
+关键文件（均在 `ui/navigation/` 下）：
 
-- `ui/navigation/main/UnifiedMainNavHost.kt`
-- `ui/navigation/NavigationManager.kt`
-- `ui/navigation/CrossSiteNavigator.kt`
-- `ui/navigation/main/MainRoutes.kt`
-- `ui/navigation/main/MainNavHost.kt`
-- `ui/navigation/main/MainNavigationActions.kt`
-- `ui/navigation/NavControllerExt.kt`
-- `ui/navigation/settings/SettingsRoutes.kt`
-- `ui/navigation/settings/SettingsNavHost.kt`
-- `ui/navigation/settings/GlobalSettingsGraph.kt`
-- `ui/navigation/site/SiteHubRoutes.kt`
-
-路由示例：
-
-```kotlin
-@Serializable
-data class SearchRoute(
-    val query: String? = null,
-    val advancedSearchJson: String? = null,
-)
-
-@Serializable
-data class VideoRoute(
-    val videoCode: String,
-    val localUri: String? = null,
-)
-```
+- `main/UnifiedMainNavHost.kt`、`main/MainNavHost.kt`、`main/MainRoutes.kt`、`main/MainNavigationActions.kt`
+- `NavScreen.kt`、`Nav3Navigator.kt`、`SiteNavKeys.kt`、`SiteDeepLink.kt`
+- `NavigationManager.kt`、`CrossSiteNavigator.kt`
+- `settings/SettingsRoutes.kt`、`settings/GlobalSettingsGraph.kt`、`site/SiteHubRoutes.kt`
 
 导航约定：
 
-- 普通跳转使用 `navController.navigateSafely(...)`，避免快速点击重复入栈。
-- 页面间只传递路由必要参数，不传大对象。
-- 复杂搜索参数通过 JSON 字符串承载，进入 `SearchRouteScreen` 后再灌入 `SearchViewModel`。
-- 视频本地文件播放使用 `VideoRoute(videoCode = "-1", localUri = uri)` 这一路径。
+- 通过 `Navigator` 跳转：`navigateSafely`、`goBack`、`replaceTop`、`goHome`、`navigateSingleTop`。
+- 路由键只携带必要参数，不传大对象。
+- 底部标签页各自保留返回栈（`rememberSiteNavigationState(site)`）。
 
 ## 7. 搜索和分页列表
 
@@ -545,7 +520,7 @@ DownloadScreen -> DownloadViewModel -> HanimeDownloadManagerV2 -> WorkManager ->
 - 前台服务通知由 Worker 维护。
 - 下载目录通过 SAF 相关工具处理，避免直接依赖旧外部存储权限。
 - 下载完成后可走本地播放路径进入视频页。
-- `worker/HanimeDownloadManager.kt` 为旧版管理器，当前入口是 `HanimeDownloadManagerV2`。
+- 下载管理入口是 `worker/HanimeDownloadManagerV2.kt`。
 
 已下载页（`DownloadScreen` 的第二个标签页）：
 
@@ -727,7 +702,7 @@ inspect(deltas)：计算已安装 APK 的 SHA-256，选出 baseSha256 前缀匹�
 
 - 登录态和 Cookie 由 `Preferences`、`HCookieJar` 和相关工具共同维护。
 - 手动 Cookie 输入用于绕过无法自动登录或 WebView 登录失败的情况。
-- Cloudflare 页面和拦截器用于处理访问保护导致的请求失败；站点通用的验证逻辑在 `util/cloudflare/`（`BaseCloudflareActivity`、`CloudflareChallengeInterceptor`、`CloudflareCookieStore`、`CloudflareVerificationManager`）。
+- Cloudflare 页面和拦截器用于处理访问保护导致的请求失败；站点通用的验证逻辑在 `util/cloudflare/`（`CloudflareSites`（站点注册表，验证页面为 `ui/activity/CloudflareActivity`）、`CloudflareChallengeInterceptor`、`CloudflareCookieStore`、`CloudflareVerificationManager`）。
 - OnAir / Strawberry 需要 Tor 出口，`OnAirTorChecker` 会区分超时、网络不可达和非 Tor 出口三类失败。
 - FapFolder 的凭据通过 `FapFolderSecurePrefs` 保存：优先使用 EncryptedSharedPreferences；加密存储创建失败时回退为普通私有偏好，此时 `FapFolderCredentialStore.canStore()` 为 false，不会保存自动登录凭据。
 - 账号信息修改、密码修改、头像上传都通过 `HanimeMyListService` 和 `NetworkRepo` 包装。
