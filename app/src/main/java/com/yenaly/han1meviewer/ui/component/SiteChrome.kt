@@ -324,8 +324,10 @@ fun SiteVideoCard(
     isPinned: Boolean = false,
     /** Makes the [subtitle] (a channel / artist name) tappable. */
     onSubtitleClick: (() -> Unit)? = null,
+    /** False for cards that belong to no [SiteType], such as extension results. */
+    useSiteSettings: Boolean = true,
 ) {
-    val site = if (LocalInspectionMode.current) null else Preferences.siteType
+    val site = if (LocalInspectionMode.current || !useSiteSettings) null else Preferences.siteType
     val playlistLongClick = rememberPlaylistLongPress(
         site = playlistSite ?: site,
         videoCode = playlistCode,

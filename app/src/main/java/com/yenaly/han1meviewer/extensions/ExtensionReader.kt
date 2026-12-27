@@ -21,13 +21,14 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -125,16 +126,17 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
     }
     val chapters = screen.detail.objects("chapters")
     var controls by rememberSaveable { mutableStateOf(true) }
-    var paged by rememberSaveable { mutableStateOf(false) }
-    var rtl by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val prefs = remember(context) { ReaderPrefs(context) }
+    // Stored, so the reading mode and direction survive leaving the reader.
+    val paged = prefs.flag("paged", false)
+    val rtl = prefs.flag("rtl", false)
     var fontSize by rememberSaveable { mutableIntStateOf(17) }
     var picking by remember { mutableStateOf(false) }
     val horizontal = paged && !screen.text
     val list = remember(data) { LazyListState() }
     val pager = remember(data) { PagerState { data.pages.size } }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val prefs = remember(context) { ReaderPrefs(context) }
     var settings by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
@@ -157,6 +159,8 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
     /** One tap or volume key step: a page when paged, most of a screen when scrolling. */
     fun step(forward: Boolean) {
         val delta = if (forward) 1 else -1
+        // Read now: the tap detector keeps the step() of the composition that started it.
+        val current = pager.currentPage
         val atEnd = if (horizontal) current + delta !in 0 until total
         else if (forward) !list.canScrollForward else !list.canScrollBackward
         if (atEnd) {
@@ -167,13 +171,29 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
         }
     }
 
+    val zoomOut = prefs.flag("zoomOut", true)
+    LaunchedEffect(zoomOut, data) { if (!zoomOut && scale < 1f) scale = 1f }
+
+    /** Zooms so that what was under [focus] - [pan] on screen ends up under [focus]. */
+    fun zoomTo(target: Float, focus: Offset, width: Int, pan: Offset = Offset.Zero) {
+        val next = target.coerceIn(if (prefs.flag("zoomOut", true)) 0.5f else 1f, 4f)
+        val from = focus - pan
+        // The list is screen height / scale tall, so a screen y is y / scale inside it.
+        list.dispatchRawDelta(from.y / scale - focus.y / next)
+        val max = (width * (next - 1) / 2).coerceAtLeast(0f)
+        val middle = width / 2f
+        shift = (focus.x - middle - (from.x - middle - shift) * next / scale).coerceIn(-max, max)
+        scale = next
+    }
+
     val view = LocalView.current
     val keepOn = prefs.flag("keepOn", true)
     DisposableEffect(keepOn) {
         view.keepScreenOn = keepOn
         onDispose { view.keepScreenOn = false }
     }
-    LaunchedEffect(data) {
+    // Also after a sheet closes, so the volume keys keep working.
+    LaunchedEffect(data, settings, picking) {
         try {
             focus.requestFocus()
         } catch (_: IllegalStateException) {
@@ -203,56 +223,63 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
             }
             .focusRequester(focus)
             .focusable()
-            .pointerInput(zoomable, data) {
-                if (!zoomable) return@pointerInput
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    do {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        val pinching = event.changes.count { it.pressed } > 1
-                        val pan = event.calculatePan()
-                        val next = (scale * if (pinching) event.calculateZoom() else 1f)
-                            .coerceIn(if (prefs.flag("zoomOut", true)) 0.5f else 1f, 4f)
-                        // Keep the point between the fingers in place while the pages grow.
-                        if (pinching) list.dispatchRawDelta(event.calculateCentroid().y * (next / scale - 1) - pan.y)
-                        val max = (size.width * (next - 1) / 2).coerceAtLeast(0f)
-                        shift = (shift * (next / scale) + pan.x).coerceIn(-max, max)
-                        scale = next
-                        if (pinching) event.changes.forEach { it.consume() }
-                    } while (event.changes.any { it.pressed })
-                }
-            }
-            .pointerInput(horizontal, rtl, data, doubleTap) {
-                detectTapGestures(onDoubleTap = if (doubleTap) { _ ->
-                    scale = if (scale > 1f) 1f else 2f
-                    shift = 0f
-                } else null) { tap ->
-                    val column = (tap.x * 3 / size.width).toInt().coerceIn(0, 2)
-                    val row = (tap.y * 3 / size.height).toInt().coerceIn(0, 2)
-                    val action = prefs.action(column, row, horizontal && rtl)
-                    when {
-                        controls -> controls = false
-                        action == 'M' -> controls = true
-                        else -> step(action == 'N')
+    ) {
+        Box(
+            Modifier.fillMaxSize()
+                .pointerInput(zoomable, data) {
+                    if (!zoomable) return@pointerInput
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val pan = event.calculatePan()
+                            if (event.changes.count { it.pressed } > 1) {
+                                zoomTo(scale * event.calculateZoom(), event.calculateCentroid(), size.width, pan)
+                                event.changes.forEach { it.consume() }
+                            } else {
+                                // The list scrolls itself; only sideways movement is added here.
+                                val max = (size.width * (scale - 1) / 2).coerceAtLeast(0f)
+                                shift = (shift + pan.x).coerceIn(-max, max)
+                            }
+                        } while (event.changes.any { it.pressed })
                     }
                 }
-            },
-    ) {
+                .pointerInput(horizontal, rtl, data, doubleTap) {
+                    detectTapGestures(onDoubleTap = if (doubleTap) { at ->
+                        zoomTo(if (scale > 1.01f || scale < 0.99f) 1f else 2f, at, size.width)
+                    } else null) { tap ->
+                        val column = (tap.x * 3 / size.width).toInt().coerceIn(0, 2)
+                        val row = (tap.y * 3 / size.height).toInt().coerceIn(0, 2)
+                        val action = prefs.action(column, row, horizontal && rtl)
+                        when {
+                            controls -> controls = false
+                            action == 'M' -> controls = true
+                            else -> step(action == 'N')
+                        }
+                    }
+                },
+        ) {
         if (horizontal) {
             HorizontalPager(pager, Modifier.fillMaxSize(), reverseLayout = rtl) { index ->
                 Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.Center) {
                     PageImage(model, screen, index, data.pages[index])
                 }
             }
-        } else BoxWithConstraints(Modifier.fillMaxSize()) {
+        } else BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val zoom = if (zoomable) scale else 1f
             LazyColumn(
                 state = list,
                 contentPadding = PaddingValues(
-                    horizontal = if (screen.text) 0.dp else maxWidth * zoom * (prefs.padding / 100f),
+                    horizontal = if (screen.text) 0.dp else maxWidth * (prefs.padding / 100f),
                 ),
-                modifier = Modifier.offset { IntOffset(if (zoomable) shift.roundToInt() else 0, 0) }
-                    .requiredWidth(maxWidth * zoom).fillMaxHeight(),
+                // Scaled as a whole, like Mihon: pages are not laid out again while pinching.
+                // The height is divided by the zoom so the scaled list always fills the screen.
+                modifier = Modifier.requiredWidth(maxWidth).requiredHeight(maxHeight / zoom)
+                    .graphicsLayer {
+                        scaleX = zoom
+                        scaleY = zoom
+                        translationX = if (zoomable) shift else 0f
+                    },
             ) {
             if (screen.text) {
                 items(data.paragraphs) { paragraph ->
@@ -268,6 +295,7 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                 itemsIndexed(data.pages) { index, page -> PageImage(model, screen, index, page) }
             }
             }
+        }
         }
         if (zoomable && (scale > 1.01f || scale < 0.99f)) {
             FilledTonalButton(
@@ -306,10 +334,11 @@ fun Reader(model: ExtensionViewModel, screen: Screen.Reader) {
                     } else {
                         TextButton(onClick = {
                             val at = current
-                            paged = !paged
-                            scope.launch { if (paged) pager.scrollToPage(at) else list.scrollToItem(at) }
+                            val toPaged = !paged
+                            prefs.setFlag("paged", toPaged)
+                            scope.launch { if (toPaged) pager.scrollToPage(at) else list.scrollToItem(at) }
                         }) { Text(stringResource(if (paged) R.string.ext_mode_paged else R.string.ext_mode_scroll)) }
-                        if (paged) TextButton(onClick = { rtl = !rtl }) { Text(if (rtl) "←" else "→") }
+                        if (paged) TextButton(onClick = { prefs.setFlag("rtl", !rtl) }) { Text(if (rtl) "←" else "→") }
                         TextButton(onClick = { ExtensionLibrary.saveChapter(context.applicationContext, model, screen) }) {
                             Text("⬇")
                         }

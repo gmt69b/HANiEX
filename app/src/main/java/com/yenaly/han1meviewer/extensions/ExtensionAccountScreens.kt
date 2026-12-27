@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.extensions
 
+import com.yenaly.han1meviewer.ui.component.SiteCommentsPage
+import com.yenaly.han1meviewer.ui.component.SiteCommentThread
+import com.yenaly.han1meviewer.ui.component.SiteCommentCard
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -361,36 +364,74 @@ internal fun RankingsScreen(model: ExtensionViewModel, screen: Screen.Rankings) 
 /** Read-only: the source contract has no posting or voting. */
 @Composable
 internal fun CommentsScreen(model: ExtensionViewModel, screen: Screen.Comments) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        items(screen.list.items, key = { it.str("id") }) { comment -> Comment(model, screen, comment, 0) }
-        item { PageFooter(screen.list) { model.loadComments(screen, it) } }
+    val list = screen.list
+    val error = list.load.error
+    var expanded by remember(screen) { mutableStateOf(emptySet<String>()) }
+    SiteCommentsPage(
+        comments = list.items,
+        key = { it.str("id") },
+        // Page 0 without an error means the first page has not arrived yet.
+        loading = list.load.loading || (list.page == 0 && error == null),
+        error = error?.let { stringResource(ExtensionViewModel.errorText(it)) },
+        onRetry = { model.loadComments(screen, list.page == 0) },
+        hasMore = list.hasNext,
+        onLoadMore = { model.loadComments(screen, false) },
+        loadMoreText = stringResource(R.string.xhamster_comments_load_more),
+        autoLoadMore = true,
+    ) { comment ->
+        val id = comment.str("id")
+        val replies = flattenReplies(comment)
+        SiteCommentThread(
+            replies = replies,
+            expanded = id in expanded,
+            onToggle = { expanded = if (id in expanded) expanded - id else expanded + id },
+            showText = stringResource(R.string.xhamster_comment_replies_show, replies.size),
+            hideText = stringResource(R.string.xhamster_comment_replies_hide),
+            card = { ExtensionCommentCard(model, screen, comment) },
+            reply = { (reply, replyTo) -> ExtensionCommentCard(model, screen, reply, true, replyTo) },
+        )
     }
 }
 
-@Composable
-private fun Comment(model: ExtensionViewModel, screen: Screen.Comments, comment: JsonObject, depth: Int) {
-    Column(Modifier.padding(start = (depth * 16).dp)) {
-        ListItem(
-            overlineContent = {
-                Text(listOf(comment.obj("author").str("name"), comment.str("date")).filter { it.isNotBlank() }.joinToString(" · "))
-            },
-            content = {
-                Column {
-                    comment.objects("body").forEach { part ->
-                        if (part.str("type") == "image") {
-                            AsyncImage(
-                                model = part.str("url"), contentDescription = null,
-                                imageLoader = model.imageLoader, modifier = Modifier.heightIn(max = 200.dp),
-                            )
-                        } else Text(part.str("text").ifBlank { part.str("url") })
-                    }
-                }
-            },
-        )
-        val replies = comment.objects("replies")
-        if (depth < 3) replies.forEach { Comment(model, screen, it, depth + 1) }
-        if (comment.flag("repliesAvailable")) TextButton(onClick = {
-            model.push(Screen.Comments(screen.workId, screen.url, comment.str("id")))
-        }) { Text(stringResource(R.string.ext_replies)) }
+/** All nested replies in reading order, each with the author it answers when that is not the top comment. */
+private fun flattenReplies(comment: JsonObject, depth: Int = 0): List<Pair<JsonObject, String?>> =
+    comment.objects("replies").flatMap { reply ->
+        val replyTo = if (depth == 0) null else comment.obj("author").str("name")
+        listOf(reply to replyTo) + if (depth < 2) flattenReplies(reply, depth + 1) else emptyList()
     }
+
+@Composable
+private fun ExtensionCommentCard(
+    model: ExtensionViewModel,
+    screen: Screen.Comments,
+    comment: JsonObject,
+    isReply: Boolean = false,
+    replyToName: String? = null,
+) {
+    val body = comment.objects("body")
+    val images = body.filter { it.str("type") == "image" }
+    SiteCommentCard(
+        author = comment.obj("author").str("name"),
+        avatarUrl = comment.obj("author").str("avatar").ifBlank { null },
+        imageLoader = model.imageLoader,
+        text = body.filter { it.str("type") != "image" }
+            .joinToString("\n") { it.str("text").ifBlank { it.str("url") } },
+        dateText = comment.str("date").ifBlank { null },
+        isReply = isReply,
+        replyToName = replyToName,
+        viewRepliesText = stringResource(R.string.ext_replies),
+        onViewMoreReplies = if (comment.flag("repliesAvailable")) {
+            { model.push(Screen.Comments(screen.workId, screen.url, comment.str("id"))) }
+        } else null,
+        extra = if (images.isEmpty()) null else {
+            {
+                images.forEach { image ->
+                    AsyncImage(
+                        model = image.str("url"), contentDescription = null,
+                        imageLoader = model.imageLoader, modifier = Modifier.heightIn(max = 200.dp),
+                    )
+                }
+            }
+        },
+    )
 }

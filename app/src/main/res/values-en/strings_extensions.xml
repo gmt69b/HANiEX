@@ -50,6 +50,9 @@
     <string name="ext_rankings">Rankings</string>
     <string name="ext_comments">Comments</string>
     <string name="ext_replies">View replies</string>
+    <string name="ext_comments_load_more">Load more comments</string>
+    <string name="ext_replies_show">Show %1$d replies</string>
+    <string name="ext_replies_hide">Hide replies</string>
     <string name="ext_like">Like</string>
     <string name="ext_favorite">Favorite</string>
     <string name="ext_rating">Rating</string>

@@ -71,6 +71,8 @@ fun SiteCommentCard(
     onViewMoreReplies: (() -> Unit)? = null,
     isHighlighted: Boolean = false,
     isKeywordBlocked: Boolean? = null,
+    /** Anything else the comment carries, such as attached images, shown under the text. */
+    extra: (@Composable () -> Unit)? = null,
 ) {
     // Keyword blocking applies here, so every site gets it without doing anything itself.
     val contentFilter = rememberContentFilter()
@@ -190,6 +192,8 @@ fun SiteCommentCard(
             SelectionContainer {
                 Text(text = translatedComment(text), style = MaterialTheme.typography.bodyMedium)
             }
+
+            extra?.invoke()
 
             if (onLike != null || onDislike != null || onReply != null) {
                 Row(
