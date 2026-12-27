@@ -77,7 +77,9 @@ class PornHoarderWebLogin(modeName: String?) : SiteWebLogin() {
         autofill.onPageFinished(view, url)
         if (header.isBlank()) return
         // The WebView now holds the freshest cookies; copy them into the app's jar before probing.
-        runCatching { PornHoarderNetwork.get().applyBrowserCookies() }
+        // When the app already has a session, keep it: the WebView can be anonymous after a
+        // process restart, and replacing the saved cookies with those would sign the user out.
+        runCatching { PornHoarderNetwork.get().applyBrowserCookies(preferBrowser = !PornHoarderAuth.isLoggedIn) }
         scope.launch {
             if (canAutoFinish && PornHoarderAuth.checkSession() == true) {
                 complete { PornHoarderAuth.onWebLoginFinished(header) }
@@ -91,7 +93,9 @@ class PornHoarderWebLogin(modeName: String?) : SiteWebLogin() {
             toast(R.string.pornhoarder_account_login_failed)
             return
         }
-        runCatching { PornHoarderNetwork.get().applyBrowserCookies() }
+        runCatching {
+            PornHoarderNetwork.get().applyBrowserCookies(preferBrowser = !PornHoarderAuth.isLoggedIn)
+        }
         scope.launch {
             if (PornHoarderAuth.checkSession() == true) {
                 complete { PornHoarderAuth.onWebLoginFinished(header) }
