@@ -149,7 +149,7 @@ object PornHoarderAuth {
             // Don't follow redirects: an anonymous /watchlist/ 302s to /login/, while a
             // signed-in request answers 200 with the account page.
             PornHoarderNetwork.get().noRedirectClient.newCall(request).execute().use { response ->
-                val code = response.code()
+                val code = response.code
                 when {
                     // A challenge or a server error says nothing about the account; keep the session.
                     code == 403 || code >= 500 -> null
