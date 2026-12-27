@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.GridCells
+import com.yenaly.han1meviewer.Preferences
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
@@ -56,24 +65,45 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabKind
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabsContent
 import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 
-/** Video page body under the player: Hanime's Introduction and Comments tabs. */
+/**
+ * Video page body under the player: Introduction, plus Comments and Related tabs when given.
+ * Related videos only get a tab when that setting is on.
+ */
 @Composable
 fun SiteVideoTabsPage(
     contentKey: String,
-    commentCount: Int,
+    commentCount: Int = 0,
     introduction: @Composable () -> Unit,
-    comments: @Composable () -> Unit,
+    comments: (@Composable () -> Unit)? = null,
+    related: (LazyListScope.() -> Unit)? = null,
+    relatedPage: (@Composable () -> Unit)? = related?.let { section ->
+        @Composable { SiteVideoList(rememberLazyListState(), 16.dp, 12.dp, section) }
+    },
 ) {
+    val tabs = buildList {
+        add(VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction))
+        if (comments != null) {
+            add(VideoTabItem(VideoTabKind.COMMENT, R.string.comment, badgeCount = commentCount))
+        }
+        if (relatedPage != null && Preferences.relatedVideoAsTab) {
+            add(VideoTabItem(VideoTabKind.RELATED, R.string.related_video))
+        }
+    }
+    if (tabs.size == 1) {
+        introduction()
+        return
+    }
     var selectedTab by rememberSaveable(contentKey) { mutableIntStateOf(0) }
     VideoTabsContent(
-        tabs = listOf(
-            VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction),
-            VideoTabItem(VideoTabKind.COMMENT, R.string.comment, badgeCount = commentCount),
-        ),
+        tabs = tabs,
         selectedTabIndex = selectedTab,
         onSelectedTabChange = { selectedTab = it },
     ) { page ->
-        if (page == 0) introduction() else comments()
+        when (tabs.getOrNull(page)?.kind) {
+            VideoTabKind.COMMENT -> comments?.invoke()
+            VideoTabKind.RELATED -> relatedPage?.invoke()
+            else -> introduction()
+        }
     }
 }
 
@@ -283,4 +313,87 @@ fun <T> SiteCommentThread(
             }
         }
     }
+}
+
+/**
+ * Introduction list of a video page without comment tabs.
+ * Related videos close the list, or get their own tab when that setting is on.
+ */
+@Composable
+fun SiteVideoBody(
+    listState: LazyListState,
+    spacing: Dp = 16.dp,
+    horizontalPadding: Dp = 12.dp,
+    related: (LazyListScope.() -> Unit)? = null,
+    introduction: LazyListScope.() -> Unit,
+) {
+    val asTab = related != null && Preferences.relatedVideoAsTab
+    SiteVideoTabsPage(
+        contentKey = "",
+        introduction = {
+            SiteVideoList(listState, spacing, horizontalPadding) {
+                introduction()
+                if (!asTab) related?.invoke(this)
+            }
+        },
+        relatedPage = related?.let { section ->
+            @Composable { SiteVideoList(rememberLazyListState(), spacing, horizontalPadding, section) }
+        },
+    )
+}
+
+/** [SiteVideoBody] for pages laid out as a grid, such as photo posts. */
+@Composable
+fun SiteVideoGridBody(
+    columns: Int,
+    spacing: Dp,
+    gridState: LazyGridState = rememberLazyGridState(),
+    related: (LazyGridScope.() -> Unit)? = null,
+    introduction: LazyGridScope.() -> Unit,
+) {
+    val asTab = related != null && Preferences.relatedVideoAsTab
+    SiteVideoTabsPage(
+        contentKey = "",
+        introduction = {
+            SiteVideoGrid(columns, spacing, gridState) {
+                introduction()
+                if (!asTab) related?.invoke(this)
+            }
+        },
+        relatedPage = related?.let { section ->
+            @Composable { SiteVideoGrid(columns, spacing, rememberLazyGridState(), section) }
+        },
+    )
+}
+
+@Composable
+private fun sitePagePadding(horizontal: Dp) = PaddingValues(
+    start = horizontal,
+    top = 12.dp,
+    end = horizontal,
+    bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+)
+
+@Composable
+private fun SiteVideoList(state: LazyListState, spacing: Dp, horizontalPadding: Dp, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = sitePagePadding(horizontalPadding),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
+}
+
+@Composable
+private fun SiteVideoGrid(columns: Int, spacing: Dp, state: LazyGridState, content: LazyGridScope.() -> Unit) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columns),
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = sitePagePadding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
 }

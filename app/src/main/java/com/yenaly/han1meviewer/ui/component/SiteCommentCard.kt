@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import com.yenaly.han1meviewer.ui.component.filter.KeywordBlockedMask
+import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
+import com.yenaly.han1meviewer.util.translatedComment
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,12 +65,33 @@ fun SiteCommentCard(
     onReport: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onDislike: (() -> Unit)? = null,
+    disliked: Boolean = false,
+    likesText: String? = null,
+    viewRepliesText: String? = null,
+    onViewMoreReplies: (() -> Unit)? = null,
+    isHighlighted: Boolean = false,
+    isKeywordBlocked: Boolean? = null,
 ) {
+    // Keyword blocking applies here, so every site gets it without doing anything itself.
+    val contentFilter = rememberContentFilter()
+    val blocked = isKeywordBlocked ?: contentFilter.matchesComment(text)
+    if (blocked && isKeywordBlocked == null && contentFilter.hideBlocked) return
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = if (isReply) 24.dp else 0.dp),
+        colors = if (isHighlighted) {
+            CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        } else {
+            CardDefaults.elevatedCardColors()
+        },
     ) {
+        KeywordBlockedMask(
+            blocked = blocked,
+            message = stringResource(R.string.keyword_blocked_comment),
+            modifier = Modifier.fillMaxWidth(),
+            consumeClicks = true,
+        ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -163,7 +188,7 @@ fun SiteCommentCard(
             }
 
             SelectionContainer {
-                Text(text = text, style = MaterialTheme.typography.bodyMedium)
+                Text(text = translatedComment(text), style = MaterialTheme.typography.bodyMedium)
             }
 
             if (onLike != null || onDislike != null || onReply != null) {
@@ -180,13 +205,17 @@ fun SiteCommentCard(
                                 ),
                                 contentDescription = stringResource(R.string.xh_comment_like),
                             )
-                            if (likes > 0) Text(" $likes")
+                            val count = likesText ?: likes.takeIf { it > 0 }?.toString()
+                            if (count != null) Text(" $count")
                         }
                     }
                     if (onDislike != null) {
                         TextButton(onClick = onDislike) {
                             Icon(
-                                painter = painterResource(R.drawable.ic_baseline_thumb_down_off_alt_24),
+                                painter = painterResource(
+                                    if (disliked) R.drawable.ic_baseline_thumb_down_alt_24
+                                    else R.drawable.ic_baseline_thumb_down_off_alt_24,
+                                ),
                                 contentDescription = stringResource(R.string.pornhub_act_comment_down),
                             )
                         }
@@ -202,6 +231,11 @@ fun SiteCommentCard(
                     }
                 }
             }
+
+            if (onViewMoreReplies != null && viewRepliesText != null) {
+                TextButton(onClick = onViewMoreReplies) { Text(viewRepliesText) }
+            }
+        }
         }
     }
 }

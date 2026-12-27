@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.post
 
+import com.yenaly.han1meviewer.ui.component.SiteVideoGridBody
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
@@ -21,22 +22,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -446,16 +441,62 @@ private fun LeakGalleryPostContent(
         }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(relatedColumns),
-        state = gridState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 12.dp, top = 12.dp, end = 12.dp,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    SiteVideoGridBody(
+        columns = relatedColumns,
+        gridState = gridState,
+        spacing = 10.dp,
+        related = if (info.similar.isNotEmpty() || info.similarCreators.isNotEmpty()) {
+            {
+                if (info.similar.isNotEmpty()) {
+                    item(key = "similar_header", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionBanner(
+                            icon = Icons.Default.PhotoLibrary,
+                            title = stringResource(R.string.leakgallery_similar),
+                            container = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            onContainer = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                    items(info.similar, key = { "sim_${it.slug}" }) { card ->
+                        SiteVideoCard(
+                            title = card.title,
+                            coverUrl = card.coverUrl,
+                            onClick = { onNavigateToPost(card.slug) },
+                            aspectRatio = LEAKGALLERY_CARD_RATIO,
+                            duration = if (card.isVideo) leakGalleryDuration(card.durationSec) else null,
+                            subtitle = card.username.ifBlank { null },
+                            topEndBadge = if (card.isVideo) null else "PHOTO",
+                            imageLoader = imageLoader,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        )
+                    }
+                }
+
+                if (info.similarCreators.isNotEmpty()) {
+                    item(key = "creators_header", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionBanner(
+                            icon = Icons.Default.PhotoLibrary,
+                            title = stringResource(R.string.leakgallery_related),
+                            container = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            onContainer = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                    items(info.similarCreators, key = { "cr_${it.slug}" }) { term ->
+                        SiteVideoCard(
+                            title = term.name,
+                            coverUrl = term.thumbUrl,
+                            onClick = { onNavigateToTerm(term) },
+                            aspectRatio = LEAKGALLERY_CARD_RATIO,
+                            imageLoader = imageLoader,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        )
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
 
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
@@ -545,53 +586,6 @@ private fun LeakGalleryPostContent(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            }
-        }
-
-        if (info.similar.isNotEmpty()) {
-            item(key = "similar_header", span = { GridItemSpan(maxLineSpan) }) {
-                SectionBanner(
-                    icon = Icons.Default.PhotoLibrary,
-                    title = stringResource(R.string.leakgallery_similar),
-                    container = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    onContainer = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-            }
-            items(info.similar, key = { "sim_${it.slug}" }) { card ->
-                SiteVideoCard(
-                    title = card.title,
-                    coverUrl = card.coverUrl,
-                    onClick = { onNavigateToPost(card.slug) },
-                    aspectRatio = LEAKGALLERY_CARD_RATIO,
-                    duration = if (card.isVideo) leakGalleryDuration(card.durationSec) else null,
-                    subtitle = card.username.ifBlank { null },
-                    topEndBadge = if (card.isVideo) null else "PHOTO",
-                    imageLoader = imageLoader,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                )
-            }
-        }
-
-        if (info.similarCreators.isNotEmpty()) {
-            item(key = "creators_header", span = { GridItemSpan(maxLineSpan) }) {
-                SectionBanner(
-                    icon = Icons.Default.PhotoLibrary,
-                    title = stringResource(R.string.leakgallery_related),
-                    container = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    onContainer = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-            }
-            items(info.similarCreators, key = { "cr_${it.slug}" }) { term ->
-                SiteVideoCard(
-                    title = term.name,
-                    coverUrl = term.thumbUrl,
-                    onClick = { onNavigateToTerm(term) },
-                    aspectRatio = LEAKGALLERY_CARD_RATIO,
-                    imageLoader = imageLoader,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                )
             }
         }
     }

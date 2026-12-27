@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import com.yenaly.han1meviewer.ui.component.player.rememberSiteSubtitles
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
@@ -38,20 +39,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -468,16 +464,48 @@ private fun CandidShinyVideoContent(
     onPickSubtitleFile: () -> Unit,
     onRemoveSubtitle: () -> Unit,
 ) {
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 12.dp,
-            top = 12.dp,
-            end = 12.dp,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    SiteVideoBody(
+        listState = listState,
+        related = if (info.related.isNotEmpty()) {
+            {
+                item(key = "related_header") {
+                    SiteVideoSectionHeader(title = stringResource(R.string.candidshiny_related))
+                }
+                item(key = "related_grid") {
+                    val relatedColumns = rememberVideoGridColumns()
+                    val watched = com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.home.rememberCandidShinyWatched()
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = relatedColumns,
+                    ) {
+                        info.related.forEach { item ->
+                            SiteVideoCard(
+                                modifier = Modifier.weight(1f),
+                                title = item.title,
+                                coverUrl = item.coverUrl,
+                                onClick = { onNavigateToVideo(item.videoCode) },
+                                aspectRatio = 16f / 9f,
+                                duration = item.duration,
+                                views = item.views,
+                                uploadTime = item.uploadTime,
+                                isWatched = item.videoCode in watched,
+                                imageLoader = com.yenaly.han1meviewer.SitesHub.CandidShiny.common.CandidShinyImageLoader
+                                    .get(LocalContext.current),
+                                playlistCode = item.videoCode,
+                                playlistSite = com.yenaly.han1meviewer.SiteType.CANDIDSHINY,
+                            )
+                        }
+                        repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -625,43 +653,6 @@ private fun CandidShinyVideoContent(
                             ?.let { onNavigateToList(it.title, it.path) }
                     },
                 )
-            }
-        }
-
-        if (info.related.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.candidshiny_related))
-            }
-            item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
-                val watched = com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.home.rememberCandidShinyWatched()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = relatedColumns,
-                ) {
-                    info.related.forEach { item ->
-                        SiteVideoCard(
-                            modifier = Modifier.weight(1f),
-                            title = item.title,
-                            coverUrl = item.coverUrl,
-                            onClick = { onNavigateToVideo(item.videoCode) },
-                            aspectRatio = 16f / 9f,
-                            duration = item.duration,
-                            views = item.views,
-                            uploadTime = item.uploadTime,
-                            isWatched = item.videoCode in watched,
-                            imageLoader = com.yenaly.han1meviewer.SitesHub.CandidShiny.common.CandidShinyImageLoader
-                                .get(LocalContext.current),
-                            playlistCode = item.videoCode,
-                            playlistSite = com.yenaly.han1meviewer.SiteType.CANDIDSHINY,
-                        )
-                    }
-                    repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
             }
         }
     }

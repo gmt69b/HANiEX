@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.video
 
+import androidx.compose.foundation.lazy.LazyListScope
+import com.yenaly.han1meviewer.ui.component.SiteVideoTabsPage
 import com.yenaly.han1meviewer.ui.component.SiteCommentThread
 import com.yenaly.han1meviewer.ui.component.SiteCommentsPage
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
@@ -20,9 +22,6 @@ import androidx.compose.ui.res.painterResource
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterComment
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterUploader
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabItem
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabsContent
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabKind
 import androidx.compose.foundation.lazy.items
 import android.widget.Toast
 import androidx.compose.material3.Icon
@@ -402,24 +401,21 @@ private fun XHamsterVideoContent(
     onNavigateToPath: (String, String) -> Unit,
     onNavigateToUploader: (String, String) -> Unit,
 ) {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val commentsState by viewModel.comments.collectAsStateWithLifecycle()
     val commentSending by viewModel.commentSending.collectAsStateWithLifecycle()
     val postedTick by viewModel.commentPostedTick.collectAsStateWithLifecycle()
     XHamsterMessageEffect(viewModel)
     val total = commentsState.total ?: info.commentsTotal ?: info.comments.size.toLong()
-    val tabs = remember(total) {
-        listOf(
-            VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction),
-            VideoTabItem(VideoTabKind.COMMENT, R.string.comment, badgeCount = total.coerceIn(0L, 999L).toInt()),
-        )
-    }
-    VideoTabsContent(
-        tabs = tabs,
-        selectedTabIndex = selectedTab,
-        onSelectedTabChange = { selectedTab = it },
-    ) { page ->
-        if (page == 0) {
+    val relatedImageLoader = XHamsterImageLoader.get(LocalContext.current)
+    SiteVideoTabsPage(
+        contentKey = videoId,
+        commentCount = total.coerceIn(0L, 999L).toInt(),
+        related = if (info.related.isNotEmpty()) {
+            { xHamsterRelated(info, relatedImageLoader, onNavigateToVideo) }
+        } else {
+            null
+        },
+        introduction = {
             XHamsterVideoDetailsPage(
                 info = info,
                 listState = listState,
@@ -431,7 +427,8 @@ private fun XHamsterVideoContent(
                 onNavigateToPath = onNavigateToPath,
                 onNavigateToUploader = onNavigateToUploader,
             )
-        } else {
+        },
+        comments = {
             XHamsterCommentsPage(
                 info = info,
                 state = commentsState,
@@ -442,8 +439,8 @@ private fun XHamsterVideoContent(
                 postedTick = postedTick,
                 onSend = viewModel::postComment,
             )
-        }
-    }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -649,39 +646,7 @@ private fun XHamsterVideoDetailsPage(
                 )
             }
         }
-
-        if (info.related.isNotEmpty()) {
-            item(key = "related_title") {
-                Text(
-                    text = stringResource(R.string.xhamster_related),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    info.related.chunked(relatedColumns).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { video ->
-                                SiteVideoCard(
-                                    title = video.title,
-                                    coverUrl = video.coverUrl,
-                                    onClick = { onNavigateToVideo(video.videoCode) },
-                                    modifier = Modifier.weight(1f),
-                                    views = video.views,
-                                    duration = video.duration,
-                                    subtitle = video.currentArtist?.takeIf { it.isNotBlank() },
-                                    isWatched = video.watched == true,
-                                    imageLoader = imageLoader,
-                                )
-                            }
-                            repeat(relatedColumns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-                        }
-                    }
-                }
-            }
-        }
+        if (!com.yenaly.han1meviewer.Preferences.relatedVideoAsTab) xHamsterRelated(info, imageLoader, onNavigateToVideo)
     }
 }
 
@@ -864,4 +829,43 @@ private fun XHamsterCommentRow(
         onAuthorClick = comment.authorPath?.let { path -> { onOpenAuthor(path, comment.author) } },
         onReply = onReply?.let { cb -> { cb(comment) } },
     )
+}
+
+private fun LazyListScope.xHamsterRelated(
+    info: XHamsterDetail,
+    imageLoader: coil3.ImageLoader,
+    onNavigateToVideo: (String) -> Unit,
+) {
+    if (info.related.isNotEmpty()) {
+        item(key = "related_title") {
+            Text(
+                text = stringResource(R.string.xhamster_related),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        item(key = "related_grid") {
+            val relatedColumns = rememberVideoGridColumns()
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                info.related.chunked(relatedColumns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { video ->
+                            SiteVideoCard(
+                                title = video.title,
+                                coverUrl = video.coverUrl,
+                                onClick = { onNavigateToVideo(video.videoCode) },
+                                modifier = Modifier.weight(1f),
+                                views = video.views,
+                                duration = video.duration,
+                                subtitle = video.currentArtist?.takeIf { it.isNotBlank() },
+                                isWatched = video.watched == true,
+                                imageLoader = imageLoader,
+                            )
+                        }
+                        repeat(relatedColumns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+    }
 }

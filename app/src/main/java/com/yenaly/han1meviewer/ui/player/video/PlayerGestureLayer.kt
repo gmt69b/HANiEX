@@ -39,13 +39,16 @@ fun Modifier.playerGestures(
     durationMsProvider: () -> Long,
     positionMsProvider: () -> Long,
     onTap: () -> Unit,
-    onDoubleTap: () -> Unit,
+    onDoubleTap: (xFraction: Float) -> Unit,
     onLongPressStart: () -> Unit,
     onLongPressEnd: () -> Unit,
     onSeekTo: (Long) -> Unit,
     onIndicator: (GestureIndicatorData?) -> Unit,
     swipeUpFullscreenEnabled: Boolean = false,
     onSwipeUpFullscreen: () -> Unit = {},
+    doubleTapEnabled: Boolean = true,
+    brightnessEnabled: Boolean = true,
+    volumeEnabled: Boolean = true,
 ): Modifier {
     val view = LocalView.current
     val window = remember(view) {
@@ -67,10 +70,14 @@ fun Modifier.playerGestures(
     val currentOnSwipeUp by rememberUpdatedState(onSwipeUpFullscreen)
 
     return this
-        .pointerInput(enabled) {
+        .pointerInput(enabled, doubleTapEnabled) {
             if (!enabled) return@pointerInput
             detectTapGestures(
-                onDoubleTap = { currentOnDoubleTap() },
+                onDoubleTap = if (doubleTapEnabled) {
+                    { offset -> currentOnDoubleTap(offset.x / size.width) }
+                } else {
+                    null
+                },
                 onTap = { currentOnTap() },
                 onLongPress = { currentOnLongPressStart() },
                 onPress = {
@@ -80,7 +87,10 @@ fun Modifier.playerGestures(
                 },
             )
         }
-        .pointerInput(enabled, dragEnabled, sensitivity, swipeUpFullscreenEnabled) {
+        .pointerInput(
+            enabled, dragEnabled, sensitivity, swipeUpFullscreenEnabled,
+            brightnessEnabled, volumeEnabled,
+        ) {
             if (!enabled || !dragEnabled) return@pointerInput
             val threshold = maxOf(
                 PlayerDefaults.GESTURE_THRESHOLD.toFloat(),
@@ -170,7 +180,7 @@ fun Modifier.playerGestures(
                                     )
                                 )
                             }
-                        } else {
+                        } else if (if (changeBrightness) brightnessEnabled else volumeEnabled) {
                             val deltaY = -dy
                             if (changeBrightness) {
                                 val deltaV = 255f * deltaY * 3f / size.height

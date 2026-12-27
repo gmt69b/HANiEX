@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.ui.album
 
+import com.yenaly.han1meviewer.ui.component.SiteVideoGridBody
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
@@ -15,19 +16,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -279,15 +274,39 @@ private fun AlbumContent(
     val hasVideos = state.videos.isNotEmpty()
     val photoCount = state.photoCount ?: state.photos.size
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 12.dp, top = 12.dp, end = 12.dp,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    SiteVideoGridBody(
+        columns = columns,
+        spacing = 8.dp,
+        related = if (state.related.isNotEmpty()) {
+            {
+                if (state.related.isNotEmpty()) {
+                    item(key = "related_header", span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = stringResource(R.string.buondua_section_related),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                    }
+                    items(state.related, key = { "related_" + it.videoCode }) { rel ->
+                        SiteVideoCard(
+                            title = rel.title,
+                            coverUrl = rel.coverUrl,
+                            onClick = { onNavigateToAlbum(rel.videoCode) },
+                            aspectRatio = 3f / 4f,
+                            topEndBadge = rel.duration,
+                            imageLoader = imageLoader,
+                            contentScale = ContentScale.Crop,
+                            playlistCode = rel.videoCode,
+                            playlistSite = com.yenaly.han1meviewer.SiteType.BUONDUA,
+                        )
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -378,31 +397,6 @@ private fun AlbumContent(
                         }
                     }
                 }
-            }
-        }
-
-        if (state.related.isNotEmpty()) {
-            item(key = "related_header", span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = stringResource(R.string.buondua_section_related),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-            items(state.related, key = { "related_" + it.videoCode }) { rel ->
-                SiteVideoCard(
-                    title = rel.title,
-                    coverUrl = rel.coverUrl,
-                    onClick = { onNavigateToAlbum(rel.videoCode) },
-                    aspectRatio = 3f / 4f,
-                    topEndBadge = rel.duration,
-                    imageLoader = imageLoader,
-                    contentScale = ContentScale.Crop,
-                    playlistCode = rel.videoCode,
-                    playlistSite = com.yenaly.han1meviewer.SiteType.BUONDUA,
-                )
             }
         }
     }

@@ -1,44 +1,15 @@
 package com.yenaly.han1meviewer.ui.component
 
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material3.CardDefaults
-import com.yenaly.han1meviewer.ui.component.filter.KeywordBlockedMask
-import com.yenaly.han1meviewer.util.translatedComment
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.VideoComments
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
 import com.yenaly.han1meviewer.util.DisplayTextLocalizer
 
-@OptIn(ExperimentalFoundationApi::class)
+/** Hanime1 comment model mapped onto the shared [SiteCommentCard]. */
 @Composable
 fun VideoCommentCard(
     modifier: Modifier = Modifier,
@@ -50,122 +21,29 @@ fun VideoCommentCard(
     onViewMoreReplies: (() -> Unit)? = null,
     isKeywordBlocked: Boolean = false,
     isHighlighted: Boolean = false,
-) {
-    ElevatedCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(onClick = {}, onLongClick = {}),
-        colors = if (isHighlighted) {
-            CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        } else {
-            CardDefaults.elevatedCardColors()
-        },
-    ) {
-        KeywordBlockedMask(
-            blocked = isKeywordBlocked,
-            message = stringResource(R.string.keyword_blocked_comment),
-            modifier = Modifier.fillMaxWidth(),
-            consumeClicks = true,
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    AsyncImage(
-                        model = comment.avatar,
-                        contentDescription = comment.username,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop,
-                    )
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = comment.username,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = DisplayTextLocalizer.localizeRelativeTime(comment.date),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    IconButton(onClick = onReport, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_report_24),
-                            contentDescription = stringResource(R.string.report_reason_hint),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-                SelectionContainer {
-                    Text(
-                        text = translatedComment(comment.content),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(onClick = onThumbUp, colors = ButtonDefaults.textButtonColors()) {
-                        Icon(
-                            painter = painterResource(
-                                if (comment.post.likeCommentStatus) {
-                                    R.drawable.ic_baseline_thumb_up_alt_24
-                                } else {
-                                    R.drawable.ic_baseline_thumb_up_off_alt_24
-                                }
-                            ),
-                            contentDescription = null,
-                        )
-                        Text(comment.realLikesCount?.toString().orEmpty())
-                    }
-
-                    TextButton(onClick = onThumbDown, colors = ButtonDefaults.textButtonColors()) {
-                        Icon(
-                            painter = painterResource(
-                                if (comment.post.unlikeCommentStatus) {
-                                    R.drawable.ic_baseline_thumb_down_alt_24
-                                } else {
-                                    R.drawable.ic_baseline_thumb_down_off_alt_24
-                                }
-                            ),
-                            contentDescription = null,
-                        )
-                    }
-
-                    TextButton(onClick = onReply) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_reply_24),
-                            contentDescription = null,
-                        )
-                        Text(stringResource(R.string.reply))
-                    }
-                }
-
-                if (comment.hasMoreReplies && onViewMoreReplies != null) {
-                    TextButton(onClick = onViewMoreReplies) {
-                        Text(pluralStringResource(R.plurals.view_more_replies, comment.replyCount ?: 0, comment.replyCount ?: 0))
-                    }
-                }
-            }
-        }
-    }
-}
+) = SiteCommentCard(
+    author = comment.username,
+    avatarUrl = comment.avatar,
+    text = comment.content,
+    modifier = modifier,
+    dateText = DisplayTextLocalizer.localizeRelativeTime(comment.date),
+    liked = comment.post.likeCommentStatus,
+    likesText = comment.realLikesCount?.toString().orEmpty(),
+    disliked = comment.post.unlikeCommentStatus,
+    onLike = onThumbUp,
+    onDislike = onThumbDown,
+    onReply = onReply,
+    onReport = onReport,
+    viewRepliesText = if (comment.hasMoreReplies) {
+        val count = comment.replyCount ?: 0
+        pluralStringResource(R.plurals.view_more_replies, count, count)
+    } else {
+        null
+    },
+    onViewMoreReplies = onViewMoreReplies,
+    isHighlighted = isHighlighted,
+    isKeywordBlocked = isKeywordBlocked,
+)
 
 @Preview(showBackground = true)
 @Composable

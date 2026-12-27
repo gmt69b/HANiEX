@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.video
 
+import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
@@ -26,14 +27,10 @@ import androidx.compose.foundation.layout.Box
 import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SimilarCard
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -43,7 +40,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -435,18 +431,28 @@ fun HentaiMamaVideoScreen(
                         }
                         },
                         content = {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                start = 6.dp,
-                                top = 12.dp,
-                                end = 6.dp,
-                                bottom = 24.dp + WindowInsets.navigationBars
-                                    .asPaddingValues()
-                                    .calculateBottomPadding(),
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        SiteVideoBody(
+                            listState = listState,
+                            horizontalPadding = 6.dp,
+                            related = if (page.similar.isNotEmpty()) {
+                                {
+                                    if (page.similar.isNotEmpty()) {
+                                        item(key = "similar") {
+                                            SimilarGrid(
+                                                items = page.similar,
+                                                onOpen = { sim ->
+                                                    onNavigateToVideo(
+                                                        sim.slug,
+                                                        HentaiMamaUrlUtils.normalizeEpisodeUrl(sim.url),
+                                                    )
+                                                },
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
+                                null
+                            },
                         ) {
                             item(key = "handler") {
                                 HentaiMamaEpisodeHandler(info = info)
@@ -652,20 +658,6 @@ fun HentaiMamaVideoScreen(
                                             )
                                         }
                                     }
-                                }
-                            }
-
-                            if (page.similar.isNotEmpty()) {
-                                item(key = "similar") {
-                                    SimilarGrid(
-                                        items = page.similar,
-                                        onOpen = { sim ->
-                                            onNavigateToVideo(
-                                                sim.slug,
-                                                HentaiMamaUrlUtils.normalizeEpisodeUrl(sim.url),
-                                            )
-                                        },
-                                    )
                                 }
                             }
                         }

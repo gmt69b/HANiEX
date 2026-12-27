@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSourceEffect
@@ -24,17 +25,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -409,16 +405,37 @@ private fun RouVideoVideoContent(
     onNavigateToTag: (String) -> Unit,
 ) {
     var reversed by remember { mutableStateOf(false) }
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 12.dp,
-            top = 12.dp,
-            end = 12.dp,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    SiteVideoBody(
+        listState = listState,
+        related = if (info.related.isNotEmpty()) {
+            {
+                item(key = "related_header") {
+                    SiteVideoSectionHeader(title = stringResource(R.string.rouvideo_related))
+                }
+                item(key = "related_grid") {
+                    val relatedColumns = rememberVideoGridColumns()
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = relatedColumns,
+                    ) {
+                        info.related.forEach { card ->
+                            RouVideoCardItem(
+                                modifier = Modifier.weight(1f),
+                                card = card,
+                                onClick = { onNavigateToVideo(card.id) },
+                            )
+                        }
+                        repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -541,32 +558,6 @@ private fun RouVideoVideoContent(
                         info.tags.getOrNull(index)?.let { onNavigateToTag(it) }
                     },
                 )
-            }
-        }
-
-        if (info.related.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.rouvideo_related))
-            }
-            item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = relatedColumns,
-                ) {
-                    info.related.forEach { card ->
-                        RouVideoCardItem(
-                            modifier = Modifier.weight(1f),
-                            card = card,
-                            onClick = { onNavigateToVideo(card.id) },
-                        )
-                    }
-                    repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
             }
         }
     }
