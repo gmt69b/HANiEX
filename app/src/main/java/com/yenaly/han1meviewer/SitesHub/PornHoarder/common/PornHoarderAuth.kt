@@ -145,13 +145,18 @@ object PornHoarderAuth {
             .header("Accept", "text/html,application/xhtml+xml")
             .build()
         val outcome = runCatching {
-            PornHoarderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
+            // Don't follow redirects: an anonymous /watchlist/ 302s to /login/, while a
+            // signed-in request answers 200 with the account page.
+            PornHoarderNetwork.get().noRedirectClient.newCall(request).execute().use { response ->
                 val code = response.code()
                 when {
                     // A challenge or a server error says nothing about the account; keep the session.
                     code == 403 || code >= 500 -> null
+                    code in 301..308 -> {
+                        val location = response.header("Location").orEmpty()
+                        if (location.contains("/login", ignoreCase = true)) false else true
+                    }
                     code != 200 -> false
-                    response.request.url.encodedPath.contains("/login") -> false
                     else -> !LOGIN_MARKERS.any { it.containsMatchIn(response.body?.string().orEmpty()) }
                 }
             }
@@ -190,7 +195,6 @@ object PornHoarderAuth {
         /** Markers that appear on PornHoarder's login page but not on the watchlist page. */
         val LOGIN_MARKERS = listOf(
             Regex("name=.?username", RegexOption.IGNORE_CASE),
-            Regex("name=.?email", RegexOption.IGNORE_CASE),
             Regex("h-captcha", RegexOption.IGNORE_CASE),
         )
     }
