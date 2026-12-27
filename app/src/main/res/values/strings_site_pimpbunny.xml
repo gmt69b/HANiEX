@@ -44,4 +44,5 @@
     <string name="pimpbunny_watch_later">稍後觀看</string>
     <string name="pimpbunny_subscribe">訂閱 %1$s</string>
     <string name="pimpbunny_subscribed">已訂閱 %1$s</string>
+    <string name="pimpbunny_playlists">播放清單</string>
 </resources>

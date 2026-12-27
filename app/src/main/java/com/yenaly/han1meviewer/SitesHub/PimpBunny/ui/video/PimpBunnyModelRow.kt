@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.video
 
+import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnySubscription
+import com.yenaly.han1meviewer.ui.component.SiteSubscribeButton
+import com.yenaly.han1meviewer.ui.component.SiteAvatar
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,35 +28,61 @@ import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyImageLoader
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyLink
 
-/** The video's models: picture and name, tap to open the model page. */
+/** The video's models as channel rows: picture and name open the model page, with Subscribe beside. */
 @Composable
-fun PimpBunnyModelRow(models: List<PimpBunnyLink>, onOpen: (String, String) -> Unit) {
+fun PimpBunnyModelRow(
+    models: List<PimpBunnyLink>,
+    subscriptions: List<PimpBunnySubscription>,
+    account: PimpBunnyAccountState,
+    onOpen: (String, String) -> Unit,
+) {
     val imageLoader = PimpBunnyImageLoader.get(LocalContext.current)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(models, key = { it.url }) { model ->
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .width(80.dp)
-                    .clickable { onOpen(model.title, model.listingPath) },
+
+    @Composable
+    fun Subscribe(id: Long) {
+        SiteSubscribeButton(
+            subscribed = id in account.subscribed,
+            busy = account.busy,
+            onClick = { account.toggleSubscribed(id) },
+        )
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        models.forEach { model ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AsyncImage(
-                    model = model.avatarUrl,
-                    contentDescription = model.title,
-                    imageLoader = imageLoader,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape),
-                )
-                Text(
-                    text = model.title,
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    modifier = Modifier.weight(1f).clickable { onOpen(model.title, model.listingPath) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    SiteAvatar(model.avatarUrl, model.title, size = 48.dp, imageLoader = imageLoader)
+                    Text(
+                        text = model.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val offered = subscriptions.firstOrNull { it.name.equals(model.title, ignoreCase = true) }
+                if (offered != null) {
+                    Subscribe(offered.id)
+                } else if (!account.signedIn) {
+                    // Guests may get no button from the page; this one leads to sign-in.
+                    SiteSubscribeButton(subscribed = false, busy = false, onClick = account.onSignIn)
+                }
             }
         }
+        // Subscribe buttons the page offers under a name that matches no model above.
+        subscriptions.filter { sub -> models.none { it.title.equals(sub.name, ignoreCase = true) } }
+            .forEach { sub ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(sub.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Subscribe(sub.id)
+                }
+            }
     }
 }

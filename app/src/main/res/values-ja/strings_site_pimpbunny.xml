@@ -44,4 +44,5 @@
     <string name="pimpbunny_watch_later">後で見る</string>
     <string name="pimpbunny_subscribe">%1$s を登録</string>
     <string name="pimpbunny_subscribed">%1$s を登録済み</string>
+    <string name="pimpbunny_playlists">プレイリスト</string>
 </resources>

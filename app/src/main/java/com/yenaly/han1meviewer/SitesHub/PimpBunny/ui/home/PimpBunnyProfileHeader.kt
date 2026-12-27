@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.home
 
+import com.yenaly.han1meviewer.ui.component.SiteSubscribeButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,14 @@ import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyProfile
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 
 @Composable
-fun PimpBunnyProfileHeader(profile: PimpBunnyProfile) {
+fun PimpBunnyProfileHeader(
+    profile: PimpBunnyProfile,
+    /** Null hides the button, for pages that cannot be subscribed to. */
+    subscribed: Boolean?,
+    busy: Boolean,
+    error: String?,
+    onSubscribe: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -41,7 +49,7 @@ fun PimpBunnyProfileHeader(profile: PimpBunnyProfile) {
                     .size(88.dp)
                     .clip(CircleShape),
             )
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(profile.name, style = MaterialTheme.typography.titleLarge)
                 Text(
                     text = stringResource(
@@ -53,6 +61,10 @@ fun PimpBunnyProfileHeader(profile: PimpBunnyProfile) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (subscribed != null) {
+                    SiteSubscribeButton(subscribed = subscribed, busy = busy, onClick = onSubscribe)
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         }
         if (profile.bio.isNotBlank()) ExpandableRichText(profile.bio)

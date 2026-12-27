@@ -88,8 +88,22 @@ object PimpBunnyParser {
             videos = stats["Videos"].orEmpty(),
             views = stats["Views"].orEmpty(),
             bio = bio,
+            subscription = parseProfileSubscription(doc),
         )
     }
+
+    /** A model page's button. Its props differ from the video page's: the state is `isSubscribed`. */
+    private fun parseProfileSubscription(doc: Document): PimpBunnySubscription? =
+        doc.select("astro-island[component-url*=UserActionButtons]").firstNotNullOfOrNull { island ->
+            val json = runCatching { JSONObject(island.attr("props")) }.getOrNull() ?: return@firstNotNullOfOrNull null
+            if (!json.has("isSubscribed")) return@firstNotNullOfOrNull null
+            val id = json.optJSONArray("id")?.optLong(1)?.takeIf { it > 0L } ?: return@firstNotNullOfOrNull null
+            PimpBunnySubscription(
+                id = id,
+                name = json.optJSONArray("name")?.optString(1).orEmpty(),
+                subscribed = json.optJSONArray("isSubscribed")?.optBoolean(1) == true,
+            )
+        }
 
     fun parseListPage(html: String): PimpBunnyListPage {
         val doc = Jsoup.parse(html, PimpBunnyConstants.BASE_URL)

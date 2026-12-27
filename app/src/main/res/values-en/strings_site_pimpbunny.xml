@@ -44,4 +44,5 @@
     <string name="pimpbunny_watch_later">Watch later</string>
     <string name="pimpbunny_subscribe">Subscribe to %1$s</string>
     <string name="pimpbunny_subscribed">Subscribed to %1$s</string>
+    <string name="pimpbunny_playlists">Playlists</string>
 </resources>

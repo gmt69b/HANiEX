@@ -154,6 +154,7 @@ fun PimpBunnyNavHost(
             PimpBunnyListScreen(
                 title = route.title,
                 path = route.path,
+                onSignIn = { navigator.navigateSafely(PimpBunnyAccountRoute) },
                 onBack = { navigator.goBack() },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(PimpBunnyVideoRoute(code))

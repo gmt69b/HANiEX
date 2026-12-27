@@ -16,6 +16,8 @@ data class PimpBunnyProfile(
     val videos: String,
     val views: String,
     val bio: String,
+    /** The page's Subscribe button; null when it offers none. */
+    val subscription: PimpBunnySubscription? = null,
 )
 
 /** A model or category tile on an index page. */
