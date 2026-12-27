@@ -7,7 +7,7 @@ import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSettings
-import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.ui.component.SiteSectionSettingsScreen
 import com.yenaly.han1meviewer.ui.component.SiteSettingsLabels
 
@@ -30,7 +30,7 @@ fun PornHoarderSettingsScreen(onBack: () -> Unit) {
         writeOrder = { PornHoarderSettings.sectionOrder = it },
         readHidden = { PornHoarderSettings.hiddenSections },
         writeHidden = { PornHoarderSettings.hiddenSections = it },
-        onClearCookies = { PornHoarderNetwork.get().clearCookies() },
+        onClearCookies = { PornHoarderAuth.logout() },
         onReset = { PornHoarderSettings.resetToDefaults() },
     )
 }
