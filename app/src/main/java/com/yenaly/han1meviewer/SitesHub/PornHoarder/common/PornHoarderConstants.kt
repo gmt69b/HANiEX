@@ -5,14 +5,23 @@ import java.net.URLEncoder
 
 object PornHoarderConstants {
 
+    const val DEFAULT_BASE_URL = "https://ww8.pornhoarder.org"
+
     val BASE_URL: String
-        get() = com.yenaly.han1meviewer.Preferences.pornHoarderBaseUrl.trimEnd('/')
+        get() = runCatching { com.yenaly.han1meviewer.Preferences.pornHoarderBaseUrl }
+            .getOrNull()
+            ?.trim()
+            ?.trimEnd('/')
+            ?.takeIf { it.isNotBlank() }
+            ?: DEFAULT_BASE_URL
 
     val HOSTNAME: Array<String>
-        get() = com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs.knownHosts(
-            com.yenaly.han1meviewer.SiteType.PORNHOARDER,
-            listOf("pornhoarder.org"),
-        )
+        get() = runCatching {
+            com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs.knownHosts(
+                com.yenaly.han1meviewer.SiteType.PORNHOARDER,
+                listOf("pornhoarder.org"),
+            )
+        }.getOrNull() ?: arrayOf("pornhoarder.org")
 
     const val GATEWAY_PLAYER_URL = "https://pornhoarder.net/player.php"
     const val GATEWAY_DOWNLOAD_URL = "https://pornhoarder.net/download.php"
@@ -42,7 +51,7 @@ object PornHoarderConstants {
     val POPULAR: List<Section> = BROWSE_PAGES + INDEX_PAGES
 
     private val CHANNEL_PATH_REGEX = Regex("""^/(?:tag|pornstar|studio)/[^/]+$""")
-    private val CHANNEL_VIDEOS_REGEX = Regex("""^/(?:tag|pornstar|studio)/[^/]+/videos(?:/|$)""")
+    private val CHANNEL_VIDEOS_REGEX = Regex("""^/(?:tag|pornstar|studio)/[^/]+/videos(?:/.*)?$""")
     private val TERMS_PATHS = setOf("/categories/", "/pornstars/", "/studios/")
 
     fun isTermsPath(path: String): Boolean {

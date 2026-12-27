@@ -114,15 +114,15 @@ object PornHoarderParser {
 
     private fun hasNextPagination(doc: Document, page: Int): Boolean {
         val pagination = doc.selectFirst("ul.pagination, #search-pagination") ?: return false
-        if (pagination.selectFirst("li.next") != null) return true
         val dataPages = pagination.select("[data-page]").mapNotNull {
             it.attr("data-page").trim().toIntOrNull()
         }
-        if (dataPages.isNotEmpty()) return (dataPages.maxOrNull() ?: 0) > page
         val hrefPages = pagination.select("a[href]").mapNotNull { a ->
             PAGE_HREF_REGEX.find(a.attr("href"))?.groupValues?.get(1)?.toIntOrNull()
         }
-        return (hrefPages.maxOrNull() ?: 0) > page
+        val lastPage = (dataPages + hrefPages).maxOrNull()
+        if (lastPage != null) return lastPage > page
+        return pagination.selectFirst("li.next") != null
     }
 
     fun parseListPage(html: String, page: Int = 1): PornHoarderListPage {
