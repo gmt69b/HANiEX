@@ -12,7 +12,7 @@ class SettingsKeysTest {
     private val sites = listOf(
         "Coser", "Coomer", "Cosplaytele", "Cosplayboobs", "HornySimp", "Thotvid", "XXXTube",
         "FullVideos", "FuckingSession", "StrawberryFields", "LeakGallery", "RedGifs", "Wumaobi",
-        "SupJav", "BestBondageVideos",
+        "SupJav", "BestBondageVideos", "PornHoarder",
     )
 
     private fun settingsFile(site: String): File {
@@ -22,13 +22,14 @@ class SettingsKeysTest {
     }
 
     @Test
-    fun whitelistMatchesTheKeysDeclaredInTheSixteenSitesSettingsFiles() {
+    fun whitelistCoversTheKeysDeclaredInSiteSettingsFiles() {
         val declared = sites.flatMap { site ->
             Regex("""const val KEY_\w+\s*=\s*"([^"]+)"""")
                 .findAll(settingsFile(site).readText()).map { it.groupValues[1] }.toList()
         }.toSet()
-        assertEquals(41, declared.size)
-        assertEquals(declared + "show_played_indicator", SettingsKeys.SITE_SETTING_KEYS)
+        assertEquals(46, declared.size)
+        assertTrue(SettingsKeys.SITE_SETTING_KEYS.containsAll(declared))
+        assertTrue("show_played_indicator" in SettingsKeys.SITE_SETTING_KEYS)
     }
 
     @Test

@@ -1,0 +1,38 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="site_pornhoarder_description">線上影片聚合，高清免費觀看</string>
+    <string name="pornhoarder_settings_playback_title">網站選項</string>
+    <string name="pornhoarder_settings_playback_summary">首頁分頁與疑難排解</string>
+    <string name="pornhoarder_search_hint">搜尋 PornHoarder</string>
+    <string name="pornhoarder_search_prompt">輸入關鍵字，或貼上 PornHoarder 影片連結</string>
+    <string name="pornhoarder_no_results">沒有結果</string>
+    <string name="pornhoarder_no_history">尚無觀看紀錄</string>
+    <string name="pornhoarder_nothing_here">這裡沒有內容</string>
+    <string name="pornhoarder_troubleshooting">疑難排解</string>
+    <string name="pornhoarder_cf_cleared">已清除 Cookies</string>
+    <string name="pornhoarder_cf_clear">清除 Cookies</string>
+    <string name="pornhoarder_reset_defaults">還原為預設值</string>
+    <string name="pornhoarder_quality_header">畫質</string>
+    <string name="pornhoarder_related">相關影片</string>
+    <string name="pornhoarder_downloads">下載連結</string>
+    <string name="pornhoarder_subtitles">字幕</string>
+    <string name="pornhoarder_subtitle_show">顯示（%1$d 行）</string>
+    <string name="pornhoarder_subtitle_none">尚未載入字幕</string>
+    <string name="pornhoarder_subtitle_load_srt">載入 .srt 檔</string>
+    <string name="pornhoarder_err_no_link">找不到可直接播放的連結，請稍後重試</string>
+    <string name="pornhoarder_home_sections">首頁分頁</string>
+    <string name="pornhoarder_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+
+    <string name="backup_section_pornhoarder_history">PornHoarder 觀看歷史</string>
+    <string name="pornhoarder_terms_empty">這裡沒有內容</string>
+    <string name="pornhoarder_pages_browse">瀏覽</string>
+    <string name="pornhoarder_pages_indexes">依分類瀏覽</string>
+    <string name="pornhoarder_description">劇情簡介</string>
+    <string name="pornhoarder_embed">嵌入播放器</string>
+    <string name="pornhoarder_embed_copy_link">複製播放器連結</string>
+    <string name="pornhoarder_info_pornstars">女優</string>
+    <string name="pornhoarder_info_tags">標籤</string>
+    <string name="pornhoarder_info_studio">片商</string>
+    <string name="pornhoarder_servers">伺服器</string>
+    <string name="pornhoarder_copied">已複製到剪貼簿</string>
+</resources>

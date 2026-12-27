@@ -1,0 +1,409 @@
+package com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser
+
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDownload
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderLink
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderListPage
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderServer
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderTerm
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderTermsPage
+import com.yenaly.han1meviewer.logic.model.HanimeInfo
+import org.json.JSONArray
+import org.json.JSONObject
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import java.net.URLDecoder
+
+object PornHoarderParser {
+
+    private val CLOCK_DURATION_REGEX = Regex("""(?:(\d{1,2}):)?(\d{1,2}):(\d{2})""")
+    private val ISO_DURATION_REGEX = Regex(
+        """P?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val HOST_EXTRACT_REGEX = Regex("""hosted on\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val AGE_EXTRACT_REGEX = Regex("""found\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val SIZE_EXTRACT_REGEX = Regex("""video size is\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val DURATION_EXTRACT_REGEX = Regex("""video duration is\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val PAGE_HREF_REGEX = Regex("""(?:page/|page=)(\d+)""")
+
+    internal fun normalizeImageUrl(raw: String): String {
+        val url = raw.trim()
+        if (url.isBlank() || url.startsWith("data:")) return ""
+        val resolved = when {
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("http://") || url.startsWith("https://") -> url
+            else -> PornHoarderConstants.absUrl(url)
+        }
+        return resolved.replace(" ", "%20")
+    }
+
+    private fun Element.realImageUrl(): String {
+        for (name in listOf("data-src", "data-lazy-src", "data-original", "src")) {
+            val raw = attr(name).trim()
+            if (raw.isBlank() || raw.startsWith("data:")) continue
+            val url = normalizeImageUrl(absUrl(name))
+            if (url.startsWith("http")) return url
+        }
+        return ""
+    }
+
+    private fun cleanText(raw: String?): String =
+        raw.orEmpty().replace(Regex("""\s+"""), " ").trim()
+
+    private fun parseIsoDuration(raw: String): Long {
+        val m = ISO_DURATION_REGEX.find(raw.trim()) ?: return 0L
+        val h = m.groupValues[1].toLongOrNull() ?: 0L
+        val min = m.groupValues[2].toLongOrNull() ?: 0L
+        val s = m.groupValues[3].toLongOrNull() ?: 0L
+        return h * 3600 + min * 60 + s
+    }
+
+    private fun parseClockDuration(raw: String): Long {
+        val m = CLOCK_DURATION_REGEX.find(raw.trim()) ?: return 0L
+        val h = m.groupValues[1].toLongOrNull() ?: 0L
+        val min = m.groupValues[2].toLongOrNull() ?: 0L
+        val s = m.groupValues[3].toLongOrNull() ?: 0L
+        return h * 3600 + min * 60 + s
+    }
+
+    internal fun parseCard(el: Element): HanimeInfo? {
+        if (el.hasClass("category")) return null
+        val link = el.selectFirst("a.video-link[href]")
+            ?: el.selectFirst("a[href*=/video/]")
+            ?: return null
+        val url = link.absUrl("href").ifBlank { link.attr("href") }
+        val code = PornHoarderConstants.codeFromUrl(url) ?: return null
+        val title = cleanText(
+            el.selectFirst(".video-content h1")?.text()
+                ?: el.selectFirst(".video-content h2")?.text()
+                ?: el.selectFirst("h1, h2")?.text()
+                ?: el.selectFirst("img[alt]")?.attr("alt")
+        )
+        if (title.isBlank()) return null
+
+        val cover = el.selectFirst(
+            ".video-image.primary[data-src], .video-image.b-lazy[data-src], .video-image[data-src], .video-image img"
+        )?.realImageUrl().orEmpty().ifBlank {
+            val lazy = el.selectFirst(".video-image")
+            lazy?.attr("data-src")?.takeIf { it.isNotBlank() }
+                ?.let(::normalizeImageUrl).orEmpty()
+        }
+        val duration = cleanText(el.selectFirst(".video-length")?.text()).ifBlank { null }
+
+        val metaItems = el.select(".video-meta .item")
+        val metaTexts = metaItems.map { item ->
+            val text = cleanText(item.text()).removePrefix("ico ").trim()
+            if (text.isNotBlank()) text else cleanText(item.attr("title"))
+        }
+        val host = metaTexts.getOrNull(0)?.takeIf { it.isNotBlank() }
+        val age = metaTexts.getOrNull(1)?.takeIf { it.isNotBlank() }
+
+        return HanimeInfo(
+            title = title,
+            coverUrl = cover,
+            videoCode = code,
+            duration = duration,
+            uploadTime = age,
+            currentArtist = host,
+            itemType = HanimeInfo.NORMAL,
+        )
+    }
+
+    private fun hasNextPagination(doc: Document, page: Int): Boolean {
+        val pagination = doc.selectFirst("ul.pagination, #search-pagination") ?: return false
+        if (pagination.selectFirst("li.next") != null) return true
+        val dataPages = pagination.select("[data-page]").mapNotNull {
+            it.attr("data-page").trim().toIntOrNull()
+        }
+        if (dataPages.isNotEmpty()) return (dataPages.maxOrNull() ?: 0) > page
+        val hrefPages = pagination.select("a[href]").mapNotNull { a ->
+            PAGE_HREF_REGEX.find(a.attr("href"))?.groupValues?.get(1)?.toIntOrNull()
+        }
+        return (hrefPages.maxOrNull() ?: 0) > page
+    }
+
+    fun parseListPage(html: String, page: Int = 1): PornHoarderListPage {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        val items = doc.select(".video-list .video:not(.category)")
+            .mapNotNull(::parseCard)
+            .distinctBy { it.videoCode }
+        return PornHoarderListPage(
+            items = items,
+            hasNext = items.isNotEmpty() && hasNextPagination(doc, page),
+        )
+    }
+
+    fun parseSearchPage(html: String, page: Int): PornHoarderListPage = parseListPage(html, page)
+
+    private fun parseJsonLd(doc: Document): JSONObject? {
+        for (el in doc.select("""script[type="application/ld+json"]""")) {
+            val raw = el.data().trim()
+            if (raw.isBlank()) continue
+            val obj = runCatching { JSONObject(raw) }.getOrNull()
+            if (obj != null) {
+                if (obj.has("@graph")) {
+                    val graph = obj.optJSONArray("@graph") ?: continue
+                    for (i in 0 until graph.length()) {
+                        val node = graph.optJSONObject(i) ?: continue
+                        if (isVideoObject(node)) return node
+                    }
+                }
+                if (isVideoObject(obj)) return obj
+                continue
+            }
+            val array = runCatching { JSONArray(raw) }.getOrNull() ?: continue
+            for (i in 0 until array.length()) {
+                val node = array.optJSONObject(i) ?: continue
+                if (isVideoObject(node)) return node
+            }
+        }
+        return null
+    }
+
+    private fun isVideoObject(obj: JSONObject): Boolean {
+        val type = obj.opt("@type")
+        return when (type) {
+            is String -> type.equals("VideoObject", ignoreCase = true)
+            is JSONArray -> (0 until type.length()).any {
+                type.optString(it).equals("VideoObject", ignoreCase = true)
+            }
+            else -> false
+        }
+    }
+
+    private fun ldTitle(ld: JSONObject?): String =
+        cleanText(ld?.optString("name"))
+            .substringBefore(" | PornHoarder")
+            .substringBefore("| PornHoarder")
+            .trim()
+
+    private fun ldCover(ld: JSONObject?): String {
+        val raw = ld?.opt("thumbnailUrl") ?: return ""
+        return when (raw) {
+            is JSONArray -> (0 until raw.length()).firstNotNullOfOrNull { i ->
+                raw.optString(i).takeIf { it.isNotBlank() }
+            }.orEmpty()
+            else -> raw.toString()
+        }
+    }
+
+    private fun tokenFromUrl(url: String): String {
+        val text = url.trim()
+        if (text.isBlank()) return ""
+        val rawQuery = runCatching { java.net.URI(text).rawQuery }.getOrNull()
+            ?: text.substringAfter('?', "")
+        val encoded = rawQuery.split('&')
+            .firstOrNull { it.substringBefore('=') == "video" }
+            ?.substringAfter('=', "")
+            .orEmpty()
+        if (encoded.isBlank()) return ""
+        return runCatching {
+            URLDecoder.decode(encoded.replace("+", "%2B"), "UTF-8")
+        }.getOrDefault(encoded)
+    }
+
+    private fun parseDetailDescription(container: Element?): String {
+        if (container == null) return ""
+        val parts = mutableListOf<String>()
+        for (h in container.select("h3")) {
+            if (!cleanText(h.text()).equals("Description", ignoreCase = true)) continue
+            var sibling = h.nextElementSibling()
+            while (sibling != null && sibling.tagName() != "h3") {
+                val text = cleanText(sibling.text())
+                if (text.isNotBlank()) parts += text
+                sibling = sibling.nextElementSibling()
+            }
+        }
+        return parts.joinToString("\n\n").trim()
+    }
+
+    private fun detailLinks(doc: Document, prefix: String): List<PornHoarderLink> {
+        val root = doc.selectFirst(".video-detail-description") ?: doc
+        return root.select("a[href]").mapNotNull { a ->
+            val url = a.absUrl("href").ifBlank { a.attr("href") }
+            val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
+            val segments = path.trim('/').split('/')
+            if (segments.size != 2 || segments[0] != prefix || segments[1].isBlank()) {
+                return@mapNotNull null
+            }
+            val title = if (prefix == "pornstar") {
+                cleanText(
+                    a.selectFirst(".video-pornstar-title")?.text()
+                        ?: a.selectFirst("h4")?.text()
+                        ?: a.text()
+                )
+            } else {
+                cleanText(a.text())
+            }
+            if (title.isBlank() || !url.startsWith("http")) null
+            else PornHoarderLink(title, url)
+        }.distinctBy { it.url }
+    }
+
+    private fun parseServers(doc: Document): List<PornHoarderServer> =
+        doc.select(".video-detail-servers a[href]").mapNotNull { a ->
+            val url = a.absUrl("href").ifBlank { a.attr("href") }
+            val code = PornHoarderConstants.codeFromUrl(url) ?: return@mapNotNull null
+            val host = cleanText(a.selectFirst("img[alt]")?.attr("alt"))
+                .ifBlank {
+                    HOST_EXTRACT_REGEX.find(a.attr("title"))?.groupValues?.get(1).orEmpty().trim()
+                }
+            val label = cleanText(a.text()).ifBlank { host }
+            PornHoarderServer(
+                label = label,
+                host = host.ifBlank { label },
+                code = code,
+                url = url,
+            )
+        }.distinctBy { it.code }
+
+    private fun parseRelated(doc: Document, currentCode: String): List<HanimeInfo> =
+        doc.select(".video-list .video:not(.category)")
+            .mapNotNull(::parseCard)
+            .filter { it.videoCode != currentCode }
+            .distinctBy { it.videoCode }
+
+    fun parseDetail(html: String, code: String): PornHoarderDetail? {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        val ld = parseJsonLd(doc)
+        val title = cleanText(
+            doc.selectFirst(".video-detail-content h1")?.text()
+                ?: doc.selectFirst(".video-detail h1")?.text()
+                ?: doc.selectFirst("h1")?.text()
+        ).ifBlank { ldTitle(ld) }
+            .ifBlank { cleanText(doc.selectFirst("meta[property=og:title]")?.attr("content")) }
+        if (title.isBlank()) return null
+
+        val cover = normalizeImageUrl(
+            ldCover(ld).ifBlank {
+                doc.selectFirst("meta[property=og:image]")?.attr("content").orEmpty()
+            }.ifBlank {
+                doc.selectFirst(".video-detail-content img[data-src]")?.attr("data-src").orEmpty()
+            }
+        )
+
+        var age = ""
+        var host = ""
+        var size = ""
+        var durationText = ""
+        doc.select(".video-info .item").forEach { item ->
+            val titleAttr = item.attr("title").trim()
+            val text = cleanText(item.text())
+            val combined = listOf(titleAttr, text).filter { it.isNotBlank() }
+            combined.forEach { value ->
+                if (age.isBlank()) {
+                    AGE_EXTRACT_REGEX.find(value)?.groupValues?.get(1)?.trim()?.let { age = it }
+                }
+                if (host.isBlank()) {
+                    HOST_EXTRACT_REGEX.find(value)?.groupValues?.get(1)?.trim()?.let { host = it }
+                }
+                if (size.isBlank()) {
+                    SIZE_EXTRACT_REGEX.find(value)?.groupValues?.get(1)?.trim()?.let { size = it }
+                }
+                if (durationText.isBlank()) {
+                    DURATION_EXTRACT_REGEX.find(value)?.groupValues?.get(1)?.trim()
+                        ?.let { durationText = it }
+                }
+            }
+        }
+
+        val date = cleanText(ld?.optString("uploadDate"))
+            .substringBefore('T')
+            .substringBefore(' ')
+        val durationSeconds = parseIsoDuration(ld?.optString("duration").orEmpty())
+            .takeIf { it > 0 }
+            ?: parseClockDuration(durationText)
+                .takeIf { it > 0 }
+                ?: parseClockDuration(
+                    doc.selectFirst(".video-info .item[title*=duration]")?.attr("title").orEmpty()
+                )
+
+        val descriptionContainer = doc.selectFirst(".video-detail-description")
+        val description = parseDetailDescription(descriptionContainer)
+            .ifBlank {
+                cleanText(doc.selectFirst("meta[name=description]")?.attr("content"))
+            }
+
+        val pornstars = detailLinks(doc, "pornstar")
+        val tags = detailLinks(doc, "tag")
+        val studios = detailLinks(doc, "studio")
+        val servers = parseServers(doc)
+
+        val iframeSrc = doc.selectFirst(".video-player iframe[src]")?.attr("src").orEmpty()
+        val ldEmbedUrl = cleanText(ld?.optString("embedUrl"))
+        val downloadAnchor = doc.selectFirst("""a[title="Download video"][href], a[href*=download.php]""")
+        val downloadHref = downloadAnchor?.absUrl("href").orEmpty()
+            .ifBlank { downloadAnchor?.attr("href").orEmpty() }
+        val playerToken = tokenFromUrl(iframeSrc)
+            .ifBlank { tokenFromUrl(ldEmbedUrl) }
+            .ifBlank { tokenFromUrl(downloadHref) }
+        val embedUrl = ldEmbedUrl.ifBlank { iframeSrc }
+        val downloadUrl = downloadHref.ifBlank {
+            playerToken.takeIf { it.isNotBlank() }?.let { PornHoarderConstants.gatewayDownloadUrl(it) }.orEmpty()
+        }
+        val downloads = if (downloadUrl.isNotBlank()) {
+            listOf(PornHoarderDownload(label = "Download", url = downloadUrl))
+        } else {
+            emptyList()
+        }
+
+        return PornHoarderDetail(
+            code = code,
+            title = title,
+            coverUrl = cover,
+            pageUrl = PornHoarderConstants.videoUrl(code),
+            date = date,
+            age = age,
+            host = host,
+            size = size,
+            durationSeconds = durationSeconds,
+            description = description,
+            embedUrl = embedUrl,
+            playerToken = playerToken,
+            downloads = downloads,
+            pornstars = pornstars,
+            tags = tags,
+            studios = studios,
+            servers = servers,
+            related = parseRelated(doc, code),
+        )
+    }
+
+    fun parseTermsPage(html: String, fallbackTitle: String = "", page: Int = 1): PornHoarderTermsPage {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        val pageTitle = cleanText(
+            doc.selectFirst(".page-header h1")?.text()
+                ?: doc.selectFirst(".page-header-title")?.text()
+                ?: doc.selectFirst("h1")?.text()
+        ).ifBlank { fallbackTitle }
+        val terms = doc.select(".video.category").mapNotNull { card ->
+            val link = card.selectFirst("a.video-link[href]") ?: return@mapNotNull null
+            val url = link.absUrl("href").ifBlank { link.attr("href") }
+            val name = cleanText(
+                card.selectFirst("h2")?.text()
+                    ?: card.selectFirst(".video-content")?.text()
+                    ?: link.attr("title")
+            )
+            if (url.isBlank() || name.isBlank()) return@mapNotNull null
+            val cover = card.selectFirst(".video-image[data-src], .video-image img")?.realImageUrl().orEmpty()
+            val count = cleanText(
+                card.selectFirst(".video-content-meta")?.text()
+                    ?: card.selectFirst(".video-conunt")?.text()
+            )
+            PornHoarderTerm(
+                title = name,
+                url = url,
+                count = count,
+                coverUrl = cover,
+            )
+        }.distinctBy { it.url }
+        return PornHoarderTermsPage(
+            title = pageTitle,
+            terms = terms,
+            hasNext = terms.isNotEmpty() && hasNextPagination(doc, page),
+        )
+    }
+}

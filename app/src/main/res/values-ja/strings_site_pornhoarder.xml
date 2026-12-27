@@ -1,0 +1,38 @@
+<resources>
+
+    <string name="site_pornhoarder_description">動画アグリゲーターを HD で無料視聴</string>
+    <string name="pornhoarder_settings_playback_title">サイトオプション</string>
+    <string name="pornhoarder_settings_playback_summary">ホームのタブとトラブルシューティング</string>
+    <string name="pornhoarder_search_hint">PornHoarder を検索</string>
+    <string name="pornhoarder_search_prompt">キーワードを入力、または PornHoarder の動画リンクを貼り付け</string>
+    <string name="pornhoarder_no_results">結果なし</string>
+    <string name="pornhoarder_no_history">視聴履歴はまだありません</string>
+    <string name="pornhoarder_nothing_here">ここには何もありません</string>
+    <string name="pornhoarder_troubleshooting">トラブルシューティング</string>
+    <string name="pornhoarder_cf_cleared">Cookie を消去しました</string>
+    <string name="pornhoarder_cf_clear">Cookie を消去</string>
+    <string name="pornhoarder_reset_defaults">初期設定に戻す</string>
+    <string name="pornhoarder_quality_header">画質</string>
+    <string name="pornhoarder_related">関連動画</string>
+    <string name="pornhoarder_downloads">ダウンロードリンク</string>
+    <string name="pornhoarder_subtitles">字幕</string>
+    <string name="pornhoarder_subtitle_show">表示（%1$d 行）</string>
+    <string name="pornhoarder_subtitle_none">字幕が読み込まれていません</string>
+    <string name="pornhoarder_subtitle_load_srt">.srt ファイルを読み込む</string>
+    <string name="pornhoarder_err_no_link">再生可能なリンクが見つかりません。後でもう一度お試しください。</string>
+    <string name="pornhoarder_home_sections">ホームのタブ</string>
+    <string name="pornhoarder_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+
+    <string name="backup_section_pornhoarder_history">PornHoarder 視聴履歴</string>
+    <string name="pornhoarder_terms_empty">ここには何もありません</string>
+    <string name="pornhoarder_pages_browse">ブラウズ</string>
+    <string name="pornhoarder_pages_indexes">カテゴリー別</string>
+    <string name="pornhoarder_description">あらすじ</string>
+    <string name="pornhoarder_embed">埋め込み</string>
+    <string name="pornhoarder_embed_copy_link">プレイヤーURLをコピー</string>
+    <string name="pornhoarder_info_pornstars">出演者</string>
+    <string name="pornhoarder_info_tags">タグ</string>
+    <string name="pornhoarder_info_studio">スタジオ</string>
+    <string name="pornhoarder_servers">サーバー</string>
+    <string name="pornhoarder_copied">クリップボードにコピーしました</string>
+</resources>

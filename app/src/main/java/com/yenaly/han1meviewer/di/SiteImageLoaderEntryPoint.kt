@@ -68,6 +68,7 @@ interface SiteImageLoaderEntryPoint {
     fun sxyprnImageLoader(): com.yenaly.han1meviewer.SitesHub.Sxyprn.common.SxyprnImageLoader
     fun latestLeaksImageLoader(): com.yenaly.han1meviewer.SitesHub.LatestLeaks.common.LatestLeaksImageLoader
     fun xxxParodyHdImageLoader(): com.yenaly.han1meviewer.SitesHub.XXXParodyHD.common.XXXParodyHDImageLoader
+    fun pornHoarderImageLoader(): com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
     fun pornOneImageLoader(): PornOneImageLoader
     fun cosplayPornTubeImageLoader(): CosplayPornTubeImageLoader
     fun balbumsImageLoader(): BalbumsImageLoader

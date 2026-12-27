@@ -1,0 +1,169 @@
+package com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.browse.PornHoarderTermsScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderHomeScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderListScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.search.PornHoarderSearchScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.settings.PornHoarderSettingsScreen
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.video.PornHoarderVideoScreen
+import com.yenaly.han1meviewer.ui.activity.MainActivity
+import com.yenaly.han1meviewer.ui.navigation.NavigationState
+import com.yenaly.han1meviewer.ui.navigation.Navigator
+import com.yenaly.han1meviewer.ui.navigation.SiteNavDisplay
+import com.yenaly.han1meviewer.ui.navigation.main.MainDestinationSpec
+import com.yenaly.han1meviewer.ui.navigation.screen
+import com.yenaly.han1meviewer.ui.navigation.settings.SettingsRedirect
+import com.yenaly.han1meviewer.ui.navigation.settings.globalSettingsEntries
+import com.yenaly.han1meviewer.ui.navigation.site.SiteProfileRoute
+import com.yenaly.han1meviewer.ui.screen.site.siteHubEntries
+import kotlinx.serialization.Serializable
+
+@Serializable
+object PornHoarderHomeRoute : NavKey
+
+@Serializable
+object PornHoarderSettingsHubRoute : NavKey
+
+@Serializable
+data class PornHoarderSearchRoute(val query: String? = null) : NavKey
+
+@Serializable
+data class PornHoarderVideoRoute(val videoCode: String, val resumePosition: Long = 0L) : NavKey
+
+@Serializable
+object PornHoarderHistoryRoute : NavKey
+
+@Serializable
+data class PornHoarderListRoute(val title: String, val path: String) : NavKey
+
+@Serializable
+data class PornHoarderTermsRoute(val title: String, val path: String) : NavKey
+
+@Serializable
+object PornHoarderSettingsRoute : NavKey
+
+@Composable
+fun PornHoarderNavHost(
+    activity: MainActivity,
+    navigator: Navigator,
+    navigationState: NavigationState,
+    onDestinationChanged: (MainDestinationSpec) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+) {
+
+    val entryProvider = entryProvider<NavKey> {
+        screen<PornHoarderHomeRoute> {
+            Box(modifier = Modifier.padding(contentPadding)) {
+                PornHoarderHomeScreen(
+                    onNavigateToVideo = { code ->
+                        navigator.navigateSafely(PornHoarderVideoRoute(code))
+                    },
+                    onNavigateToSearch = { query ->
+                        navigator.navigateSafely(PornHoarderSearchRoute(query))
+                    },
+                    onNavigateToHistory = { navigator.navigateSafely(PornHoarderHistoryRoute) },
+                )
+            }
+        }
+
+        screen<PornHoarderSettingsHubRoute> {
+            SettingsRedirect(navigator)
+        }
+
+        screen<PornHoarderSettingsRoute> {
+            PornHoarderSettingsScreen(onBack = { navigator.goBack() })
+        }
+
+        screen<PornHoarderSearchRoute> {
+            val route = it
+            PornHoarderSearchScreen(
+                initialQuery = route.query,
+                onBack = { navigator.goBack() },
+                onNavigateToVideo = { code ->
+                    navigator.navigateSafely(PornHoarderVideoRoute(code))
+                },
+            )
+        }
+
+        screen<PornHoarderVideoRoute> {
+            val route = it
+            PornHoarderVideoScreen(
+                videoCode = route.videoCode,
+                resumePosition = route.resumePosition,
+                onBack = { navigator.goBack() },
+                onNavigateToVideo = { code ->
+                    navigator.navigateSafely(PornHoarderVideoRoute(code))
+                },
+                onNavigateToSearch = { query ->
+                    navigator.navigateSafely(PornHoarderSearchRoute(query))
+                },
+                onNavigateToList = { title, path ->
+                    navigator.navigateSafely(PornHoarderListRoute(title, path))
+                },
+            )
+        }
+
+        screen<PornHoarderListRoute> {
+            val route = it
+            PornHoarderListScreen(
+                title = route.title,
+                path = route.path,
+                onBack = { navigator.goBack() },
+                onNavigateToVideo = { code ->
+                    navigator.navigateSafely(PornHoarderVideoRoute(code))
+                },
+            )
+        }
+
+        screen<PornHoarderTermsRoute> {
+            val route = it
+            PornHoarderTermsScreen(
+                title = route.title,
+                path = route.path,
+                onBack = { navigator.goBack() },
+                onOpenTerm = { title, path ->
+                    navigator.navigateSafely(PornHoarderListRoute(title, path))
+                },
+            )
+        }
+
+        screen<PornHoarderHistoryRoute> {
+            PornHoarderHistoryScreen(
+                onNavigateToVideo = { code ->
+                    navigator.navigateSafely(PornHoarderVideoRoute(code))
+                },
+                onBack = { navigator.goBack() },
+            )
+        }
+
+        siteHubEntries(
+            navigator = navigator,
+            site = SiteType.PORNHOARDER,
+            config = { pornHoarderHubConfig(navigator, activity) },
+        )
+
+        globalSettingsEntries(
+            activity = activity,
+            navigator = navigator,
+            homeFallback = SiteProfileRoute,
+        )
+    }
+
+    SiteNavDisplay(
+        navigator = navigator,
+        navigationState = navigationState,
+        entryProvider = entryProvider,
+        modifier = modifier,
+    )
+}

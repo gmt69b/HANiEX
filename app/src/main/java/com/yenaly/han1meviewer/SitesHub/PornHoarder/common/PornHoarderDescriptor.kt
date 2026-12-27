@@ -1,0 +1,122 @@
+package com.yenaly.han1meviewer.SitesHub.PornHoarder.common
+
+import androidx.compose.ui.graphics.Color
+import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderRepo
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderHomeRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderListRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderTermsRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderNavHost
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderSearchRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderVideoRoute
+import com.yenaly.han1meviewer.sites.SiteBehavior
+import com.yenaly.han1meviewer.sites.SiteDeepLinkTarget
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import com.yenaly.han1meviewer.sites.SiteDownloadBehavior
+import com.yenaly.han1meviewer.sites.SiteHistoryStore
+import com.yenaly.han1meviewer.sites.SiteSettingsBehavior
+import com.yenaly.han1meviewer.sites.SiteStream
+import com.yenaly.han1meviewer.ui.component.SiteCategory
+import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
+
+object PornHoarderDescriptor {
+
+    val descriptor = SiteDescriptor(
+        siteType = SiteType.PORNHOARDER,
+        displayName = "PornHoarder",
+        category = SiteCategory.VIDEO_PLATFORM,
+        logoRes = R.drawable.s_switch_pornhoarder,
+        descriptionRes = R.string.site_pornhoarder_description,
+        accentColor = Color(0xFFE5097F),
+        defaultUrls = listOf("https://ww8.pornhoarder.org"),
+        cloudflareFronted = false,
+        downloadFolder = "PornHoarder",
+        checkInKey = "pornhoarder",
+        supportsSubscriptions = true,
+        usesPagesTab = true,
+    )
+
+    fun create(
+        network: dagger.Lazy<PornHoarderNetwork>,
+        imageLoader: dagger.Lazy<PornHoarderImageLoader>,
+        repo: dagger.Lazy<PornHoarderRepo>,
+        history: SiteHistoryStore,
+    ): SiteDescriptor = descriptor.copy(
+        behavior = SiteBehavior(
+            homeRoute = PornHoarderHomeRoute,
+            videoRoute = { code, resume -> PornHoarderVideoRoute(videoCode = code, resumePosition = resume) },
+            searchRoute = { query -> PornHoarderSearchRoute(query = query) },
+            navHost = { p ->
+                PornHoarderNavHost(
+                    activity = p.activity,
+                    navigator = p.navigator,
+                    navigationState = p.navigationState,
+                    onDestinationChanged = p.onDestinationChanged,
+                )
+            },
+            drawerSections = { d ->
+                listOf(
+                    SiteDrawerSection(
+                        d.browseTitle,
+                        listOf(
+                            d.home,
+                            d.checkIn,
+                            d.entry(d.str(R.string.search), R.drawable.ic_baseline_search_24, PornHoarderSearchRoute()),
+                        ) + PornHoarderConstants.POPULAR.map {
+                            val route = if (PornHoarderConstants.isTermsPath(it.path)) {
+                                PornHoarderTermsRoute(it.title, it.path)
+                            } else {
+                                PornHoarderListRoute(it.title, it.path)
+                            }
+                            d.entry(it.title, R.drawable.baseline_grid_24, route)
+                        },
+                    ),
+                    SiteDrawerSection(
+                        d.libraryTitle,
+                        listOf(d.entry(d.str(R.string.watch_history), d.historyIcon, PornHoarderHistoryRoute)),
+                    ),
+                )
+            },
+            deepLink = { r ->
+                val code = PornHoarderConstants.codeFromPath(r.url.encodedPath)
+                when {
+                    code != null -> SiteDeepLinkTarget.Video(code)
+
+                    r.segments.isEmpty() || r.segments.firstOrNull() == "search" ->
+                        (r.keyword("search") ?: r.keyword("s"))?.trim()?.takeIf { it.isNotEmpty() }
+                            ?.let { SiteDeepLinkTarget.Search(it) }
+
+                    else -> null
+                }
+            },
+            rebuildNetwork = { network.get().rebuildNetwork() },
+            imageLoader = { context -> imageLoader.get().get(context) },
+            settings = SiteSettingsBehavior(
+                titleRes = R.string.pornhoarder_settings_playback_title,
+                summaryRes = R.string.pornhoarder_settings_playback_summary,
+                route = PornHoarderSettingsRoute,
+                resetDefaults = { PornHoarderSettings.resetToDefaults() },
+                searchEntryRes = intArrayOf(
+                    R.string.pornhoarder_home_sections,
+                    R.string.pornhoarder_troubleshooting,
+                    R.string.pornhoarder_reset_defaults,
+                ),
+            ),
+            history = history,
+            downloads = SiteDownloadBehavior(
+                client = { network.get().sharedOkHttpClient },
+                headers = { code -> mapOf("Referer" to network.get().streamRefererFor(code)) },
+                resolveStream = { code ->
+                    val detail = repo.get().detail(code).getOrThrow()
+                    detail.sources.maxByOrNull { it.height }?.let {
+                        SiteStream(it.url, it.label, detail.title, detail.coverUrl)
+                    }
+                },
+            ),
+        ),
+    )
+}

@@ -1,0 +1,260 @@
+package com.yenaly.han1meviewer.SitesHub.PornHoarder
+
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser.PornHoarderParser
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderExtractors
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PornHoarderParsingTest {
+
+    private val card = """
+        <div class="video">
+          <article>
+            <a class="video-link" href="/video/tabooheat-cory-chase-bbc-championship-season-3-christmas/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0=">
+              <div class="video-image-container">
+                <div class="video-image primary b-lazy" data-src="https://pornhoarder.pics/img/small/92/927986b30805f45919_1.jpg"></div>
+                <div class="video-length">38:31</div>
+              </div>
+              <div class="video-content">
+                <h1>Tabooheat Cory Chase Bbc Championship Season 3 Christmas</h1>
+                <div class="video-meta">
+                  <div class="item"><img alt="ico" src="/img/server_icons/25.png" /> streamtape</div>
+                  <div class="item">28 minutes ago</div>
+                  <div class="item">505.3 MB</div>
+                </div>
+              </div>
+            </a>
+          </article>
+        </div>
+    """.trimIndent()
+
+    @Test
+    fun codeAndPathHelpers() {
+        assertEquals(
+            "tabooheat-cory-chase-bbc-championship-season-3-christmas/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0=",
+            PornHoarderConstants.codeFromPath(
+                "/video/tabooheat-cory-chase-bbc-championship-season-3-christmas/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0="
+            ),
+        )
+        assertEquals(
+            "slug/tok+1=",
+            PornHoarderConstants.codeFromUrl("https://ww8.pornhoarder.org/video/slug/tok%2B1%3D?utm=1"),
+        )
+        assertNull(PornHoarderConstants.codeFromUrl("https://ww8.pornhoarder.org/categories/"))
+        assertNull(PornHoarderConstants.codeFromUrl("https://ww8.pornhoarder.org/video/only-slug/"))
+
+        assertTrue(PornHoarderConstants.isTermsPath("/categories/"))
+        assertTrue(PornHoarderConstants.isTermsPath("/pornstars/?page=2"))
+        assertFalse(PornHoarderConstants.isTermsPath("/tag/milf/"))
+        assertTrue(PornHoarderConstants.isChannelPath("/tag/milf/"))
+        assertTrue(PornHoarderConstants.isChannelPath("/pornstar/angela-white/videos/page/2/"))
+        assertEquals("/pornstar/angela-white/videos/", PornHoarderConstants.normalizeListPath("/pornstar/angela-white/"))
+        assertEquals("/studio/1000facials/videos/", PornHoarderConstants.normalizeListPath("/studio/1000facials/videos"))
+        assertEquals("anal", PornHoarderConstants.searchQueryFromPath("/search/?search=anal&sort=2"))
+        assertEquals("77", PornHoarderConstants.pathQueryParams("/search/?search=&sort=2&page=77")["page"])
+    }
+
+    @Test
+    fun parsesListingCardAndIgnoresCategoryCards() {
+        val category = """
+            <div class="video category pornstar">
+              <article><a class="video-link" href="/pornstar/angela-white/"><div class="video-content"><h2>Angela White</h2></div></a></article>
+            </div>
+        """.trimIndent()
+        val html = """
+            <div class="video-list">$category$card</div>
+            <ul class="pagination" id="search-pagination">
+              <li class="currentpage"><span data-page="1">1</span></li>
+              <li class="next"><span data-page="2">Next</span></li>
+              <li class="end"><span data-page="100">100</span></li>
+            </ul>
+        """.trimIndent()
+        val page = PornHoarderParser.parseListPage(html, 1)
+        assertEquals(1, page.items.size)
+        assertTrue(page.hasNext)
+        val item = page.items.first()
+        assertEquals(
+            "tabooheat-cory-chase-bbc-championship-season-3-christmas/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0=",
+            item.videoCode,
+        )
+        assertEquals("Tabooheat Cory Chase Bbc Championship Season 3 Christmas", item.title)
+        assertEquals("streamtape", item.currentArtist)
+        assertEquals("28 minutes ago", item.uploadTime)
+        assertEquals("38:31", item.duration)
+        assertTrue(item.coverUrl.startsWith("https://pornhoarder.pics/"))
+
+        assertFalse(PornHoarderParser.parseListPage(html, 100).hasNext)
+    }
+
+    @Test
+    fun parsesAjaxSearchPage() {
+        val html = """
+            <div class="video-list">${card.replace("38:31", "12:34")}</div>
+            <ul class="pagination" id="search-pagination">
+              <li class="currentpage"><span data-page="1">1</span></li>
+              <li class="next"><span data-page="2">Next</span></li>
+            </ul>
+        """.trimIndent()
+        val page = PornHoarderParser.parseSearchPage(html, 1)
+        assertEquals(1, page.items.size)
+        assertEquals("12:34", page.items.first().duration)
+        assertTrue(page.hasNext)
+    }
+
+    @Test
+    fun parsesDetailMetadataTokenLinksAndRelated() {
+        val html = """
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject",
+              "name":"Tabooheat Cory Chase | PornHoarder.tv",
+              "thumbnailUrl":["https://pornhoarder.pics/img/large/92/927986b30805f45919_1.jpg"],
+              "uploadDate":"2026-12-27T03:05:03+00:00",
+              "embedUrl":"https://pornhoarder.net/player.php?video=TOK%2B1%3D"}</script>
+            <div class="video-detail-content">
+              <h1>Tabooheat Cory Chase</h1>
+              <div class="video-info">
+                <div class="item" title="found 5 months ago">5 months ago</div>
+                <div class="item" title="hosted on doodstream">doodstream</div>
+                <div class="item" title="video size is 537.3 MB">537.3 MB</div>
+                <div class="item" title="video duration is 38:31">38:31</div>
+              </div>
+              <div class="video-player">
+                <iframe src="https://pornhoarder.net/player.php?video=TOK%2B1%3D"></iframe>
+              </div>
+              <a href="https://pornhoarder.net/download.php?video=TOK%2B1%3D" title="Download video">Download video</a>
+              <div class="video-detail-description">
+                <h3>Servers</h3>
+                <div class="video-detail-servers">
+                  <ul>
+                    <li><a href="/video/other-one/TOKEN1=" title="Watch this video on doodstream"><img alt="doodstream" src="/img/server_icons/21.png" /> doodstream</a></li>
+                    <li><a href="/video/other-two/TOKEN2=" title="Watch this video on streamtape"><img alt="streamtape" src="/img/server_icons/25.png" /> streamtape</a></li>
+                  </ul>
+                </div>
+                <h3>Description</h3>
+                <p>tabooheat cory chase scene description</p>
+                <h3>Pornstars</h3>
+                <ul class="video-detail-list">
+                  <li><a class="video-pornstar" href="/pornstar/cory-chase/"><h4 class="video-pornstar-title">Cory Chase</h4></a></li>
+                </ul>
+                <h3>Tags</h3>
+                <a href="/tag/big-dick/">big dick</a>
+                <a href="/tag/blonde/">blonde</a>
+                <h3>Studios</h3>
+                <a href="/studio/tabooheat/">TabooHeat</a>
+              </div>
+            </div>
+            <div class="video-list">${card.replace("tabooheat-cory-chase-bbc-championship-season-3-christmas", "related-video")}</div>
+        """.trimIndent()
+        val code = "tabooheat-cory-chase-bbc-championship-season-3-christmas/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0="
+        val detail = PornHoarderParser.parseDetail(html, code)!!
+        assertEquals("Tabooheat Cory Chase", detail.title)
+        assertEquals(code, detail.code)
+        assertEquals("2026-12-27", detail.date)
+        assertEquals("5 months ago", detail.age)
+        assertEquals("doodstream", detail.host)
+        assertEquals("537.3 MB", detail.size)
+        assertEquals(38 * 60 + 31L, detail.durationSeconds)
+        assertEquals("tabooheat cory chase scene description", detail.description)
+        assertEquals("TOK+1=", detail.playerToken)
+        assertEquals("https://pornhoarder.net/player.php?video=TOK%2B1%3D", detail.embedUrl)
+        assertEquals(1, detail.downloads.size)
+        assertEquals("Download", detail.downloads.first().label)
+        assertEquals("Cory Chase", detail.pornstars.first().title)
+        assertEquals("/pornstar/cory-chase/", detail.pornstars.first().path)
+        assertEquals(listOf("big dick", "blonde"), detail.tags.map { it.title })
+        assertEquals("TabooHeat", detail.studios.first().title)
+        assertEquals(2, detail.servers.size)
+        assertEquals("doodstream", detail.servers.first().host)
+        assertEquals("other-one/TOKEN1=", detail.servers.first().code)
+        assertEquals(1, detail.related.size)
+        assertEquals(
+            "related-video/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0=",
+            detail.related.first().videoCode,
+        )
+        assertTrue(detail.coverUrl.startsWith("https://pornhoarder.pics/"))
+    }
+
+    @Test
+    fun parsesTermsDirectoriesAndChannelPagination() {
+        val categories = """
+            <div class="page-header"><h1>Categories</h1></div>
+            <div class="video-list">
+              <div class="video category">
+                <article><a class="video-link" href="/search/?search=anal" title="Anal porn videos">
+                  <div class="video-image-container"><div class="video-image primary b-lazy" data-src="/img/categories/anal.jpg"></div></div>
+                  <div class="video-content"><h2>Anal</h2></div>
+                </a></article>
+              </div>
+            </div>
+        """.trimIndent()
+        val categoryPage = PornHoarderParser.parseTermsPage(categories)
+        assertEquals("Categories", categoryPage.title)
+        assertFalse(categoryPage.hasNext)
+        assertEquals(1, categoryPage.terms.size)
+        assertEquals("Anal", categoryPage.terms.first().title)
+        assertEquals("/search/?search=anal", categoryPage.terms.first().path)
+        assertTrue(categoryPage.terms.first().coverUrl.contains("/img/categories/anal.jpg"))
+
+        val pornstars = """
+            <div class="page-header"><h1>Pornstars</h1></div>
+            <div class="video-list">
+              <div class="video category pornstar">
+                <article><a class="video-link" href="/pornstar/angela-white/" title="Angela White porn videos">
+                  <div class="video-image-container"><div class="video-image primary b-lazy" data-src="https://pornhoarder.pictures/img/pornstars/angela-white.jpg"></div></div>
+                  <div class="video-content"><h2>Angela White</h2><div class="video-content-meta">12384 videos</div></div>
+                </a></article>
+              </div>
+            </div>
+            <ul class="pagination">
+              <li class="currentpage"><a data-page="1" href="/pornstars/?page=1">1</a></li>
+              <li><a data-page="2" href="/pornstars/?page=2">2</a></li>
+              <li class="end"><a data-page="123" href="/pornstars/?page=123">123</a></li>
+              <li class="next"><a data-page="2" href="/pornstars/?page=2">Next</a></li>
+            </ul>
+        """.trimIndent()
+        val starPage = PornHoarderParser.parseTermsPage(pornstars, "Pornstars", 1)
+        assertEquals("Pornstars", starPage.title)
+        assertTrue(starPage.hasNext)
+        assertEquals("Angela White", starPage.terms.first().title)
+        assertEquals("12384 videos", starPage.terms.first().count)
+        val lastStarPage = pornstars.replace(Regex("""<li class="next">[\s\S]*?</li>"""), "")
+        assertFalse(PornHoarderParser.parseTermsPage(lastStarPage, "Pornstars", 123).hasNext)
+
+        val channel = """
+            <div class="page-header"><h1>Milf</h1></div>
+            <div class="video-list">$card</div>
+            <ul class="pagination">
+              <li class="currentpage"><a data-page="1" href="/tag/milf/videos/page/1/">1</a></li>
+              <li class="next"><a data-page="2" href="/tag/milf/videos/page/2/">Next</a></li>
+            </ul>
+        """.trimIndent()
+        val channelPage = PornHoarderParser.parseListPage(channel, 1)
+        assertEquals(1, channelPage.items.size)
+        assertTrue(channelPage.hasNext)
+        assertEquals("/tag/milf/videos/", PornHoarderConstants.normalizeListPath("/tag/milf/"))
+    }
+
+    @Test
+    fun extractsGatewayEmbedAndStreamtapeLink() {
+        val gateway = """
+            <html><body>
+              <iframe src="https://doubleclick.net/banner"></iframe>
+              <iframe src="https://streamtape.to/e/abc123/"></iframe>
+            </body></html>
+        """.trimIndent()
+        assertEquals("https://streamtape.to/e/abc123/", PornHoarderExtractors.gatewayEmbedUrl(gateway))
+
+        val streamtape = """
+            <script>
+            document.getElementById('robotlink').innerHTML = '//streamtape'+ ('xcd.com/get_video?id=abc&expires=1&ip=2&token=3').substring(2).substring(1);
+            </script>
+        """.trimIndent()
+        assertEquals(
+            "https://streamtape.com/get_video?id=abc&expires=1&ip=2&token=3",
+            PornHoarderExtractors.streamtape(streamtape, "https://streamtape.to"),
+        )
+    }
+}

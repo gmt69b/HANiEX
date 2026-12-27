@@ -65,6 +65,7 @@ interface SiteNetworkEntryPoint {
     fun sxyprnNetwork(): com.yenaly.han1meviewer.SitesHub.Sxyprn.data.remote.SxyprnNetwork
     fun latestLeaksNetwork(): com.yenaly.han1meviewer.SitesHub.LatestLeaks.data.remote.LatestLeaksNetwork
     fun xxxParodyHdNetwork(): com.yenaly.han1meviewer.SitesHub.XXXParodyHD.data.remote.XXXParodyHDNetwork
+    fun pornHoarderNetwork(): com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
     fun pornOneNetwork(): PornOneNetwork
     fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
     fun balbumsNetwork(): BalbumsNetwork

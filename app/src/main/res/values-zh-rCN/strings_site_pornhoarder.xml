@@ -1,0 +1,38 @@
+<resources>
+
+    <string name="site_pornhoarder_description">在线视频聚合，高清免费观看</string>
+    <string name="pornhoarder_settings_playback_title">网站选项</string>
+    <string name="pornhoarder_settings_playback_summary">首页分页与疑难排解</string>
+    <string name="pornhoarder_search_hint">搜索 PornHoarder</string>
+    <string name="pornhoarder_search_prompt">输入关键词，或粘贴 PornHoarder 视频链接</string>
+    <string name="pornhoarder_no_results">没有结果</string>
+    <string name="pornhoarder_no_history">暂无观看记录</string>
+    <string name="pornhoarder_nothing_here">这里没有内容</string>
+    <string name="pornhoarder_troubleshooting">疑难排解</string>
+    <string name="pornhoarder_cf_cleared">已清除 Cookies</string>
+    <string name="pornhoarder_cf_clear">清除 Cookies</string>
+    <string name="pornhoarder_reset_defaults">恢复默认值</string>
+    <string name="pornhoarder_quality_header">画质</string>
+    <string name="pornhoarder_related">相关视频</string>
+    <string name="pornhoarder_downloads">下载链接</string>
+    <string name="pornhoarder_subtitles">字幕</string>
+    <string name="pornhoarder_subtitle_show">显示（%1$d 行）</string>
+    <string name="pornhoarder_subtitle_none">尚未加载字幕</string>
+    <string name="pornhoarder_subtitle_load_srt">加载 .srt 文件</string>
+    <string name="pornhoarder_err_no_link">找不到可直接播放的链接，请稍后重试</string>
+    <string name="pornhoarder_home_sections">首页分页</string>
+    <string name="pornhoarder_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+
+    <string name="backup_section_pornhoarder_history">PornHoarder 观看历史</string>
+    <string name="pornhoarder_terms_empty">这里没有内容</string>
+    <string name="pornhoarder_pages_browse">浏览</string>
+    <string name="pornhoarder_pages_indexes">分类浏览</string>
+    <string name="pornhoarder_description">简介</string>
+    <string name="pornhoarder_embed">嵌入播放器</string>
+    <string name="pornhoarder_embed_copy_link">复制播放器链接</string>
+    <string name="pornhoarder_info_pornstars">女优</string>
+    <string name="pornhoarder_info_tags">标签</string>
+    <string name="pornhoarder_info_studio">片商</string>
+    <string name="pornhoarder_servers">服务器</string>
+    <string name="pornhoarder_copied">已复制到剪贴板</string>
+</resources>

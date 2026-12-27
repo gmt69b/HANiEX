@@ -413,6 +413,17 @@
                 <!-- XXXParodyHD -->
                 <data android:host="xxxparodyhd.net" />
                 <data android:host="*.xxxparodyhd.net" />
+                <!-- PornHoarder -->
+                <data android:host="pornhoarder.org" />
+                <data android:host="*.pornhoarder.org" />
+                <data android:host="pornhoarder.tv" />
+                <data android:host="*.pornhoarder.tv" />
+                <data android:host="pornhoarder.net" />
+                <data android:host="*.pornhoarder.net" />
+                <data android:host="pornhoarder.pics" />
+                <data android:host="*.pornhoarder.pics" />
+                <data android:host="pornhoarder.pictures" />
+                <data android:host="*.pornhoarder.pictures" />
                 <!-- PornOne -->
                 <data android:host="pornone.com" />
                 <data android:host="*.pornone.com" />
