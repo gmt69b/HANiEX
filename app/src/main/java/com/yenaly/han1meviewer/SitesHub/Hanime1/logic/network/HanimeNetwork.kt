@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network
 
+import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.service.HanimeNotificationService
 import com.yenaly.han1meviewer.GETCHU_BASE_URL
 import com.yenaly.han1meviewer.HANIME_BASE_URL
 import com.yenaly.han1meviewer.Preferences
@@ -34,6 +35,12 @@ class HanimeNetwork @Inject constructor(
     var subscriptionService = _subscriptionService
         private set
 
+    var notificationService = _notificationService
+        private set
+
+    private val _notificationService
+        get() = serviceCreator.create<HanimeNotificationService>(Preferences.baseUrl)
+
     private val _hanimeService
         get() = serviceCreator.create<HanimeBaseService>(Preferences.baseUrl)
 
@@ -61,6 +68,7 @@ class HanimeNetwork @Inject constructor(
         commentService = _commentService
         myListService = _myListService
         subscriptionService = _subscriptionService
+        notificationService = _notificationService
         Log.d("HanimeNetwork", "Network rebuilt successfully")
 
         HAnalytics.updateNetworkContextKeys()
@@ -80,6 +88,8 @@ class HanimeNetwork @Inject constructor(
         val myListService get() = get().myListService
 
         val subscriptionService get() = get().subscriptionService
+
+        val notificationService get() = get().notificationService
 
         fun rebuildNetwork() = get().rebuildNetwork()
     }

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.post
 
+import com.yenaly.han1meviewer.ui.component.SiteVideoGridBody
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerReleaseEffect
@@ -22,21 +23,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -454,16 +449,30 @@ private fun StrawberryFieldsPostContent(
         }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(relatedColumns),
-        state = gridState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 12.dp, top = 12.dp, end = 12.dp,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    SiteVideoGridBody(
+        columns = relatedColumns,
+        gridState = gridState,
+        spacing = 6.dp,
+        related = if (info.related.isNotEmpty()) {
+            {
+                if (info.related.isNotEmpty()) {
+                    item(key = "related_header", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionBanner(
+                            icon = Icons.Default.PhotoLibrary,
+                            title = stringResource(R.string.strawberryfields_related),
+                            container = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            onContainer = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                    itemsIndexed(info.related, key = { _, c -> "rel_${c.slug}" }) { _, card ->
+                        RelatedCard(card, imageLoader, onNavigateToPost)
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
 
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
@@ -611,21 +620,6 @@ private fun StrawberryFieldsPostContent(
                         trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                     )
                 }
-            }
-        }
-
-        if (info.related.isNotEmpty()) {
-            item(key = "related_header", span = { GridItemSpan(maxLineSpan) }) {
-                SectionBanner(
-                    icon = Icons.Default.PhotoLibrary,
-                    title = stringResource(R.string.strawberryfields_related),
-                    container = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    onContainer = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-            }
-            itemsIndexed(info.related, key = { _, c -> "rel_${c.slug}" }) { _, card ->
-                RelatedCard(card, imageLoader, onNavigateToPost)
             }
         }
     }

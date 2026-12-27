@@ -1,7 +1,7 @@
 # Prompt: analyze HAR files and write a "add this site" report
 
 Copy everything below the line into a new chat. Attach the HAR archive(s) for the site
-(and `add__new_sites.md` / the app zip if you want the report matched to the current app).
+(and `add.md` / the app zip if you want the report matched to the current app).
 
 ---
 
@@ -13,7 +13,7 @@ app by reading only that report, without opening the HAR files again.
 
 ## INPUT
 - One or more `.har` files (possibly inside a `.tar.gz` / `.zip`) of the target site.
-- Optional: `add__new_sites.md` and the app source, to choose the right sibling site to clone.
+- Optional: `add.md` and the app source, to choose the right sibling site to clone.
 
 ## HARD RULES
 1. Never copy cookies, tokens, session ids, nonces, signed URLs, or full request headers that
@@ -99,7 +99,7 @@ Login, favorites, comments, ratings/likes API (URL, method, body shape, nonce us
 ping endpoints. Say which are worth implementing (default: none for a plain video site).
 
 ### Step 9: map to the app
-Using `add__new_sites.md` (if provided) fill the "Decide before coding" list:
+Using `add.md` (if provided) fill the "Decide before coding" list:
 - **SiteType name**, display name, download folder, check-in key (lowercase, never changes),
   default URLs + mirrors, `cloudflareFronted`, login yes/no, content kind.
 - **Reference sibling to clone** (plain video: FuckingSession / SupJav / XXXTube / FullVideos;
@@ -145,7 +145,7 @@ count, embed URL found. Include this "Selector test results" table in the report
 - Tables and short bullets; no prose essays. Exact strings in `code` format.
 - Every selector must have been tested in Step 10 or be flagged **UNTESTED**.
 - Finish with a ready-to-paste **"Add this site" prompt** (≤15 lines) that tells another AI to
-  follow `add__new_sites.md` and this report, naming the sibling, SiteType, category and the
+  follow `add.md` and this report, naming the sibling, SiteType, category and the
   files to deliver (zip of only new/changed files, full `app/...` paths, say if not compiled).
 
 ## DELIVERABLE

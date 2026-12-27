@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_notifications_read">すべての通知を既読にしました</string>
+    <string name="comment_filter_all">すべて</string>
+    <string name="comment_filter_comments">コメント</string>
+    <string name="comment_filter_replies">返信</string>
+    <string name="comment_target_not_found">コメントが見つかりません。削除された可能性があります</string>
+    <string name="mark_all_read">すべて既読</string>
+    <string name="mark_all_read_failed">一部の通知を既読にできませんでした。もう一度お試しください</string>
+    <string name="mark_all_read_message">未読の通知をすべて既読にします。この操作は元に戻せません。</string>
+    <string name="mark_all_read_title">すべて既読にしますか？</string>
+    <string name="my_comments_and_replies">コメントと返信</string>
+    <string name="my_comments_desc">投稿したコメントと返信を確認</string>
+    <string name="no_comment_history">まだコメントや返信はありません</string>
+    <string name="no_notifications">通知はありません</string>
+    <string name="no_system_notifications">システム通知はありません</string>
+    <string name="notification_filter_likes">いいねと登録</string>
+    <string name="notification_filter_replies">コメントと返信</string>
+    <string name="notification_filter_system">システム</string>
+    <string name="notification_filter_unread">未読</string>
+    <string name="notification_read_failed">既読にできませんでした。もう一度お試しください</string>
+    <string name="notification_type_like">いいね</string>
+    <string name="notification_type_reply">返信</string>
+    <string name="notifications">通知</string>
+    <string name="notifications_with_unread">通知、未読 %1$s 件</string>
+    <plurals name="reply_count">
+        <item quantity="other">返信 %d 件</item>
+    </plurals>
+</resources>

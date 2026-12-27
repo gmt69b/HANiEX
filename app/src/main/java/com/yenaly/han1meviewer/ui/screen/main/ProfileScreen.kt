@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.ui.screen.main
 
+import com.yenaly.han1meviewer.ui.component.formatUnreadNotificationCount
+import com.yenaly.han1meviewer.ui.component.UnreadNotificationBadge
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.foundation.combinedClickable
 import java.time.LocalDate
 import com.yenaly.han1meviewer.ui.yearinreview.YearInReviewSeason
@@ -77,6 +82,9 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
 
     onUpdateClick: (() -> Unit)? = null,
+    unreadNotificationCount: Int = 0,
+    onMyCommentsClick: (() -> Unit)? = null,
+    onNotificationsClick: (() -> Unit)? = null,
 ) {
     val displayName = username?.takeIf { it.isNotBlank() }
         ?: stringResource(if (isLoggedIn) R.string.refresh_page_or_login_expired else R.string.login)
@@ -85,7 +93,16 @@ fun ProfileScreen(
     val reportYear = remember(today) { YearInReviewSeason.defaultReportYear(today) }
     val inSeason = showYearInReview && remember(today) { YearInReviewSeason.isSeason(today) }
 
-    val entries = listOf(
+    val entries = listOfNotNull(
+        onMyCommentsClick?.let {
+            ProfileEntry(
+                icon = Icons.Filled.Forum,
+                title = stringResource(R.string.my_comments_and_replies),
+                subtitle = stringResource(R.string.my_comments_desc),
+                onClick = it,
+            )
+        },
+    ) + listOf(
         ProfileEntry(
             icon = Icons.Filled.ThumbUp,
             title = stringResource(R.string.has_mastur),
@@ -125,6 +142,29 @@ fun ProfileScreen(
         title = stringResource(R.string.my_account),
         onBack = null,
         modifier = modifier,
+        actions = {
+            onNotificationsClick?.let { onClick ->
+                val unreadCount = if (isLoggedIn) unreadNotificationCount else 0
+                // Padding leaves room for the badge outside the button's clipped shape.
+                Box(modifier = Modifier.padding(end = 12.dp)) {
+                    UnreadNotificationBadge(count = unreadCount) {
+                        IconButton(onClick = onClick) {
+                            Icon(
+                                imageVector = Icons.Outlined.Notifications,
+                                contentDescription = if (unreadCount > 0) {
+                                    stringResource(
+                                        R.string.notifications_with_unread,
+                                        formatUnreadNotificationCount(unreadCount),
+                                    )
+                                } else {
+                                    stringResource(R.string.notifications)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        },
     ) { paddingValues ->
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val horizontalPadding = 20.dp

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.logic
 
+import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.UserCommentHistoryFilter
+import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.HanimeNotificationFilter
 import com.yenaly.han1meviewer.di.ServicesEntryPoint
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -403,6 +405,42 @@ class NetworkRepo @Inject constructor(
         action = if (offset == null) Parser::comments else Parser::commentsPage
     )
 
+    fun getNotifications(filter: HanimeNotificationFilter, page: Int) = websiteIOFlow(
+        source = "notifications",
+        request = { HanimeNetwork.notificationService.getNotifications(filter.queryValue, page) },
+        action = { NotificationParser.parsePage(it, page) },
+    )
+
+    fun getNotificationDropdown() = websiteIOFlow(
+        source = "notification_dropdown",
+        request = { HanimeNetwork.notificationService.getNotificationDropdown() },
+        action = NotificationParser::parseDropdown,
+    )
+
+    suspend fun markNotificationRead(notificationId: String, type: String, csrfToken: String?): Boolean =
+        try {
+            if (csrfToken.isNullOrBlank()) {
+                false
+            } else {
+                val body = JSONObject().put("type", type).toString()
+                    .toRequestBody("application/json".toMediaType())
+                HanimeNetwork.notificationService
+                    .markNotificationRead(notificationId, csrfToken, body)
+                    .isSuccessful
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("NetworkRepo", "mark notification read failed: ${e.javaClass.simpleName}")
+            false
+        }
+
+    fun getUserCommentHistory(userId: String, filter: UserCommentHistoryFilter, page: Int) = websiteIOFlow(
+        source = "user_comment_history",
+        request = { HanimeNetwork.commentService.getUserCommentHistory(userId, filter.queryValue, page) },
+        action = { UserCommentHistoryParser.parse(it, page) },
+    )
+
     fun getCommentReply(commentId: String) = websiteIOFlow(
         source = "comment_reply",
         request = { HanimeNetwork.commentService.getCommentReply(commentId) },
@@ -795,6 +833,17 @@ class NetworkRepo @Inject constructor(
         fun getComments(type: String, code: String, offset: Int? = null) = get().getComments(type, code, offset)
 
         fun getCommentReply(commentId: String) = get().getCommentReply(commentId)
+
+        fun getNotifications(filter: HanimeNotificationFilter, page: Int) =
+            get().getNotifications(filter, page)
+
+        fun getNotificationDropdown() = get().getNotificationDropdown()
+
+        suspend fun markNotificationRead(notificationId: String, type: String, csrfToken: String?) =
+            get().markNotificationRead(notificationId, type, csrfToken)
+
+        fun getUserCommentHistory(userId: String, filter: UserCommentHistoryFilter, page: Int) =
+            get().getUserCommentHistory(userId, filter, page)
 
         fun postComment(
             csrfToken: String?,

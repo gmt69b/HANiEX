@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SiteProgressSaveEffect
@@ -43,13 +44,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -58,7 +55,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -454,16 +450,43 @@ private fun SupJavVideoContent(
     onPickSubtitleFile: () -> Unit,
     onRemoveSubtitle: () -> Unit,
 ) {
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 12.dp,
-            top = 12.dp,
-            end = 12.dp,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    SiteVideoBody(
+        listState = listState,
+        related = if (info.related.isNotEmpty()) {
+            {
+                item(key = "related_header") {
+                    SiteVideoSectionHeader(title = stringResource(R.string.supjav_related))
+                }
+                item(key = "related_grid") {
+                    val relatedColumns = rememberVideoGridColumns()
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = relatedColumns,
+                    ) {
+                        info.related.forEach { item ->
+                            SiteVideoCard(
+                                modifier = Modifier.weight(1f),
+                                title = item.title,
+                                coverUrl = item.coverUrl,
+                                onClick = { onNavigateToVideo(item.videoCode) },
+                                aspectRatio = 320f / 216f,
+                                imageLoader = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
+                                    .get(LocalContext.current),
+                                playlistCode = item.videoCode,
+                                playlistSite = com.yenaly.han1meviewer.SiteType.SUPJAV,
+                            )
+                        }
+                        repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
         item(key = "header") {
             SiteVideoTitle(title = info.title)
@@ -599,38 +622,6 @@ private fun SupJavVideoContent(
                     tags = info.tags.map { it.title },
                     onTagClick = { title -> onNavigateToSearch(title) },
                 )
-            }
-        }
-
-        if (info.related.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.supjav_related))
-            }
-            item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = relatedColumns,
-                ) {
-                    info.related.forEach { item ->
-                        SiteVideoCard(
-                            modifier = Modifier.weight(1f),
-                            title = item.title,
-                            coverUrl = item.coverUrl,
-                            onClick = { onNavigateToVideo(item.videoCode) },
-                            aspectRatio = 320f / 216f,
-                            imageLoader = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
-                                .get(LocalContext.current),
-                            playlistCode = item.videoCode,
-                            playlistSite = com.yenaly.han1meviewer.SiteType.SUPJAV,
-                        )
-                    }
-                    repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
             }
         }
     }

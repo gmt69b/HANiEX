@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.video
 
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.imePadding
 import com.yenaly.han1meviewer.ui.component.SiteVideoTabsPage
 import com.yenaly.han1meviewer.ui.component.SiteCommentsPage
@@ -460,11 +461,44 @@ private fun VideoDetailContent(
             toast(r.ok, if (r.ok) doneText else (r.message ?: failedText))
         }
     }
+    val related: (LazyListScope.() -> Unit)? = if (detail.recommendedVideos.isNotEmpty()) {
+        {
+            if (detail.recommendedVideos.isNotEmpty()) {
+                item(key = "related_header") {
+                    SiteVideoSectionHeader(title = stringResource(R.string.strawberry_more_videos))
+                }
+                item(key = "related_grid") {
+                    val columns = rememberVideoGridColumns()
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = columns,
+                    ) {
+                        detail.recommendedVideos.forEach { card ->
+                            StrawberryVideoCardItem(
+                                card = card,
+                                onClick = { onOpenVideo(card.videoId) },
+                                modifier = Modifier.weight(1f),
+                                isWatched = card.videoId in watchedIds,
+                            )
+                        }
+                        repeat((columns - detail.recommendedVideos.size % columns) % columns) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        null
+    }
     Column(modifier = Modifier.fillMaxSize()) {
     header()
     SiteVideoTabsPage(
         contentKey = detail.videoId.toString(),
         commentCount = detail.comments.size,
+        related = related,
         introduction = {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -541,33 +575,7 @@ private fun VideoDetailContent(
                 SiteVideoTags(tags = detail.tags.map { it.name }, onTagClick = onOpenTag)
             }
         }
-
-        if (detail.recommendedVideos.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.strawberry_more_videos))
-            }
-            item(key = "related_grid") {
-                val columns = rememberVideoGridColumns()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = columns,
-                ) {
-                    detail.recommendedVideos.forEach { card ->
-                        StrawberryVideoCardItem(
-                            card = card,
-                            onClick = { onOpenVideo(card.videoId) },
-                            modifier = Modifier.weight(1f),
-                            isWatched = card.videoId in watchedIds,
-                        )
-                    }
-                    repeat((columns - detail.recommendedVideos.size % columns) % columns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
+        if (!com.yenaly.han1meviewer.Preferences.relatedVideoAsTab) related?.invoke(this)
     }
         },
         comments = {

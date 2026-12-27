@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
@@ -168,8 +170,8 @@ fun CheckInDialog(
                 if (canAddMore) {
                     val eggSex = stringResource(R.string.egg_three)
                     val eggNine = stringResource(R.string.egg_four)
-                    val eggGod = stringResource(R.string.egg_god, 6)
-                    val eggRoundTemplate = stringResource(R.string.egg_round)
+                    val eggGod = pluralStringResource(R.plurals.egg_god, 6, 6)
+                    val resources = LocalResources.current
                     AddCheckInForm(
                         watchHistory = watchHistory,
                         onNavigateToVideo = onNavigateToVideo,
@@ -181,9 +183,7 @@ fun CheckInDialog(
                                     newCount + 1 == 4 -> onEasterEgg(eggNine)
                                     newCount + 1 == 6 -> onEasterEgg(eggGod)
                                     newCount + 1 % 10 == 0 -> onEasterEgg(
-                                        eggRoundTemplate.format(
-                                            newCount
-                                        )
+                                        resources.getQuantityString(R.plurals.egg_round, newCount, newCount)
                                     )
                                 }
                                 onDismiss()

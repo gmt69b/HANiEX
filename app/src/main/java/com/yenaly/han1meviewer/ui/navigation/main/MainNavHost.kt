@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.navigation.main
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yenaly.han1meviewer.ui.navigation.isHanimeFamily
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.notification.UserCommentHistoryRouteScreen
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.notification.NotificationRouteScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -160,7 +164,28 @@ fun MainNavHost(
             )
         }
         screen<ProfileRoute> {
+            val unreadCount by activity.notificationCenter.unreadCount.collectAsStateWithLifecycle()
+            val showAccountInbox = Preferences.siteType.isHanimeFamily()
             ProfileScreen(
+                unreadNotificationCount = unreadCount,
+                onMyCommentsClick = if (showAccountInbox) {
+                    {
+                        if (isLoggedIn) {
+                            navigator.navigateSafely(UserCommentHistoryRoute)
+                        } else {
+                            onRequireLogin()
+                        }
+                    }
+                } else null,
+                onNotificationsClick = if (showAccountInbox) {
+                    {
+                        if (isLoggedIn) {
+                            navigator.navigateSafely(NotificationRoute)
+                        } else {
+                            onRequireLogin()
+                        }
+                    }
+                } else null,
                 isLoggedIn = isLoggedIn,
                 avatarUrl = avatarUrl,
                 username = username,
@@ -262,6 +287,30 @@ fun MainNavHost(
                 onAvatarCropResultConsumed = { pendingAvatarCropResult = null },
                 onRefreshHome = { activity.viewModel.getHomePage() },
                 onLogout = { activity.requestLogout(closeCurrentPageOnConfirm = true) },
+            )
+        }
+        screen<UserCommentHistoryRoute> {
+            UserCommentHistoryRouteScreen(
+                onBack = onBack,
+                onOpenComment = { videoCode, commentId, replyId ->
+                    navigator.navigateSafely(
+                        VideoRoute(videoCode, commentId = commentId, replyId = replyId)
+                    )
+                },
+            )
+        }
+        screen<NotificationRoute> {
+            NotificationRouteScreen(
+                onBack = onBack,
+                onOpenTarget = { target ->
+                    navigator.navigateSafely(
+                        VideoRoute(
+                            target.videoCode,
+                            commentId = target.commentId,
+                            replyId = target.replyId,
+                        )
+                    )
+                },
             )
         }
         screen<AvatarCropRoute> { key ->

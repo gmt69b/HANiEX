@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.activity.compose.BackHandler
@@ -542,7 +543,7 @@ fun DownloadScreen(
         ConfirmDialog(
             visible = true,
             title = stringResource(R.string.delete),
-            message = stringResource(R.string.confirm_delete_videos, videos.size),
+            message = pluralStringResource(R.plurals.confirm_delete_videos, videos.size, videos.size),
             confirmText = stringResource(R.string.confirm),
             dismissText = stringResource(R.string.cancel),
             onConfirm = {
@@ -584,7 +585,7 @@ fun DownloadScreen(
         ConfirmDialog(
             visible = true,
             title = stringResource(R.string.move_group),
-            message = stringResource(R.string.confirm_move_videos,videos.size,groupName),
+            message = pluralStringResource(R.plurals.confirm_move_videos, videos.size, videos.size,groupName),
             confirmText = stringResource(R.string.confirm),
             dismissText = stringResource(R.string.cancel),
             onConfirm = {

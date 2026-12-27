@@ -1133,80 +1133,8 @@ object Parser {
         )
     }
 
-    fun commentReply(body: String): WebsiteState<VideoComments> {
-        val jsonObject = JSONObject(body)
-        val replyBody = jsonObject.get("replies").toString()
-        val parseBody = Jsoup.parse(replyBody).body()
-        val replyStart = parseBody.selectFirst("div[id^=reply-start]")
-        val replyList = mutableListOf<VideoComments.VideoComment>()
-        val allRepliesClass = replyStart?.children() ?: return WebsiteState.Success(VideoComments(replyList))
-        for (i in allRepliesClass.indices step 2) {
-            val basicClass = allRepliesClass.getOrNull(i)
-            val postClass = allRepliesClass.getOrNull(i + 1)
-            if (basicClass == null || postClass == null) continue
-            replyList.add(parseReplyPair(basicClass, postClass))
-        }
-
-        return WebsiteState.Success(VideoComments(replyList))
-    }
-
-    private fun parseReplyPair(
-        basicClass: Element,
-        postClass: Element,
-    ): VideoComments.VideoComment {
-        val avatarUrl = basicClass.selectFirst("img")?.absUrl("src")
-            .throwIfParseNull(Parser::commentReply.name, "avatarUrl")
-        val textClass = basicClass.getElementsByClass("comment-index-text")
-        val nameAndDateClass = textClass.firstOrNull()
-        val username = nameAndDateClass?.selectFirst("a")?.ownText()?.trim()
-            .throwIfParseNull(Parser::commentReply.name, "name")
-        val date = nameAndDateClass?.selectFirst("span")?.ownText()?.trim()
-            .throwIfParseNull(Parser::commentReply.name, "date")
-        val content = textClass.getOrNull(1)?.text()
-            .throwIfParseNull(Parser::commentReply.name, "content")
-        val thumbUp = postClass
-            .select("span[style]").getOrNull(1)
-            ?.text()?.toIntOrNull()
-
-        val foreignId = postClass.getElementById("foreign_id")?.attr("value")
-        val isPositive = postClass.getElementById("is_positive")?.attr("value")
-        val commentLikesCount =
-            postClass.selectFirst("input[name=comment-likes-count]")?.attr("value")
-        val commentLikesSum =
-            postClass.selectFirst("input[name=comment-likes-sum]")?.attr("value")
-        val likeCommentStatus =
-            postClass.selectFirst("input[name=like-comment-status]")?.attr("value")
-        val unlikeCommentStatus =
-            postClass.selectFirst("input[name=unlike-comment-status]")?.attr("value")
-        val post = VideoComments.VideoComment.POST(
-            foreignId.logIfParseNull(
-                Parser::commentReply.name,
-                "foreignId",
-                loginNeeded = true
-            ),
-            isPositive == "1",
-            commentLikesCount?.toIntOrNull().logIfParseNull(
-                Parser::commentReply.name,
-                "commentLikesCount", loginNeeded = true
-            ),
-            commentLikesSum?.toIntOrNull().logIfParseNull(
-                Parser::commentReply.name,
-                "commentLikesSum", loginNeeded = true
-            ),
-            likeCommentStatus == "1",
-            unlikeCommentStatus == "1",
-        )
-        val reportableId = basicClass.select("span.report-btn").first()?.attr("data-reportable-id")
-        val reportableType = basicClass.select("span.report-btn").first()?.attr("data-reportable-type")
-        return VideoComments.VideoComment(
-            avatar = avatarUrl, username = username, date = date,
-            content = content,
-            thumbUp = thumbUp.logIfParseNull(Parser::commentReply.name, "thumbUp"),
-            id = null,
-            isChildComment = true, post = post, reportableId = reportableId,
-            reportableType = reportableType, redirectUrl = ""
-        )
-    }
+    fun commentReply(body: String): WebsiteState<VideoComments> =
+        CommentReplyParser.parseReplies(body)
 
     fun postCommentResponse(body: String): WebsiteState<PostCommentResult> {
         return runCatching {
@@ -1227,15 +1155,9 @@ object Parser {
         return runCatching {
             val jsonObject = JSONObject(body)
             val parentId = jsonObject.optString("comment_id").takeIf { it.isNotBlank() }
-            val replyBody = Jsoup.parse(jsonObject.optString("single_video_comment")).body()
-
-            val basicClass = replyBody.children().firstOrNull()
-            val postClass = replyBody.children().getOrNull(1)
-            val reply = if (basicClass != null && postClass != null) {
-                runCatching { parseReplyPair(basicClass, postClass) }.getOrNull()
-            } else {
-                null
-            }
+            val reply = runCatching {
+                CommentReplyParser.parseSingleReplyHtml(jsonObject.optString("single_video_comment"))
+            }.getOrNull()
             WebsiteState.Success(PostCommentResult(comment = reply, parentCommentId = parentId))
         }.getOrElse {
             Log.e("Parse::postReplyResponse", "parse failed: ${it::class.java.simpleName}")

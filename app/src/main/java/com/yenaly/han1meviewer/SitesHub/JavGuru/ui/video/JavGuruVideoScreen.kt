@@ -1,4 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.ui.video
+import androidx.compose.foundation.lazy.LazyListScope
+import com.yenaly.han1meviewer.ui.component.SiteVideoTabsPage
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SiteProgressSaveEffect
@@ -105,9 +107,6 @@ import androidx.compose.material3.FilterChip
 import com.yenaly.han1meviewer.R
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabItem
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabKind
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabsContent
 
 private const val PLAYER_TAG = "JavGuruPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -462,25 +461,17 @@ private fun JavGuruVideoContent(
     onPickSubtitleFile: () -> Unit,
     onRemoveSubtitle: () -> Unit,
 ) {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val commentsState by viewModel.comments.collectAsStateWithLifecycle()
     val commentCount = maxOf(commentsState.comments.count, commentsState.comments.items.size)
-    val tabs = remember(commentCount) {
-        listOf(
-            VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction),
-            VideoTabItem(
-                VideoTabKind.COMMENT,
-                R.string.comment,
-                badgeCount = commentCount.coerceIn(0, 999),
-            ),
-        )
-    }
-    VideoTabsContent(
-        tabs = tabs,
-        selectedTabIndex = selectedTab,
-        onSelectedTabChange = { selectedTab = it },
-    ) { page ->
-        if (page == 0) {
+    SiteVideoTabsPage(
+        contentKey = videoCode,
+        commentCount = commentCount.coerceIn(0, 999),
+        related = if (info.related.isNotEmpty()) {
+            { javGuruRelated(info, onNavigateToVideo) }
+        } else {
+            null
+        },
+        introduction = {
             JavGuruVideoDetailsPage(
                 info = info,
                 listState = listState,
@@ -498,10 +489,9 @@ private fun JavGuruVideoContent(
                 onPickSubtitleFile = onPickSubtitleFile,
                 onRemoveSubtitle = onRemoveSubtitle,
             )
-        } else {
-            JavGuruCommentsPage(viewModel = viewModel)
-        }
-    }
+        },
+        comments = { JavGuruCommentsPage(viewModel = viewModel) },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -674,38 +664,7 @@ private fun JavGuruVideoDetailsPage(
                 )
             }
         }
-
-        if (info.related.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.javguru_related))
-            }
-            item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = relatedColumns,
-                ) {
-                    info.related.forEach { item ->
-                        SiteVideoCard(
-                            modifier = Modifier.weight(1f),
-                            title = item.title,
-                            coverUrl = item.coverUrl,
-                            onClick = { onNavigateToVideo(item.videoCode) },
-                            aspectRatio = 320f / 216f,
-                            imageLoader = com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader
-                                .get(LocalContext.current),
-                            playlistCode = item.videoCode,
-                            playlistSite = com.yenaly.han1meviewer.SiteType.JAVGURU,
-                        )
-                    }
-                    repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
+        if (!com.yenaly.han1meviewer.Preferences.relatedVideoAsTab) javGuruRelated(info, onNavigateToVideo)
     }
 }
 
@@ -729,4 +688,39 @@ private fun javGuruInfoRow(
             )
         },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+private fun LazyListScope.javGuruRelated(info: JavGuruDetail, onNavigateToVideo: (String) -> Unit) {
+    if (info.related.isNotEmpty()) {
+        item(key = "related_header") {
+            SiteVideoSectionHeader(title = stringResource(R.string.javguru_related))
+        }
+        item(key = "related_grid") {
+            val relatedColumns = rememberVideoGridColumns()
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = relatedColumns,
+            ) {
+                info.related.forEach { item ->
+                    SiteVideoCard(
+                        modifier = Modifier.weight(1f),
+                        title = item.title,
+                        coverUrl = item.coverUrl,
+                        onClick = { onNavigateToVideo(item.videoCode) },
+                        aspectRatio = 320f / 216f,
+                        imageLoader = com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader
+                            .get(LocalContext.current),
+                        playlistCode = item.videoCode,
+                        playlistSite = com.yenaly.han1meviewer.SiteType.JAVGURU,
+                    )
+                }
+                repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
 }

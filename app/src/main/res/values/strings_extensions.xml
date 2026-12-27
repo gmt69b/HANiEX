@@ -50,6 +50,9 @@
     <string name="ext_rankings">排行榜</string>
     <string name="ext_comments">留言</string>
     <string name="ext_replies">查看回覆</string>
+    <string name="ext_comments_load_more">載入更多留言</string>
+    <string name="ext_replies_show">顯示 %1$d 則回覆</string>
+    <string name="ext_replies_hide">隱藏回覆</string>
     <string name="ext_like">按讚</string>
     <string name="ext_favorite">已收藏</string>
     <string name="ext_rating">評分</string>

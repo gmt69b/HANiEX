@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -132,7 +133,7 @@ fun StatsCard(
             StatItem(
                 icon = Icons.Filled.Star,
                 label = stringResource(R.string.this_month_checkin),
-                value = stringResource(R.string.days, checkedDays)
+                value = pluralStringResource(R.plurals.days, checkedDays, checkedDays)
             )
             HorizontalDivider(
                 modifier = Modifier
@@ -142,7 +143,7 @@ fun StatsCard(
             StatItem(
                 icon = Icons.Filled.Favorite,
                 label = stringResource(R.string.has_cum_days),
-                value = stringResource(R.string.counts, monthlyTotal)
+                value = pluralStringResource(R.plurals.counts, monthlyTotal, monthlyTotal)
             )
             HorizontalDivider(
                 modifier = Modifier

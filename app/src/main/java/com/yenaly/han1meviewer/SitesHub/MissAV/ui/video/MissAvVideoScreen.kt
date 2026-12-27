@@ -1,4 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.video
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
 import com.yenaly.han1meviewer.R
@@ -28,16 +30,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ClosedCaption
@@ -778,17 +777,19 @@ fun MissAvVideoScreen(
                     }
                     },
                     content = {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = 6.dp,
-                            top = 12.dp,
-                            end = 6.dp,
-                            bottom = 24.dp + WindowInsets.navigationBars
-                                .asPaddingValues()
-                                .calculateBottomPadding(),
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    SiteVideoBody(
+                        listState = rememberLazyListState(),
+                        horizontalPadding = 6.dp,
+                        related = {
+                            item(key = "related") {
+                                MissAvRelatedVideos(
+                                    state = relatedState,
+                                    fallback = info.relatedVideos,
+                                    currentCode = videoCode,
+                                    onNavigateToVideo = onNavigateToVideo,
+                                )
+                            }
+                        },
                     ) {
                         item(key = "header") {
                             MissAvVideoHeader(
@@ -849,14 +850,6 @@ fun MissAvVideoScreen(
                                     currentPosition = exoPlayer?.currentPosition ?: 0L
                                 },
                                 context = context
-                            )
-                        }
-                        item(key = "related") {
-                            MissAvRelatedVideos(
-                                state = relatedState,
-                                fallback = info.relatedVideos,
-                                currentCode = videoCode,
-                                onNavigateToVideo = onNavigateToVideo,
                             )
                         }
                     }

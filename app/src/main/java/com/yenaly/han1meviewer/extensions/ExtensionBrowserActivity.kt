@@ -1,5 +1,13 @@
 package com.yenaly.han1meviewer.extensions
 
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoCard
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.key
 import com.yenaly.han1meviewer.ui.component.shorts.SiteShortsPlayer
@@ -329,35 +337,21 @@ private fun Home(model: ExtensionViewModel) {
     }
 }
 
+/** The shared site card, sized by this extension's own layout settings. */
 @Composable
 internal fun WorkCard(model: ExtensionViewModel, item: JsonObject) {
-    Surface(
-        onClick = { model.openItem(item) },
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column {
-            AsyncImage(
-                model = item.str("cover").ifBlank { null },
-                contentDescription = item.str("title"),
-                imageLoader = model.imageLoader,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth()
-                    .then(model.layout.height.let { if (it > 0) Modifier.height(it.dp) else Modifier.aspectRatio(0.72f) })
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            )
-            Column(Modifier.padding(8.dp)) {
-                Text(
-                    translated(item.str("title")), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    translated(item.str("subtitle")), minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+    BoxWithConstraints {
+        val height = model.layout.height
+        SiteVideoCard(
+            title = translated(item.str("title")),
+            coverUrl = item.str("cover"),
+            onClick = { model.openItem(item) },
+            subtitle = translated(item.str("subtitle")).ifBlank { null },
+            aspectRatio = if (height > 0) maxWidth / height.dp else 0.72f,
+            contentScale = ContentScale.Crop,
+            imageLoader = model.imageLoader,
+            useSiteSettings = false,
+        )
     }
 }
 
@@ -388,12 +382,10 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
             )
         }
     }
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val playable = !model.can("gameResources") && !model.can("onlineGame")
     val kind = detail.str("mediaKind")
     val watch = video && kind != "novel" && (kind == "video" || !model.can("chapter"))
     val cover = detail.str("cover").ifBlank { null }
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (watch) item {
             Box(
@@ -419,10 +411,10 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.width(120.dp).aspectRatio(0.72f).clip(MaterialTheme.shapes.medium),
                     )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(translated(detail.str("title")), style = MaterialTheme.typography.titleLarge)
-                        Text(detail.strings("authors").joinToString(), style = MaterialTheme.typography.bodyMedium, color = muted)
-                    }
+                    SiteVideoTitle(title = translated(detail.str("title")), modifier = Modifier.weight(1f))
+                }
+                if (detail.str("description").isNotBlank()) {
+                    ExpandableRichText(translated(detail.str("description"), "desc"))
                 }
                 if (playable) Button(onClick = { openChapter(resume.coerceAtLeast(0)) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.PlayArrow, null)
@@ -430,34 +422,30 @@ private fun Detail(model: ExtensionViewModel, screen: Screen.Detail) {
                 }
                 DetailActions(model, detail)
                 GameActions(model, detail)
-                if (detail.str("description").isNotBlank()) Surface(
-                    onClick = { expanded = !expanded },
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        translated(detail.str("description"), "desc"), Modifier.padding(12.dp).animateContentSize(),
-                        maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    detail.objects("tags").flatMap { it.objects("tags") }.take(40).forEach { tag ->
-                        SuggestionChip(
-                            enabled = model.can("search"),
-                        onClick = {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            stringResource(R.string.site_info_creator),
+                            detail.strings("authors").map { SiteInfoValue(it) },
+                        ),
+                    ),
+                )
+                // Chips show the translated name; a click still searches with the source's own tag.
+                val tags = detail.objects("tags").flatMap { it.objects("tags") }.take(40)
+                    .map { translated(it.str("name"), "tag") to it }
+                SiteVideoTags(
+                    tags = tags.map { it.first },
+                    onTagClick = if (!model.can("search")) null else { shown ->
+                        tags.firstOrNull { it.first.trim() == shown }?.second?.let { tag ->
                             model.keyword = tag.str("keyword").ifBlank { tag.str("name") }
                             model.searchFilters.clear()
                             tag.obj("filters")?.let { model.searchFilters.putAll(it) }
                             model.searching = true
                             while (model.stack.size > 1) model.stack.removeAt(model.stack.lastIndex)
                             model.loadList(model.search, reset = true, isSearch = true)
-                        },
-                            label = { Text(translated(tag.str("name"), "tag")) },
-                        )
-                    }
-                }
+                        }
+                    },
+                )
                 Thumbnails(model, detail)
             }
         }

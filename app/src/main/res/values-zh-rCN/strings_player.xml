@@ -10,7 +10,9 @@
     <string name="video_might_not_exist">可能该影片不存在</string>
     <string name="video_not_exist">该影片不存在</string>
     <string name="video_deleted_sure_to_delete_item">影片已被删除或移动，是否删除该条目？</string>
-    <string name="watch_history_total_count">共 %1$d 条记录</string>
+    <plurals name="watch_history_total_count">
+        <item quantity="other">共 %1$d 条记录</item>
+    </plurals>
     <string name="watch_history_delete_all_title">清空历史记录</string>
     <string name="watch_history_clear_all">清空</string>
     <string name="watch_history_empty_title">暂无观看历史</string>
@@ -19,7 +21,9 @@
     <string name="watch_history_watched_at">观看于 %1$s</string>
     <string name="watch_history_released_at">发布于 %1$s</string>
     <string name="watch_history_online_help">下拉刷新，滑到底部自动加载更多。</string>
-    <string name="video_count">%d部影片</string>
+    <plurals name="video_count">
+        <item quantity="other">%d部影片</item>
+    </plurals>
     <string name="mpv_advanced_settings">MPV 播放内核设置</string>
     <string name="mpv_settings_disabled_summary">仅当播放内核为 MPV 播放器时可配置</string>
     <string name="mpv_advanced_settings_summary">配置画质、性能与网络缓存等高级选项</string>

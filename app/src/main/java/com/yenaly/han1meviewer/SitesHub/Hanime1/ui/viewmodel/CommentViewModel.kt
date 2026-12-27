@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
+import kotlinx.coroutines.flow.first
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 
 import android.content.Context
@@ -112,6 +113,75 @@ class CommentViewModel @Inject constructor(
         _currentSortType.value = type
     }
 
+    data class CommentAnchor(val commentId: String, val replyId: String? = null)
+
+    private val _focusReady = MutableStateFlow<CommentAnchor?>(null)
+
+    /** The comment (and optional reply) the comment page should scroll to and highlight. */
+    val focusReady = _focusReady.asStateFlow()
+
+    private var focusJob: Job? = null
+    private var lastFocusAnchor: CommentAnchor? = null
+
+    fun focusComment(commentId: String, replyId: String? = null) {
+        val anchor = CommentAnchor(commentId, replyId?.takeIf { it.isNotBlank() })
+        // Rotation reruns the caller; do not take the scroll position again for the same target.
+        if (anchor == lastFocusAnchor) return
+        lastFocusAnchor = anchor
+        _focusReady.value = null
+        focusJob?.cancel()
+        focusJob = viewModelScope.launch {
+            if (loadCommentsUntilContains(commentId)) {
+                _focusReady.value = anchor
+            } else {
+                warnFocusTargetMissing()
+            }
+        }
+    }
+
+    fun consumeFocus() {
+        _focusReady.value = null
+    }
+
+    fun onFocusTargetMissing() {
+        _focusReady.value = null
+        warnFocusTargetMissing()
+    }
+
+    private fun warnFocusTargetMissing() {
+        GlobalToasts.show(
+            applicationContext.getString(R.string.comment_target_not_found),
+            level = GlobalToasts.ToastLevel.WARNING,
+        )
+    }
+
+    /** Comments arrive in batches, so keep loading until the target shows up or none are left. */
+    private suspend fun loadCommentsUntilContains(commentId: String): Boolean {
+        while (true) {
+            // After a network error this waits for the user's retry.
+            _videoCommentStateFlow.first { it is WebsiteState.Success }
+            if (_videoCommentFlow.value.any { it.matchesCommentId(commentId) }) return true
+            if (!_hasMoreComments.value) return false
+            val offsetBefore = nextCommentOffset
+            loadMoreComments()
+            loadMoreJob?.join()
+            if (nextCommentOffset == offsetBefore) return false
+        }
+    }
+
+    private fun resetFocus() {
+        focusJob?.cancel()
+        focusJob = null
+        lastFocusAnchor = null
+        _focusReady.value = null
+    }
+
+    /** Clears another comment's replies so the reply sheet does not search a stale list. */
+    fun prepareCommentReply() {
+        _videoReplyStateFlow.value = WebsiteState.Loading
+        _videoReplyFlow.value = emptyList()
+    }
+
     fun getCommentUiState(code: String): CommentUiState {
         return commentUiStateMap[code] ?: CommentUiState()
     }
@@ -134,6 +204,7 @@ class CommentViewModel @Inject constructor(
     }
 
     fun clearCommentData(){
+        resetFocus()
         commentRequestJob?.cancel()
         commentRequestJob = null
         loadMoreJob?.cancel()
@@ -143,6 +214,7 @@ class CommentViewModel @Inject constructor(
         _videoCommentFlow.value = emptyList()
     }
     fun getComment(type: String, code: String) {
+        if (code != lastCommentCode) resetFocus()
         lastCommentCode = code
         currentCommentType = type
         _hasMoreComments.value = false

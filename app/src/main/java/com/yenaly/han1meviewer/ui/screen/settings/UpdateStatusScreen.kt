@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import androidx.compose.ui.res.pluralStringResource
 import com.yenaly.han1meviewer.ui.viewmodel.AppStateViewModel
 
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -874,7 +875,7 @@ private fun UpdateSettingsCard(
     // Keeps a value saved elsewhere (the main settings slider) visible in the list.
     val intervals = (listOf(0, 1, 3, 7, 14, 30) + intervalDays).distinct().sorted().map { days ->
         days to if (days == 0) stringResource(R.string.at_any_time)
-        else stringResource(R.string.which_days, days)
+        else pluralStringResource(R.plurals.which_days, days, days)
     }
     val channelLabel = channels.first { it.first == useCi }.second
     val installerLabel = installers.firstOrNull { it.first == installer }?.second ?: installer

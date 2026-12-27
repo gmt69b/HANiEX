@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home
 
+import androidx.compose.ui.res.pluralStringResource
 import android.app.Activity
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -230,8 +231,9 @@ fun DailyCheckInScreen(
         visible = suckBackDialogDate != null,
         title = stringResource(R.string.suck_back_title),
         message = suckBackDialogDate?.let {
-            stringResource(
-                R.string.suck_back_message,
+            pluralStringResource(
+                R.plurals.suck_back_message,
+                uiState.records[it] ?: 0,
                 it.format(DateTimeFormatter.ofPattern(stringResource(R.string.checkin_date_pattern))),
                 uiState.records[it] ?: 0
             )

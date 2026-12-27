@@ -1,11 +1,13 @@
 package com.yenaly.han1meviewer.ui.component.player
 
+import com.yenaly.han1meviewer.ui.player.video.playerGestures
+import com.yenaly.han1meviewer.ui.player.PlayerDefaults
+import android.view.HapticFeedbackConstants
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import androidx.media3.common.Player
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.media.AudioManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,8 +15,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -182,6 +181,8 @@ fun SitePlayerOverlay(
     var bubbleAnchor by remember { mutableStateOf(Rect.Zero) }
     var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     LaunchedEffect(isFullscreen, locked) { bubble = null }
+    // The lock never carries over out of fullscreen.
+    LaunchedEffect(isFullscreen) { if (!isFullscreen) locked = false }
 
     fun openBubble(type: PlayerSheetType, coords: LayoutCoordinates) {
         val root = rootCoords ?: return
@@ -226,151 +227,54 @@ fun SitePlayerOverlay(
 
     Box(modifier = modifier.fillMaxSize().onGloballyPositioned { rootCoords = it }) {
 
+        // Same gesture layer as the main player, so a gesture fix applies to every site.
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .pointerInput(
-                    locked, config.doubleTapSeekMs, config.longPressSpeed, config.doubleTapEnabled,
-                    config.doubleTapCenterPause, config.longPressEnabled,
-                ) {
-                    detectTapGestures(
-                        onTap = { controlsVisible = !controlsVisible },
-                        onDoubleTap = if (config.doubleTapEnabled) {
-                            { offset ->
-                                if (!locked) {
-                                    val third = size.width / 3f
-                                    if (config.doubleTapCenterPause &&
-                                        offset.x in third..(third * 2f)
-                                    ) {
-                                        playPauseNow()
-                                    } else {
-                                        val back = offset.x < size.width / 2f
-                                        seekByNow(if (back) -config.doubleTapSeekMs else config.doubleTapSeekMs)
-                                        showIndicator(
-                                            GestureIndicatorType.Progress,
-                                            if (durationNow > 0) positionNow.toFloat() / durationNow else 0f,
-                                            (if (back) "-" else "+") + (config.doubleTapSeekMs / 1000) + "s",
-                                        )
-                                    }
-                                }
+                .playerGestures(
+                    enabled = true,
+                    dragEnabled = !locked && !boosted && config.gesturesEnabled,
+                    seekEnabled = config.gestureSeek,
+                    sensitivity = PlayerDefaults.toRealSensitivity(config.slideSensitivity),
+                    durationMsProvider = { durationNow },
+                    positionMsProvider = { positionNow },
+                    onTap = { controlsVisible = !controlsVisible },
+                    onDoubleTap = { x ->
+                        if (!locked) {
+                            if (config.doubleTapCenterPause && x in (1f / 3f)..(2f / 3f)) {
+                                playPauseNow()
+                            } else {
+                                val back = x < 0.5f
+                                seekByNow(if (back) -config.doubleTapSeekMs else config.doubleTapSeekMs)
+                                showIndicator(
+                                    GestureIndicatorType.Progress,
+                                    if (durationNow > 0) positionNow.toFloat() / durationNow else 0f,
+                                    (if (back) "-" else "+") + (config.doubleTapSeekMs / 1000) + "s",
+                                )
                             }
-                        } else {
-                            null
-                        },
-                        onLongPress = if (config.longPressEnabled) {
-                            {
-                                if (!locked && isPlayingNow) {
-                                    boosted = true
-                                    tempSpeedNow(config.longPressSpeed)
-                                }
-                            }
-                        } else {
-                            null
-                        },
-                        onPress = {
-                            tryAwaitRelease()
-                            if (boosted) {
-                                boosted = false
-                                tempSpeedNow(null)
-                            }
-                        },
-                    )
-                }
-                .pointerInput(
-                    locked, config.gesturesEnabled, config.slideSensitivity, config.gestureSeek,
-                    config.gestureBrightness, config.gestureVolume,
-                    isFullscreen, config.swipeUpFullscreen,
-                ) {
-                    if (locked || !config.gesturesEnabled) return@pointerInput
-                    val factor = 0.5f + config.slideSensitivity * 0.15f
-                    val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-                    var mode = 0
-                    var dx = 0f
-                    var dy = 0f
-                    var startPos = 0L
-                    var startBrightness = 0.5f
-                    var startVolume = 0
-                    var target = 0L
-                    detectDragGestures(
-                        onDragStart = { offset ->
-                            mode = 0
-                            dx = 0f
-                            dy = 0f
-                            startPos = positionNow
-                            target = startPos
-                            val w = activity?.window
-                            val current = w?.attributes?.screenBrightness ?: -1f
-                            startBrightness = if (current < 0f) 0.5f else current
-                            startVolume = audio?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0
-
-                            mode = if (offset.x < size.width / 2f) -2 else -3
-                        },
-                        onDragEnd = {
-                            if (mode == 1 && config.gestureSeek && durationNow > 0) seekToNow(target)
-                            mode = 0
-                        },
-                        onDragCancel = { mode = 0 },
-                        onDrag = { change, drag ->
-                            change.consume()
-                            dx += drag.x
-                            dy += drag.y
-                            if (mode < 0) {
-
-                                if (kotlin.math.abs(dx) > 24f && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
-                                    mode = 1
-                                } else if (kotlin.math.abs(dy) > 24f) {
-                                    if (!isFullscreen && config.swipeUpFullscreen) {
-
-                                        if (dy < 0f) onToggleFullscreen()
-                                        mode = 4
-                                    } else {
-                                        mode = if (mode == -2) 2 else 3
-                                    }
-                                }
-                            }
-                            when (mode) {
-                                1 -> if (config.gestureSeek && durationNow > 0) {
-                                    val range = 30_000L + config.slideSensitivity * 15_000L
-                                    target = (startPos + (dx / size.width * range).toLong())
-                                        .coerceIn(0L, durationNow)
-                                    showIndicator(
-                                        GestureIndicatorType.Progress,
-                                        target.toFloat() / durationNow,
-                                        "${formatPlayerTime(target)} / ${formatPlayerTime(durationNow)}",
-                                    )
-                                }
-
-                                2 -> if (config.gestureBrightness) {
-                                    val value = (startBrightness - dy / size.height * factor)
-                                        .coerceIn(0.02f, 1f)
-                                    activity?.window?.let { w ->
-                                        val attrs = w.attributes
-                                        attrs.screenBrightness = value
-                                        w.attributes = attrs
-                                    }
-                                    showIndicator(
-                                        GestureIndicatorType.Brightness, value,
-                                        "${(value * 100).toInt()}%",
-                                    )
-                                }
-
-                                3 -> if (audio != null && config.gestureVolume) {
-                                    val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                                        .coerceAtLeast(1)
-                                    val value = (startVolume.toFloat() / max - dy / size.height * factor)
-                                        .coerceIn(0f, 1f)
-                                    audio.setStreamVolume(
-                                        AudioManager.STREAM_MUSIC, (value * max).toInt(), 0,
-                                    )
-                                    showIndicator(
-                                        GestureIndicatorType.Volume, value,
-                                        "${(value * 100).toInt()}%",
-                                    )
-                                }
-                            }
-                        },
-                    )
-                },
+                        }
+                    },
+                    onLongPressStart = {
+                        if (config.longPressEnabled && !locked && isPlayingNow) {
+                            boosted = true
+                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            tempSpeedNow(config.longPressSpeed)
+                        }
+                    },
+                    onLongPressEnd = {
+                        if (boosted) {
+                            boosted = false
+                            tempSpeedNow(null)
+                        }
+                    },
+                    onSeekTo = { seekToNow(it) },
+                    onIndicator = { gestureIndicator = it },
+                    swipeUpFullscreenEnabled = !isFullscreen && config.swipeUpFullscreen,
+                    onSwipeUpFullscreen = onToggleFullscreen,
+                    doubleTapEnabled = config.doubleTapEnabled,
+                    brightnessEnabled = config.gestureBrightness,
+                    volumeEnabled = config.gestureVolume,
+                ),
         )
 
         AnimatedVisibility(

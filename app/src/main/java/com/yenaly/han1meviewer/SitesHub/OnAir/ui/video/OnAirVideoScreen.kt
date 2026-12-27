@@ -1,7 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.video
 
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
@@ -432,10 +432,40 @@ private fun VideoDetailContent(
     val watchedIds = rememberOnAirWatched()
     Column(modifier = Modifier.fillMaxSize()) {
     header()
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    SiteVideoBody(
+        listState = rememberLazyListState(),
+        related = if (detail.recommendedVideos.isNotEmpty()) {
+            {
+                if (detail.recommendedVideos.isNotEmpty()) {
+                    item(key = "related_header") {
+                        SiteVideoSectionHeader(title = stringResource(R.string.onair_more_videos))
+                    }
+                    item(key = "related_grid") {
+                        val columns = rememberVideoGridColumns()
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = columns,
+                        ) {
+                            detail.recommendedVideos.forEach { card ->
+                                OnAirVideoCardItem(
+                                    card = card,
+                                    onClick = { onOpenVideo(card.videoId) },
+                                    modifier = Modifier.weight(1f),
+                                    isWatched = card.videoId in watchedIds,
+                                )
+                            }
+                            repeat((columns - detail.recommendedVideos.size % columns) % columns) {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            null
+        },
     ) {
         item(key = "title") {
             SiteVideoTitle(title = detail.title)
@@ -481,33 +511,6 @@ private fun VideoDetailContent(
         if (detail.tags.isNotEmpty()) {
             item(key = "tags") {
                 SiteVideoTags(tags = detail.tags.map { it.name }, onTagClick = onOpenTag)
-            }
-        }
-
-        if (detail.recommendedVideos.isNotEmpty()) {
-            item(key = "related_header") {
-                SiteVideoSectionHeader(title = stringResource(R.string.onair_more_videos))
-            }
-            item(key = "related_grid") {
-                val columns = rememberVideoGridColumns()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = columns,
-                ) {
-                    detail.recommendedVideos.forEach { card ->
-                        OnAirVideoCardItem(
-                            card = card,
-                            onClick = { onOpenVideo(card.videoId) },
-                            modifier = Modifier.weight(1f),
-                            isWatched = card.videoId in watchedIds,
-                        )
-                    }
-                    repeat((columns - detail.recommendedVideos.size % columns) % columns) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
             }
         }
     }

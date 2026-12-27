@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -88,11 +89,11 @@ fun AchievementSection(
                     )
 
                     val formattedSubs = mapOf(
-                        "god" to stringResource(R.string.egg_god, monthlyTotal),
-                        "top" to stringResource(R.string.achievement_desc_top, monthlyTotal),
-                        "nice" to stringResource(R.string.egg_nice, monthlyTotal),
-                        "days" to stringResource(R.string.achievement_desc_days, checkedDays),
-                        "streak" to stringResource(R.string.achievement_desc_streak, bestStreak),
+                        "god" to pluralStringResource(R.plurals.egg_god, monthlyTotal, monthlyTotal),
+                        "top" to pluralStringResource(R.plurals.achievement_desc_top, monthlyTotal, monthlyTotal),
+                        "nice" to pluralStringResource(R.plurals.egg_nice, monthlyTotal, monthlyTotal),
+                        "days" to pluralStringResource(R.plurals.achievement_desc_days, checkedDays, checkedDays),
+                        "streak" to pluralStringResource(R.plurals.achievement_desc_streak, bestStreak, bestStreak),
                     )
 
                     val mainRules = buildMainAchievementRules(

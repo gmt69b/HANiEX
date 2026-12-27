@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.PornHub.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoTabsPage
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.SiteProgressSaveEffect
@@ -96,9 +97,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabItem
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabKind
-import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabsContent
 import com.yenaly.han1meviewer.SitesHub.PornHub.common.PornHubSettings
 
 private const val PLAYER_TAG = "PornHubPlayer"
@@ -454,7 +452,6 @@ private fun PornHubVideoContent(
     val commentsState by viewModel.comments.collectAsStateWithLifecycle()
     val showComments = PornHubSettings.showComments &&
             (info.commentId.isNotBlank() || commentsState.items.isNotEmpty())
-    var selectedTab by remember(videoCode) { mutableStateOf(0) }
     var commentToReport by remember(videoCode) { mutableStateOf<PornHubComment?>(null) }
     PornHubActionMessages(viewModel)
     commentToReport?.let { target ->
@@ -466,22 +463,6 @@ private fun PornHubVideoContent(
                 viewModel.reportComment(target)
             },
         )
-    }
-
-    // Hanime layout: Introduction / Comment tabs; related videos close the introduction.
-    val tabs = remember(showComments, commentsState.items.size) {
-        buildList {
-            add(VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction))
-            if (showComments) {
-                add(
-                    VideoTabItem(
-                        VideoTabKind.COMMENT,
-                        R.string.comment,
-                        badgeCount = commentsState.items.size,
-                    )
-                )
-            }
-        }
     }
 
     val introduction: @Composable () -> Unit = {
@@ -505,28 +486,38 @@ private fun PornHubVideoContent(
         )
     }
 
-    if (tabs.size <= 1) {
-        introduction()
-        return
-    }
-    VideoTabsContent(
-        tabs = tabs,
-        selectedTabIndex = selectedTab,
-        onSelectedTabChange = { selectedTab = it },
-        modifier = Modifier.fillMaxSize(),
-    ) { page ->
-        when (tabs.getOrNull(page)?.kind) {
-            VideoTabKind.COMMENT -> PornHubCommentsPage(
-                state = commentsState,
-                onSort = { viewModel.setCommentsSort(it) },
-                onLoadMore = { viewModel.loadMoreComments() },
-                onRate = { comment, up -> viewModel.rateComment(comment, up) },
-                onReport = { commentToReport = it },
-            )
-
-            else -> introduction()
-        }
-    }
+    // Introduction / Comment tabs; related videos get their own tab when that setting is on.
+    SiteVideoTabsPage(
+        contentKey = videoCode,
+        commentCount = commentsState.items.size,
+        introduction = introduction,
+        comments = if (showComments) {
+            {
+                PornHubCommentsPage(
+                    state = commentsState,
+                    onSort = { viewModel.setCommentsSort(it) },
+                    onLoadMore = { viewModel.loadMoreComments() },
+                    onRate = { comment, up -> viewModel.rateComment(comment, up) },
+                    onReport = { commentToReport = it },
+                )
+            }
+        } else {
+            null
+        },
+        related = if (PornHubSettings.showRelated && (info.related.isNotEmpty() || info.recommended.isNotEmpty())) {
+            {
+                pornHubVideoSection(
+                    "related", R.string.pornhub_related, info.related, onNavigateToVideo, onNavigateToProfile,
+                )
+                pornHubVideoSection(
+                    "recommended", R.string.pornhub_recommended, info.recommended, onNavigateToVideo,
+                    onNavigateToProfile,
+                )
+            }
+        } else {
+            null
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -762,7 +753,7 @@ private fun PornHubIntroduction(
         }
 
         // 7. related, then recommended, always last
-        if (PornHubSettings.showRelated) {
+        if (PornHubSettings.showRelated && !com.yenaly.han1meviewer.Preferences.relatedVideoAsTab) {
             pornHubVideoSection(
                 "related", R.string.pornhub_related, info.related, onNavigateToVideo, onNavigateToProfile,
             )

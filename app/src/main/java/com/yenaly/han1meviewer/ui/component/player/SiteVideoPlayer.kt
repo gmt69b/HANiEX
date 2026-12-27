@@ -55,6 +55,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.ui.player.classifyPlayerError
+import com.yenaly.han1meviewer.ui.player.isLocalMediaSource
+import com.yenaly.han1meviewer.ui.player.messageRes
 import kotlinx.coroutines.delay
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -313,11 +316,16 @@ fun SiteVideoPlayer(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = if (err.isDecoderProblem() || err.isContainerProblem())
-                            stringResource(R.string.site_decode_unsupported)
-                        else stringResource(R.string.site_playback_failed, err.errorCodeName),
+                        text = stringResource(
+                            classifyPlayerError(err, state.url.isLocalMediaSource()).messageRes,
+                        ),
                         color = Color.White,
                         style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = err.errorCodeName,
+                        color = Color.White.copy(alpha = 0.6f),
+                        style = MaterialTheme.typography.labelSmall,
                     )
                     Spacer(Modifier.size(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

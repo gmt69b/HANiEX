@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -187,7 +188,7 @@ fun DownloadedRelatedDeleteDialog(
     ConfirmDialog(
         visible = state.confirmDelete,
         title = stringResource(R.string.delete),
-        message = stringResource(R.string.confirm_delete_videos, state.selected.size),
+        message = pluralStringResource(R.plurals.confirm_delete_videos, state.selected.size, state.selected.size),
         confirmText = stringResource(R.string.confirm),
         dismissText = stringResource(R.string.cancel),
         destructive = true,
