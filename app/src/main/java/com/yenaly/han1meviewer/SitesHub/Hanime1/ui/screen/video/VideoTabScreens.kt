@@ -219,6 +219,16 @@ fun RenderVideoCommentContent(
     )
     val scope = rememberCoroutineScope()
     val canLoadMoreComments by viewModel.hasMoreCommentsFlow.collectAsStateWithLifecycle()
+    val focusReady by viewModel.focusReady.collectAsStateWithLifecycle()
+
+    LaunchedEffect(focusReady) {
+        val target = focusReady ?: return@LaunchedEffect
+        if (target.replyId != null) {
+            viewModel.prepareCommentReply()
+            childCommentId = target.commentId
+            viewModel.setChildCommentId(viewModel.code, target.commentId)
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.postCommentFlow.collect { state ->
@@ -339,6 +349,11 @@ fun RenderVideoCommentContent(
                             scope.launch { childSheetState.expand() }
                         }
                     },
+                    focusedReplyId = focusReady
+                        ?.takeIf { it.commentId == currentCommentId }
+                        ?.replyId,
+                    onFocusConsumed = viewModel::consumeFocus,
+                    onFocusTargetMissing = viewModel::onFocusTargetMissing,
                 )
             }
         }
@@ -436,6 +451,10 @@ fun RenderVideoCommentContent(
             onCommentScrollChange = { index, offset ->
                 viewModel.setCommentScrollState(viewModel.code, index, offset)
             },
+            focusedCommentId = focusReady?.commentId,
+            consumeFocusAfterScroll = focusReady?.replyId == null,
+            onFocusConsumed = viewModel::consumeFocus,
+            onFocusTargetMissing = viewModel::onFocusTargetMissing,
         )
     }
 }

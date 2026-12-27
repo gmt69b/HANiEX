@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.screen.main
 
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Lifecycle
 import com.yenaly.han1meviewer.ui.viewmodel.AppStateViewModel
 
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -139,6 +142,19 @@ fun MainActivityContent(
 
         val homeState by viewModel.homePageFlow.collectAsStateWithLifecycle()
         val isLoggedIn by Preferences.loginStateFlow.collectAsStateWithLifecycle()
+        val unreadNotificationCount by activity.notificationCenter.unreadCount.collectAsStateWithLifecycle()
+        val lifecycleOwner = LocalLifecycleOwner.current
+        DisposableEffect(lifecycleOwner, isLoggedIn, Preferences.siteType) {
+            // refreshUnreadCount resets itself when logged out or on another site.
+            activity.notificationCenter.refreshUnreadCount()
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    activity.notificationCenter.refreshUnreadCount()
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
         val headerAvatarUrl = if (isLoggedIn) {
             (homeState as? PageState.Success)?.info?.page?.avatarUrl
         } else {
@@ -256,6 +272,7 @@ fun MainActivityContent(
             else (!SiteChromeVisibility.instance().navigationSuiteSuppressed &&
                     (isAtSiteHome || atSubscription || atLibrary || atProfile)),
             siteItems = siteNavItems,
+            profileUnreadCount = if (isHanimeFamilySite && isLoggedIn) unreadNotificationCount else 0,
             autoHideBottomNavBar = autoHideBottomNavBar,
             snackbarHostState = snackbarHostState,
             onDestinationSelected = { destination ->

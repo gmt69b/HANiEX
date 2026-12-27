@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.activity
 
+import javax.inject.Inject
+import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NotificationCenter
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.ui.component.player.PlayerMediaControl
 import com.yenaly.han1meviewer.ui.component.player.PipSupport
@@ -135,6 +137,9 @@ import com.yenaly.han1meviewer.util.ignoreErrors
 
 @AndroidEntryPoint
 class MainActivity : BaseFragmentActivity(), PermissionRequester {
+
+    @Inject
+    lateinit var notificationCenter: NotificationCenter
 
     val viewModel: HomePageViewModel by viewModels()
 

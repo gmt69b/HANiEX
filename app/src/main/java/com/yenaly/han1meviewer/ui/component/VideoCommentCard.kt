@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.material3.CardDefaults
 import com.yenaly.han1meviewer.ui.component.filter.KeywordBlockedMask
 import com.yenaly.han1meviewer.util.translatedComment
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -47,11 +48,17 @@ fun VideoCommentCard(
     onReport: () -> Unit,
     onViewMoreReplies: (() -> Unit)? = null,
     isKeywordBlocked: Boolean = false,
+    isHighlighted: Boolean = false,
 ) {
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
             .combinedClickable(onClick = {}, onLongClick = {}),
+        colors = if (isHighlighted) {
+            CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        } else {
+            CardDefaults.elevatedCardColors()
+        },
     ) {
         KeywordBlockedMask(
             blocked = isKeywordBlocked,

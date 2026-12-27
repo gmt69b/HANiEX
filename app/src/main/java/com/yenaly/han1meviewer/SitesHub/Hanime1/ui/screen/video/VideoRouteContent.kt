@@ -26,6 +26,10 @@ fun VideoRouteContent(
     videoState: VideoLoadingState<*>,
     videoViewModel: VideoViewModel,
     commentViewModel: CommentViewModel,
+    commentId: String? = null,
+    replyId: String? = null,
+    commentId: String? = null,
+    replyId: String? = null,
     fromDownload: Boolean,
     pendingDownloadPrompt: DownloadPromptState?,
     onPendingDownloadPromptChange: (DownloadPromptState?) -> Unit,
@@ -76,6 +80,19 @@ fun VideoRouteContent(
                 add(VideoTabItem(VideoTabKind.RELATED, R.string.related_video))
             }
         }
+    }
+
+    // Opened from "my comments" or a notification: show the comment tab, then find the target.
+    val commentsAvailable = tabs.any { it.kind == VideoTabKind.COMMENT }
+    LaunchedEffect(videoCode, commentId, replyId, commentsAvailable) {
+        val target = commentId?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        if (!commentsAvailable) return@LaunchedEffect
+        commentViewModel.getCommentIfNeeded(VIDEO_COMMENT_PREFIX, commentViewModel.code)
+        videoViewModel.setSelectedTabIndex(
+            videoCode,
+            tabs.indexOfFirst { it.kind == VideoTabKind.COMMENT },
+        )
+        commentViewModel.focusComment(target, replyId)
     }
 
     LaunchedEffect(commentViewModel.code) {

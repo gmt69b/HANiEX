@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen.main
 
+import com.yenaly.han1meviewer.ui.component.UnreadNotificationBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,6 +71,7 @@ private fun MainActivityScaffoldInner(
     onDestinationSelected: (MainTopLevelDestination) -> Boolean,
     siteItems: List<SiteNavItem>? = null,
     autoHideBottomNavBar: Boolean = true,
+    profileUnreadCount: Int = 0,
     content: @Composable () -> Unit,
 ) {
     val navEntries: List<SiteNavItem> = siteItems ?: MainTopLevelDestination.entries.map { d ->
@@ -180,10 +182,14 @@ private fun MainActivityScaffoldInner(
                     selected = destination.selected,
                     onClick = destination.onClick,
                     icon = {
-                        Icon(
-                            imageVector = destination.icon,
-                            contentDescription = null,
-                        )
+                        UnreadNotificationBadge(
+                            count = if (destination.key == MainTopLevelDestination.Profile.name) profileUnreadCount else 0,
+                        ) {
+                            Icon(
+                                imageVector = destination.icon,
+                                contentDescription = null,
+                            )
+                        }
                     },
                     label = { Text(destination.title) },
                     navigationSuiteType = bottomNavigationType,
@@ -210,14 +216,18 @@ private fun MainActivityScaffoldInner(
                             onClick = destination.onClick,
                             modifier = Modifier.height(RailItemHeight),
                             icon = {
-                                Icon(
-                                    imageVector = destination.icon,
-                                    contentDescription = if (shouldExpandRail) {
-                                        null
-                                    } else {
-                                        destination.title
-                                    },
-                                )
+                                UnreadNotificationBadge(
+                                    count = if (destination.key == MainTopLevelDestination.Profile.name) profileUnreadCount else 0,
+                                ) {
+                                    Icon(
+                                        imageVector = destination.icon,
+                                        contentDescription = if (shouldExpandRail) {
+                                            null
+                                        } else {
+                                            destination.title
+                                        },
+                                    )
+                                }
                             },
                             label = if (shouldExpandRail) {
                                 { Text(destination.title) }
@@ -330,6 +340,7 @@ fun MainActivityScaffold(
     onDestinationSelected: (MainTopLevelDestination) -> Boolean,
     siteItems: List<SiteNavItem>? = null,
     autoHideBottomNavBar: Boolean = true,
+    profileUnreadCount: Int = 0,
     content: @Composable () -> Unit,
 ) {
     MainActivityScaffoldInner(
@@ -339,6 +350,7 @@ fun MainActivityScaffold(
         onDestinationSelected = onDestinationSelected,
         siteItems = siteItems,
         autoHideBottomNavBar = autoHideBottomNavBar,
+        profileUnreadCount = profileUnreadCount,
         content = content,
     )
 }

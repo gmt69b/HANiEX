@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.delay
 import androidx.compose.ui.res.pluralStringResource
 import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.activity.compose.BackHandler
@@ -77,6 +79,9 @@ fun ChildCommentScreen(
     onThumbDown: (VideoComments.VideoComment) -> Unit,
     onCommentLikeSuccess: (VideoCommentArgs) -> Unit,
     onReplyStateChange: (Boolean) -> Unit = {},
+    focusedReplyId: String? = null,
+    onFocusConsumed: () -> Unit = {},
+    onFocusTargetMissing: () -> Unit = {},
 ) {
     val comments by commentsFlow.collectAsStateWithLifecycle()
     val state by commentStateFlow.collectAsStateWithLifecycle()
@@ -143,6 +148,29 @@ fun ChildCommentScreen(
             allSortedComments
         }
     }
+    val listState = rememberLazyListState()
+    var highlightedReplyId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(focusedReplyId, sortedComments, state) {
+        val targetId = focusedReplyId ?: return@LaunchedEffect
+        if (state !is WebsiteState.Success) return@LaunchedEffect
+        val targetIndex = sortedComments.indexOfFirst { it.matchesCommentId(targetId) }
+        if (targetIndex < 0) {
+            val hidden = allSortedComments.any { it.matchesCommentId(targetId) }
+            val loaded = (state as WebsiteState.Success).info.videoComment
+            if (hidden || loaded.none { it.matchesCommentId(targetId) }) onFocusTargetMissing()
+            return@LaunchedEffect
+        }
+        listState.animateScrollToItem(targetIndex + if (blockedCommentCount > 0) 1 else 0)
+        highlightedReplyId = targetId
+        onFocusConsumed()
+    }
+
+    LaunchedEffect(highlightedReplyId) {
+        if (highlightedReplyId == null) return@LaunchedEffect
+        delay(2_500L)
+        highlightedReplyId = null
+    }
 
     BackHandler(enabled = replyingComment != null) {
         replyingComment = null
@@ -200,7 +228,9 @@ fun ChildCommentScreen(
 
             if (allSortedComments.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.video_count, allSortedComments.size),
+                    text = pluralStringResource(
+                        R.plurals.reply_count, allSortedComments.size, allSortedComments.size,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -238,6 +268,7 @@ fun ChildCommentScreen(
                 },
             ) {
                 LazyColumn(
+                    state = listState,
                     enableItemAnimation = false,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp),
@@ -259,6 +290,7 @@ fun ChildCommentScreen(
                         VideoCommentCard(
                             comment = comment,
                             isKeywordBlocked = contentFilter.matchesComment(comment.content),
+                            isHighlighted = comment.matchesCommentId(highlightedReplyId),
                             onReply = {
                                 if (!isAlreadyLogin) {
                                     scope.launch { snackbarHostState.showSnackbar(loginFirstText) }

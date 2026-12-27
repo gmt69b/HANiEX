@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import kotlinx.coroutines.delay
 import androidx.compose.ui.res.pluralStringResource
 import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -106,6 +107,10 @@ fun CommentScreen(
     initialFirstVisibleItemScrollOffset: Int = 0,
     onCommentScrollChange: (Int, Int) -> Unit = { _, _ -> },
     headerScrollConnection: NestedScrollConnection? = null,
+    focusedCommentId: String? = null,
+    consumeFocusAfterScroll: Boolean = true,
+    onFocusConsumed: () -> Unit = {},
+    onFocusTargetMissing: () -> Unit = {},
 ) {
     val comments by commentsFlow.collectAsStateWithLifecycle()
     val state by commentStateFlow.collectAsStateWithLifecycle()
@@ -154,6 +159,39 @@ fun CommentScreen(
         }
     }
     val showCommentFab by rememberCommentFabVisibility(listState)
+
+    var highlightedCommentId by remember { mutableStateOf<String?>(null) }
+    // Kept locally so that clearing the outer focus does not cancel the scroll.
+    var pendingFocusId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(focusedCommentId) {
+        if (!focusedCommentId.isNullOrBlank()) pendingFocusId = focusedCommentId
+    }
+
+    LaunchedEffect(pendingFocusId, sortedComments) {
+        val targetId = pendingFocusId ?: return@LaunchedEffect
+        val targetIndex = sortedComments.indexOfFirst { it.matchesCommentId(targetId) }
+        if (targetIndex < 0) {
+            // Present but hidden by the keyword filter; otherwise the list is still updating.
+            if (allSortedComments.any { it.matchesCommentId(targetId) }) {
+                pendingFocusId = null
+                onFocusTargetMissing()
+            }
+            return@LaunchedEffect
+        }
+        val headerItems = (if (sortedComments.size >= 3) 1 else 0) +
+                (if (blockedCommentCount > 0) 1 else 0)
+        listState.animateScrollToItem(targetIndex + headerItems)
+        highlightedCommentId = targetId
+        pendingFocusId = null
+        if (consumeFocusAfterScroll) onFocusConsumed()
+    }
+
+    LaunchedEffect(highlightedCommentId) {
+        if (highlightedCommentId == null) return@LaunchedEffect
+        delay(2_500L)
+        highlightedCommentId = null
+    }
 
     LaunchedEffect(canLoadMore, listState) {
         if (!canLoadMore) return@LaunchedEffect
@@ -341,6 +379,7 @@ fun CommentScreen(
                                 VideoCommentCard(
                                     comment = comment,
                                     isKeywordBlocked = contentFilter.matchesComment(comment.content),
+                                    isHighlighted = comment.matchesCommentId(highlightedCommentId),
                                     onReply = {
                                         if (!isAlreadyLogin) {
                                             scope.launch {

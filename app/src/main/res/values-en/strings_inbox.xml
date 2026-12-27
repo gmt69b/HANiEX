@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_notifications_read">All notifications marked as read</string>
+    <string name="comment_filter_all">All</string>
+    <string name="comment_filter_comments">Comments</string>
+    <string name="comment_filter_replies">Replies</string>
+    <string name="comment_target_not_found">This comment could not be found and may have been deleted</string>
+    <string name="mark_all_read">Mark all read</string>
+    <string name="mark_all_read_failed">Some notifications couldn’t be marked as read. Please try again</string>
+    <string name="mark_all_read_message">This marks every unread notification as read. This cannot be undone.</string>
+    <string name="mark_all_read_title">Mark all as read?</string>
+    <string name="my_comments_and_replies">My Comments &amp; Replies</string>
+    <string name="my_comments_desc">Review your comments and replies</string>
+    <string name="no_comment_history">You haven\'t posted any comments or replies yet</string>
+    <string name="no_notifications">No notifications</string>
+    <string name="no_system_notifications">No system notifications</string>
+    <string name="notification_filter_likes">Likes &amp; Subscriptions</string>
+    <string name="notification_filter_replies">Comments &amp; Replies</string>
+    <string name="notification_filter_system">System</string>
+    <string name="notification_filter_unread">Unread</string>
+    <string name="notification_read_failed">Couldn’t mark as read. Please try again</string>
+    <string name="notification_type_like">Like</string>
+    <string name="notification_type_reply">Reply</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_with_unread">Notifications, %1$s unread</string>
+    <plurals name="reply_count">
+        <item quantity="one">%d reply</item>
+        <item quantity="other">%d replies</item>
+    </plurals>
+</resources>
