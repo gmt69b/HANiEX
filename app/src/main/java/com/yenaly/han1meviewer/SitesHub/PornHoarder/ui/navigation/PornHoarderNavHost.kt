@@ -51,7 +51,7 @@ data class PornHoarderListRoute(val title: String, val path: String) : NavKey
 data class PornHoarderTermsRoute(val title: String, val path: String) : NavKey
 
 @Serializable
-data class PornHoarderSettingsRoute : NavKey
+object PornHoarderSettingsRoute : NavKey
 
 @Serializable
 object PornHoarderAccountRoute : NavKey

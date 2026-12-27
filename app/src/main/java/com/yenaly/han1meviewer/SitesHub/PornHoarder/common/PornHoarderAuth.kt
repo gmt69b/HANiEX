@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Cookie
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 
 /**
@@ -191,11 +192,9 @@ object PornHoarderAuth {
         manager.flush()
     }
 
-    private companion object {
-        /** Markers that appear on PornHoarder's login page but not on the watchlist page. */
-        val LOGIN_MARKERS = listOf(
-            Regex("name=.?username", RegexOption.IGNORE_CASE),
-            Regex("h-captcha", RegexOption.IGNORE_CASE),
-        )
-    }
+    /** Markers that appear on PornHoarder's login page but not on the watchlist page. */
+    private val LOGIN_MARKERS = listOf(
+        Regex("name=.?username", RegexOption.IGNORE_CASE),
+        Regex("h-captcha", RegexOption.IGNORE_CASE),
+    )
 }

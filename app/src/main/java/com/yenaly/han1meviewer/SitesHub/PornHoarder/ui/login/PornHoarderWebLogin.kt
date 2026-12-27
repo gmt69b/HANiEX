@@ -13,6 +13,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderLoginMode
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.ui.activity.SiteLoginActivity
 import com.yenaly.han1meviewer.ui.activity.SiteWebLogin
 import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
