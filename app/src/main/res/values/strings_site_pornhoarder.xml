@@ -35,4 +35,22 @@
     <string name="pornhoarder_info_studio">片商</string>
     <string name="pornhoarder_servers">伺服器</string>
     <string name="pornhoarder_copied">已複製到剪貼簿</string>
+    <string name="pornhoarder_account_title">帳號</string>
+    <string name="pornhoarder_account_sign_in">登入</string>
+    <string name="pornhoarder_account_sign_up">註冊</string>
+    <string name="pornhoarder_account_reset_password">重設密碼</string>
+    <string name="pornhoarder_account_login_tip">在 PornHoarder 自己的頁面登入。驗證碼在瀏覽器中解答。</string>
+    <string name="pornhoarder_account_signup_tip">在 PornHoarder 自己的頁面建立帳號。</string>
+    <string name="pornhoarder_account_reset_tip">在 PornHoarder 自己的頁面申請密碼重設。</string>
+    <string name="pornhoarder_account_signed_in">已登入</string>
+    <string name="pornhoarder_account_signed_in_desc">PornHoarder 帳號</string>
+    <string name="pornhoarder_account_signed_in_note">登入後，即可使用站上的收藏與觀看清單。</string>
+    <string name="pornhoarder_account_signed_out_title">尚未登入</string>
+    <string name="pornhoarder_account_signed_out_desc">登入以使用 PornHoarder 的帳號功能。</string>
+    <string name="pornhoarder_account_checking">正在確認帳號…</string>
+    <string name="pornhoarder_account_sign_out">登出</string>
+    <string name="pornhoarder_account_open_site">開啟 PornHoarder</string>
+    <string name="pornhoarder_account_session_expired">登入已逾期，請重新登入。</string>
+    <string name="pornhoarder_account_login_failed">無法確認已登入的帳號，請完成驗證碼後再試一次。</string>
+    <string name="pornhoarder_login_done">完成</string>
 </resources>

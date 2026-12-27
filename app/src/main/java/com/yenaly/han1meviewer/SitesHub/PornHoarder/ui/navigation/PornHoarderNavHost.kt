@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.account.PornHoarderAccountScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.browse.PornHoarderTermsScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderHomeScreen
@@ -50,7 +51,10 @@ data class PornHoarderListRoute(val title: String, val path: String) : NavKey
 data class PornHoarderTermsRoute(val title: String, val path: String) : NavKey
 
 @Serializable
-object PornHoarderSettingsRoute : NavKey
+data class PornHoarderSettingsRoute : NavKey
+
+@Serializable
+object PornHoarderAccountRoute : NavKey
 
 @Composable
 fun PornHoarderNavHost(
@@ -145,6 +149,10 @@ fun PornHoarderNavHost(
                 },
                 onBack = { navigator.goBack() },
             )
+        }
+
+        screen<PornHoarderAccountRoute> {
+            PornHoarderAccountScreen(onBack = { navigator.goBack() })
         }
 
         siteHubEntries(

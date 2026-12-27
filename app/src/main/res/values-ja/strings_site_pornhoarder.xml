@@ -35,4 +35,22 @@
     <string name="pornhoarder_info_studio">スタジオ</string>
     <string name="pornhoarder_servers">サーバー</string>
     <string name="pornhoarder_copied">クリップボードにコピーしました</string>
+    <string name="pornhoarder_account_title">アカウント</string>
+    <string name="pornhoarder_account_sign_in">サインイン</string>
+    <string name="pornhoarder_account_sign_up">新規登録</string>
+    <string name="pornhoarder_account_reset_password">パスワードをリセット</string>
+    <string name="pornhoarder_account_login_tip">PornHoarder のページでサインインします。チャレンジはブラウザ内で解決します。</string>
+    <string name="pornhoarder_account_signup_tip">PornHoarder のページでアカウントを作成します。</string>
+    <string name="pornhoarder_account_reset_tip">PornHoarder のページでパスワードリセットを申請します。</string>
+    <string name="pornhoarder_account_signed_in">サインイン済み</string>
+    <string name="pornhoarder_account_signed_in_desc">PornHoarder アカウント</string>
+    <string name="pornhoarder_account_signed_in_note">PornHoarder にサインインしています。</string>
+    <string name="pornhoarder_account_signed_out_title">未サインイン</string>
+    <string name="pornhoarder_account_signed_out_desc">サインインして PornHoarder のアカウント機能を使用します。</string>
+    <string name="pornhoarder_account_checking">アカウントを確認しています…</string>
+    <string name="pornhoarder_account_sign_out">サインアウト</string>
+    <string name="pornhoarder_account_open_site">PornHoarder を開く</string>
+    <string name="pornhoarder_account_session_expired">セッションの有効期限が切れました。再度サインインしてください。</string>
+    <string name="pornhoarder_account_login_failed">サインイン済みのアカウントを確認できませんでした。チャレンジを完了してからもう一度お試しください。</string>
+    <string name="pornhoarder_login_done">完了</string>
 </resources>

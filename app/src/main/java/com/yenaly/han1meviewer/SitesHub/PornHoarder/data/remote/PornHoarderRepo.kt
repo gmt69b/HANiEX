@@ -23,6 +23,7 @@ class PornHoarderRepo @Inject constructor(
 ) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
+        pornHoarderNetwork.get().ensureCookies()
         val response = pornHoarderNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
@@ -33,6 +34,7 @@ class PornHoarderRepo @Inject constructor(
         fields: Map<String, String>,
         referer: String,
     ): String = withContext(Dispatchers.IO) {
+        pornHoarderNetwork.get().ensureCookies()
         val body = FormBody.Builder().apply {
             fields.forEach { (key, value) -> add(key, value) }
         }.build()

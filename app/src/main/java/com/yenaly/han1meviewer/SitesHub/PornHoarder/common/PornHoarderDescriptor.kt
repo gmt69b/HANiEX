@@ -5,6 +5,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderRepo
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderAccountRoute
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderHomeRoute
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderListRoute
@@ -77,7 +78,10 @@ object PornHoarderDescriptor {
                     ),
                     SiteDrawerSection(
                         d.libraryTitle,
-                        listOf(d.entry(d.str(R.string.watch_history), d.historyIcon, PornHoarderHistoryRoute)),
+                        listOf(
+                            d.entry(d.str(R.string.watch_history), d.historyIcon, PornHoarderHistoryRoute),
+                            d.entry(d.str(R.string.pornhoarder_account_title), R.drawable.ic_baseline_person_24, PornHoarderAccountRoute),
+                        ),
                     ),
                 )
             },

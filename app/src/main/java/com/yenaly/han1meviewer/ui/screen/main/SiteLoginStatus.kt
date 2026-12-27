@@ -331,6 +331,28 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         }
     }
 
+    SiteType.PORNHOARDER -> {
+        val route = com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderAccountRoute
+        val auth = com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
+        if (auth.isLoggedIn) {
+            SiteLoginStatus(
+                title = context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.PORNHOARDER)),
+                subtitle = context.getString(R.string.login_status_tap_account),
+                avatarUrl = null,
+                loggedIn = true,
+                onClick = { it.navigateSafely(route) },
+            )
+        } else {
+            SiteLoginStatus(
+                title = context.getString(R.string.not_logged_in),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.PORNHOARDER)),
+                avatarUrl = null,
+                loggedIn = false,
+                onClick = { it.navigateSafely(route) },
+            )
+        }
+    }
+
     SiteType.PIMPBUNNY -> {
         val user = com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote.PimpBunnyAccount.user.value
         SiteLoginStatus(
