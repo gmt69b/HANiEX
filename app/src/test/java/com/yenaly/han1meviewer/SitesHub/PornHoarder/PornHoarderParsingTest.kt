@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.PornHoarder
 
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderDescriptor
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser.PornHoarderParser
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderExtractors
 import org.junit.Assert.assertEquals
@@ -56,6 +57,36 @@ class PornHoarderParsingTest {
         assertEquals("/studio/1000facials/videos/", PornHoarderConstants.normalizeListPath("/studio/1000facials/videos"))
         assertEquals("anal", PornHoarderConstants.searchQueryFromPath("/search/?search=anal&sort=2"))
         assertEquals("77", PornHoarderConstants.pathQueryParams("/search/?search=&sort=2&page=77")["page"])
+    }
+
+    @Test
+    fun descriptorAndPaginationContracts() {
+        val d = PornHoarderDescriptor.descriptor
+        assertEquals("PornHoarder", d.downloadFolder)
+        assertEquals("pornhoarder", d.checkInKey)
+        assertEquals(listOf("https://ww8.pornhoarder.org"), d.defaultUrls)
+        assertFalse(d.cloudflareFronted)
+
+        assertEquals(
+            "https://ww8.pornhoarder.org/trending-videos/?page=3",
+            PornHoarderConstants.pagedUrl("/trending-videos/", 3),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/pornstars/?page=2",
+            PornHoarderConstants.pagedUrl("/pornstars/", 2),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/milf/videos/",
+            PornHoarderConstants.pagedUrl("/tag/milf/", 1),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/milf/videos/page/2/",
+            PornHoarderConstants.pagedUrl("/tag/milf/", 2),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/studios/",
+            PornHoarderConstants.pagedUrl("/studios/", 2),
+        )
     }
 
     @Test

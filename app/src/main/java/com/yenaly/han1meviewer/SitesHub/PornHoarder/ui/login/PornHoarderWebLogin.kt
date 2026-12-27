@@ -38,6 +38,10 @@ class PornHoarderWebLogin(modeName: String?) : SiteWebLogin() {
     private val siteHost = baseUrl.toHttpUrlOrNull()?.host
     private var currentUrl: String? = null
 
+    // Don't steal an open sign-up/reset page when an account is already signed in; only the
+    // login page (or a first-time sign-up) may close itself once the session is detected.
+    private val canAutoFinish = mode == PornHoarderLoginMode.LOGIN || !PornHoarderAuth.isLoggedIn
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override val titleRes = when (mode) {
@@ -74,7 +78,7 @@ class PornHoarderWebLogin(modeName: String?) : SiteWebLogin() {
         // The WebView now holds the freshest cookies; copy them into the app's jar before probing.
         runCatching { PornHoarderNetwork.get().applyBrowserCookies() }
         scope.launch {
-            if (PornHoarderAuth.checkSession() == true) {
+            if (canAutoFinish && PornHoarderAuth.checkSession() == true) {
                 complete { PornHoarderAuth.onWebLoginFinished(header) }
             }
         }
