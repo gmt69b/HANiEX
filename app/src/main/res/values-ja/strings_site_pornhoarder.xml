@@ -50,6 +50,7 @@
     <string name="pornhoarder_account_checking">アカウントを確認しています…</string>
     <string name="pornhoarder_account_sign_out">サインアウト</string>
     <string name="pornhoarder_account_open_site">PornHoarder を開く</string>
+    <string name="pornhoarder_account_open_watchlist">ウォッチリストを開く</string>
     <string name="pornhoarder_account_session_expired">セッションの有効期限が切れました。再度サインインしてください。</string>
     <string name="pornhoarder_account_login_failed">サインイン済みのアカウントを確認できませんでした。チャレンジを完了してからもう一度お試しください。</string>
     <string name="pornhoarder_login_done">完了</string>

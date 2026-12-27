@@ -50,6 +50,7 @@
     <string name="pornhoarder_account_checking">Checking account…</string>
     <string name="pornhoarder_account_sign_out">Sign out</string>
     <string name="pornhoarder_account_open_site">Open PornHoarder</string>
+    <string name="pornhoarder_account_open_watchlist">Open watchlist</string>
     <string name="pornhoarder_account_session_expired">Your session expired. Please sign in again.</string>
     <string name="pornhoarder_account_login_failed">Could not detect a signed-in account. Complete the captcha and try again.</string>
     <string name="pornhoarder_login_done">Done</string>

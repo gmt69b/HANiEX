@@ -50,6 +50,7 @@
     <string name="pornhoarder_account_checking">正在確認帳號…</string>
     <string name="pornhoarder_account_sign_out">登出</string>
     <string name="pornhoarder_account_open_site">開啟 PornHoarder</string>
+    <string name="pornhoarder_account_open_watchlist">開啟觀看清單</string>
     <string name="pornhoarder_account_session_expired">登入已逾期，請重新登入。</string>
     <string name="pornhoarder_account_login_failed">無法確認已登入的帳號，請完成驗證碼後再試一次。</string>
     <string name="pornhoarder_login_done">完成</string>

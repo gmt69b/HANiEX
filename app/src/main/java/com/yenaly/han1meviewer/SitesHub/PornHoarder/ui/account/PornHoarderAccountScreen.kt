@@ -112,6 +112,10 @@ fun PornHoarderAccountScreen(onBack: () -> Unit) {
                         val uri = Uri.parse(PornHoarderConstants.BASE_URL)
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                     },
+                    onOpenWatchlist = {
+                        val uri = Uri.parse("${PornHoarderConstants.BASE_URL}/watchlist/")
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                    },
                     onSignOut = {
                         PornHoarderAuth.logout()
                         message = null
@@ -204,6 +208,7 @@ private fun SignInCard(
 @Composable
 private fun SignedInCard(
     onOpenSite: () -> Unit,
+    onOpenWatchlist: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     Card(
@@ -249,6 +254,16 @@ private fun SignedInCard(
                 Icon(Icons.Default.OpenInBrowser, contentDescription = null)
                 Text(
                     text = stringResource(R.string.pornhoarder_account_open_site),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            OutlinedButton(
+                onClick = onOpenWatchlist,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.OpenInBrowser, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.pornhoarder_account_open_watchlist),
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
