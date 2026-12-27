@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.download
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +86,7 @@ fun DownloadGroupHeader(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = stringResource(R.string.video_count, header.originalVideos.size),
+                    text = pluralStringResource(R.plurals.video_count, header.originalVideos.size, header.originalVideos.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

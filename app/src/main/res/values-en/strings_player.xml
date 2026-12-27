@@ -10,7 +10,10 @@
     <string name="video_might_not_exist">The video might not exist</string>
     <string name="video_not_exist">Video does not exist</string>
     <string name="video_deleted_sure_to_delete_item">Video has been deleted or moved, delete this entry?</string>
-    <string name="watch_history_total_count">%1$d records in total</string>
+    <plurals name="watch_history_total_count">
+        <item quantity="one">%1$d record in total</item>
+        <item quantity="other">%1$d records in total</item>
+    </plurals>
     <string name="watch_history_delete_all_title">Clear watch history</string>
     <string name="watch_history_clear_all">Clear all</string>
     <string name="watch_history_empty_title">No watch history yet</string>
@@ -19,7 +22,10 @@
     <string name="watch_history_watched_at">Watched at %1$s</string>
     <string name="watch_history_released_at">Released at %1$s</string>
     <string name="watch_history_online_help">Pull to refresh and scroll to the bottom to load more.</string>
-    <string name="video_count">%d videos</string>
+    <plurals name="video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
     <string name="mpv_advanced_settings">MPV Playback Engine Settings</string>
     <string name="mpv_settings_disabled_summary">Configurable only when MPV is selected as playback engine</string>
     <string name="mpv_advanced_settings_summary">Configure advanced options for quality, performance &amp; network cache</string>

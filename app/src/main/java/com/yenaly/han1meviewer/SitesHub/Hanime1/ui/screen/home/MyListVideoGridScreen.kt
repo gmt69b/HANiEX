@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -144,7 +145,7 @@ fun VideoGridScreen(
         title = stringResource(titleRes),
         subtitle = {
             Text(
-                text = stringResource(R.string.video_count, items.size),
+                text = pluralStringResource(R.plurals.video_count, items.size, items.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

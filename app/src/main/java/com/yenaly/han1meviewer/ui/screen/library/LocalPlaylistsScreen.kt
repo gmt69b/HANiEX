@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.ui.screen.library
 
+import androidx.compose.ui.res.pluralStringResource
 import com.yenaly.han1meviewer.ui.component.SiteImageLoadersViewModel
 
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -390,7 +391,7 @@ private fun LocalPlaylistCard(
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.video_count, playlist.items.size),
+                        text = pluralStringResource(R.plurals.video_count, playlist.items.size, playlist.items.size),
                         style = MaterialTheme.typography.bodySmall.copy(color = Color.White),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

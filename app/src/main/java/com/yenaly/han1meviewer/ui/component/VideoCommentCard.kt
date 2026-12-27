@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.CardDefaults
 import com.yenaly.han1meviewer.ui.component.filter.KeywordBlockedMask
 import com.yenaly.han1meviewer.util.translatedComment
@@ -158,7 +159,7 @@ fun VideoCommentCard(
 
                 if (comment.hasMoreReplies && onViewMoreReplies != null) {
                     TextButton(onClick = onViewMoreReplies) {
-                        Text(stringResource(R.string.view_more_replies, comment.replyCount ?: 0))
+                        Text(pluralStringResource(R.plurals.view_more_replies, comment.replyCount ?: 0, comment.replyCount ?: 0))
                     }
                 }
             }

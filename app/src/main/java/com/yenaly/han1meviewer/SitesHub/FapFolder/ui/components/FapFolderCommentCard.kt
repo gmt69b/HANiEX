@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.components
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -237,7 +238,7 @@ fun FapFolderCommentCard(
                 val buttonLabel = when {
                     repliesLoading -> stringResource(R.string.fap_loading_replies)
                     showReplies -> stringResource(R.string.fap_hide_replies, comment.replyCount)
-                    else -> stringResource(R.string.view_more_replies, comment.replyCount)
+                    else -> pluralStringResource(R.plurals.view_more_replies, comment.replyCount, comment.replyCount)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.viewmodel
 
+import android.util.Log
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,7 +43,9 @@ class AboutViewModel @Inject constructor(
     fun clearCrashHistory() {
         viewModelScope.launch(Dispatchers.IO) {
             // clear 内部已捕获异常
-            CrashHistory.clear(context)
+            runCatching { CrashHistory.clear(context) }.onFailure {
+                Log.e("AboutViewModel", "Failed to clear crash history", it)
+            }
             _crashHistory.value = runCatching { CrashHistory.load(context) }
                 .getOrElse { emptyList() }
                 .take(CrashHistory.MAX_DISPLAY)

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.myplaylist
 
+import androidx.compose.ui.res.pluralStringResource
 import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
 import com.yenaly.han1meviewer.worker.PlaylistSources
 import android.content.Context
@@ -369,9 +370,7 @@ private fun PlaylistSheetContent(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    stringResource(
-                                        R.string.load_complete_with_pages,
-                                        vm.currentPage - 1
+                                    pluralStringResource(R.plurals.load_complete_with_pages, vm.currentPage - 1, vm.currentPage - 1
                                     ),
                                     style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 )

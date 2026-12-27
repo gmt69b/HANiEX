@@ -32,7 +32,9 @@
     <string name="related_video_as_tab">相关影片独立标签页</string>
     <string name="related_video_as_tab_summary">开启后播放页在“简介、评论”后新增“相关影片”标签页；平板横屏下标签页移至右侧，播放器垂直居中</string>
     <string name="now_playing">现正播放</string>
-    <string name="view_more_replies">查看 %1$d 条回复</string>
+    <plurals name="view_more_replies">
+        <item quantity="other">查看 %1$d 条回复</item>
+    </plurals>
     <string name="comment_not_found">未发现评论</string>
     <string name="preview_page_updating_getchu_hint">暂无新番预告，可先查看 Getchu 新番预告。Getchu 可能需要 VPN 才能正常访问。</string>
     <string name="view_getchu_preview">查看 Getchu 预告</string>
@@ -100,7 +102,9 @@
     <string name="h_keyframe_manage">关键H帧管理</string>
     <string name="when_countdown_remind">何时开始倒计时提醒</string>
     <string name="show_prompt_when_countdown">倒计时显示提示</string>
-    <string name="will_remind_before_d_seconds">将会在 %d 秒前倒计时提醒</string>
+    <plurals name="will_remind_before_d_seconds">
+        <item quantity="other">将会在 %d 秒前倒计时提醒</item>
+    </plurals>
     <string name="shared_h_keyframes_enable">采用共享关键H帧集</string>
     <string name="shared_h_keyframe_manage">共享关键H帧管理</string>
     <string name="shared_h_keyframe_manage_tip">欢迎到 GitHub 上面提交你的关键H帧，如果不会提交，讨论区有教学文档参考</string>
@@ -148,7 +152,9 @@
     <string name="reason_for_download_notification">请同意通知权限，及时收到下载信息！</string>
     <string name="msg_deny_download_notification">进行或完成时不会通知哦</string>
     <string name="at_any_time">随时</string>
-    <string name="which_days">%d天</string>
+    <plurals name="which_days">
+        <item quantity="other">%d天</item>
+    </plurals>
     <string name="last_update_popup_check_time">最近更新弹窗跳出时刻：\n%s</string>
     <string name="no_update_popup_yet">最近还没跳出过更新窗口哦</string>
     <string name="share_to_others_tip">复制以下内容，分享给其他人，可以通过顶部右侧添加按钮来将其存入设备：\n%s</string>
@@ -332,8 +338,12 @@
     <string name="checkout_exit">打卡退出</string>
     <string name="has_cum">您冲了吗</string>
     <string name="this_month_checkin">本月打卡</string>
-    <string name="days">%1$d 天</string>
-    <string name="counts">%1$d 次</string>
+    <plurals name="days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="counts">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
     <string name="has_cum_days">共射</string>
     <string name="today_checked">今天已打卡：</string>
     <string name="times">次</string>
@@ -354,12 +364,20 @@
     <string name="great_title">表现出色</string>
     <string name="week_streak_title">周连击</string>
     <string name="keep_going_title">继续加油</string>
-    <string name="achievement_desc_top">本月累计 %1$d 次！你就是传说</string>
-    <string name="achievement_desc_days">本月已打卡 %1$d 天，太厉害了</string>
-    <string name="achievement_desc_streak">最长连续 %1$d 天！保持下去</string>
+    <plurals name="achievement_desc_top">
+        <item quantity="other">本月累计 %1$d 次！你就是传说</item>
+    </plurals>
+    <plurals name="achievement_desc_days">
+        <item quantity="other">本月已打卡 %1$d 天，太厉害了</item>
+    </plurals>
+    <plurals name="achievement_desc_streak">
+        <item quantity="other">最长连续 %1$d 天！保持下去</item>
+    </plurals>
     <string name="achievement_desc_keep">坚持就是胜利，继续打卡吧！</string>
     <string name="suck_back_title">你要吸回去吗？</string>
-    <string name="suck_back_message">%1$s 已经冲了 %2$d 次\n你真的要吸回去吗？😨</string>
+    <plurals name="suck_back_message">
+        <item quantity="other">%1$s 已经冲了 %2$d 次\n你真的要吸回去吗？😨</item>
+    </plurals>
     <string name="suck_back_confirm">吸回去！</string>
     <string name="suck_back_dismiss">算了</string>
     <string name="suck_back_done">已吸回，请重新积累</string>
@@ -448,7 +466,9 @@
     <string name="install">安装</string>
     <string name="empty_content">这里什么都没有哦</string>
     <string name="load_failed_retry">加载失败，请重试</string>
-    <string name="load_complete_with_pages">加载完毕，共%d页</string>
+    <plurals name="load_complete_with_pages">
+        <item quantity="other">加载完毕，共%d页</item>
+    </plurals>
     <string name="load_complete">加载完毕！</string>
     <string name="enable_gpu_next">启用GPU NEXT渲染器</string>
     <string name="enable_gpu_next_summary">新版渲染器，可能不稳定 (不支持Anime4K)</string>
@@ -520,8 +540,12 @@
     <string name="select_all">全选</string>
     <string name="deselect_all">取消全选</string>
     <string name="move_group">移动分组</string>
-    <string name="confirm_delete_videos">确定要删除 %d 个视频吗？</string>
-    <string name="confirm_move_videos">确定要移动 %1$d 个视频到分组 %2$s 吗？</string>
+    <plurals name="confirm_delete_videos">
+        <item quantity="other">确定要删除 %d 个视频吗？</item>
+    </plurals>
+    <plurals name="confirm_move_videos">
+        <item quantity="other">确定要移动 %1$d 个视频到分组 %2$s 吗？</item>
+    </plurals>
     <string name="cloudflare_ip_block_warning">检测到您的IP归属地为日本，或已被CloudFlare列入黑名单。这并非APP本身的问题，CloudFlare出于安全考虑会定期屏蔽部分高风险IP。建议您尝试切换VPN节点或更换网络环境后重试。</string>
     <string name="cloudflare_network_mismatch">当前网络环境无法通过验证。如果您正在使用内置 hosts 访问，请注意：CloudFlare 验证页面暂不支持通过自定义 hosts 解析，可能导致验证节点与应用主站解析到不同区域，两者访问环境不一致，从而造成验证失败。此问题目前无法解决，建议您切换至更“干净”的 IP 或网络环境后重试。</string>
     <string name="ssl_handshake_error">SSL 安全连接失败，可能是系统时间异常、网络被拦截或证书验证失败。请检查时间设置并切换其他网络环境后重试。</string>

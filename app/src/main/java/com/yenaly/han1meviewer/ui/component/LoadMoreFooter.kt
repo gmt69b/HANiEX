@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,7 @@ fun LoadMoreFooter(
                     text = if (loadedPage == null)
                         stringResource(R.string.load_complete)
                     else
-                        stringResource(R.string.load_complete_with_pages, loadedPage),
+                        pluralStringResource(R.plurals.load_complete_with_pages, loadedPage, loadedPage),
                     color = textColor.copy(alpha = 0.6f),
                     style = MaterialTheme.typography.bodyMedium
                 )

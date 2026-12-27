@@ -28,8 +28,6 @@ fun VideoRouteContent(
     commentViewModel: CommentViewModel,
     commentId: String? = null,
     replyId: String? = null,
-    commentId: String? = null,
-    replyId: String? = null,
     fromDownload: Boolean,
     pendingDownloadPrompt: DownloadPromptState?,
     onPendingDownloadPromptChange: (DownloadPromptState?) -> Unit,

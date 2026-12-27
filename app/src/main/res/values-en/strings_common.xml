@@ -32,7 +32,10 @@
     <string name="related_video_as_tab">Related videos as a separate tab</string>
     <string name="related_video_as_tab_summary">Adds a Related tab after Introduction and Comments on the play page. On tablets in landscape, tabs move to the right and the player is centered vertically</string>
     <string name="now_playing">Now Playing</string>
-    <string name="view_more_replies">View %1$d replies</string>
+    <plurals name="view_more_replies">
+        <item quantity="one">View %1$d reply</item>
+        <item quantity="other">View %1$d replies</item>
+    </plurals>
     <string name="comment_not_found">Comments Not Found</string>
     <string name="preview_page_updating_getchu_hint">No new anime previews are available right now. You can check the Getchu preview first. Getchu may require a VPN to access normally.</string>
     <string name="view_getchu_preview">View Getchu Preview</string>
@@ -100,7 +103,10 @@
     <string name="h_keyframe_manage">Manage H Keyframes</string>
     <string name="when_countdown_remind">When to Start Countdown Reminder</string>
     <string name="show_prompt_when_countdown">Show Prompt on Countdown</string>
-    <string name="will_remind_before_d_seconds">Will remind %d seconds before countdown</string>
+    <plurals name="will_remind_before_d_seconds">
+        <item quantity="one">Will remind %d second before countdown</item>
+        <item quantity="other">Will remind %d seconds before countdown</item>
+    </plurals>
     <string name="shared_h_keyframes_enable">Use Shared H Keyframes</string>
     <string name="shared_h_keyframe_manage">Manage Shared H Keyframes</string>
     <string name="shared_h_keyframe_manage_tip">Welcome to submit your H Keyframes on GitHub. If you don\'t know how to submit, there are tutorial documents in the discussion area for reference.</string>
@@ -148,7 +154,10 @@
     <string name="reason_for_download_notification">Please agree to notification permissions to receive download information in time!</string>
     <string name="msg_deny_download_notification">No notifications will be sent during or after the process</string>
     <string name="at_any_time">At Any Time</string>
-    <string name="which_days">%d day(s)</string>
+    <plurals name="which_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d day(s)</item>
+    </plurals>
     <string name="last_update_popup_check_time">Last Update Popup Check Time: \n%s</string>
     <string name="no_update_popup_yet">Haven\'t seen any update popups lately!</string>
     <string name="share_to_others_tip">Copy the following content and share it with others. You can add it to your device by clicking the add button on the top right:\n%s</string>
@@ -327,8 +336,14 @@ Recommendations are as follows:\n
     <string name="checkout_exit">CheckIn &amp; Exit</string>
     <string name="has_cum">Did you cum?</string>
     <string name="this_month_checkin">This month\'s check-in</string>
-    <string name="days">%1$d Days</string>
-    <string name="counts">%1$d Times</string>
+    <plurals name="days">
+        <item quantity="one">%1$d Day</item>
+        <item quantity="other">%1$d Days</item>
+    </plurals>
+    <plurals name="counts">
+        <item quantity="one">%1$d Time</item>
+        <item quantity="other">%1$d Times</item>
+    </plurals>
     <string name="has_cum_days">Ejaculation</string>
     <string name="today_checked">Checked in today:</string>
     <string name="times">time(s)</string>
@@ -349,12 +364,24 @@ Recommendations are as follows:\n
     <string name="great_title">Great Work</string>
     <string name="week_streak_title">Weekly Streak</string>
     <string name="keep_going_title">Keep Going</string>
-    <string name="achievement_desc_top">%1$d times this month! You are legendary</string>
-    <string name="achievement_desc_days">%1$d days checked in this month, amazing!</string>
-    <string name="achievement_desc_streak">Best streak: %1$d days! Keep it up</string>
+    <plurals name="achievement_desc_top">
+        <item quantity="one">%1$d time this month! You are legendary</item>
+        <item quantity="other">%1$d times this month! You are legendary</item>
+    </plurals>
+    <plurals name="achievement_desc_days">
+        <item quantity="one">%1$d day checked in this month, amazing!</item>
+        <item quantity="other">%1$d days checked in this month, amazing!</item>
+    </plurals>
+    <plurals name="achievement_desc_streak">
+        <item quantity="one">Best streak: %1$d day! Keep it up</item>
+        <item quantity="other">Best streak: %1$d days! Keep it up</item>
+    </plurals>
     <string name="achievement_desc_keep">Consistency is key, keep checking in!</string>
     <string name="suck_back_title">Suck it back?</string>
-    <string name="suck_back_message">%1$s you came %2$d times\nAre you really going to suck it back? 😨</string>
+    <plurals name="suck_back_message">
+        <item quantity="one">%1$s you came %2$d time\nAre you really going to suck it back? 😨</item>
+        <item quantity="other">%1$s you came %2$d times\nAre you really going to suck it back? 😨</item>
+    </plurals>
     <string name="suck_back_confirm">Suck it back!</string>
     <string name="suck_back_dismiss">Never mind</string>
     <string name="suck_back_done">Sucked back, start fresh!</string>
@@ -443,7 +470,10 @@ Recommendations are as follows:\n
     <string name="install">Install</string>
     <string name="empty_content">Nothing here</string>
     <string name="load_failed_retry">Load failed, please retry</string>
-    <string name="load_complete_with_pages">Load complete, %d pages in total</string>
+    <plurals name="load_complete_with_pages">
+        <item quantity="one">Load complete, %d page in total</item>
+        <item quantity="other">Load complete, %d pages in total</item>
+    </plurals>
     <string name="enable_gpu_next">Enable GPU NEXT Renderer</string>
     <string name="enable_gpu_next_summary">New renderer, may be unstable (Anime4K not supported)</string>
     <string name="advanced">Advanced</string>
@@ -516,8 +546,14 @@ Recommendations are as follows:\n
     <string name="select_all">Select All</string>
     <string name="deselect_all">Deselect All</string>
     <string name="move_group">Move Group</string>
-    <string name="confirm_delete_videos">Are you sure you want to delete %d videos?</string>
-    <string name="confirm_move_videos">Are you sure you want to move %1$d videos to group %2$s?</string>
+    <plurals name="confirm_delete_videos">
+        <item quantity="one">Are you sure you want to delete %d video?</item>
+        <item quantity="other">Are you sure you want to delete %d videos?</item>
+    </plurals>
+    <plurals name="confirm_move_videos">
+        <item quantity="one">Are you sure you want to move %1$d video to group %2$s?</item>
+        <item quantity="other">Are you sure you want to move %1$d videos to group %2$s?</item>
+    </plurals>
     <string name="cloudflare_ip_block_warning">We detected that your IP is located in Japan or has been blacklisted by CloudFlare. This is not an issue with the app itself. For security reasons, CloudFlare periodically blocks certain high-risk IP addresses. We recommend switching to a different VPN node or changing your network environment before trying again.</string>
     <string name="cloudflare_network_mismatch">Unable to verify under the current network environment. If you are using built‑in hosts to access the site, please note that the CloudFlare verification page does not currently support custom hosts resolution. This may cause the verification node and the main site to be resolved to different regions, leading to inconsistent access environments and verification failures. This issue cannot be resolved at the moment. Please try switching to a “cleaner” IP or network environment and try again.</string>
     <string name="ssl_handshake_error">SSL secure connection failed. This may be due to incorrect system time, network interception, or certificate verification failure. Please check your time settings and switch to another network environment before retrying.</string>

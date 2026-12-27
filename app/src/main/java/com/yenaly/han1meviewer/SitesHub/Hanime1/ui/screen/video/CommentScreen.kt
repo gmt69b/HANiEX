@@ -193,7 +193,8 @@ fun CommentScreen(
         highlightedCommentId = null
     }
 
-    LaunchedEffect(canLoadMore, listState) {
+    // Re-check when a batch arrives, even if the list is still near the end.
+    LaunchedEffect(canLoadMore, listState, comments.size) {
         if (!canLoadMore) return@LaunchedEffect
         snapshotFlow {
             val info = listState.layoutInfo
