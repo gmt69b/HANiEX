@@ -43,6 +43,7 @@ fun <T : Any> SiteVideoGridLayout(
     emptyHint: String,
     gridState: LazyGridState,
     modifier: Modifier = Modifier,
+    columns: Int? = null,
     card: @Composable (T) -> Unit,
 ) {
     if (items.isEmpty()) {
@@ -76,9 +77,10 @@ fun <T : Any> SiteVideoGridLayout(
             .filter { it }
             .collect { loadMore() }
     }
-    val columns = rememberVideoGridColumns()
+    val defaultColumns = rememberVideoGridColumns()
+    val resolvedColumns = columns ?: defaultColumns
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
+        columns = GridCells.Fixed(resolvedColumns),
         state = gridState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(SpacingNormal),

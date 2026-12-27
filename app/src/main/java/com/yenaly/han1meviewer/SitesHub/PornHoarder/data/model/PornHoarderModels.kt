@@ -5,6 +5,27 @@ import com.yenaly.han1meviewer.logic.model.HanimeInfo
 data class PornHoarderListPage(
     val items: List<HanimeInfo>,
     val hasNext: Boolean,
+    val channel: PornHoarderChannel? = null,
+)
+
+data class PornHoarderChannel(
+    val id: String,
+    val type: String,
+    val action: String = "add",
+) {
+    val subscribed: Boolean get() = action == "remove"
+}
+
+data class PornHoarderAjaxResult(
+    val ok: Boolean,
+    val code: String,
+    val message: String,
+)
+
+data class PornHoarderDetailActions(
+    val actionId: String = "",
+    val favouriteAction: String = "add",
+    val liked: Boolean = false,
 )
 
 data class PornHoarderLink(val title: String, val url: String) {
@@ -67,6 +88,9 @@ data class PornHoarderDetail(
     val description: String = "",
     val embedUrl: String = "",
     val playerToken: String = "",
+    val actionId: String = "",
+    val favouriteAction: String = "add",
+    val liked: Boolean = false,
     val downloads: List<PornHoarderDownload> = emptyList(),
     val pornstars: List<PornHoarderLink> = emptyList(),
     val tags: List<PornHoarderLink> = emptyList(),

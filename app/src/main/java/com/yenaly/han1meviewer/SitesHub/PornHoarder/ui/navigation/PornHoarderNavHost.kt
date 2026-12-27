@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.account.PornHoarderAccountScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.browse.PornHoarderTermsScreen
@@ -115,6 +117,9 @@ fun PornHoarderNavHost(
                 onNavigateToList = { title, path ->
                     navigator.navigateSafely(PornHoarderListRoute(title, path))
                 },
+                onNavigateToAccount = {
+                    navigator.navigateSafely(PornHoarderAccountRoute)
+                },
             )
         }
 
@@ -152,7 +157,13 @@ fun PornHoarderNavHost(
         }
 
         screen<PornHoarderAccountRoute> {
-            PornHoarderAccountScreen(onBack = { navigator.goBack() })
+            val watchlistTitle = stringResource(R.string.pornhoarder_watchlist)
+            PornHoarderAccountScreen(
+                onBack = { navigator.goBack() },
+                onOpenWatchlist = {
+                    navigator.navigateSafely(PornHoarderListRoute(watchlistTitle, "/watchlist/"))
+                },
+            )
         }
 
         siteHubEntries(

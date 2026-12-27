@@ -5,12 +5,46 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
 import com.yenaly.han1meviewer.ui.component.SiteVideoCard
 import com.yenaly.han1meviewer.ui.component.SiteVideoGridLayout
+import com.yenaly.han1meviewer.ui.screen.LocalVideoGridAvailableWidth
+import com.yenaly.han1meviewer.ui.screen.SiteLayoutSettings
+import com.yenaly.han1meviewer.ui.screen.rememberSiteGridColumns
+
+/** The site's `.video-image-container` is 100% wide and 60% tall: a 5:3 landscape thumbnail. */
+internal const val PORNHOARDER_VIDEO_CARD_RATIO = 5f / 3f
+
+/**
+ * Matches the website's responsive `.video` widths: one column on phones (<=560dp), two on
+ * small tablets (<=768dp), three up to desktop widths, then four and five. A user override from
+ * the site layout settings wins when set.
+ */
+@Composable
+fun rememberPornHoarderGridColumns(): Int {
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    val width = LocalVideoGridAvailableWidth.current ?: windowWidth
+    val siteColumns = rememberSiteGridColumns(SiteType.PORNHOARDER)
+    if (siteColumns != SiteLayoutSettings.FOLLOW_APP) return siteColumns
+    return pornHoarderColumnsForWidth(width)
+}
+
+internal fun pornHoarderColumnsForWidth(width: Dp): Int = when {
+    width < 560.dp -> 1
+    width < 768.dp -> 2
+    width < 1720.dp -> 3
+    width < 1880.dp -> 4
+    else -> 5
+}
 
 @Composable
 fun PornHoarderVideoGrid(
@@ -37,12 +71,13 @@ fun PornHoarderVideoGrid(
         emptyHint = emptyHint,
         gridState = gridState,
         modifier = modifier,
+        columns = rememberPornHoarderGridColumns(),
         card = { video ->
             SiteVideoCard(
                 title = video.title,
                 coverUrl = video.coverUrl,
                 onClick = { onOpenVideo(video.videoCode) },
-                aspectRatio = 2f / 3f,
+                aspectRatio = PORNHOARDER_VIDEO_CARD_RATIO,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 views = video.views,
                 duration = video.duration,

@@ -39,6 +39,7 @@ object PornHoarderDescriptor {
         checkInKey = "pornhoarder",
         supportsSubscriptions = true,
         usesPagesTab = true,
+        gridColumnsSetting = true,
     )
 
     fun create(
@@ -80,6 +81,13 @@ object PornHoarderDescriptor {
                         d.libraryTitle,
                         listOf(
                             d.entry(d.str(R.string.watch_history), d.historyIcon, PornHoarderHistoryRoute),
+                            d.gatedEntry(
+                                d.str(R.string.pornhoarder_watchlist),
+                                R.drawable.ic_drawer_bookmark,
+                                PornHoarderListRoute(d.str(R.string.pornhoarder_watchlist), "/watchlist/"),
+                                d.loggedIn,
+                                PornHoarderAccountRoute,
+                            ),
                             d.entry(d.str(R.string.pornhoarder_account_title), R.drawable.ic_baseline_person_24, PornHoarderAccountRoute),
                         ),
                     ),

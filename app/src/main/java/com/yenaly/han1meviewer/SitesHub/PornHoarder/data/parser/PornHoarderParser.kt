@@ -1,7 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser
 
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannel
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetailActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDownload
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderLink
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderListPage
@@ -130,9 +132,43 @@ object PornHoarderParser {
         val items = doc.select(".video-list .video:not(.category)")
             .mapNotNull(::parseCard)
             .distinctBy { it.videoCode }
+        val subscribe = doc.selectFirst(".js_channel_favourites_add")
+        val channel = subscribe?.let { el ->
+            val id = el.attr("data-id").trim()
+            val type = el.attr("data-channel-type").trim()
+            val action = el.attr("data-action").trim()
+                .ifBlank { if (el.hasClass("remove")) "remove" else "add" }
+            if (id.isNotBlank() && type.isNotBlank()) {
+                PornHoarderChannel(id = id, type = type, action = action)
+            } else null
+        }
         return PornHoarderListPage(
             items = items,
             hasNext = items.isNotEmpty() && hasNextPagination(doc, page),
+            channel = channel,
+        )
+    }
+
+    /** Reads the favourite/like button state of a video page without resolving streams. */
+    fun parseDetailActions(html: String, code: String): PornHoarderDetailActions {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        return parseActions(doc, code)
+    }
+
+    private fun parseActions(doc: Document, code: String): PornHoarderDetailActions {
+        val fav = doc.selectFirst(".js_detail_options_favourites_add")
+        val like = doc.selectFirst(".js_detail_options_thumbs_up")
+        val favAction = fav?.let { el ->
+            el.attr("data-action").trim().ifBlank { if (el.hasClass("remove")) "remove" else "add" }
+        } ?: "add"
+        val liked = like?.hasClass("remove") == true
+        val actionId = fav?.attr("data-id")?.trim().orEmpty()
+            .ifBlank { like?.attr("data-id")?.trim().orEmpty() }
+            .ifBlank { code.substringAfter('/', "").trim() }
+        return PornHoarderDetailActions(
+            actionId = actionId,
+            favouriteAction = favAction,
+            liked = liked,
         )
     }
 
@@ -349,6 +385,7 @@ object PornHoarderParser {
         } else {
             emptyList()
         }
+        val actions = parseActions(doc, code)
 
         return PornHoarderDetail(
             code = code,
@@ -363,6 +400,9 @@ object PornHoarderParser {
             description = description,
             embedUrl = embedUrl,
             playerToken = playerToken,
+            actionId = actions.actionId,
+            favouriteAction = actions.favouriteAction,
+            liked = actions.liked,
             downloads = downloads,
             pornstars = pornstars,
             tags = tags,

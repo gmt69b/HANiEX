@@ -26,6 +26,8 @@ object PornHoarderConstants {
     const val GATEWAY_PLAYER_URL = "https://pornhoarder.net/player.php"
     const val GATEWAY_DOWNLOAD_URL = "https://pornhoarder.net/download.php"
     const val AJAX_SEARCH_PATH = "/ajax_search.php"
+    /** hCaptcha site key used by the site's own `/login/` form. */
+    const val HCAPTCHA_SITE_KEY = "a59db3a6-730e-4ae4-a6da-f70644ae297a"
 
     data class Section(val key: String, val title: String, val path: String)
 

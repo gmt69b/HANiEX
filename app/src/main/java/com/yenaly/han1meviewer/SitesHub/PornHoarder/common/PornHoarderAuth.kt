@@ -116,6 +116,21 @@ object PornHoarderAuth {
         runCatching { PornHoarderNetwork.get().applyBrowserCookies() }
     }
 
+    /** Persists the session cookies an in-app login POST just stored in the site cookie jar. */
+    @Synchronized
+    fun onLoginFinished() {
+        val url = PornHoarderConstants.BASE_URL.toHttpUrlOrNull() ?: return
+        val fresh = runCatching { PornHoarderNetwork.get().cookiesFor(url) }.getOrDefault(emptyList())
+            .filter { it.value.isNotBlank() && it.expiresAt > System.currentTimeMillis() }
+        val merged = decode(savedHeader())
+        fresh.forEach { merged[it.name] = it.value }
+        sp.edit()
+            .putString(KEY_COOKIES, encode(merged))
+            .putBoolean(KEY_LOGGED_IN, true)
+            .apply()
+        _loggedIn.value = true
+    }
+
     /** Merges the site cookie jar back into storage so rotated session cookies are not lost. */
     @Synchronized
     fun persistFromJar() {

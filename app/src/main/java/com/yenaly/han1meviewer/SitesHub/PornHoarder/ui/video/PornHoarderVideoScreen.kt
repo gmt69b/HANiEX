@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -18,16 +19,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -41,6 +50,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -61,10 +71,13 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryViewModel
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PORNHOARDER_VIDEO_CARD_RATIO
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.rememberPornHoarderGridColumns
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
@@ -92,7 +105,6 @@ import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.isDecoderProblem
 import com.yenaly.han1meviewer.ui.component.player.rememberSiteSubtitles
-import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.util.copyToClipboard
 import com.yenaly.han1meviewer.util.ignoreErrors
 import kotlinx.coroutines.Dispatchers
@@ -150,6 +162,7 @@ fun PornHoarderVideoScreen(
     onNavigateToVideo: (String) -> Unit,
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToList: (String, String) -> Unit,
+    onNavigateToAccount: () -> Unit = {},
     resumePosition: Long = 0L,
     viewModel: PornHoarderVideoViewModel = hiltViewModel(),
 ) {
@@ -161,6 +174,8 @@ fun PornHoarderVideoScreen(
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val streamState by viewModel.streamState.collectAsStateWithLifecycle()
     val referer by viewModel.referer.collectAsStateWithLifecycle()
+    val actions by viewModel.actions.collectAsStateWithLifecycle()
+    val loggedIn by PornHoarderAuth.loggedIn.collectAsStateWithLifecycle()
 
     var pendingResume by remember { mutableLongStateOf(0L) }
     var resumeApplied by remember { mutableStateOf(false) }
@@ -224,6 +239,14 @@ fun PornHoarderVideoScreen(
         viewModel.load(videoCode)
         resumeApplied = false
         pendingResume = 0L
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.actionMessages.collect { GlobalToasts.show(it) }
+    }
+
+    LaunchedEffect(loggedIn) {
+        if (loggedIn) viewModel.refreshActions()
     }
 
     LaunchedEffect(videoCode, resumePosition) {
@@ -388,6 +411,12 @@ fun PornHoarderVideoScreen(
                             onNavigateToVideo = onNavigateToVideo,
                             onNavigateToSearch = onNavigateToSearch,
                             onNavigateToList = onNavigateToList,
+                            onNavigateToAccount = onNavigateToAccount,
+                            actions = actions,
+                            loggedIn = loggedIn,
+                            onToggleFavourite = { viewModel.toggleFavourite() },
+                            onToggleWatchlist = { viewModel.toggleWatchlist() },
+                            onLike = { viewModel.likeVideo() },
                             subtitleCount = subtitles.count,
                             subtitlesVisible = subtitles.visible,
                             onToggleSubtitles = { subtitles.visible = it },
@@ -413,6 +442,12 @@ private fun PornHoarderVideoContent(
     onNavigateToVideo: (String) -> Unit,
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToList: (String, String) -> Unit,
+    onNavigateToAccount: () -> Unit,
+    actions: PornHoarderVideoActionsState,
+    loggedIn: Boolean,
+    onToggleFavourite: () -> Unit,
+    onToggleWatchlist: () -> Unit,
+    onLike: () -> Unit,
     subtitleCount: Int,
     subtitlesVisible: Boolean,
     onToggleSubtitles: (Boolean) -> Unit,
@@ -476,6 +511,103 @@ private fun PornHoarderVideoContent(
                         }
                 },
             )
+        }
+
+        item(key = "account_actions") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!loggedIn) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.pornhoarder_sign_in_for_actions),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = onNavigateToAccount) {
+                                Text(stringResource(R.string.pornhoarder_account_sign_in))
+                            }
+                        }
+                    }
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (loggedIn) {
+                        FilterChip(
+                            selected = actions.favourite,
+                            onClick = onToggleFavourite,
+                            enabled = actions.busy == null,
+                            label = {
+                                Text(
+                                    stringResource(
+                                        if (actions.favourite) R.string.pornhoarder_favourited
+                                        else R.string.pornhoarder_favourite,
+                                    )
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (actions.favourite) Icons.Filled.Favorite
+                                    else Icons.Filled.FavoriteBorder,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                        )
+                        FilterChip(
+                            selected = actions.inWatchlist,
+                            onClick = onToggleWatchlist,
+                            enabled = actions.busy == null,
+                            label = {
+                                Text(
+                                    stringResource(
+                                        if (actions.inWatchlist) R.string.pornhoarder_in_watchlist
+                                        else R.string.pornhoarder_watchlist,
+                                    )
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (actions.inWatchlist) Icons.Filled.Bookmark
+                                    else Icons.Filled.BookmarkBorder,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                        )
+                    }
+                    FilterChip(
+                        selected = actions.liked,
+                        onClick = onLike,
+                        enabled = !actions.liked && actions.busy == null,
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (actions.liked) R.string.pornhoarder_liked
+                                    else R.string.pornhoarder_like,
+                                )
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (actions.liked) Icons.Filled.ThumbUp
+                                else Icons.Outlined.ThumbUp,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
+            }
         }
 
         if (info.description.isNotBlank()) {
@@ -685,7 +817,7 @@ private fun PornHoarderVideoContent(
                 SiteVideoSectionHeader(title = stringResource(R.string.pornhoarder_related))
             }
             item(key = "related_grid") {
-                val relatedColumns = rememberVideoGridColumns()
+                val relatedColumns = rememberPornHoarderGridColumns()
                 val watched = com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.rememberPornHoarderWatched()
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -699,7 +831,7 @@ private fun PornHoarderVideoContent(
                             title = item.title,
                             coverUrl = item.coverUrl,
                             onClick = { onNavigateToVideo(item.videoCode) },
-                            aspectRatio = 2f / 3f,
+                            aspectRatio = PORNHOARDER_VIDEO_CARD_RATIO,
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                             duration = item.duration,
                             views = item.views,

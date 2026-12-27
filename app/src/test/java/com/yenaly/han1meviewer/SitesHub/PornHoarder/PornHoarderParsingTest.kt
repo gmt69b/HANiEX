@@ -6,6 +6,7 @@ import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser.PornHoarderParse
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderExtractors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -87,6 +88,38 @@ class PornHoarderParsingTest {
             "https://ww8.pornhoarder.org/studios/",
             PornHoarderConstants.pagedUrl("/studios/", 2),
         )
+    }
+
+    @Test
+    fun parsesChannelSubscriptionAndDetailActions() {
+        val channelHtml = """
+            <div class="video-list"></div>
+            <div class="video-option channel-option js_channel_favourites_add remove"
+                 data-action="remove" data-id="34" data-channel-type="3" title="Unsubscribe"></div>
+        """.trimIndent()
+        val page = PornHoarderParser.parseListPage(channelHtml, 1)
+        val channel = page.channel
+        assertNotNull(channel)
+        assertEquals("34", channel!!.id)
+        assertEquals("3", channel.type)
+        assertTrue(channel.subscribed)
+
+        val detailHtml = """
+            <h1>Video</h1>
+            <div class="video-option js_detail_options_favourites_add remove"
+                 data-action="remove" data-id="TOKEN"></div>
+            <div class="video-option js_detail_options_thumbs_up remove" data-id="TOKEN"></div>
+        """.trimIndent()
+        val actions = PornHoarderParser.parseDetailActions(detailHtml, "slug/TOKEN")
+        assertEquals("TOKEN", actions.actionId)
+        assertEquals("remove", actions.favouriteAction)
+        assertTrue(actions.liked)
+
+        val detail = PornHoarderParser.parseDetail(detailHtml, "slug/TOKEN")
+        assertNotNull(detail)
+        assertEquals("TOKEN", detail!!.actionId)
+        assertEquals("remove", detail.favouriteAction)
+        assertTrue(detail.liked)
     }
 
     @Test
