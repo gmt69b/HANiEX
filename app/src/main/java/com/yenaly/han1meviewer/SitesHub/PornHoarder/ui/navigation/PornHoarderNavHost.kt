@@ -43,7 +43,12 @@ object PornHoarderSettingsHubRoute : NavKey
 data class PornHoarderSearchRoute(val query: String? = null) : NavKey
 
 @Serializable
-data class PornHoarderVideoRoute(val videoCode: String, val resumePosition: Long = 0L) : NavKey
+data class PornHoarderVideoRoute(
+    val videoCode: String,
+    val resumePosition: Long = 0L,
+    val profileName: String = "",
+    val profilePath: String = "",
+) : NavKey
 
 @Serializable
 object PornHoarderHistoryRoute : NavKey
@@ -112,6 +117,8 @@ fun PornHoarderNavHost(
             PornHoarderVideoScreen(
                 videoCode = route.videoCode,
                 resumePosition = route.resumePosition,
+                profileName = route.profileName,
+                profilePath = route.profilePath,
                 onBack = { navigator.goBack() },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(PornHoarderVideoRoute(code))
@@ -134,8 +141,14 @@ fun PornHoarderNavHost(
                 title = route.title,
                 path = route.path,
                 onBack = { navigator.goBack() },
-                onNavigateToVideo = { code ->
-                    navigator.navigateSafely(PornHoarderVideoRoute(code))
+                onNavigateToVideo = { code, profileName, profilePath ->
+                    navigator.navigateSafely(
+                        PornHoarderVideoRoute(
+                            videoCode = code,
+                            profileName = profileName,
+                            profilePath = profilePath,
+                        )
+                    )
                 },
                 onSignIn = {
                     navigator.navigateSafely(PornHoarderAccountRoute)

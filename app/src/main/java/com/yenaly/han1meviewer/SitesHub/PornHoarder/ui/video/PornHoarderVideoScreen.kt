@@ -165,6 +165,8 @@ fun PornHoarderVideoScreen(
     onNavigateToList: (String, String) -> Unit,
     onNavigateToAccount: () -> Unit = {},
     resumePosition: Long = 0L,
+    profileName: String = "",
+    profilePath: String = "",
     viewModel: PornHoarderVideoViewModel = hiltViewModel(),
 ) {
     val historyRepo = hiltViewModel<PornHoarderHistoryViewModel>().repo
@@ -423,6 +425,8 @@ fun PornHoarderVideoScreen(
                             onToggleSubtitles = { subtitles.visible = it },
                             onPickSubtitleFile = { subtitles.pickFile() },
                             onRemoveSubtitle = { subtitles.remove() },
+                            profileName = profileName,
+                            profilePath = profilePath,
                         )
                     },
                 )
@@ -454,6 +458,8 @@ private fun PornHoarderVideoContent(
     onToggleSubtitles: (Boolean) -> Unit,
     onPickSubtitleFile: () -> Unit,
     onRemoveSubtitle: () -> Unit,
+    profileName: String,
+    profilePath: String,
 ) {
     val context = LocalContext.current
     val imageLoader = remember(context) { PornHoarderImageLoader.get(context) }
@@ -754,7 +760,9 @@ private fun PornHoarderVideoContent(
         }
 
         val infoRows = buildList {
-            info.authorName.takeIf { it.isNotBlank() }?.let { name ->
+            val isSiteUploader = info.authorName.equals("PornHoarder", ignoreCase = true) ||
+                info.authorPath.trimEnd('/').equals("/user/PornHoarder", ignoreCase = true)
+            info.authorName.takeIf { it.isNotBlank() && !isSiteUploader }?.let { name ->
                 val authorPath = info.authorPath
                 add(
                     SiteInfoRow(
@@ -770,14 +778,25 @@ private fun PornHoarderVideoContent(
                     ),
                 )
             }
-            info.pornstars.takeIf { it.isNotEmpty() }?.let { links ->
+            val pornstarLinks = buildList {
+                if (profileName.isNotBlank() && profilePath.isNotBlank()) {
+                    add(profileName to profilePath)
+                }
+                info.pornstars.forEach { link ->
+                    val candidate = link.path.trimEnd('/').substringBefore('?')
+                    if (none { it.second.trimEnd('/').substringBefore('?').equals(candidate, ignoreCase = true) }) {
+                        add(link.title to link.path)
+                    }
+                }
+            }
+            if (pornstarLinks.isNotEmpty()) {
                 add(
                     SiteInfoRow(
                         label = pornstarsLabel,
-                        values = links.map { link ->
+                        values = pornstarLinks.map { (name, path) ->
                             SiteInfoValue(
-                                text = link.title,
-                                onClick = { onNavigateToList(link.title, link.path) },
+                                text = name,
+                                onClick = { onNavigateToList(name, path) },
                             )
                         },
                     ),

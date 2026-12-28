@@ -141,6 +141,14 @@ object PornHoarderConstants {
         return withQuery
     }
 
+    /** Root profile path of a channel, stripping any tab suffix such as `/videos/`. */
+    fun channelProfilePath(path: String): String {
+        val clean = path.trim().substringBefore('?').substringBefore('#')
+        val segments = clean.trim('/').split('/').filter { it.isNotBlank() }
+        if (segments.size < 2) return "/${clean.trim('/')}/"
+        return "/${segments[0]}/${segments[1]}/"
+    }
+
     private fun userChannelName(path: String): String? {
         val clean = path.trim().trimStart('/')
         if (!clean.startsWith("user/")) return null

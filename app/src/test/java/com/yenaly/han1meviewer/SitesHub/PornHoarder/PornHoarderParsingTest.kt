@@ -85,6 +85,8 @@ class PornHoarderParsingTest {
         assertEquals("/studio/1000facials/videos/", PornHoarderConstants.normalizeListPath("/studio/1000facials/videos"))
         assertEquals("/porn-tag/onlyfans/videos/", PornHoarderConstants.normalizeListPath("/porn-tag/onlyfans/"))
         assertEquals("/porn-star/angela-white/videos/", PornHoarderConstants.normalizeListPath("/porn-star/angela-white/videos"))
+        assertEquals("/pornstar/angela-white/", PornHoarderConstants.channelProfilePath("/pornstar/angela-white/videos/page/2/"))
+        assertEquals("/porn-star/angela-white/", PornHoarderConstants.channelProfilePath("/porn-star/angela-white/popular-videos/"))
         assertEquals("anal", PornHoarderConstants.searchQueryFromPath("/search/?search=anal&sort=2"))
         assertEquals("77", PornHoarderConstants.pathQueryParams("/search/?search=&sort=2&page=77")["page"])
     }

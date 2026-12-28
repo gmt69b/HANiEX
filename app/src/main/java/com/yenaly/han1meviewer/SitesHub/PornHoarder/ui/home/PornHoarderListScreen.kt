@@ -22,6 +22,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannel
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannelKind
@@ -75,7 +76,7 @@ fun PornHoarderListScreen(
     title: String,
     path: String,
     onBack: () -> Unit,
-    onNavigateToVideo: (String) -> Unit,
+    onNavigateToVideo: (String, String, String) -> Unit,
     onSignIn: () -> Unit = {},
     onOpenPath: (title: String, path: String) -> Unit = { _, _ -> },
     viewModel: PornHoarderListViewModel = hiltViewModel(),
@@ -110,6 +111,20 @@ fun PornHoarderListScreen(
     val currentChannel = channel
     val hasProfile = currentChannel?.hasProfileInfo == true
     val screenTitle = currentChannel?.name?.takeIf { it.isNotBlank() } ?: title
+    val openVideo: (String) -> Unit = { code ->
+        val pornstar = currentChannel?.takeIf {
+            it.kind == PornHoarderChannelKind.PORNSTAR && it.name.isNotBlank()
+        }
+        if (pornstar != null) {
+            onNavigateToVideo(
+                code,
+                pornstar.name,
+                PornHoarderConstants.channelProfilePath(activePath),
+            )
+        } else {
+            onNavigateToVideo(code, "", "")
+        }
+    }
 
     val emptyHint = when {
         path.startsWith("/favourite-videos") ->
@@ -170,7 +185,7 @@ fun PornHoarderListScreen(
                     gridState = gridState,
                     onRetry = { viewModel.refresh() },
                     onLoadMore = { viewModel.loadMore() },
-                    onOpenVideo = onNavigateToVideo,
+                    onOpenVideo = openVideo,
                     emptyHint = emptyHint,
                 )
             }
@@ -201,7 +216,7 @@ fun PornHoarderListScreen(
                 gridState = gridState,
                 onRetry = { viewModel.refresh() },
                 onLoadMore = { viewModel.loadMore() },
-                onOpenVideo = onNavigateToVideo,
+                onOpenVideo = openVideo,
                 header = channelHeader,
                 emptyHint = emptyHint,
             )
