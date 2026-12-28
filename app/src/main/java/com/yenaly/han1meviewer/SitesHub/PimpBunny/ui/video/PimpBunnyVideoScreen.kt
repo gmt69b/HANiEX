@@ -1,4 +1,15 @@
 package com.yenaly.han1meviewer.SitesHub.PimpBunny.ui.video
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Switch
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
+import com.yenaly.han1meviewer.ui.component.SiteVideoRatingButtons
+import com.yenaly.han1meviewer.ui.component.SiteVideoAction
 import com.yenaly.han1meviewer.ui.component.SiteVideoBody
 import com.yenaly.han1meviewer.ui.component.player.rememberSiteSubtitles
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
@@ -377,6 +388,120 @@ private fun PimpBunnyVideoContent(
     onRemoveSubtitle: () -> Unit,
     onSignIn: () -> Unit,
 ) {
+    // Held outside the list, so a vote is not forgotten when its row scrolls away.
+    val account = rememberPimpBunnyAccountState(info, onSignIn)
+    val canAct = info.videoId > 0L
+    var dialog by remember(videoCode) { mutableStateOf<PimpBunnyDialog?>(null) }
+    when (dialog) {
+        PimpBunnyDialog.Playlists -> PimpBunnyPlaylistDialog(account) { dialog = null }
+        PimpBunnyDialog.Quality -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text(stringResource(R.string.pimpbunny_quality_header)) },
+            confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(android.R.string.cancel)) } },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    playerState.qualityOptions.keys.forEach { label ->
+                        ListItem(
+                            headlineContent = { Text(label) },
+                            trailingContent = { RadioButton(selected = label == playerState.quality, onClick = null) },
+                            modifier = Modifier.clickable {
+                                viewModel.setQuality(label)
+                                dialog = null
+                            },
+                        )
+                    }
+                }
+            },
+        )
+
+        PimpBunnyDialog.Subtitles -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text(stringResource(R.string.pimpbunny_subtitles)) },
+            confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(android.R.string.ok)) } },
+            text = {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (subtitleCount > 0) stringResource(R.string.pimpbunny_subtitle_show, subtitleCount)
+                            else stringResource(R.string.pimpbunny_subtitle_none),
+                            Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = subtitlesVisible && subtitleCount > 0,
+                            onCheckedChange = onToggleSubtitles,
+                            enabled = subtitleCount > 0,
+                        )
+                    }
+                    TextButton(onClick = onPickSubtitleFile) {
+                        Text(stringResource(R.string.pimpbunny_subtitle_load_srt))
+                    }
+                    if (subtitleCount > 0) {
+                        TextButton(onClick = onRemoveSubtitle) { Text(stringResource(R.string.remove)) }
+                    }
+                }
+            },
+        )
+
+        null -> Unit
+    }
+
+    val favoriteLabel = stringResource(R.string.pimpbunny_favorite)
+    val watchLaterLabel = stringResource(R.string.pimpbunny_watch_later)
+    val playlistsLabel = stringResource(R.string.pimpbunny_playlists)
+    val qualityLabel = stringResource(R.string.pimpbunny_quality_header)
+    val subtitlesLabel = stringResource(R.string.pimpbunny_subtitles)
+    val siteActions = buildList {
+        if (canAct) {
+            add(
+                SiteVideoAction(
+                    iconRes = if (account.saved.favorite) R.drawable.ic_baseline_favorite_24
+                    else R.drawable.ic_baseline_favorite_border_24,
+                    label = favoriteLabel,
+                    selected = account.saved.favorite,
+                    onClick = account::toggleFavorite,
+                ),
+            )
+            add(
+                SiteVideoAction(
+                    iconRes = R.drawable.ic_baseline_watch_later_24,
+                    label = watchLaterLabel,
+                    selected = account.saved.watchLater,
+                    onClick = account::toggleWatchLater,
+                ),
+            )
+            if (account.saved.playlists.isNotEmpty()) {
+                add(
+                    SiteVideoAction(
+                        iconRes = R.drawable.baseline_format_list_bulleted_24,
+                        label = playlistsLabel,
+                        selected = account.saved.playlists.any { it.added },
+                        onClick = { dialog = PimpBunnyDialog.Playlists },
+                    ),
+                )
+            }
+        }
+        if (playerState.qualityOptions.isNotEmpty()) {
+            add(
+                SiteVideoAction(
+                    iconRes = R.drawable.ic_settings_high_quality_24,
+                    label = playerState.quality.ifBlank { qualityLabel },
+                    onClick = { dialog = PimpBunnyDialog.Quality },
+                ),
+            )
+        }
+        add(
+            SiteVideoAction(
+                iconRes = R.drawable.ic_settings_notes_24,
+                label = subtitlesLabel,
+                selected = subtitlesVisible && subtitleCount > 0,
+                onClick = { dialog = PimpBunnyDialog.Subtitles },
+            ),
+        )
+    }
+
     SiteVideoBody(
         listState = listState,
         related = if (info.related.isNotEmpty()) {
@@ -429,9 +554,24 @@ private fun PimpBunnyVideoContent(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoTitle(title = info.title)
                 val votes = info.likes + info.dislikes
+                // The page's counts do not include a vote cast here, so add it.
+                val likes = info.likes + if (account.rated == true) 1 else 0
+                val total = votes + if (account.rated != null) 1 else 0
+                val ratingText = if (total > 0) "${likes * 100 / total}% ($likes)" else "0"
                 SiteVideoMetaRow(
-                    likeText = if (votes > 0) "${info.likes * 100 / votes}% (${info.likes})" else null,
-                    extras = if (votes > 0) listOf(Icons.Filled.ThumbDown to info.dislikes.toString()) else emptyList(),
+                    likeText = ratingText.takeIf { !canAct && total > 0 },
+                    leading = if (!canAct) null else {
+                        {
+                            SiteVideoRatingButtons(
+                                text = ratingText,
+                                liked = account.rated == true,
+                                disliked = account.rated == false,
+                                enabled = account.rated == null && !account.busy,
+                                onLike = { account.rate(true) },
+                                onDislike = { account.rate(false) },
+                            )
+                        }
+                    },
                     views = info.views.takeIf { it.isNotBlank() }
                         ?.let { stringResource(R.string.pimpbunny_views, it) },
                     date = info.date.takeIf { it.isNotBlank() },
@@ -458,6 +598,7 @@ private fun PimpBunnyVideoContent(
                 webUrl = info.pageUrl,
                 downloadUrl = playerState.url.takeIf { it.isNotBlank() },
                 downloadQuality = playerState.quality,
+                siteActions = siteActions,
                 resolveDownloadUrl = {
                     viewModel.playerState.value.url.takeIf { it.isNotBlank() }
                         ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
@@ -467,68 +608,32 @@ private fun PimpBunnyVideoContent(
             )
         }
 
-        item(key = "account") { PimpBunnyAccountActions(info = info, onSignIn = onSignIn) }
+        account.error?.let { message ->
+            item(key = "account_error") { Text(message, color = MaterialTheme.colorScheme.error) }
+        }
 
-        if (info.models.isNotEmpty()) {
+        if (info.models.isNotEmpty() || info.subscriptions.isNotEmpty()) {
             item(key = "models") {
-                PimpBunnyModelRow(models = info.models, onOpen = onNavigateToList)
+                PimpBunnyModelRow(info.models, info.subscriptions, account, onNavigateToList)
             }
         }
 
-        item(key = "quality") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (playerState.qualityOptions.isNotEmpty()) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.pimpbunny_quality_header))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        playerState.qualityOptions.keys.forEach { label ->
-                            FilterChip(
-                                selected = label == playerState.quality,
-                                onClick = { viewModel.setQuality(label) },
-                                label = { Text(label) },
-                            )
-                        }
-                    }
-                }
-                if (streamState is PimpBunnyStreamState.Failed) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = streamState.reason,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            TextButton(onClick = { viewModel.retry() }) {
-                                Text(stringResource(R.string.retry))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item(key = "subtitles") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SiteVideoSectionHeader(title = stringResource(R.string.pimpbunny_subtitles))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+        if (streamState is PimpBunnyStreamState.Failed) {
+            item(key = "stream_error") {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    FilterChip(
-                        selected = subtitlesVisible && subtitleCount > 0,
-                        onClick = { onToggleSubtitles(!subtitlesVisible) },
-                        enabled = subtitleCount > 0,
-                        label = { Text(if (subtitleCount > 0) stringResource(R.string.pimpbunny_subtitle_show, subtitleCount) else stringResource(R.string.pimpbunny_subtitle_none)) },
-                    )
-                    AssistChip(onClick = onPickSubtitleFile, label = { Text(stringResource(R.string.pimpbunny_subtitle_load_srt)) })
-                    if (subtitleCount > 0) {
-                        AssistChip(onClick = onRemoveSubtitle, label = { Text(stringResource(R.string.remove)) })
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = streamState.reason,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        TextButton(onClick = { viewModel.retry() }) {
+                            Text(stringResource(R.string.retry))
+                        }
                     }
                 }
             }
@@ -570,3 +675,5 @@ private fun PimpBunnyVideoContent(
         }
     }
 }
+
+private enum class PimpBunnyDialog { Playlists, Quality, Subtitles }

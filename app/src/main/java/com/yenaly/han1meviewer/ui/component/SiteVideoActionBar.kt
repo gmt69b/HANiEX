@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rejectOverLengthTransformation
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
@@ -52,6 +54,14 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(ExperimentalFoundationApi::class)
+/** A site's own button for [SiteVideoActionBar], such as favorite or quality. */
+data class SiteVideoAction(
+    val iconRes: Int,
+    val label: String,
+    val selected: Boolean = false,
+    val onClick: () -> Unit,
+)
+
 @Composable
 fun SiteVideoActionBar(
     site: SiteType,
@@ -68,6 +78,9 @@ fun SiteVideoActionBar(
     resolveDownloadUrl: (suspend () -> String?)? = null,
 
     onDownloadClick: (() -> Unit)? = null,
+
+    /** Shown first, so account and player buttons are visible without scrolling the row. */
+    siteActions: List<SiteVideoAction> = emptyList(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -141,6 +154,14 @@ fun SiteVideoActionBar(
             .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        siteActions.forEach { action ->
+            SiteVideoActionButton(
+                iconRes = action.iconRes,
+                label = action.label,
+                selected = action.selected,
+                onClick = action.onClick,
+            )
+        }
         val gettingLinkText = stringResource(R.string.site_getting_the_download_link)
         SiteVideoActionButton(
             iconRes = R.drawable.ic_baseline_check_circle_24,
@@ -223,11 +244,13 @@ private fun SiteVideoActionButton(
     label: String,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    selected: Boolean = false,
 ) {
     Column(
         modifier = Modifier
             .widthIn(min = 76.dp)
             .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

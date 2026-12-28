@@ -376,7 +376,7 @@ internal fun CommentsScreen(model: ExtensionViewModel, screen: Screen.Comments) 
         onRetry = { model.loadComments(screen, list.page == 0) },
         hasMore = list.hasNext,
         onLoadMore = { model.loadComments(screen, false) },
-        loadMoreText = stringResource(R.string.xhamster_comments_load_more),
+        loadMoreText = stringResource(R.string.ext_comments_load_more),
         autoLoadMore = true,
     ) { comment ->
         val id = comment.str("id")
@@ -385,8 +385,8 @@ internal fun CommentsScreen(model: ExtensionViewModel, screen: Screen.Comments) 
             replies = replies,
             expanded = id in expanded,
             onToggle = { expanded = if (id in expanded) expanded - id else expanded + id },
-            showText = stringResource(R.string.xhamster_comment_replies_show, replies.size),
-            hideText = stringResource(R.string.xhamster_comment_replies_hide),
+            showText = stringResource(R.string.ext_replies_show, replies.size),
+            hideText = stringResource(R.string.ext_replies_hide),
             card = { ExtensionCommentCard(model, screen, comment) },
             reply = { (reply, replyTo) -> ExtensionCommentCard(model, screen, reply, true, replyTo) },
         )

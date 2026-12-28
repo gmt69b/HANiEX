@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.PimpBunny.data.remote
 
+import kotlinx.coroutines.flow.update
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.common.PimpBunnyConstants
 import com.yenaly.han1meviewer.SitesHub.PimpBunny.data.model.PimpBunnyLink
@@ -29,6 +30,13 @@ object PimpBunnyAccount {
     private val _user by lazy { MutableStateFlow(savedUser()) }
     val user: StateFlow<PimpBunnyUser?> get() = _user
 
+    /**
+     * Subscribe changes accepted by the site since the pages were fetched, by model id. The video
+     * and model pages read these over their own parsed state, so both stay in step.
+     */
+    private val _subscriptionChanges = MutableStateFlow(emptyMap<Long, Boolean>())
+    val subscriptionChanges: StateFlow<Map<Long, Boolean>> get() = _subscriptionChanges
+
     val isLoggedIn: Boolean get() = _user.value != null
 
     private fun savedUser(): PimpBunnyUser? {
@@ -42,6 +50,8 @@ object PimpBunnyAccount {
             if (user == null) clear()
             else putLong("id", user.id).putString("name", user.name).putString("avatar", user.avatarUrl)
         }.apply()
+        // Another account has other subscriptions.
+        if (_user.value?.id != user?.id) _subscriptionChanges.value = emptyMap()
         _user.value = user
     }
 
@@ -125,7 +135,7 @@ object PimpBunnyAccount {
             if (subscribed) "account.subscribeModel" else "account.unsubscribeModel",
             JSONObject().put("id", modelId),
         )
-        Unit
+        _subscriptionChanges.update { it + (modelId to subscribed) }
     }
 
     suspend fun saveState(videoId: Long): Result<PimpBunnySaveState> = runCatching {

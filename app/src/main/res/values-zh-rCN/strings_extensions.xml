@@ -104,4 +104,7 @@
     <string name="ext_card_height">卡片高度</string>
     <string name="ext_auto">自动</string>
     <string name="ext_reset">重置</string>
+    <string name="ext_comments_load_more">加载更多评论</string>
+    <string name="ext_replies_show">显示 %1$d 条回复</string>
+    <string name="ext_replies_hide">隐藏回复</string>
 </resources>
