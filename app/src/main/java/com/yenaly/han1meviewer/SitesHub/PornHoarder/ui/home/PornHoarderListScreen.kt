@@ -52,16 +52,36 @@ private val PornHoarderChannel.hasProfileInfo: Boolean
 private val PornHoarderChannel.isCommunity: Boolean
     get() = kind == PornHoarderChannelKind.STUDIO || kind == PornHoarderChannelKind.TAG
 
-private fun normalizedTabPath(path: String): String =
-    path.trim().substringBefore('#').trimEnd('/')
+private data class PornHoarderDisplayTab(val label: String, val path: String)
 
-private fun selectedChannelTabIndex(channel: PornHoarderChannel, path: String): Int {
-    if (channel.tabs.isEmpty()) return 0
-    val target = normalizedTabPath(path)
-    val matching = channel.tabs.indexOfFirst { normalizedTabPath(it.path) == target }
-    if (matching >= 0) return matching
-    val active = channel.tabs.indexOfFirst { it.active }
-    return if (active >= 0) active else 0
+private fun normalizedTabPath(path: String): String =
+    path.trim().substringBefore('?').substringBefore('#').trimEnd('/')
+
+private val CHANNEL_BASE_PATH_REGEX =
+    Regex("""^/((?:pornstar|porn-star|studio|porn-studio|tag|porn-tag)/[^/]+)""")
+
+private fun tabSection(path: String): String {
+    val clean = normalizedTabPath(path).lowercase()
+    return when {
+        clean.contains("/search") -> "search"
+        clean.contains("/popular-videos") -> "popular"
+        clean.endsWith("/videos") || clean.contains("/videos/") -> "videos"
+        clean.contains("action=videos") -> "videos"
+        else -> "home"
+    }
+}
+
+private fun channelBasePath(path: String): String? {
+    val clean = path.trim().substringBefore('?').substringBefore('#')
+    val match = CHANNEL_BASE_PATH_REGEX.find(clean) ?: return null
+    return "/${match.groupValues[1]}/"
+}
+
+private fun selectedChannelTabIndex(tabs: List<PornHoarderDisplayTab>, path: String): Int {
+    if (tabs.isEmpty()) return 0
+    val target = tabSection(path)
+    val matching = tabs.indexOfFirst { tabSection(it.path) == target }
+    return if (matching >= 0) matching else 0
 }
 
 @Composable
@@ -97,9 +117,53 @@ fun PornHoarderListScreen(
         viewModel.messages.collect { GlobalToasts.show(it) }
     }
 
-    val currentChannel = channel
+    val rawChannel = channel
+    val effectiveKind = rawChannel?.kind?.takeIf { it != PornHoarderChannelKind.UNKNOWN }
+        ?: PornHoarderChannelKind.fromPath(path)
+    val currentChannel = rawChannel?.let { ch ->
+        if (ch.kind == effectiveKind) ch else ch.copy(kind = effectiveKind)
+    }
     val hasProfile = currentChannel?.hasProfileInfo == true
     val screenTitle = currentChannel?.name?.takeIf { it.isNotBlank() } ?: title
+    val homeTabLabel = stringResource(R.string.pornhoarder_channel_tab_home)
+    val videosTabLabel = stringResource(R.string.pornhoarder_channel_tab_videos)
+    val popularTabLabel = stringResource(R.string.pornhoarder_channel_tab_popular)
+    val displayTabs = buildList {
+        val parsed = currentChannel?.tabs.orEmpty().filter { tabSection(it.path) != "search" }
+        val labels = mapOf(
+            "home" to homeTabLabel,
+            "videos" to videosTabLabel,
+            "popular" to popularTabLabel,
+        )
+        val sections = listOf("home", "videos", "popular")
+        val supportsSectionTabs = effectiveKind == PornHoarderChannelKind.PORNSTAR ||
+            effectiveKind == PornHoarderChannelKind.STUDIO ||
+            effectiveKind == PornHoarderChannelKind.TAG
+        val base = if (supportsSectionTabs) {
+            channelBasePath(path)
+                ?: parsed.firstNotNullOfOrNull { channelBasePath(it.path) }
+        } else {
+            null
+        }
+        val fallback = if (base != null) {
+            mapOf(
+                "home" to base,
+                "videos" to "${base}videos/",
+                "popular" to "${base}popular-videos/",
+            )
+        } else {
+            emptyMap()
+        }
+        sections.forEach { section ->
+            val parsedPath = parsed.firstOrNull { tabSection(it.path) == section }?.path
+            val target = parsedPath ?: fallback[section]
+            if (target != null) {
+                add(PornHoarderDisplayTab(labels.getValue(section), target))
+            }
+        }
+        parsed.filter { tabSection(it.path) !in sections }
+            .forEach { add(PornHoarderDisplayTab(it.label, it.path)) }
+    }
 
     val emptyHint = when {
         path.startsWith("/favourite-videos") ->
@@ -121,7 +185,7 @@ fun PornHoarderListScreen(
         onRefresh = { viewModel.refresh() },
     ) { gridState ->
         if (currentChannel != null && hasProfile) {
-            val selectedTab = selectedChannelTabIndex(currentChannel, path)
+            val selectedTab = selectedChannelTabIndex(displayTabs, path)
             CollapsingProfileLayout(
                 modifier = Modifier.fillMaxSize(),
                 header = {
@@ -133,13 +197,13 @@ fun PornHoarderListScreen(
                     )
                 },
                 pinned = {
-                    if (currentChannel.tabs.isNotEmpty()) {
+                    if (displayTabs.isNotEmpty()) {
                         Surface(color = MaterialTheme.colorScheme.background) {
                             SocialTabRow(
-                                labels = currentChannel.tabs.map { it.label },
+                                labels = displayTabs.map { it.label },
                                 selectedIndex = selectedTab,
                                 onSelect = { index ->
-                                    val tab = currentChannel.tabs.getOrNull(index)
+                                    val tab = displayTabs.getOrNull(index)
                                     if (tab != null && normalizedTabPath(tab.path) != normalizedTabPath(path)) {
                                         onOpenPath(tab.label, tab.path)
                                     }

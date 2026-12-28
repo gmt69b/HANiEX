@@ -6,6 +6,8 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.DateRange
@@ -35,6 +38,7 @@ import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -53,8 +57,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -70,11 +77,13 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import coil3.ImageLoader
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderLink
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryViewModel
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderGridCard
@@ -84,12 +93,9 @@ import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
-import com.yenaly.han1meviewer.ui.component.SiteInfoRow
-import com.yenaly.han1meviewer.ui.component.SiteInfoValue
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.SiteVideoActionBar
-import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
@@ -105,6 +111,7 @@ import com.yenaly.han1meviewer.ui.component.player.enterSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.exitSiteFullscreen
 import com.yenaly.han1meviewer.ui.component.player.isDecoderProblem
 import com.yenaly.han1meviewer.ui.component.player.rememberSiteSubtitles
+import com.yenaly.han1meviewer.ui.component.social.SocialAvatar
 import com.yenaly.han1meviewer.util.copyToClipboard
 import com.yenaly.han1meviewer.util.ignoreErrors
 import kotlinx.coroutines.Dispatchers
@@ -458,9 +465,6 @@ private fun PornHoarderVideoContent(
     val context = LocalContext.current
     val imageLoader = remember(context) { PornHoarderImageLoader.get(context) }
     val copiedText = stringResource(R.string.pornhoarder_copied)
-    val authorLabel = stringResource(R.string.pornhoarder_info_author)
-    val pornstarsLabel = stringResource(R.string.pornhoarder_info_pornstars)
-    val studiosLabel = stringResource(R.string.pornhoarder_info_studio)
     var showAllServers by remember(info.code) { mutableStateOf(false) }
 
     LazyColumn(
@@ -475,7 +479,7 @@ private fun PornHoarderVideoContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SiteVideoTitle(title = info.title)
                 SiteVideoMetaRow(
                     date = info.date.takeIf { it.isNotBlank() },
@@ -494,29 +498,22 @@ private fun PornHoarderVideoContent(
                             ?.let { Icons.Default.DateRange to it },
                     ),
                 )
+                if (info.authorName.isNotBlank()) {
+                    val authorPath = info.authorPath
+                    PornHoarderCreatorCard(
+                        authorName = info.authorName,
+                        authorAvatarUrl = info.authorAvatarUrl,
+                        imageLoader = imageLoader,
+                        onClick = authorPath.takeIf { it.isNotBlank() }?.let { path ->
+                            { onNavigateToList(info.authorName, path) }
+                        },
+                    )
+                }
             }
         }
 
-        item(key = "actions") {
-            SiteVideoActionBar(
-                site = SiteType.PORNHOARDER,
-                videoCode = videoCode,
-                title = info.title,
-                coverUrl = info.coverUrl,
-                webUrl = info.pageUrl,
-                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
-                downloadQuality = playerState.quality,
-                resolveDownloadUrl = {
-                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                            viewModel.playerState.first { it.url.isNotBlank() }.url
-                        }
-                },
-            )
-        }
-
         item(key = "account_actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!loggedIn) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -540,96 +537,117 @@ private fun PornHoarderVideoContent(
                     }
                 }
                 val lockedDescription = stringResource(R.string.pornhoarder_account_required)
-                val lockIcon: (@Composable () -> Unit)? = if (!loggedIn) {
-                    {
-                        Icon(
-                            imageVector = Icons.Filled.Lock,
-                            contentDescription = lockedDescription,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                } else {
-                    null
-                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilterChip(
-                        selected = actions.favourite,
-                        onClick = onToggleFavourite,
-                        enabled = loggedIn && actions.busy == null,
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (actions.favourite) R.string.pornhoarder_favourited
-                                    else R.string.pornhoarder_favourite,
-                                )
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (actions.favourite) Icons.Filled.Favorite
-                                else Icons.Filled.FavoriteBorder,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                        trailingIcon = lockIcon,
-                    )
-                    FilterChip(
-                        selected = actions.inWatchlist,
-                        onClick = onToggleWatchlist,
-                        enabled = loggedIn && actions.busy == null,
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (actions.inWatchlist) R.string.pornhoarder_in_watchlist
-                                    else R.string.pornhoarder_watchlist,
-                                )
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (actions.inWatchlist) Icons.Filled.Bookmark
-                                else Icons.Filled.BookmarkBorder,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                        trailingIcon = lockIcon,
-                    )
-                    FilterChip(
+                    PornHoarderActionChip(
+                        label = stringResource(
+                            if (actions.liked) R.string.pornhoarder_liked
+                            else R.string.pornhoarder_like,
+                        ),
+                        icon = if (actions.liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                         selected = actions.liked,
                         onClick = onLike,
-                        enabled = loggedIn && !actions.liked && actions.busy == null,
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (actions.liked) R.string.pornhoarder_liked
-                                    else R.string.pornhoarder_like,
-                                )
-                            )
+                        enabled = !actions.liked && actions.busy == null,
+                        loading = actions.busy == "like",
+                    )
+                    PornHoarderActionChip(
+                        label = stringResource(
+                            if (actions.favourite) R.string.pornhoarder_favourited
+                            else R.string.pornhoarder_favourite,
+                        ),
+                        icon = if (actions.favourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        selected = actions.favourite,
+                        onClick = {
+                            if (loggedIn) onToggleFavourite() else onNavigateToAccount()
                         },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (actions.liked) Icons.Filled.ThumbUp
-                                else Icons.Outlined.ThumbUp,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
+                        enabled = actions.busy == null,
+                        loading = actions.busy == "favourite",
+                        locked = !loggedIn,
+                        lockedDescription = lockedDescription,
+                    )
+                    PornHoarderActionChip(
+                        label = stringResource(
+                            if (actions.inWatchlist) R.string.pornhoarder_in_watchlist
+                            else R.string.pornhoarder_watchlist,
+                        ),
+                        icon = if (actions.inWatchlist) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                        selected = actions.inWatchlist,
+                        onClick = {
+                            if (loggedIn) onToggleWatchlist() else onNavigateToAccount()
                         },
-                        trailingIcon = lockIcon,
+                        enabled = actions.busy == null,
+                        loading = actions.busy == "watchlist",
+                        locked = !loggedIn,
+                        lockedDescription = lockedDescription,
                     )
                 }
             }
         }
 
+        item(key = "actions") {
+            SiteVideoActionBar(
+                site = SiteType.PORNHOARDER,
+                videoCode = videoCode,
+                title = info.title,
+                coverUrl = info.coverUrl,
+                webUrl = info.pageUrl,
+                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
+                downloadQuality = playerState.quality,
+                resolveDownloadUrl = {
+                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                            viewModel.playerState.first { it.url.isNotBlank() }.url
+                        }
+                },
+            )
+        }
+
         if (info.description.isNotBlank()) {
             item(key = "description") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                PornHoarderDetailCard {
                     SiteVideoSectionHeader(title = stringResource(R.string.pornhoarder_description))
                     ExpandableRichText(text = info.description)
+                }
+            }
+        }
+
+        if (info.pornstars.isNotEmpty()) {
+            item(key = "pornstars") {
+                PornHoarderDetailCard {
+                    SiteVideoSectionHeader(title = stringResource(R.string.pornhoarder_info_pornstars))
+                    PornHoarderLinkChipFlow(
+                        links = info.pornstars,
+                        onOpen = { link -> onNavigateToList(link.title, link.path) },
+                    )
+                }
+            }
+        }
+
+        if (info.studios.isNotEmpty()) {
+            item(key = "studios") {
+                PornHoarderDetailCard {
+                    SiteVideoSectionHeader(title = stringResource(R.string.pornhoarder_info_studio))
+                    PornHoarderLinkChipFlow(
+                        links = info.studios,
+                        onOpen = { link -> onNavigateToList(link.title, link.path) },
+                    )
+                }
+            }
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags") {
+                PornHoarderDetailCard {
+                    SiteVideoSectionHeader(title = stringResource(R.string.pornhoarder_info_tags))
+                    SiteVideoTags(
+                        tags = info.tags.map { it.title },
+                        onTagClick = { title ->
+                            info.tags.firstOrNull { it.title == title }
+                                ?.let { onNavigateToList(it.title, it.path) }
+                        },
+                    )
                 }
             }
         }
@@ -754,54 +772,6 @@ private fun PornHoarderVideoContent(
             }
         }
 
-        val infoRows = buildList {
-            info.authorName.takeIf { it.isNotBlank() }?.let { name ->
-                val authorPath = info.authorPath
-                add(
-                    SiteInfoRow(
-                        label = authorLabel,
-                        values = listOf(
-                            SiteInfoValue(
-                                text = name,
-                                onClick = authorPath.takeIf { it.isNotBlank() }?.let { path ->
-                                    { onNavigateToList(name, path) }
-                                },
-                            ),
-                        ),
-                    ),
-                )
-            }
-            info.pornstars.takeIf { it.isNotEmpty() }?.let { links ->
-                add(
-                    SiteInfoRow(
-                        label = pornstarsLabel,
-                        values = links.map { link ->
-                            SiteInfoValue(
-                                text = link.title,
-                                onClick = { onNavigateToList(link.title, link.path) },
-                            )
-                        },
-                    ),
-                )
-            }
-            info.studios.takeIf { it.isNotEmpty() }?.let { links ->
-                add(
-                    SiteInfoRow(
-                        label = studiosLabel,
-                        values = links.map { link ->
-                            SiteInfoValue(
-                                text = link.title,
-                                onClick = { onNavigateToList(link.title, link.path) },
-                            )
-                        },
-                    ),
-                )
-            }
-        }
-        if (infoRows.isNotEmpty()) {
-            item(key = "info") { SiteVideoInfoBox(rows = infoRows) }
-        }
-
         if (info.servers.isNotEmpty()) {
             item(key = "servers") {
                 val labeledServers = remember(info.code, info.servers) {
@@ -855,18 +825,6 @@ private fun PornHoarderVideoContent(
             }
         }
 
-        if (info.tags.isNotEmpty()) {
-            item(key = "tags") {
-                SiteVideoTags(
-                    tags = info.tags.map { it.title },
-                    onTagClick = { title ->
-                        info.tags.firstOrNull { it.title == title }
-                            ?.let { onNavigateToList(it.title, it.path) }
-                    },
-                )
-            }
-        }
-
         if (info.related.isNotEmpty()) {
             item(key = "related_header") {
                 SiteVideoSectionHeader(title = stringResource(R.string.pornhoarder_related))
@@ -894,6 +852,172 @@ private fun PornHoarderVideoContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PornHoarderDetailCard(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun PornHoarderCreatorCard(
+    authorName: String,
+    authorAvatarUrl: String,
+    imageLoader: ImageLoader,
+    onClick: (() -> Unit)?,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier),
+        shape = RoundedCornerShape(16.dp),
+        color = scheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SocialAvatar(
+                url = authorAvatarUrl.takeIf { it.isNotBlank() },
+                name = authorName,
+                size = 44.dp,
+                imageLoader = imageLoader,
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.pornhoarder_info_author),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                )
+                Text(
+                    text = authorName,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (onClick != null) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PornHoarderActionChip(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    loading: Boolean = false,
+    locked: Boolean = false,
+    lockedDescription: String? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val container = if (selected) scheme.primaryContainer else scheme.surfaceContainerHigh
+    val content = if (selected) scheme.onPrimaryContainer else scheme.onSurface
+    Surface(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(enabled = enabled, onClick = onClick),
+        shape = RoundedCornerShape(50),
+        color = container,
+        contentColor = content,
+        border = BorderStroke(
+            1.dp,
+            if (selected) scheme.primary.copy(alpha = 0.45f)
+            else scheme.outlineVariant.copy(alpha = 0.5f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = scheme.primary,
+                )
+            } else {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+            if (locked) {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = lockedDescription,
+                    modifier = Modifier.size(15.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PornHoarderLinkChipFlow(
+    links: List<PornHoarderLink>,
+    onOpen: (PornHoarderLink) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        links.forEach { link ->
+            AssistChip(
+                onClick = { onOpen(link) },
+                label = {
+                    Text(
+                        text = link.title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
         }
     }
 }

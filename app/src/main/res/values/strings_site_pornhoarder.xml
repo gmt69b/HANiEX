@@ -66,7 +66,7 @@
     <string name="pornhoarder_watchlist_removed">已移除觀看清單</string>
     <string name="pornhoarder_liked_toast">已讚</string>
     <string name="pornhoarder_action_failed">操作失敗</string>
-    <string name="pornhoarder_sign_in_for_actions">登入後即可使用收藏、觀看清單與讚。</string>
+    <string name="pornhoarder_sign_in_for_actions">登入後即可使用收藏與觀看清單。</string>
     <string name="pornhoarder_subscribe">訂閱</string>
     <string name="pornhoarder_unsubscribe">取消訂閱</string>
     <string name="pornhoarder_subscribed">已訂閱</string>
@@ -83,7 +83,7 @@
     <string name="pornhoarder_account_credentials_required">請輸入使用者名稱與密碼。</string>
     <string name="pornhoarder_account_captcha_required">請先完成驗證。</string>
     <string name="pornhoarder_account_signing_in">正在登入…</string>
-    <string name="pornhoarder_account_website_login">改用網站頁面登入</string>
+    <string name="pornhoarder_account_website_login">網站登入</string>
     <string name="pornhoarder_favourite_videos">收藏影片</string>
     <string name="pornhoarder_subscriptions">我的訂閱</string>
     <string name="pornhoarder_subscriptions_feed_hint">訂閱頻道的最新影片</string>
@@ -164,6 +164,9 @@
     <string name="pornhoarder_profile_kind_pornstar">女優</string>
     <string name="pornhoarder_profile_kind_studio">片商</string>
     <string name="pornhoarder_profile_kind_tag">標籤</string>
+    <string name="pornhoarder_channel_tab_home">頻道首頁</string>
+    <string name="pornhoarder_channel_tab_videos">所有影片</string>
+    <string name="pornhoarder_channel_tab_popular">熱門影片</string>
     <string name="pornhoarder_account_profile_summary">開啟你的公開頻道頁面</string>
     <string name="pornhoarder_account_watchlist_summary">你儲存起來稍後觀看的影片</string>
     <string name="pornhoarder_account_favourites_summary">你標記為收藏的影片</string>

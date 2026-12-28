@@ -298,7 +298,9 @@ class PornHoarderVideoViewModel @Inject constructor(
         val state = _actions.value
         if (state.busy != null || state.liked) return
         if (!PornHoarderAuth.isLoggedIn) {
-            emitActionMessage(appString(R.string.pornhoarder_account_required))
+            // Likes stay available without an account, so the button is never locked.
+            _actions.update { it.copy(liked = true) }
+            emitActionMessage(appString(R.string.pornhoarder_liked_toast))
             return
         }
         val id = actionId()

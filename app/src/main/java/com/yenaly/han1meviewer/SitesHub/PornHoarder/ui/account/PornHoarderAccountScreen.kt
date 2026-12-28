@@ -7,7 +7,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +35,6 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.filled.Visibility
@@ -72,8 +74,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
@@ -232,15 +234,25 @@ fun PornHoarderAccountScreen(
             )
         },
     ) { padding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .imePadding(),
         ) {
+            val captchaHeight = (maxHeight - 348.dp).coerceIn(160.dp, 330.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 16.dp,
+                        top = if (loggedIn) 16.dp else 8.dp,
+                        end = 16.dp,
+                        bottom = if (loggedIn) 16.dp else 8.dp,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(if (loggedIn) 12.dp else 8.dp),
+            ) {
             if (!loggedIn) {
                 SignInForm(
                     username = username,
@@ -275,6 +287,7 @@ fun PornHoarderAccountScreen(
                     onSignUp = { launchLogin(PornHoarderLoginMode.SIGNUP) },
                     onReset = { launchLogin(PornHoarderLoginMode.RESET) },
                     onWebsiteLogin = { launchLogin(PornHoarderLoginMode.LOGIN) },
+                    captchaHeight = captchaHeight,
                 )
             } else {
                 SignedInContent(
@@ -306,6 +319,7 @@ fun PornHoarderAccountScreen(
                         }
                     },
                 )
+            }
             }
         }
     }
@@ -341,7 +355,7 @@ private fun AuthBanner(text: String) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SignInForm(
     username: String,
@@ -363,59 +377,40 @@ private fun SignInForm(
     onSignUp: () -> Unit,
     onReset: () -> Unit,
     onWebsiteLogin: () -> Unit,
+    captchaHeight: Dp,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-            ),
+        Row(
             modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
+            Image(
+                painter = painterResource(R.drawable.s_switch_pornhoarder),
+                contentDescription = null,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.s_switch_pornhoarder),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(54.dp)
-                        .clip(RoundedCornerShape(14.dp)),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp)),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "PornHoarder",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "PornHoarder",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    Text(
-                        text = stringResource(R.string.pornhoarder_tagline),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.pornhoarder_tagline),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = stringResource(R.string.pornhoarder_account_login_heading),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = stringResource(R.string.pornhoarder_account_login_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
 
         message?.let { text -> AuthBanner(text) }
@@ -464,37 +459,44 @@ private fun SignInForm(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.pornhoarder_account_captcha),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(enabled = !loggingIn, onClick = onReloadCaptcha)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
                         Text(
-                            text = stringResource(R.string.pornhoarder_account_captcha),
-                            style = MaterialTheme.typography.titleSmall,
+                            text = stringResource(R.string.pornhoarder_account_captcha_reload),
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
+                            color = if (loggingIn) {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
                         )
-                        Text(
-                            text = stringResource(R.string.pornhoarder_account_captcha_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    TextButton(onClick = onReloadCaptcha, enabled = !loggingIn) {
-                        Text(stringResource(R.string.pornhoarder_account_captcha_reload))
                     }
                 }
                 PornHoarderCaptcha(
@@ -503,6 +505,7 @@ private fun SignInForm(
                     resetKey = captchaKey,
                     dark = dark,
                     solved = captchaToken.isNotBlank(),
+                    expandedHeight = captchaHeight,
                 )
             }
         }
@@ -514,7 +517,7 @@ private fun SignInForm(
             enabled = !loggingIn && username.isNotBlank() && password.isNotBlank() && captchaToken.isNotBlank(),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
+                .height(46.dp),
         ) {
             if (loggingIn) {
                 CircularProgressIndicator(
@@ -532,57 +535,51 @@ private fun SignInForm(
             )
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            TextButton(
+            CompactAuthLink(
+                text = stringResource(R.string.pornhoarder_account_sign_up),
+                enabled = !loggingIn,
                 onClick = onSignUp,
-                enabled = !loggingIn,
-                modifier = Modifier.weight(1f),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PersonAdd,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.pornhoarder_account_sign_up),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            TextButton(
-                onClick = onReset,
-                enabled = !loggingIn,
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    text = stringResource(R.string.pornhoarder_account_reset_password),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
-        TextButton(
-            onClick = onWebsiteLogin,
-            enabled = !loggingIn,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        ) {
-            Icon(
-                imageVector = Icons.Default.OpenInBrowser,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
             )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
+            CompactAuthLink(
+                text = stringResource(R.string.pornhoarder_account_reset_password),
+                enabled = !loggingIn,
+                onClick = onReset,
+            )
+            CompactAuthLink(
                 text = stringResource(R.string.pornhoarder_account_website_login),
-                textAlign = TextAlign.Center,
+                enabled = !loggingIn,
+                onClick = onWebsiteLogin,
             )
         }
     }
+}
+
+@Composable
+private fun CompactAuthLink(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = if (enabled) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+        },
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    )
 }
 
 @Composable

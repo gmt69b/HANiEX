@@ -66,7 +66,7 @@
     <string name="pornhoarder_watchlist_removed">ウォッチリストから削除しました</string>
     <string name="pornhoarder_liked_toast">いいねしました</string>
     <string name="pornhoarder_action_failed">操作に失敗しました</string>
-    <string name="pornhoarder_sign_in_for_actions">サインインするとお気に入り、ウォッチリスト、いいねを使用できます。</string>
+    <string name="pornhoarder_sign_in_for_actions">サインインするとお気に入りとウォッチリストを使用できます。</string>
     <string name="pornhoarder_subscribe">チャンネル登録</string>
     <string name="pornhoarder_unsubscribe">チャンネル登録解除</string>
     <string name="pornhoarder_subscribed">チャンネル登録しました</string>
@@ -83,7 +83,7 @@
     <string name="pornhoarder_account_credentials_required">ユーザー名とパスワードを入力してください。</string>
     <string name="pornhoarder_account_captcha_required">先に認証を完了してください。</string>
     <string name="pornhoarder_account_signing_in">サインインしています…</string>
-    <string name="pornhoarder_account_website_login">ウェブサイトでサインインする</string>
+    <string name="pornhoarder_account_website_login">ウェブでサインイン</string>
     <string name="pornhoarder_favourite_videos">お気に入り動画</string>
     <string name="pornhoarder_subscriptions">マイ購読</string>
     <string name="pornhoarder_subscriptions_feed_hint">購読チャンネルの最新動画</string>
@@ -164,6 +164,9 @@
     <string name="pornhoarder_profile_kind_pornstar">出演者</string>
     <string name="pornhoarder_profile_kind_studio">スタジオ</string>
     <string name="pornhoarder_profile_kind_tag">タグ</string>
+    <string name="pornhoarder_channel_tab_home">チャンネルホーム</string>
+    <string name="pornhoarder_channel_tab_videos">すべての動画</string>
+    <string name="pornhoarder_channel_tab_popular">人気の動画</string>
     <string name="pornhoarder_account_profile_summary">公開チャンネルページを開く</string>
     <string name="pornhoarder_account_watchlist_summary">後で見るために保存した動画</string>
     <string name="pornhoarder_account_favourites_summary">お気に入りに登録した動画</string>

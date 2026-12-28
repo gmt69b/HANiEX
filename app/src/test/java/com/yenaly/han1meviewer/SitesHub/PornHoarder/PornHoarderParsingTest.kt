@@ -81,10 +81,15 @@ class PornHoarderParsingTest {
         assertTrue(PornHoarderConstants.isChannelPath("/porn-tag/onlyfans/"))
         assertTrue(PornHoarderConstants.isChannelPath("/porn-star/angela-white/videos/page/2/"))
         assertTrue(PornHoarderConstants.isChannelPath("/porn-studio/brazzers/videos/"))
-        assertEquals("/pornstar/angela-white/videos/", PornHoarderConstants.normalizeListPath("/pornstar/angela-white/"))
+        assertEquals("/pornstar/angela-white/", PornHoarderConstants.normalizeListPath("/pornstar/angela-white/"))
         assertEquals("/studio/1000facials/videos/", PornHoarderConstants.normalizeListPath("/studio/1000facials/videos"))
-        assertEquals("/porn-tag/onlyfans/videos/", PornHoarderConstants.normalizeListPath("/porn-tag/onlyfans/"))
+        assertEquals("/porn-tag/onlyfans/", PornHoarderConstants.normalizeListPath("/porn-tag/onlyfans/"))
         assertEquals("/porn-star/angela-white/videos/", PornHoarderConstants.normalizeListPath("/porn-star/angela-white/videos"))
+        assertEquals(
+            "/pornstar/angela-white/popular-videos/",
+            PornHoarderConstants.normalizeListPath("/pornstar/angela-white/popular-videos"),
+        )
+        assertTrue(PornHoarderConstants.isChannelPath("/pornstar/angela-white/popular-videos/"))
         assertEquals("anal", PornHoarderConstants.searchQueryFromPath("/search/?search=anal&sort=2"))
         assertEquals("77", PornHoarderConstants.pathQueryParams("/search/?search=&sort=2&page=77")["page"])
     }
@@ -114,12 +119,28 @@ class PornHoarderParsingTest {
             PornHoarderConstants.pagedUrl("/pornstars/", 2),
         )
         assertEquals(
-            "https://ww8.pornhoarder.org/tag/milf/videos/",
+            "https://ww8.pornhoarder.org/tag/milf/",
             PornHoarderConstants.pagedUrl("/tag/milf/", 1),
         )
         assertEquals(
-            "https://ww8.pornhoarder.org/tag/milf/videos/page/2/",
+            "https://ww8.pornhoarder.org/tag/milf/page/2/",
             PornHoarderConstants.pagedUrl("/tag/milf/", 2),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/milf/videos/",
+            PornHoarderConstants.pagedUrl("/tag/milf/videos/", 1),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/milf/videos/page/2/",
+            PornHoarderConstants.pagedUrl("/tag/milf/videos/", 2),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/milf/popular-videos/",
+            PornHoarderConstants.pagedUrl("/tag/milf/popular-videos/", 1),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/milf/popular-videos/page/2/",
+            PornHoarderConstants.pagedUrl("/tag/milf/popular-videos/", 2),
         )
         assertEquals(
             "https://ww8.pornhoarder.org/studios/",
@@ -158,16 +179,24 @@ class PornHoarderParsingTest {
             PornHoarderConstants.pagedUrl("/porn-studios/", 2, modern),
         )
         assertEquals(
-            modern + "/porn-tag/onlyfans/videos/",
+            modern + "/porn-tag/onlyfans/",
             PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/", 1, modern),
         )
         assertEquals(
-            modern + "/porn-tag/onlyfans/videos/page/2/",
+            modern + "/porn-tag/onlyfans/page/2/",
             PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/", 2, modern),
         )
         assertEquals(
-            modern + "/porn-star/angela-white/videos/page/2/",
+            modern + "/porn-star/angela-white/page/2/",
             PornHoarderConstants.pagedUrl("/porn-star/angela-white/", 2, modern),
+        )
+        assertEquals(
+            modern + "/porn-star/angela-white/popular-videos/",
+            PornHoarderConstants.pagedUrl("/porn-star/angela-white/popular-videos/", 1, modern),
+        )
+        assertEquals(
+            modern + "/porn-star/angela-white/popular-videos/page/2/",
+            PornHoarderConstants.pagedUrl("/porn-star/angela-white/popular-videos/", 2, modern),
         )
         assertEquals(
             modern + "/user/PornHoarder&action=videos&page=2",
@@ -191,7 +220,7 @@ class PornHoarderParsingTest {
             PornHoarderConstants.pagedUrl("/welcome/", 1, "https://ww8.pornhoarder.org"),
         )
         assertEquals(
-            modern + "/porn-tag/onlyfans/videos/",
+            modern + "/porn-tag/onlyfans/",
             PornHoarderConstants.pagedUrl("/tag/onlyfans/", 0, modern),
         )
         assertEquals(
@@ -199,7 +228,7 @@ class PornHoarderParsingTest {
             PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/videos/page/2/", 2, modern),
         )
         assertEquals(
-            "https://ww8.pornhoarder.org/tag/onlyfans/videos/page/2/",
+            "https://ww8.pornhoarder.org/tag/onlyfans/page/2/",
             PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/", 2),
         )
     }
@@ -444,7 +473,11 @@ class PornHoarderParsingTest {
               "embedUrl":"https://pornhoarder.net/player.php?video=TOK%2B1%3D"}</script>
             <div class="video-detail-meta">
               <div class="video-author">
-                <a class="user-avatar-link" href="/user/PornHoarder/"></a>
+                <a class="user-avatar-link" href="/user/PornHoarder/">
+                  <div class="user-avatar">
+                    <div class="user-avatar-image b-lazy" data-src="https://pornhoarder.pics/img/user/PornHoarder.jpg"></div>
+                  </div>
+                </a>
                 <div class="author-name"><a href="/user/PornHoarder/">PornHoarder</a></div>
               </div>
             </div>
@@ -495,6 +528,7 @@ class PornHoarderParsingTest {
         assertEquals("PornHoarder", detail.authorName)
         assertEquals("https://ww8.pornhoarder.org/user/PornHoarder/", detail.authorUrl)
         assertEquals("/user/PornHoarder/", detail.authorPath)
+        assertEquals("https://pornhoarder.pics/img/user/PornHoarder.jpg", detail.authorAvatarUrl)
         assertEquals(38 * 60 + 31L, detail.durationSeconds)
         assertEquals("tabooheat cory chase scene description", detail.description)
         assertEquals("TOK+1=", detail.playerToken)
@@ -576,7 +610,7 @@ class PornHoarderParsingTest {
         val channelPage = PornHoarderParser.parseListPage(channel, 1)
         assertEquals(1, channelPage.items.size)
         assertTrue(channelPage.hasNext)
-        assertEquals("/tag/milf/videos/", PornHoarderConstants.normalizeListPath("/tag/milf/"))
+        assertEquals("/tag/milf/", PornHoarderConstants.normalizeListPath("/tag/milf/"))
 
         val modernStars = """
             <div class="page-header"><h1>Pornstars</h1></div>

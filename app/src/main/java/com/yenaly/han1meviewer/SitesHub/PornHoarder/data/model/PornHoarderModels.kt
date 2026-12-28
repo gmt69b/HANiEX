@@ -153,6 +153,7 @@ data class PornHoarderDetail(
     val size: String = "",
     val authorName: String = "",
     val authorUrl: String = "",
+    val authorAvatarUrl: String = "",
     val durationSeconds: Long = 0L,
     val description: String = "",
     val embedUrl: String = "",

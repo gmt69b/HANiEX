@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
@@ -38,6 +39,7 @@ fun PornHoarderCaptcha(
     resetKey: Int = 0,
     dark: Boolean = true,
     solved: Boolean = false,
+    expandedHeight: Dp = 380.dp,
 ) {
     val context = LocalContext.current
     val tokenCallback by rememberUpdatedState(onToken)
@@ -57,7 +59,7 @@ fun PornHoarderCaptcha(
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
-            .height(if (solved) 86.dp else 380.dp),
+            .height(if (solved) 86.dp else expandedHeight),
         factory = {
             WebView(context).apply {
                 setBackgroundColor(Color.TRANSPARENT)
