@@ -334,9 +334,12 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     SiteType.PORNHOARDER -> {
         val route = com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.navigation.PornHoarderAccountRoute
         val auth = com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
+        auth.reload()
         if (auth.isLoggedIn) {
             SiteLoginStatus(
-                title = context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.PORNHOARDER)),
+                title = auth.currentUsername.ifBlank {
+                    context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.PORNHOARDER))
+                },
                 subtitle = context.getString(R.string.login_status_tap_account),
                 avatarUrl = null,
                 loggedIn = true,

@@ -107,6 +107,7 @@ object PornHoarderAuth {
 
     fun reload() {
         _loggedIn.value = readLoggedIn()
+        _username.value = readUsername()
     }
 
     private fun parseHeader(header: String): List<Pair<String, String>> =

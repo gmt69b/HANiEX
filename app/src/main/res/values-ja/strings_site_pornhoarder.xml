@@ -87,7 +87,9 @@
     <string name="pornhoarder_favourite_videos">お気に入り動画</string>
     <string name="pornhoarder_subscriptions">マイ購読</string>
     <string name="pornhoarder_subscriptions_feed_hint">購読チャンネルの最新動画</string>
+    <string name="pornhoarder_my_library">マイライブラリ</string>
     <string name="pornhoarder_account_settings">アカウント設定</string>
+    <string name="pornhoarder_account_settings_summary">設定、メール、パスワード、マイフィード</string>
     <string name="pornhoarder_add_to_watchlist">ウォッチリストに追加</string>
     <string name="pornhoarder_remove_from_watchlist">ウォッチリストから削除</string>
     <string name="pornhoarder_add_to_favourites">お気に入りに追加</string>

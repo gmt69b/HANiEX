@@ -167,7 +167,6 @@ fun PornHoarderNavHost(
             val watchlistTitle = stringResource(R.string.pornhoarder_watchlist)
             val favouritesTitle = stringResource(R.string.pornhoarder_favourite_videos)
             val subscriptionsTitle = stringResource(R.string.pornhoarder_subscriptions)
-            val username = com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth.currentUsername
             PornHoarderAccountScreen(
                 onBack = { navigator.goBack() },
                 onOpenWatchlist = {
@@ -183,6 +182,9 @@ fun PornHoarderNavHost(
                     navigator.navigateSafely(PornHoarderAccountSettingsRoute)
                 },
                 onOpenProfile = {
+                    // Read the current username inside the click handler: after an in-place
+                    // sign-in the route may not have been recomposed yet.
+                    val username = com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth.currentUsername
                     if (username.isNotBlank()) {
                         navigator.navigateSafely(
                             PornHoarderListRoute(username, "/user/$username/"),
