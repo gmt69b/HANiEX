@@ -25,7 +25,9 @@ fun PornHoarderSettingsScreen(onBack: () -> Unit) {
             cookiesCleared = R.string.pornhoarder_cf_cleared,
             reset = R.string.pornhoarder_reset_defaults,
         ),
-        sections = remember { PornHoarderConstants.SECTIONS.map { it.key to it.title } },
+        sections = remember(PornHoarderConstants.BASE_URL) {
+            PornHoarderConstants.SECTIONS.map { it.key to it.title }
+        },
         readOrder = { PornHoarderSettings.sectionOrder },
         writeOrder = { PornHoarderSettings.sectionOrder = it },
         readHidden = { PornHoarderSettings.hiddenSections },

@@ -17,6 +17,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSettings
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
@@ -33,7 +34,9 @@ fun PornHoarderHomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
-    val sections = remember { PornHoarderSettings.visibleSections() }
+    val sections = remember(PornHoarderConstants.BASE_URL) {
+        PornHoarderSettings.visibleSections()
+    }
     var sectionKey by rememberSaveable { mutableStateOf(sections.first().key) }
     val section = sections.firstOrNull { it.key == sectionKey } ?: sections.first()
 

@@ -86,19 +86,20 @@ object PornHoarderParser {
             favouriteAction = optionAction(el.selectFirst(".js_options_favourites_add")),
         )
 
-    private fun cardCode(el: Element): String? {
-        val link = el.selectFirst("a.video-link[href]")
+    private fun cardLink(el: Element): Element? =
+        el.selectFirst("a.video-link[href]")
             ?: el.selectFirst("a[href*=/video/]")
-            ?: return null
+            ?: el.selectFirst("a[href*=/pornvideo/]")
+
+    private fun cardCode(el: Element): String? {
+        val link = cardLink(el) ?: return null
         val url = link.absUrl("href").ifBlank { link.attr("href") }
         return PornHoarderConstants.codeFromUrl(url)
     }
 
     private fun parseCard(el: Element): HanimeInfo? {
         if (el.hasClass("category")) return null
-        val link = el.selectFirst("a.video-link[href]")
-            ?: el.selectFirst("a[href*=/video/]")
-            ?: return null
+        val link = cardLink(el) ?: return null
         val url = link.absUrl("href").ifBlank { link.attr("href") }
         val code = PornHoarderConstants.codeFromUrl(url) ?: return null
         val title = cleanText(
@@ -302,12 +303,18 @@ object PornHoarderParser {
     }
 
     private fun detailLinks(doc: Document, prefix: String): List<PornHoarderLink> {
+        val prefixes = when (prefix) {
+            "pornstar" -> setOf("pornstar", "porn-star")
+            "tag" -> setOf("tag", "porn-tag")
+            "studio" -> setOf("studio", "porn-studio")
+            else -> setOf(prefix)
+        }
         val root = doc.selectFirst(".video-detail-description") ?: doc
         return root.select("a[href]").mapNotNull { a ->
             val url = a.absUrl("href").ifBlank { a.attr("href") }
             val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
             val segments = path.trim('/').split('/')
-            if (segments.size != 2 || segments[0] != prefix || segments[1].isBlank()) {
+            if (segments.size != 2 || segments[0] !in prefixes || segments[1].isBlank()) {
                 return@mapNotNull null
             }
             val title = if (prefix == "pornstar") {
@@ -359,13 +366,24 @@ object PornHoarderParser {
         return actions
     }
 
+    private fun isNotFoundDocument(doc: Document): Boolean {
+        val pageTitle = cleanText(doc.title())
+        if (pageTitle.contains("video not found", ignoreCase = true)) return true
+        val blockHeader = cleanText(doc.selectFirst(".video-block-header")?.text())
+        if (blockHeader.contains("this video was not found", ignoreCase = true)) return true
+        val heading = cleanText(doc.selectFirst("h1:not(.logo)")?.text())
+        return heading.contains("video not found", ignoreCase = true) ||
+            heading.contains("video was not found", ignoreCase = true)
+    }
+
     fun parseDetail(html: String, code: String): PornHoarderDetail? {
         val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        if (isNotFoundDocument(doc)) return null
         val ld = parseJsonLd(doc)
         val title = cleanText(
             doc.selectFirst(".video-detail-content h1")?.text()
                 ?: doc.selectFirst(".video-detail h1")?.text()
-                ?: doc.selectFirst("h1")?.text()
+                ?: doc.selectFirst("h1:not(.logo)")?.text()
         ).ifBlank { ldTitle(ld) }
             .ifBlank { cleanText(doc.selectFirst("meta[property=og:title]")?.attr("content")) }
         if (title.isBlank()) return null
@@ -499,6 +517,40 @@ object PornHoarderParser {
         )
     }
 
+    /**
+     * Whether the page is an anonymous view: either a login form is present (login page or
+     * `/watchlist/` redirect target) or the header shows the signed-out Log In / Sign Up links.
+     * Signed-out `/settings/` returns HTTP 200 with only the general preferences form, so the
+     * header markers are the reliable signal there. A signed-in Log Out link
+     * (`/login/?action=logout`) is not treated as a login link.
+     */
+    fun isSignedOutDocument(doc: Document): Boolean {
+        // A username field or the hidden login/signup/reset marker only appears on the account
+        // forms. Do not treat password inputs alone as signed out: the signed-in settings page
+        // has its own change-password fields (password / password_new / password_new2). The
+        // password-reset page has no header navigation, so its hidden reset marker is needed.
+        if (doc.selectFirst(
+                "input[name=username], input[name=login][type=hidden], " +
+                    "input[name=signup][type=hidden], input[name=reset][type=hidden]"
+            ) != null
+        ) {
+            return true
+        }
+        val links = doc.select(".header-user-nav a[href], .header-user a[href]")
+        return links.any { a ->
+            val href = a.attr("href").trim()
+            val query = href.substringAfter('?', "")
+            val path = href.substringBefore('?').trimEnd('/')
+            val loginPath = path == "/login" || path.endsWith("/login")
+            loginPath && !query.contains("logout", ignoreCase = true)
+        }
+    }
+
+    fun isSignedOutPage(html: String): Boolean {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        return isSignedOutDocument(doc)
+    }
+
     /** Reads the site's `.alert` banner returned after a settings/profile POST. */
     fun parseFormMessage(html: String): PornHoarderAjaxResult {
         val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
@@ -519,7 +571,7 @@ object PornHoarderParser {
         val pageTitle = cleanText(
             doc.selectFirst(".page-header h1")?.text()
                 ?: doc.selectFirst(".page-header-title")?.text()
-                ?: doc.selectFirst("h1")?.text()
+                ?: doc.selectFirst("h1:not(.logo)")?.text()
         ).ifBlank { fallbackTitle }
         val terms = doc.select(".video.category").mapNotNull { card ->
             val link = card.selectFirst("a.video-link[href]") ?: return@mapNotNull null

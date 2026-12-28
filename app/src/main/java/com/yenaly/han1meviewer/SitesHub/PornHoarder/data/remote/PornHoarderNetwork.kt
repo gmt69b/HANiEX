@@ -4,6 +4,7 @@ import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import com.yenaly.han1meviewer.util.site.SiteCookieJar
 import com.yenaly.han1meviewer.util.site.SiteNetwork
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -15,6 +16,8 @@ class PornHoarderNetwork @Inject constructor() : SiteNetwork<PornHoarderService>
     serviceClass = PornHoarderService::class.java,
     baseUrlProvider = { PornHoarderConstants.BASE_URL },
     cookieKey = "pornHoarder",
+    cloudflareCookies = CloudflareSites.pornHoarder.cookies,
+    cloudflareInterceptor = { CloudflareSites.pornHoarder.interceptor(it) },
     // Every response may rotate the session cookies; save them right away so the account
     // survives restarts and rotated tokens.
     onCookiesSaved = { PornHoarderAuth.persistFromJar() },
@@ -34,7 +37,7 @@ class PornHoarderNetwork @Inject constructor() : SiteNetwork<PornHoarderService>
     fun ensureCookies() {
         val url = PornHoarderConstants.BASE_URL.toHttpUrlOrNull() ?: return
         val domain = url.host.removePrefix("www.")
-        val jar = SiteCookieJar(COOKIE_KEY)
+        val jar = SiteCookieJar(COOKIE_KEY, CloudflareSites.pornHoarder.cookies)
         val known = jar.loadForRequest(url).mapTo(HashSet()) { it.name }
         val toSave = PornHoarderAuth.savedCookies(domain).filter { it.name !in known }
         if (toSave.isNotEmpty()) jar.saveFromResponse(url, toSave)
@@ -53,7 +56,8 @@ class PornHoarderNetwork @Inject constructor() : SiteNetwork<PornHoarderService>
         val domain = url.host.removePrefix("www.")
         val fromBrowser = PornHoarderAuth.webViewCookies(domain)
         if (fromBrowser.isNotEmpty()) {
-            val jar = SiteCookieJar(COOKIE_KEY)
+            // The jar needs the Cloudflare store so a WebView cf_clearance is forwarded there too.
+            val jar = SiteCookieJar(COOKIE_KEY, CloudflareSites.pornHoarder.cookies)
             val inStore = jar.loadForRequest(url)
             val toSave = if (preferBrowser) {
                 fromBrowser

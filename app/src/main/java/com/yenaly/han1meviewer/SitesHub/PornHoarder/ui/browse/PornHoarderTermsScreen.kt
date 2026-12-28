@@ -87,7 +87,8 @@ fun PornHoarderTermsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
-    val isPornstarPage = path.contains("pornstar", ignoreCase = true)
+    val isPornstarPage = path.contains("pornstar", ignoreCase = true) ||
+        path.contains("porn-star", ignoreCase = true)
     val windowWidth = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.width.toDp()
     }
@@ -158,9 +159,13 @@ fun PornHoarderTermsScreen(
                 ) {
                     items(state.terms, key = { it.url }) { term ->
                         val isPornstar = term.path.startsWith("/pornstar/") ||
-                            term.url.contains("/pornstar/")
+                            term.path.startsWith("/porn-star/") ||
+                            term.url.contains("/pornstar/") ||
+                            term.url.contains("/porn-star/")
                         val isStudio = term.path.startsWith("/studio/") ||
+                            term.path.startsWith("/porn-studio/") ||
                             term.url.contains("/studio/") ||
+                            term.url.contains("/porn-studio/") ||
                             term.coverUrl.isBlank()
                         PornHoarderTermCard(
                             term = term,

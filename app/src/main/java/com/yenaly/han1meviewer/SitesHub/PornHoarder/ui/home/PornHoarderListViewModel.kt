@@ -64,7 +64,7 @@ class PornHoarderListViewModel @Inject constructor(
     override suspend fun fetch(src: PornHoarderListSource, page: Int): Result<PornHoarderListPage> {
         val result = when (src) {
             is PornHoarderListSource.Path -> {
-                if (page == 1) currentReferer = PornHoarderConstants.absUrl(src.path)
+                if (page == 1) currentReferer = PornHoarderConstants.pagedUrl(src.path, 1)
                 pornHoarderRepo.get().listing(src.path, page)
             }
 

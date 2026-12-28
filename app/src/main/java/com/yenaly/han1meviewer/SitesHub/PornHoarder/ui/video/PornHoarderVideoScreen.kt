@@ -73,11 +73,13 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderCardActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryViewModel
-import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PORNHOARDER_VIDEO_CARD_RATIO
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderGridCard
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.rememberPornHoarderGridColumns
+import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
@@ -88,7 +90,6 @@ import com.yenaly.han1meviewer.ui.component.SiteInfoValue
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.SiteVideoActionBar
-import com.yenaly.han1meviewer.ui.component.SiteVideoCard
 import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
@@ -176,6 +177,7 @@ fun PornHoarderVideoScreen(
     val streamState by viewModel.streamState.collectAsStateWithLifecycle()
     val referer by viewModel.referer.collectAsStateWithLifecycle()
     val actions by viewModel.actions.collectAsStateWithLifecycle()
+    val relatedActions by viewModel.relatedActions.collectAsStateWithLifecycle()
     val loggedIn by PornHoarderAuth.loggedIn.collectAsStateWithLifecycle()
 
     var pendingResume by remember { mutableLongStateOf(0L) }
@@ -414,10 +416,13 @@ fun PornHoarderVideoScreen(
                             onNavigateToList = onNavigateToList,
                             onNavigateToAccount = onNavigateToAccount,
                             actions = actions,
+                            relatedActions = relatedActions,
                             loggedIn = loggedIn,
                             onToggleFavourite = { viewModel.toggleFavourite() },
                             onToggleWatchlist = { viewModel.toggleWatchlist() },
                             onLike = { viewModel.likeVideo() },
+                            onToggleRelatedWatchlist = { viewModel.toggleRelatedWatchlist(it) },
+                            onToggleRelatedFavourite = { viewModel.toggleRelatedFavourite(it) },
                             subtitleCount = subtitles.count,
                             subtitlesVisible = subtitles.visible,
                             onToggleSubtitles = { subtitles.visible = it },
@@ -445,10 +450,13 @@ private fun PornHoarderVideoContent(
     onNavigateToList: (String, String) -> Unit,
     onNavigateToAccount: () -> Unit,
     actions: PornHoarderVideoActionsState,
+    relatedActions: Map<String, PornHoarderCardActions>,
     loggedIn: Boolean,
     onToggleFavourite: () -> Unit,
     onToggleWatchlist: () -> Unit,
     onLike: () -> Unit,
+    onToggleRelatedWatchlist: (HanimeInfo) -> Unit,
+    onToggleRelatedFavourite: (HanimeInfo) -> Unit,
     subtitleCount: Int,
     subtitlesVisible: Boolean,
     onToggleSubtitles: (Boolean) -> Unit,
@@ -456,6 +464,7 @@ private fun PornHoarderVideoContent(
     onRemoveSubtitle: () -> Unit,
 ) {
     val context = LocalContext.current
+    val imageLoader = remember(context) { PornHoarderImageLoader.get(context) }
     val copiedText = stringResource(R.string.pornhoarder_copied)
     val authorLabel = stringResource(R.string.pornhoarder_info_author)
     val pornstarsLabel = stringResource(R.string.pornhoarder_info_pornstars)
@@ -867,20 +876,15 @@ private fun PornHoarderVideoContent(
                     maxItemsInEachRow = relatedColumns,
                 ) {
                     info.related.forEach { item ->
-                        SiteVideoCard(
+                        PornHoarderGridCard(
                             modifier = Modifier.weight(1f),
-                            title = item.title,
-                            coverUrl = item.coverUrl,
-                            onClick = { onNavigateToVideo(item.videoCode) },
-                            aspectRatio = PORNHOARDER_VIDEO_CARD_RATIO,
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            duration = item.duration,
-                            views = item.views,
-                            uploadTime = item.uploadTime,
+                            video = item,
+                            actions = relatedActions[item.videoCode] ?: PornHoarderCardActions(),
                             isWatched = item.videoCode in watched,
-                            imageLoader = PornHoarderImageLoader.get(context),
-                            playlistCode = item.videoCode,
-                            playlistSite = SiteType.PORNHOARDER,
+                            imageLoader = imageLoader,
+                            onOpen = { onNavigateToVideo(item.videoCode) },
+                            onToggleWatchlist = { onToggleRelatedWatchlist(item) },
+                            onToggleFavourite = { onToggleRelatedFavourite(item) },
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

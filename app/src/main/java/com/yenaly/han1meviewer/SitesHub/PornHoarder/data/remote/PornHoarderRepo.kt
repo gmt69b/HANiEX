@@ -142,7 +142,7 @@ class PornHoarderRepo @Inject constructor(
         val html = fetchHtml(PornHoarderConstants.pagedUrl(path, page))
         val loginPage = withContext(Dispatchers.Default) {
             val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
-            doc.selectFirst("input[name=username], input[type=password], .h-captcha") != null &&
+            PornHoarderParser.isSignedOutDocument(doc) &&
                 doc.selectFirst(".video-list .video") == null
         }
         if (loginPage) {
@@ -176,7 +176,7 @@ class PornHoarderRepo @Inject constructor(
         val html = fetchHtml("${PornHoarderConstants.BASE_URL}/settings/")
         withContext(Dispatchers.Default) {
             val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
-            if (doc.selectFirst("input[name=username]") != null) {
+            if (PornHoarderParser.isSignedOutDocument(doc)) {
                 throw IOException("Sign in to change account settings")
             }
             PornHoarderParser.parseAccountSettings(html)

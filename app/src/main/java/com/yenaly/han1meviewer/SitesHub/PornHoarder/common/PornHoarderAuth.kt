@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.SitesHub.PornHoarder.common
 import android.webkit.CookieManager
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,7 @@ object PornHoarderAuth {
     private const val KEY_COOKIES = "pornhoarder_auth_cookies"
     private const val KEY_LOGGED_IN = "pornhoarder_auth_logged_in"
     private const val KEY_USERNAME = "pornhoarder_auth_username"
+    private const val LEGACY_HOST = "ww8.pornhoarder.org"
     private const val SESSION_LIFETIME_MS = 90L * 24 * 60 * 60 * 1000
     private const val CALL_TIMEOUT_SECONDS = 8L
     private const val SESSION_CHECK_TIMEOUT_MS = 10_000L
@@ -54,25 +56,42 @@ object PornHoarderAuth {
 
     val currentUsername: String get() = _username.value
 
-    /** Whether a cookie header was ever saved, without touching the network. */
-    val hasSavedSession: Boolean get() = savedHeader().isNotBlank()
+    /** Whether a session cookie header was ever saved, without touching the network. */
+    val hasSavedSession: Boolean get() = hasAnyCookie(savedHeader())
 
     private val sp get() = Preferences.preferenceSp
 
+    /**
+     * Session cookies are scoped per mirror host. The original `ww8.pornhoarder.org` session
+     * keeps the legacy unsuffixed preference keys so existing users stay signed in after the
+     * mirror list was expanded; the newer `.st`/`.gd`/`.tv` mirrors get their own keys.
+     */
+    private fun prefKey(key: String): String {
+        val host = PornHoarderConstants.hostOf(PornHoarderConstants.BASE_URL)
+        if (host.isBlank() || host == LEGACY_HOST) return key
+        return "$key@$host"
+    }
+
+    private fun cookiesKey(): String = prefKey(KEY_COOKIES)
+
+    private fun loggedInKey(): String = prefKey(KEY_LOGGED_IN)
+
+    private fun usernameKey(): String = prefKey(KEY_USERNAME)
+
     private fun savedHeader(): String =
-        runCatching { sp.getString(KEY_COOKIES, null) }.getOrNull().orEmpty()
+        runCatching { sp.getString(cookiesKey(), null) }.getOrNull().orEmpty()
 
     private fun readLoggedIn(): Boolean = runCatching {
-        sp.getBoolean(KEY_LOGGED_IN, false) && hasAnyCookie(savedHeader())
+        sp.getBoolean(loggedInKey(), false) && hasAnyCookie(savedHeader())
     }.getOrDefault(false)
 
     private fun readUsername(): String =
-        runCatching { sp.getString(KEY_USERNAME, null).orEmpty() }.getOrDefault("")
+        runCatching { sp.getString(usernameKey(), null).orEmpty() }.getOrDefault("")
 
     private fun saveUsername(name: String) {
         val clean = name.trim()
         if (clean.isBlank()) return
-        sp.edit().putString(KEY_USERNAME, clean).apply()
+        sp.edit().putString(usernameKey(), clean).apply()
         _username.value = clean
     }
 
@@ -99,18 +118,29 @@ object PornHoarderAuth {
             if (name.isEmpty()) null else name to value
         }
 
+    /**
+     * Cloudflare clearance is short-lived and managed by its own store; keeping it out of the
+     * 90-day account header prevents a stale/rejected clearance from being replayed forever.
+     */
+    private fun isAuthCookie(name: String): Boolean =
+        !name.equals("cf_clearance", ignoreCase = true)
+
+    private fun parseAuthHeader(header: String): List<Pair<String, String>> =
+        parseHeader(header).filter { isAuthCookie(it.first) }
+
     private fun decode(header: String): LinkedHashMap<String, String> {
         val map = LinkedHashMap<String, String>()
-        parseHeader(header).forEach { (n, v) -> map[n] = v }
+        parseAuthHeader(header).forEach { (n, v) -> map[n] = v }
         return map
     }
 
     private fun encode(map: Map<String, String>): String =
         map.entries.joinToString("; ") { "${it.key}=${it.value}" }
 
-    private fun cookiesFrom(header: String, domain: String): List<Cookie> {
+    private fun cookiesFrom(header: String, domain: String, includeCloudflare: Boolean): List<Cookie> {
         val expires = System.currentTimeMillis() + SESSION_LIFETIME_MS
-        return parseHeader(header)
+        val pairs = if (includeCloudflare) parseHeader(header) else parseAuthHeader(header)
+        return pairs
             .filter { it.second.isNotBlank() }
             .mapNotNull { (name, value) ->
                 runCatching {
@@ -125,29 +155,32 @@ object PornHoarderAuth {
             }
     }
 
-    private fun hasAnyCookie(header: String): Boolean = parseHeader(header).any { it.second.isNotBlank() }
+    private fun hasAnyCookie(header: String): Boolean =
+        parseAuthHeader(header).any { it.second.isNotBlank() }
 
     /** Cookie header string from the WebView, e.g. `a=1; b=2`. */
     fun webViewCookies(domain: String): List<Cookie> {
         val header = runCatching {
             CookieManager.getInstance().getCookie(PornHoarderConstants.BASE_URL)
         }.getOrNull().orEmpty()
-        return cookiesFrom(header, domain)
+        // Keep cf_clearance here so the site cookie jar can forward it to Cloudflare's store.
+        return cookiesFrom(header, domain, includeCloudflare = true)
     }
 
     /** The saved cookies as OkHttp cookies for [domain] (host without `www.`). */
-    fun savedCookies(domain: String): List<Cookie> = cookiesFrom(savedHeader(), domain)
+    fun savedCookies(domain: String): List<Cookie> =
+        cookiesFrom(savedHeader(), domain, includeCloudflare = false)
 
     /** Stores the cookies of a finished WebView sign-in and applies them right away. */
     @Synchronized
     fun onWebLoginFinished(header: String) {
-        val pairs = parseHeader(header).filter { it.second.isNotBlank() }
+        val pairs = parseAuthHeader(header).filter { it.second.isNotBlank() }
         if (pairs.isEmpty()) return
         val merged = decode(savedHeader())
         pairs.forEach { (n, v) -> merged[n] = v }
         sp.edit()
-            .putString(KEY_COOKIES, encode(merged))
-            .putBoolean(KEY_LOGGED_IN, true)
+            .putString(cookiesKey(), encode(merged))
+            .putBoolean(loggedInKey(), true)
             .apply()
         _loggedIn.value = true
         // The WebView now holds the fresh account session: make it replace whatever anonymous
@@ -160,12 +193,16 @@ object PornHoarderAuth {
     fun onLoginFinished() {
         val url = PornHoarderConstants.BASE_URL.toHttpUrlOrNull() ?: return
         val fresh = runCatching { PornHoarderNetwork.get().cookiesFor(url) }.getOrDefault(emptyList())
-            .filter { it.value.isNotBlank() && it.expiresAt > System.currentTimeMillis() }
+            .filter {
+                it.value.isNotBlank() &&
+                    it.expiresAt > System.currentTimeMillis() &&
+                    isAuthCookie(it.name)
+            }
         val merged = decode(savedHeader())
         fresh.forEach { merged[it.name] = it.value }
         sp.edit()
-            .putString(KEY_COOKIES, encode(merged))
-            .putBoolean(KEY_LOGGED_IN, true)
+            .putString(cookiesKey(), encode(merged))
+            .putBoolean(loggedInKey(), true)
             .apply()
         _loggedIn.value = true
     }
@@ -175,13 +212,17 @@ object PornHoarderAuth {
     fun persistFromJar() {
         val url = runCatching { PornHoarderConstants.BASE_URL.toHttpUrlOrNull() }.getOrNull() ?: return
         val fresh = runCatching { PornHoarderNetwork.get().cookiesFor(url) }.getOrDefault(emptyList())
-            .filter { it.value.isNotBlank() && it.expiresAt > System.currentTimeMillis() }
+            .filter {
+                it.value.isNotBlank() &&
+                    it.expiresAt > System.currentTimeMillis() &&
+                    isAuthCookie(it.name)
+            }
         if (fresh.isEmpty()) return
         val merged = decode(savedHeader())
         fresh.forEach { merged[it.name] = it.value }
         val out = encode(merged)
         if (out != savedHeader()) {
-            sp.edit().putString(KEY_COOKIES, out).apply()
+            sp.edit().putString(cookiesKey(), out).apply()
         }
     }
 
@@ -245,15 +286,15 @@ object PornHoarderAuth {
         if (signedIn == null) return@withContext null
         if (signedIn) {
             extractUsername(body).takeIf { it.isNotBlank() }?.let(::saveUsername)
-            sp.edit().putBoolean(KEY_LOGGED_IN, true).apply()
+            sp.edit().putBoolean(loggedInKey(), true).apply()
             _loggedIn.value = true
         } else {
             // Remember the sign-out so a restart does not restore the stale session from the
             // saved cookie header. The cookies themselves are left for the WebView login flow,
             // which copies the browser's fresh session over them.
             sp.edit()
-                .remove(KEY_USERNAME)
-                .putBoolean(KEY_LOGGED_IN, false)
+                .remove(usernameKey())
+                .putBoolean(loggedInKey(), false)
                 .apply()
             _username.value = ""
             _loggedIn.value = false
@@ -264,12 +305,13 @@ object PornHoarderAuth {
     /** Clears the app-side session. Callers normally hit the site's logout endpoint first. */
     fun logout() {
         sp.edit()
-            .remove(KEY_COOKIES)
-            .remove(KEY_USERNAME)
-            .putBoolean(KEY_LOGGED_IN, false)
+            .remove(cookiesKey())
+            .remove(usernameKey())
+            .putBoolean(loggedInKey(), false)
             .apply()
         _loggedIn.value = false
         _username.value = ""
+        runCatching { CloudflareSites.pornHoarder.cookies.clearAllCloudflareCookies() }
         runCatching { PornHoarderNetwork.get().clearCookies() }
         clearWebViewCookies()
     }

@@ -14,6 +14,8 @@ import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
 import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareSites
 import okhttp3.Call
 import okhttp3.CookieJar
 import okhttp3.Interceptor
@@ -30,9 +32,7 @@ class PornHoarderImageLoader @Inject constructor(
 
     private fun isSiteImageHost(host: String): Boolean {
         val h = host.lowercase()
-        return PornHoarderConstants.HOSTNAME.any { h == it || h.endsWith(".$it") } ||
-            h == "pornhoarder.org" || h.endsWith(".pornhoarder.org") ||
-            h == "pornhoarder.tv" || h.endsWith(".pornhoarder.tv") ||
+        return PornHoarderConstants.isPornHoarderHost(h) ||
             h == "pornhoarder.pics" || h.endsWith(".pornhoarder.pics") ||
             h == "pornhoarder.pictures" || h.endsWith(".pornhoarder.pictures") ||
             h == "wp.com" || h.endsWith(".wp.com") ||
@@ -40,26 +40,37 @@ class PornHoarderImageLoader @Inject constructor(
     }
 
     private val siteImageInterceptor = Interceptor { chain ->
-        val request = chain.request().newBuilder()
+        val original = chain.request()
+        val builder = original.newBuilder()
             .header("Referer", "${PornHoarderConstants.BASE_URL}/")
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
-            .build()
+        val clearance = CloudflareSites.pornHoarder.cookies.getCloudflareCookie(original.url.host)
+            ?: if (PornHoarderConstants.isPornHoarderHost(original.url.host)) {
+                CloudflareSites.pornHoarder.cookies.getCloudflareCookie(
+                    PornHoarderConstants.hostOf(PornHoarderConstants.BASE_URL)
+                )
+            } else {
+                null
+            }
+        if (!clearance.isNullOrBlank()) builder.header("Cookie", "cf_clearance=$clearance")
+        val request = builder.build()
         val response = chain.proceed(request)
         if (!response.isSuccessful) {
-            Log.w(TAG, "HTTP ${response.code} for ${request.url.host}")
+            Log.w(TAG, "HTTP ${response.code} for ${request.url.host} (clearance: ${!clearance.isNullOrBlank()})")
         }
         response
     }
 
     private val siteClient: OkHttpClient by lazy {
-        pornHoarderNetwork.sharedOkHttpClient.newBuilder()
+        val builder = pornHoarderNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
-            .addInterceptor(siteImageInterceptor)
-            .build()
+        // Image requests must not launch the interactive verification screen.
+        builder.interceptors().removeAll { it is CloudflareChallengeInterceptor }
+        builder.addInterceptor(siteImageInterceptor).build()
     }
 
     private val otherClient: OkHttpClient by lazy {

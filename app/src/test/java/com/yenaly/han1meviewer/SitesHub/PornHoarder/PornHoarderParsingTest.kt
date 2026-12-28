@@ -50,13 +50,40 @@ class PornHoarderParsingTest {
         assertNull(PornHoarderConstants.codeFromUrl("https://ww8.pornhoarder.org/categories/"))
         assertNull(PornHoarderConstants.codeFromUrl("https://ww8.pornhoarder.org/video/only-slug/"))
 
+        assertEquals(
+            "slug/tok+1=",
+            PornHoarderConstants.codeFromPath("/pornvideo/slug/tok%2B1%3D"),
+        )
+        assertEquals(
+            "slug/tok+1=",
+            PornHoarderConstants.codeFromUrl("https://pornhoarder.st/pornvideo/slug/tok%2B1%3D?utm=1"),
+        )
+        assertEquals(
+            "slug/tok+1=",
+            PornHoarderConstants.parseVideoReference("https://pornhoarder.gd/pornvideo/slug/tok%2B1%3D"),
+        )
+        assertNull(PornHoarderConstants.parseVideoReference("https://example.com/pornvideo/slug/tok"))
+        assertTrue(PornHoarderConstants.isPornHoarderHost("pornhoarder.gd"))
+        assertTrue(PornHoarderConstants.isPornHoarderHost("ww8.pornhoarder.org"))
+        assertTrue(PornHoarderConstants.isModernHost("https://pornhoarder.st"))
+        assertFalse(PornHoarderConstants.isModernHost("https://ww8.pornhoarder.org"))
+        assertEquals("/welcome/", PornHoarderConstants.sectionsFor("https://pornhoarder.st").first().path)
+        assertEquals("/hp/", PornHoarderConstants.sectionsFor("https://ww8.pornhoarder.org").first().path)
+
         assertTrue(PornHoarderConstants.isTermsPath("/categories/"))
         assertTrue(PornHoarderConstants.isTermsPath("/pornstars/?page=2"))
+        assertTrue(PornHoarderConstants.isTermsPath("/porn-stars/"))
+        assertTrue(PornHoarderConstants.isTermsPath("/porn-studios/?page=2"))
         assertFalse(PornHoarderConstants.isTermsPath("/tag/milf/"))
         assertTrue(PornHoarderConstants.isChannelPath("/tag/milf/"))
         assertTrue(PornHoarderConstants.isChannelPath("/pornstar/angela-white/videos/page/2/"))
+        assertTrue(PornHoarderConstants.isChannelPath("/porn-tag/onlyfans/"))
+        assertTrue(PornHoarderConstants.isChannelPath("/porn-star/angela-white/videos/page/2/"))
+        assertTrue(PornHoarderConstants.isChannelPath("/porn-studio/brazzers/videos/"))
         assertEquals("/pornstar/angela-white/videos/", PornHoarderConstants.normalizeListPath("/pornstar/angela-white/"))
         assertEquals("/studio/1000facials/videos/", PornHoarderConstants.normalizeListPath("/studio/1000facials/videos"))
+        assertEquals("/porn-tag/onlyfans/videos/", PornHoarderConstants.normalizeListPath("/porn-tag/onlyfans/"))
+        assertEquals("/porn-star/angela-white/videos/", PornHoarderConstants.normalizeListPath("/porn-star/angela-white/videos"))
         assertEquals("anal", PornHoarderConstants.searchQueryFromPath("/search/?search=anal&sort=2"))
         assertEquals("77", PornHoarderConstants.pathQueryParams("/search/?search=&sort=2&page=77")["page"])
     }
@@ -66,8 +93,16 @@ class PornHoarderParsingTest {
         val d = PornHoarderDescriptor.descriptor
         assertEquals("PornHoarder", d.downloadFolder)
         assertEquals("pornhoarder", d.checkInKey)
-        assertEquals(listOf("https://ww8.pornhoarder.org"), d.defaultUrls)
-        assertFalse(d.cloudflareFronted)
+        assertEquals(
+            listOf(
+                "https://ww8.pornhoarder.org",
+                "https://pornhoarder.st",
+                "https://pornhoarder.gd",
+                "https://pornhoarder.tv",
+            ),
+            d.defaultUrls,
+        )
+        assertTrue(d.cloudflareFronted)
 
         assertEquals(
             "https://ww8.pornhoarder.org/trending-videos/?page=3",
@@ -105,6 +140,66 @@ class PornHoarderParsingTest {
         assertEquals(
             "https://ww8.pornhoarder.org/favourite-videos/?page=2",
             PornHoarderConstants.pagedUrl("/favourite-videos/", 2),
+        )
+
+        val modern = "https://pornhoarder.st"
+        assertEquals(modern + "/welcome/", PornHoarderConstants.pagedUrl("/welcome/", 2, modern))
+        assertEquals(
+            modern + "/trending-videos/?page=3",
+            PornHoarderConstants.pagedUrl("/trending-videos/", 3, modern),
+        )
+        assertEquals(
+            modern + "/porn-stars/?page=2",
+            PornHoarderConstants.pagedUrl("/porn-stars/", 2, modern),
+        )
+        assertEquals(
+            modern + "/porn-studios/",
+            PornHoarderConstants.pagedUrl("/porn-studios/", 2, modern),
+        )
+        assertEquals(
+            modern + "/porn-tag/onlyfans/videos/",
+            PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/", 1, modern),
+        )
+        assertEquals(
+            modern + "/porn-tag/onlyfans/videos/page/2/",
+            PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/", 2, modern),
+        )
+        assertEquals(
+            modern + "/porn-star/angela-white/videos/page/2/",
+            PornHoarderConstants.pagedUrl("/porn-star/angela-white/", 2, modern),
+        )
+        assertEquals(
+            modern + "/user/PornHoarder&action=videos&page=2",
+            PornHoarderConstants.pagedUrl("/user/PornHoarder/", 2, modern),
+        )
+        assertEquals(
+            modern + "/watchlist/?page=3",
+            PornHoarderConstants.pagedUrl("/watchlist/", 3, modern),
+        )
+        assertEquals(modern + "/pornvideo/slug/token", PornHoarderConstants.videoUrl("slug/token", modern))
+        assertEquals(
+            "https://ww8.pornhoarder.org/video/slug/token",
+            PornHoarderConstants.videoUrl("slug/token", "https://ww8.pornhoarder.org"),
+        )
+        assertEquals(
+            modern + "/welcome/",
+            PornHoarderConstants.pagedUrl("/hp/", 1, modern),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/hp/",
+            PornHoarderConstants.pagedUrl("/welcome/", 1, "https://ww8.pornhoarder.org"),
+        )
+        assertEquals(
+            modern + "/porn-tag/onlyfans/videos/",
+            PornHoarderConstants.pagedUrl("/tag/onlyfans/", 0, modern),
+        )
+        assertEquals(
+            modern + "/porn-tag/onlyfans/videos/page/2/",
+            PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/videos/page/2/", 2, modern),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/tag/onlyfans/videos/page/2/",
+            PornHoarderConstants.pagedUrl("/porn-tag/onlyfans/", 2),
         )
     }
 
@@ -418,6 +513,42 @@ class PornHoarderParsingTest {
         assertEquals(1, channelPage.items.size)
         assertTrue(channelPage.hasNext)
         assertEquals("/tag/milf/videos/", PornHoarderConstants.normalizeListPath("/tag/milf/"))
+
+        val modernStars = """
+            <div class="page-header"><h1>Pornstars</h1></div>
+            <div class="video-list">
+              <div class="video category pornstar">
+                <article><a class="video-link" href="/porn-star/angela-white/" title="Angela White porn videos">
+                  <div class="video-image-container"><div class="video-image primary b-lazy" data-src="https://pornhoarder.pictures/img/pornstars/angela-white.jpg"></div></div>
+                  <div class="video-content"><h2>Angela White</h2><div class="video-content-meta">12384 videos</div></div>
+                </a></article>
+              </div>
+            </div>
+            <ul class="pagination">
+              <li class="currentpage"><a data-page="1" href="/porn-stars/?page=1">1</a></li>
+              <li class="next"><a data-page="2" href="/porn-stars/?page=2">Next</a></li>
+            </ul>
+        """.trimIndent()
+        val modernPage = PornHoarderParser.parseTermsPage(modernStars, "Pornstars", 1)
+        assertEquals("Pornstars", modernPage.title)
+        assertTrue(modernPage.hasNext)
+        assertEquals("Angela White", modernPage.terms.first().title)
+        assertEquals("/porn-star/angela-white/", modernPage.terms.first().path)
+        assertEquals("12384 videos", modernPage.terms.first().count)
+
+        val modernStudio = """
+            <div class="page-header"><h1>Studios</h1></div>
+            <div class="video-list">
+              <div class="video category studio">
+                <article><a class="video-link" href="/porn-studio/brazzers/" title="Brazzers porn videos">
+                  <div class="video-content"><h2>Brazzers</h2><div class="video-content-meta">999 videos</div></div>
+                </a></article>
+              </div>
+            </div>
+        """.trimIndent()
+        val studioPage = PornHoarderParser.parseTermsPage(modernStudio, "Studios", 1)
+        assertFalse(studioPage.hasNext)
+        assertEquals("/porn-studio/brazzers/", studioPage.terms.first().path)
     }
 
     @Test
@@ -493,6 +624,177 @@ anal</textarea>
         )
         assertFalse(error.ok)
         assertEquals("E-mail address is in wrong format.", error.message)
+    }
+
+    @Test
+    fun parsesModernMirrorCardsDetailAndSignedOutMarkers() {
+        val token = "d2F2bVYwUFQ5OVpibTBkMDlmcVFwMndHNXI2dm9vOTl3cnZVMCt6aEE4bz0="
+        val modernCard = """
+            <div class="video-list">
+              <div class="video">
+                <div class="video-options-list">
+                  <ul>
+                    <li class="js_options_watchlist_add remove" data-id="$token" data-action="remove"></li>
+                    <li class="js_options_favourites_add" data-id="$token" data-action="add"></li>
+                  </ul>
+                </div>
+                <article>
+                  <a class="video-link" href="/pornvideo/modern-demo/$token">
+                    <div class="video-image-container">
+                      <div class="video-image primary b-lazy" data-src="https://pornhoarder.pics/img/small/1/demo_1.jpg"></div>
+                      <div class="video-length">12:34</div>
+                    </div>
+                    <div class="video-content">
+                      <h1>Modern Demo</h1>
+                      <div class="video-meta">
+                        <div class="item">streamtape</div>
+                        <div class="item">2 hours ago</div>
+                      </div>
+                    </div>
+                  </a>
+                </article>
+              </div>
+            </div>
+            <ul class="pagination">
+              <li class="currentpage"><span data-page="1">1</span></li>
+              <li class="next"><span data-page="2">Next</span></li>
+            </ul>
+        """.trimIndent()
+        val modernList = PornHoarderParser.parseListPage(modernCard, 1)
+        assertEquals(1, modernList.items.size)
+        assertEquals("modern-demo/$token", modernList.items.first().videoCode)
+        assertEquals("Modern Demo", modernList.items.first().title)
+        assertTrue(modernList.hasNext)
+        val actions = modernList.cardActions["modern-demo/$token"]
+        assertNotNull(actions)
+        assertTrue(actions!!.inWatchlist)
+        assertFalse(actions.favourite)
+
+        val modernDetail = """
+            <div class="video-detail-content">
+              <h1>Modern Demo</h1>
+              <div class="video-detail-meta">
+                <div class="author-name"><a href="/user/PornHoarder/">PornHoarder</a></div>
+              </div>
+              <div class="video-player">
+                <iframe src="https://pornhoarder.net/player.php?video=TOK%2B1%3D"></iframe>
+              </div>
+              <div class="video-detail-description">
+                <h3>Servers</h3>
+                <div class="video-detail-servers">
+                  <a href="/pornvideo/server-demo/SERVER1=" title="Watch this video on streamtape"><img alt="streamtape" /> streamtape</a>
+                </div>
+                <h3>Description</h3>
+                <p>Modern mirror description</p>
+                <h3>Tags</h3>
+                <a href="/porn-star/angela-white/"><h4 class="video-pornstar-title">Angela White</h4></a>
+                <a href="/porn-tag/onlyfans/">onlyfans</a>
+                <a href="/porn-studio/brazzers/">Brazzers</a>
+              </div>
+            </div>
+            <div class="video-list">
+              <div class="video">
+                <div class="video-options-list">
+                  <ul>
+                    <li class="js_options_watchlist_add" data-id="RELATED" data-action="add"></li>
+                    <li class="js_options_favourites_add remove" data-id="RELATED" data-action="remove"></li>
+                  </ul>
+                </div>
+                <a class="video-link" href="/pornvideo/related-demo/RELATED">
+                  <div class="video-content"><h1>Related Demo</h1></div>
+                </a>
+              </div>
+            </div>
+        """.trimIndent()
+        val detail = PornHoarderParser.parseDetail(modernDetail, "modern-demo/$token")
+        assertNotNull(detail)
+        detail!!
+        assertEquals("Modern Demo", detail.title)
+        assertEquals("PornHoarder", detail.authorName)
+        assertEquals("/user/PornHoarder/", detail.authorPath)
+        assertEquals("Modern mirror description", detail.description)
+        assertEquals(listOf("Angela White"), detail.pornstars.map { it.title })
+        assertEquals("/porn-star/angela-white/", detail.pornstars.first().path)
+        assertEquals(listOf("onlyfans"), detail.tags.map { it.title })
+        assertEquals("/porn-tag/onlyfans/", detail.tags.first().path)
+        assertEquals(listOf("Brazzers"), detail.studios.map { it.title })
+        assertEquals("/porn-studio/brazzers/", detail.studios.first().path)
+        assertEquals(listOf("server-demo/SERVER1="), detail.servers.map { it.code })
+        assertEquals(1, detail.related.size)
+        assertEquals("related-demo/RELATED", detail.related.first().videoCode)
+        val relatedAction = detail.relatedActions["related-demo/RELATED"]
+        assertNotNull(relatedAction)
+        assertFalse(relatedAction!!.inWatchlist)
+        assertTrue(relatedAction.favourite)
+
+        assertTrue(
+            PornHoarderParser.isSignedOutPage(
+                """
+                <header><div class="header-user-nav">
+                  <a href="/login/">Log In</a>
+                  <a href="/login/?action=signup">Sign Up</a>
+                </div></header>
+                <form>
+                  <input type="radio" name="theme" value="0" checked>
+                  <input type="password" name="password">
+                </form>
+                """.trimIndent()
+            )
+        )
+        assertTrue(
+            PornHoarderParser.isSignedOutPage(
+                """<form method="post"><input name="username"><input type="password" name="password"><div class="h-captcha"></div></form>"""
+            )
+        )
+        assertTrue(
+            PornHoarderParser.isSignedOutPage(
+                """<form method="post"><input type="email" name="email"><input type="hidden" name="reset" value="1"><div class="h-captcha"></div></form>"""
+            )
+        )
+        assertTrue(
+            PornHoarderParser.isSignedOutPage(
+                """<form method="post"><input type="hidden" name="signup" value="1"></form>"""
+            )
+        )
+        assertFalse(
+            PornHoarderParser.isSignedOutPage(
+                """
+                <header><div class="header-user-nav">
+                  <a href="/user/PornHoarder/">PornHoarder</a>
+                  <a href="/login/?action=logout">Log Out</a>
+                </div></header>
+                <form>
+                  <input type="password" name="password">
+                  <input type="password" name="password_new">
+                  <input type="password" name="password_new2">
+                </form>
+                """.trimIndent()
+            )
+        )
+    }
+
+    @Test
+    fun rejectsNotFoundDetailPages() {
+        val html = """
+            <html><head>
+              <title>Video Not Found | Pornhoarder.tv</title>
+              <meta property="og:title" content="Video Not Found | Pornhoarder.tv">
+            </head><body>
+              <header><h1 class="logo"><a href="/welcome/">Porn<span class="space"></span>Hoarder</a></h1></header>
+              <div class="video-block-header">
+                <h1>Sorry! This video was not found.</h1>
+                <h3>This video does not exist. It has been removed or you're trying to access wrong video id.</h3>
+              </div>
+              <div class="video-list">$card</div>
+            </body></html>
+        """.trimIndent()
+        assertNull(PornHoarderParser.parseDetail(html, "missing-slug/MISSING"))
+        assertNull(
+            PornHoarderParser.parseDetail(
+                html.replace("Video Not Found | Pornhoarder.tv", "Error"),
+                "missing-slug/MISSING",
+            )
+        )
     }
 
     @Test

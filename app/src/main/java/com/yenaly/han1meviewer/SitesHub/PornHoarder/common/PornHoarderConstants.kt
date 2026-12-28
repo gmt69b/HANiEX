@@ -7,6 +7,17 @@ object PornHoarderConstants {
 
     const val DEFAULT_BASE_URL = "https://ww8.pornhoarder.org"
 
+    /** Official host suffixes that use the newer `/welcome/` + `/pornvideo/` site layout. */
+    private val MODERN_HOSTS = listOf("pornhoarder.st", "pornhoarder.gd", "pornhoarder.tv")
+
+    /** Core PornHoarder domains, used even when preferences are not readable (unit tests). */
+    private val CORE_HOSTS = listOf(
+        "pornhoarder.org",
+        "pornhoarder.st",
+        "pornhoarder.gd",
+        "pornhoarder.tv",
+    )
+
     val BASE_URL: String
         get() = runCatching { com.yenaly.han1meviewer.Preferences.pornHoarderBaseUrl }
             .getOrNull()
@@ -19,9 +30,9 @@ object PornHoarderConstants {
         get() = runCatching {
             com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs.knownHosts(
                 com.yenaly.han1meviewer.SiteType.PORNHOARDER,
-                listOf("pornhoarder.org"),
+                CORE_HOSTS,
             )
-        }.getOrNull() ?: arrayOf("pornhoarder.org")
+        }.getOrNull() ?: CORE_HOSTS.toTypedArray()
 
     const val GATEWAY_PLAYER_URL = "https://pornhoarder.net/player.php"
     const val GATEWAY_DOWNLOAD_URL = "https://pornhoarder.net/download.php"
@@ -31,12 +42,45 @@ object PornHoarderConstants {
 
     data class Section(val key: String, val title: String, val path: String)
 
-    val SECTIONS: List<Section> = listOf(
-        Section("latest", "Latest", "/hp/"),
-        Section("trending", "Trending", "/trending-videos/"),
-        Section("popular", "Popular", "/search/?search=&sort=2"),
-        Section("random", "Random", "/random-videos/"),
-    )
+    fun hostOf(url: String): String =
+        url.trim()
+            .substringAfter("://", url)
+            .substringBefore('/')
+            .substringBefore(':')
+            .substringAfter('@')
+            .trim()
+            .lowercase()
+            .removePrefix("www.")
+
+    fun isPornHoarderHost(host: String): Boolean {
+        val h = host.trim().lowercase().removePrefix("www.").trimEnd('.')
+        if (h.isBlank()) return false
+        return CORE_HOSTS.any { h == it || h.endsWith(".$it") } ||
+            HOSTNAME.any { h == it || h.endsWith(".$it") }
+    }
+
+    /**
+     * The newer `.st`/`.gd`/`.tv` mirrors use `/welcome/`, `/pornvideo/` and hyphenated
+     * `/porn-star/`, `/porn-tag/`, `/porn-studio/` paths. The legacy `ww8.pornhoarder.org`
+     * mirror still uses `/hp/`, `/video/` and `/pornstar/`, `/tag/`, `/studio/`.
+     */
+    fun isModernHost(baseUrl: String = BASE_URL): Boolean {
+        val host = hostOf(baseUrl)
+        return MODERN_HOSTS.any { host == it || host.endsWith(".$it") }
+    }
+
+    fun sectionsFor(baseUrl: String = BASE_URL): List<Section> {
+        val latest = if (isModernHost(baseUrl)) "/welcome/" else "/hp/"
+        return listOf(
+            Section("latest", "Latest", latest),
+            Section("trending", "Trending", "/trending-videos/"),
+            Section("popular", "Popular", "/search/?search=&sort=2"),
+            Section("random", "Random", "/random-videos/"),
+        )
+    }
+
+    val SECTIONS: List<Section>
+        get() = sectionsFor(BASE_URL)
 
     val BROWSE_PAGES: List<Section> = listOf(
         Section("trending", "Trending", "/trending-videos/"),
@@ -44,19 +88,37 @@ object PornHoarderConstants {
         Section("random", "Random", "/random-videos/"),
     )
 
-    val INDEX_PAGES: List<Section> = listOf(
-        Section("categories", "Categories", "/categories/"),
-        Section("pornstars", "Pornstars", "/pornstars/"),
-        Section("studios", "Studios", "/studios/"),
+    val INDEX_PAGES: List<Section>
+        get() = listOf(
+            Section("categories", "Categories", "/categories/"),
+            Section(
+                "pornstars",
+                "Pornstars",
+                if (isModernHost()) "/porn-stars/" else "/pornstars/",
+            ),
+            Section(
+                "studios",
+                "Studios",
+                if (isModernHost()) "/porn-studios/" else "/studios/",
+            ),
+        )
+
+    val POPULAR: List<Section>
+        get() = BROWSE_PAGES + INDEX_PAGES
+
+    private val CHANNEL_PATH_REGEX = Regex(
+        """^/(?:(?:tag|pornstar|studio|porn-tag|porn-star|porn-studio|user)/[^/&]+)$"""
     )
-
-    val POPULAR: List<Section> = BROWSE_PAGES + INDEX_PAGES
-
-    private val CHANNEL_PATH_REGEX = Regex("""^/(?:tag|pornstar|studio|user)/[^/&]+$""")
     private val CHANNEL_VIDEOS_REGEX = Regex(
-        """^/(?:(?:tag|pornstar|studio)/[^/]+/videos(?:/.*)?|user/[^/&]+&action=videos(?:&page=\d+)?)$"""
+        """^/(?:(?:tag|pornstar|studio|porn-tag|porn-star|porn-studio)/[^/]+/videos(?:/.*)?|user/[^/&]+&action=videos(?:&page=\d+)?)$"""
     )
-    private val TERMS_PATHS = setOf("/categories/", "/pornstars/", "/studios/")
+    private val TERMS_PATHS = setOf(
+        "/categories/",
+        "/pornstars/",
+        "/porn-stars/",
+        "/studios/",
+        "/porn-studios/",
+    )
     private val ACCOUNT_PAGED_PATHS = setOf("watchlist", "favourite-videos", "subscriptions")
 
     fun isTermsPath(path: String): Boolean {
@@ -87,55 +149,77 @@ object PornHoarderConstants {
         return name.takeIf { it.isNotEmpty() }
     }
 
+    private fun canonicalListPath(clean: String, modern: Boolean): String {
+        if (clean.isBlank()) return ""
+        val segments = clean.split('/')
+        val first = segments.first()
+        val mapped = when (first) {
+            "hp", "welcome" -> if (modern) "welcome" else "hp"
+            "pornstars", "porn-stars" -> if (modern) "porn-stars" else "pornstars"
+            "studios", "porn-studios" -> if (modern) "porn-studios" else "studios"
+            "pornstar", "porn-star" -> if (modern) "porn-star" else "pornstar"
+            "tag", "porn-tag" -> if (modern) "porn-tag" else "tag"
+            "studio", "porn-studio" -> if (modern) "porn-studio" else "studio"
+            else -> first
+        }
+        return (listOf(mapped) + segments.drop(1)).joinToString("/")
+    }
+
     fun absUrl(pathOrUrl: String): String =
         if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) pathOrUrl
         else BASE_URL + (if (pathOrUrl.startsWith("/")) pathOrUrl else "/$pathOrUrl")
 
-    fun pagedUrl(path: String, page: Int): String {
+    fun pagedUrl(path: String, page: Int, baseUrl: String = BASE_URL): String {
+        val base = baseUrl.trimEnd('/')
         val raw = normalizeListPath(path.trim())
         val user = userChannelName(raw)
+        val pageNum = page.coerceAtLeast(1)
         if (user != null) {
-            return "$BASE_URL/user/$user&action=videos&page=${page.coerceAtLeast(1)}"
+            return "$base/user/$user&action=videos&page=$pageNum"
         }
-        val clean = raw.substringBefore('?').trim('/')
         val query = raw.substringAfter('?', "")
+        val cleanRaw = raw.substringBefore('?').trim('/')
+        val clean = canonicalListPath(cleanRaw, isModernHost(base))
         return when {
             clean in ACCOUNT_PAGED_PATHS -> {
                 // The account pages paginate with a query string, e.g. /subscriptions/?page=2.
-                if (page <= 1) "$BASE_URL/$clean/"
-                else "$BASE_URL/$clean/?page=${page.coerceAtLeast(1)}"
+                if (pageNum <= 1) "$base/$clean/"
+                else "$base/$clean/?page=$pageNum"
             }
 
-            clean == "hp" -> "$BASE_URL/hp/"
-            clean.startsWith("trending-videos") ->
-                "$BASE_URL/trending-videos/?page=${page.coerceAtLeast(1)}"
+            clean == "hp" || clean == "welcome" -> "$base/$clean/"
 
-            clean.startsWith("pornstars") ->
-                "$BASE_URL/pornstars/?page=${page.coerceAtLeast(1)}"
+            clean.startsWith("trending-videos") ->
+                "$base/trending-videos/?page=$pageNum"
+
+            clean.startsWith("pornstars") || clean.startsWith("porn-stars") ->
+                "$base/$clean/?page=$pageNum"
 
             clean.startsWith("random-videos") || clean.startsWith("categories") ||
-                clean.startsWith("studios") ->
-                "$BASE_URL/$clean/"
+                clean.startsWith("studios") || clean.startsWith("porn-studios") ->
+                "$base/$clean/"
 
             clean.startsWith("search") -> {
                 val q = if (query.isBlank()) "" else "?$query"
-                "$BASE_URL/$clean/$q"
+                "$base/$clean/$q"
             }
 
             clean.endsWith("/videos") ->
-                if (page <= 1) "$BASE_URL/$clean/"
-                else "$BASE_URL/$clean/page/$page/"
+                if (pageNum <= 1) "$base/$clean/"
+                else "$base/$clean/page/$pageNum/"
 
             clean.contains("/videos/page/") -> {
-                val base = clean.substringBefore("/videos/page/")
-                "$BASE_URL/$base/videos/page/$page/"
+                val channel = clean.substringBefore("/videos/page/")
+                "$base/$channel/videos/page/$pageNum/"
             }
 
-            clean.isEmpty() -> "$BASE_URL/hp/"
+            clean.isEmpty() ->
+                "$base/${if (isModernHost(base)) "welcome" else "hp"}/"
+
             else -> {
                 val suffix = if (query.isBlank()) "" else "?$query"
-                if (page <= 1) "$BASE_URL/$clean/$suffix"
-                else "$BASE_URL/$clean/page/$page/$suffix"
+                if (pageNum <= 1) "$base/$clean/$suffix"
+                else "$base/$clean/page/$pageNum/$suffix"
             }
         }
     }
@@ -143,7 +227,8 @@ object PornHoarderConstants {
     fun codeFromPath(path: String): String? {
         val clean = path.substringBefore('?').substringBefore('#').trim('/')
         val segments = clean.split('/').filter { it.isNotBlank() }
-        if (segments.size != 3 || segments[0] != "video") return null
+        if (segments.size != 3) return null
+        if (segments[0] != "video" && segments[0] != "pornvideo") return null
         val slug = runCatching {
             URLDecoder.decode(segments[1].replace("+", "%2B"), "UTF-8")
         }.getOrDefault(segments[1])
@@ -165,14 +250,15 @@ object PornHoarderConstants {
         if (!(text.startsWith("http://") || text.startsWith("https://"))) return null
         val host = runCatching { java.net.URI(text).host }.getOrNull().orEmpty().lowercase()
         if (host.isEmpty()) return null
-        val allowed = HOSTNAME.any { host == it || host.endsWith(".$it") } ||
-            host == "pornhoarder.org" || host.endsWith(".pornhoarder.org") ||
-            host == "pornhoarder.tv" || host.endsWith(".pornhoarder.tv")
-        if (!allowed) return null
+        if (!isPornHoarderHost(host)) return null
         return codeFromUrl(text)
     }
 
-    fun videoUrl(code: String): String = "$BASE_URL/video/${code.trim('/')}"
+    fun videoUrl(code: String, baseUrl: String = BASE_URL): String {
+        val base = baseUrl.trimEnd('/')
+        val segment = if (isModernHost(base)) "pornvideo" else "video"
+        return "$base/$segment/${code.trim('/')}"
+    }
 
     fun gatewayPlayerUrl(token: String): String {
         val encoded = URLEncoder.encode(token, "UTF-8")

@@ -122,7 +122,7 @@ fun PornHoarderVideoGrid(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PornHoarderGridCard(
+internal fun PornHoarderGridCard(
     video: HanimeInfo,
     actions: PornHoarderCardActions,
     isWatched: Boolean,
@@ -130,11 +130,12 @@ private fun PornHoarderGridCard(
     onOpen: () -> Unit,
     onToggleWatchlist: (() -> Unit)?,
     onToggleFavourite: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember(video.videoCode) { mutableStateOf(false) }
     val hasMenu = onToggleWatchlist != null || onToggleFavourite != null
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         SiteVideoCard(
             title = video.title,
             coverUrl = video.coverUrl,
