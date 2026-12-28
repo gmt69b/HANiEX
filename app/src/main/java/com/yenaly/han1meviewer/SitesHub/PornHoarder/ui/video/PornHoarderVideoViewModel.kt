@@ -6,11 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
-import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderCardActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderSource
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderRepo
-import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerState
 import com.yenaly.han1meviewer.util.applicationContext
 import dagger.Lazy
@@ -75,11 +73,6 @@ class PornHoarderVideoViewModel @Inject constructor(
     private val _actions = MutableStateFlow(PornHoarderVideoActionsState())
     val actions: StateFlow<PornHoarderVideoActionsState> = _actions.asStateFlow()
 
-    private val _relatedActions = MutableStateFlow<Map<String, PornHoarderCardActions>>(emptyMap())
-    val relatedActions: StateFlow<Map<String, PornHoarderCardActions>> = _relatedActions.asStateFlow()
-
-    private val relatedBusyCards = mutableSetOf<String>()
-
     private val _actionMessages = MutableSharedFlow<String>(extraBufferCapacity = 2)
     val actionMessages: SharedFlow<String> = _actionMessages.asSharedFlow()
 
@@ -98,8 +91,6 @@ class PornHoarderVideoViewModel @Inject constructor(
         _streamState.value = PornHoarderStreamState.Idle
         _referer.value = ""
         _actions.value = PornHoarderVideoActionsState()
-        _relatedActions.value = emptyMap()
-        relatedBusyCards.clear()
         currentSources = emptyList()
         _playerState.update {
             it.copy(
@@ -121,7 +112,6 @@ class PornHoarderVideoViewModel @Inject constructor(
                         favouriteAction = detail.favouriteAction,
                         liked = detail.liked,
                     )
-                    _relatedActions.value = detail.relatedActions
                     applySources(detail)
                 }
                 .onFailure {
@@ -336,71 +326,6 @@ class PornHoarderVideoViewModel @Inject constructor(
                 }
             }.onFailure { error ->
                 emitActionMessage(error.message?.takeIf { it.isNotBlank() } ?: appString(R.string.pornhoarder_action_failed))
-            }
-        }
-    }
-
-    fun toggleRelatedWatchlist(video: HanimeInfo) = toggleRelatedAction(video, watchlist = true)
-
-    fun toggleRelatedFavourite(video: HanimeInfo) = toggleRelatedAction(video, watchlist = false)
-
-    private fun toggleRelatedAction(video: HanimeInfo, watchlist: Boolean) {
-        if (!PornHoarderAuth.isLoggedIn) {
-            emitActionMessage(appString(R.string.pornhoarder_account_required))
-            return
-        }
-        val code = video.videoCode
-        val token = code.substringAfter('/', "").trim()
-        if (token.isBlank() || !relatedBusyCards.add(code)) return
-        val current = _relatedActions.value[code] ?: PornHoarderCardActions()
-        val add = if (watchlist) !current.inWatchlist else !current.favourite
-        viewModelScope.launch {
-            val referer = actionReferer()
-            val result = if (watchlist) {
-                pornHoarderRepo.get().toggleWatchlist(token, add, referer)
-            } else {
-                pornHoarderRepo.get().toggleFavourite(token, add, referer)
-            }
-            relatedBusyCards.remove(code)
-            result.onSuccess { res ->
-                if (res.message.contains("logged in", ignoreCase = true)) {
-                    PornHoarderAuth.logout()
-                    emitActionMessage(res.message)
-                    return@onSuccess
-                }
-                val updated = when {
-                    res.ok && watchlist -> current.copy(watchlistAction = if (add) "remove" else "add")
-                    res.ok -> current.copy(favouriteAction = if (add) "remove" else "add")
-                    res.message.contains("already", ignoreCase = true) && watchlist ->
-                        current.copy(watchlistAction = "remove")
-
-                    res.message.contains("already", ignoreCase = true) ->
-                        current.copy(favouriteAction = "remove")
-
-                    else -> current
-                }
-                if (updated != current) {
-                    _relatedActions.update { it + (code to updated) }
-                }
-                if (res.ok) {
-                    emitActionMessage(
-                        appString(
-                            when {
-                                watchlist && add -> R.string.pornhoarder_watchlist_added
-                                watchlist -> R.string.pornhoarder_watchlist_removed
-                                add -> R.string.pornhoarder_favourite_added
-                                else -> R.string.pornhoarder_favourite_removed
-                            }
-                        )
-                    )
-                } else {
-                    emitActionMessage(res.message.ifBlank { appString(R.string.pornhoarder_action_failed) })
-                }
-            }.onFailure { error ->
-                emitActionMessage(
-                    error.message?.takeIf { it.isNotBlank() }
-                        ?: appString(R.string.pornhoarder_action_failed)
-                )
             }
         }
     }

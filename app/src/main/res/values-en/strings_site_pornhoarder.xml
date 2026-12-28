@@ -90,11 +90,6 @@
     <string name="pornhoarder_my_library">My library</string>
     <string name="pornhoarder_account_settings">Account Settings</string>
     <string name="pornhoarder_account_settings_summary">Preferences, e-mail, password and My Feed</string>
-    <string name="pornhoarder_add_to_watchlist">Add to Watchlist</string>
-    <string name="pornhoarder_remove_from_watchlist">Remove from Watchlist</string>
-    <string name="pornhoarder_add_to_favourites">Add to Favourites</string>
-    <string name="pornhoarder_remove_from_favourites">Remove from Favourites</string>
-    <string name="pornhoarder_card_options">Options</string>
     <string name="pornhoarder_account_signed_in_as">Signed in as %1$s</string>
     <string name="pornhoarder_account_profile">Open Profile</string>
     <string name="pornhoarder_account_settings_title">Site Account Settings</string>

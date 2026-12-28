@@ -881,4 +881,33 @@ anal</textarea>
             PornHoarderExtractors.streamtape(streamtape, "https://streamtape.to"),
         )
     }
+
+    @Test
+    fun unpacksLongLuluPackedPlayer() {
+        val stream =
+            "https://cdn1015.cdn-tnmr.org/hls2/01/03964/demo_h/master.m3u8?t=token&s=1&e=28800"
+        val padding = "a".repeat(4096)
+        val payload = "var pad=\"$padding\";0:\"1\""
+        val words = "file|$stream"
+        val packed = """
+            <html><body>
+            <script type='text/javascript'>eval(function(p,a,c,k,e,d){while(c--)if(k[c])p=p.replace(new RegExp('\\b'+c.toString(a)+'\\b','g'),k[c]);return p}('$payload',36,2,'$words'.split('|')))
+            </script></body></html>
+        """.trimIndent()
+        assertEquals(stream, PornHoarderExtractors.lulu(packed))
+        assertEquals(1, PornHoarderExtractors.unpackAll(packed).size)
+    }
+
+    @Test
+    fun extractsEscapedLuluStreamUrl() {
+        val html = """
+            <script>
+            jwplayer("vplayer").setup({sources:[{file:"https:\/\/cdn1015.cdn-tnmr.org\/hls2\/demo_h\/master.m3u8?t=token\u0026e=28800"}]})
+            </script>
+        """.trimIndent()
+        assertEquals(
+            "https://cdn1015.cdn-tnmr.org/hls2/demo_h/master.m3u8?t=token&e=28800",
+            PornHoarderExtractors.lulu(html),
+        )
+    }
 }

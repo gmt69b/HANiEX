@@ -6,16 +6,16 @@ import org.json.JSONObject
 /** Pure page parsing for the PornHoarder gateway and stream hosts. */
 object PornHoarderExtractors {
 
-    private val PACKED_REGEX = Regex(
-        """eval\(function\(p,a,c,k,e,d\)\{.*?\}\('((?:[^'\\]|\\.)*)',(\d+),(\d+),'((?:[^'\\]|\\.)*)'\.split\('\|'\)""",
-        RegexOption.DOT_MATCHES_ALL,
-    )
+    private const val PACKED_MARKER = "eval(function(p,a,c,k,e,"
     private val IFRAME_REGEX = Regex(
         """<iframe[^>]+src=["']([^"']+)["']""",
         RegexOption.IGNORE_CASE,
     )
     private val MIXDROP_WURL = Regex("""MDCore\.wurl\s*=\s*["']([^"']+)["']""")
-    private val LULU_FILE = Regex("""file\s*:\s*["'](https?://[^"']+\.m3u8[^"']*)["']""")
+    private val LULU_FILE = Regex(
+        """file\s*:\s*["']((?:https?:)?//[^"']+\.m3u8[^"']*)["']""",
+        RegexOption.IGNORE_CASE,
+    )
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('(?:robotlink|ideoooolink|norobotlink)'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
     )
@@ -47,16 +47,90 @@ object PornHoarderExtractors {
 
     private val VOE_MARKERS = listOf("@$", "^^", "~@", "%?", "*~", "!!", "#&")
 
-    fun unpackAll(html: String): List<String> =
-        PACKED_REGEX.findAll(html).mapNotNull { m ->
-            runCatching {
-                unpack(
-                    payload = m.groupValues[1].replace("\\'", "'").replace("\\\\", "\\"),
-                    radix = m.groupValues[2].toInt(),
-                    words = m.groupValues[4].split('|'),
-                )
-            }.getOrNull()
-        }.toList()
+    private data class ParsedString(val value: String, val end: Int)
+
+    /**
+     * Parses packed JavaScript manually instead of with a regex. Long packer payloads
+     * (LuluStream pages can carry several KB) overflow the regex engine's stack when matched
+     * with nested quantified groups such as `(?:[^'\\]|\\.)*`.
+     */
+    fun unpackAll(html: String): List<String> {
+        val results = mutableListOf<String>()
+        var from = 0
+        while (from < html.length) {
+            val marker = html.indexOf(PACKED_MARKER, from)
+            if (marker < 0) break
+            val parsed = runCatching { parsePacked(html, marker) }.getOrNull()
+            if (parsed != null) {
+                results.add(parsed.first)
+                from = parsed.second
+            } else {
+                from = marker + PACKED_MARKER.length
+            }
+        }
+        return results
+    }
+
+    private fun parsePacked(html: String, marker: Int): Pair<String, Int>? {
+        val bodyEnd = html.indexOf("}('", marker)
+        if (bodyEnd < 0) return null
+        var cursor = bodyEnd + 2
+        val payload = parseJsString(html, cursor, '\'') ?: return null
+        cursor = skipPackedSpace(html, payload.end)
+        if (html.getOrNull(cursor) != ',') return null
+        cursor++
+
+        val radixStart = skipPackedSpace(html, cursor)
+        var radixEnd = radixStart
+        while (html.getOrNull(radixEnd)?.isDigit() == true) radixEnd++
+        val radix = html.substring(radixStart, radixEnd).toIntOrNull() ?: return null
+        if (radix !in 2..62) return null
+        cursor = skipPackedSpace(html, radixEnd)
+        if (html.getOrNull(cursor) != ',') return null
+        cursor++
+
+        val countStart = skipPackedSpace(html, cursor)
+        var countEnd = countStart
+        while (html.getOrNull(countEnd)?.isDigit() == true) countEnd++
+        html.substring(countStart, countEnd).toIntOrNull() ?: return null
+        cursor = skipPackedSpace(html, countEnd)
+        if (html.getOrNull(cursor) != ',') return null
+        cursor = skipPackedSpace(html, cursor + 1)
+
+        val quote = html.getOrNull(cursor) ?: return null
+        if (quote != '\'' && quote != '"') return null
+        val words = parseJsString(html, cursor, quote) ?: return null
+        cursor = skipPackedSpace(html, words.end)
+        if (!html.startsWith(".split(", cursor)) return null
+        val unpacked = unpack(payload.value, radix, words.value.split('|'))
+        return unpacked to cursor
+    }
+
+    private fun parseJsString(text: String, start: Int, quote: Char): ParsedString? {
+        if (text.getOrNull(start) != quote) return null
+        val out = StringBuilder()
+        var i = start + 1
+        while (i < text.length) {
+            val c = text[i]
+            if (c == '\\' && i + 1 < text.length) {
+                val next = text[i + 1]
+                if (next == quote || next == '\\') out.append(next)
+                else out.append(c).append(next)
+                i += 2
+                continue
+            }
+            if (c == quote) return ParsedString(out.toString(), i + 1)
+            out.append(c)
+            i++
+        }
+        return null
+    }
+
+    private fun skipPackedSpace(text: String, start: Int): Int {
+        var i = start
+        while (i < text.length && text[i].isWhitespace()) i++
+        return i
+    }
 
     private fun unpack(payload: String, radix: Int, words: List<String>): String {
         val alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -69,10 +143,25 @@ object PornHoarderExtractors {
             }
             return n
         }
-        return Regex("""\b\w+\b""").replace(payload) { m ->
-            val index = decode(m.value)
-            if (index in words.indices && words[index].isNotEmpty()) words[index] else m.value
+        fun isTokenChar(c: Char): Boolean =
+            c in '0'..'9' || c in 'a'..'z' || c in 'A'..'Z' || c == '_'
+
+        val out = StringBuilder(payload.length)
+        var i = 0
+        while (i < payload.length) {
+            if (!isTokenChar(payload[i])) {
+                out.append(payload[i])
+                i++
+                continue
+            }
+            val start = i
+            while (i < payload.length && isTokenChar(payload[i])) i++
+            val token = payload.substring(start, i)
+            val index = decode(token)
+            if (index in words.indices && words[index].isNotEmpty()) out.append(words[index])
+            else out.append(token)
         }
+        return out.toString()
     }
 
     /** Main host iframe embedded by the gateway player response. */
@@ -111,9 +200,18 @@ object PornHoarderExtractors {
 
     fun lulu(html: String): String? {
         val texts = listOf(html) + unpackAll(html)
-        for (text in texts) {
+        for (raw in texts) {
+            val text = raw
+                .replace("\\/", "/")
+                .replace("\\u0026", "&", ignoreCase = true)
+                .replace("\\u002f", "/", ignoreCase = true)
+                .replace("&amp;", "&")
+                .replace("&#038;", "&")
+                .replace("&#38;", "&")
             val url = LULU_FILE.find(text)?.groupValues?.get(1)?.trim().orEmpty()
-            if (url.isNotBlank()) return url
+            if (url.isNotBlank()) {
+                return if (url.startsWith("//")) "https:$url" else url
+            }
         }
         return null
     }
@@ -187,8 +285,11 @@ object PornHoarderExtractors {
         texts.forEach { raw ->
             val text = raw
                 .replace("\\/", "/")
-                .replace("\\u0026", "&")
+                .replace("\\u0026", "&", ignoreCase = true)
+                .replace("\\u002f", "/", ignoreCase = true)
                 .replace("&amp;", "&")
+                .replace("&#038;", "&")
+                .replace("&#38;", "&")
             MEDIA_URL_REGEX.findAll(text).forEach { urls.add(it.value) }
             FILE_FIELD_REGEX.findAll(text).forEach { m ->
                 val value = m.groupValues[1].trim()

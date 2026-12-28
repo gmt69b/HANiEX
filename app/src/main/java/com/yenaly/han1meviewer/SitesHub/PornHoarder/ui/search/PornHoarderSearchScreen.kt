@@ -47,7 +47,6 @@ fun PornHoarderSearchScreen(
     viewModel: PornHoarderListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
     var filters by remember { mutableStateOf(PornHoarderSearchFilters()) }
     var lastQuery by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
 
@@ -89,9 +88,6 @@ fun PornHoarderSearchScreen(
                 onOpenVideo = onNavigateToVideo,
                 emptyHint = stringResource(R.string.pornhoarder_no_results),
                 modifier = Modifier.weight(1f),
-                cardActions = cardActions,
-                onToggleWatchlist = { viewModel.toggleCardWatchlist(it) },
-                onToggleFavourite = { viewModel.toggleCardFavourite(it) },
             )
         }
     }

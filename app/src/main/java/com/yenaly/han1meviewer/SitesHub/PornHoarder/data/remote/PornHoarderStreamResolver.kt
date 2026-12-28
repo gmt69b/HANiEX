@@ -150,6 +150,9 @@ class PornHoarderStreamResolver @Inject constructor(
         if (key == "lulustream" || finalHost.contains("lulu") || finalHost.contains("lplaygo") ||
             finalHost.contains("luplaylu")
         ) {
+            // LuluStream binds the signed CDN URL to the User-Agent that fetched the embed
+            // page. Both this request and the player's OkHttpDataSource inherit the shared
+            // client's app User-Agent, so keep them on the same client/interceptor chain.
             PornHoarderExtractors.lulu(html)?.let {
                 return listOf(source(finalLabel, it, "$pageOrigin/"))
             }

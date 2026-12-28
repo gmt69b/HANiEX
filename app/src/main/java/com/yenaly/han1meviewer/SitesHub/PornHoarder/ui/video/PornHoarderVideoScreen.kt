@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Storage
@@ -73,13 +74,11 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderImageLoader
-import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderCardActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderNetwork
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.history.PornHoarderHistoryViewModel
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.PornHoarderGridCard
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home.rememberPornHoarderGridColumns
-import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
@@ -177,7 +176,6 @@ fun PornHoarderVideoScreen(
     val streamState by viewModel.streamState.collectAsStateWithLifecycle()
     val referer by viewModel.referer.collectAsStateWithLifecycle()
     val actions by viewModel.actions.collectAsStateWithLifecycle()
-    val relatedActions by viewModel.relatedActions.collectAsStateWithLifecycle()
     val loggedIn by PornHoarderAuth.loggedIn.collectAsStateWithLifecycle()
 
     var pendingResume by remember { mutableLongStateOf(0L) }
@@ -416,13 +414,10 @@ fun PornHoarderVideoScreen(
                             onNavigateToList = onNavigateToList,
                             onNavigateToAccount = onNavigateToAccount,
                             actions = actions,
-                            relatedActions = relatedActions,
                             loggedIn = loggedIn,
                             onToggleFavourite = { viewModel.toggleFavourite() },
                             onToggleWatchlist = { viewModel.toggleWatchlist() },
                             onLike = { viewModel.likeVideo() },
-                            onToggleRelatedWatchlist = { viewModel.toggleRelatedWatchlist(it) },
-                            onToggleRelatedFavourite = { viewModel.toggleRelatedFavourite(it) },
                             subtitleCount = subtitles.count,
                             subtitlesVisible = subtitles.visible,
                             onToggleSubtitles = { subtitles.visible = it },
@@ -450,13 +445,10 @@ private fun PornHoarderVideoContent(
     onNavigateToList: (String, String) -> Unit,
     onNavigateToAccount: () -> Unit,
     actions: PornHoarderVideoActionsState,
-    relatedActions: Map<String, PornHoarderCardActions>,
     loggedIn: Boolean,
     onToggleFavourite: () -> Unit,
     onToggleWatchlist: () -> Unit,
     onLike: () -> Unit,
-    onToggleRelatedWatchlist: (HanimeInfo) -> Unit,
-    onToggleRelatedFavourite: (HanimeInfo) -> Unit,
     subtitleCount: Int,
     subtitlesVisible: Boolean,
     onToggleSubtitles: (Boolean) -> Unit,
@@ -547,58 +539,70 @@ private fun PornHoarderVideoContent(
                         }
                     }
                 }
+                val lockedDescription = stringResource(R.string.pornhoarder_account_required)
+                val lockIcon: (@Composable () -> Unit)? = if (!loggedIn) {
+                    {
+                        Icon(
+                            imageVector = Icons.Filled.Lock,
+                            contentDescription = lockedDescription,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                } else {
+                    null
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (loggedIn) {
-                        FilterChip(
-                            selected = actions.favourite,
-                            onClick = onToggleFavourite,
-                            enabled = actions.busy == null,
-                            label = {
-                                Text(
-                                    stringResource(
-                                        if (actions.favourite) R.string.pornhoarder_favourited
-                                        else R.string.pornhoarder_favourite,
-                                    )
+                    FilterChip(
+                        selected = actions.favourite,
+                        onClick = onToggleFavourite,
+                        enabled = loggedIn && actions.busy == null,
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (actions.favourite) R.string.pornhoarder_favourited
+                                    else R.string.pornhoarder_favourite,
                                 )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = if (actions.favourite) Icons.Filled.Favorite
-                                    else Icons.Filled.FavoriteBorder,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (actions.favourite) Icons.Filled.Favorite
+                                else Icons.Filled.FavoriteBorder,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                        trailingIcon = lockIcon,
+                    )
+                    FilterChip(
+                        selected = actions.inWatchlist,
+                        onClick = onToggleWatchlist,
+                        enabled = loggedIn && actions.busy == null,
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (actions.inWatchlist) R.string.pornhoarder_in_watchlist
+                                    else R.string.pornhoarder_watchlist,
                                 )
-                            },
-                        )
-                        FilterChip(
-                            selected = actions.inWatchlist,
-                            onClick = onToggleWatchlist,
-                            enabled = actions.busy == null,
-                            label = {
-                                Text(
-                                    stringResource(
-                                        if (actions.inWatchlist) R.string.pornhoarder_in_watchlist
-                                        else R.string.pornhoarder_watchlist,
-                                    )
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = if (actions.inWatchlist) Icons.Filled.Bookmark
-                                    else Icons.Filled.BookmarkBorder,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                        )
-                    }
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (actions.inWatchlist) Icons.Filled.Bookmark
+                                else Icons.Filled.BookmarkBorder,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                        trailingIcon = lockIcon,
+                    )
                     FilterChip(
                         selected = actions.liked,
                         onClick = onLike,
-                        enabled = !actions.liked && actions.busy == null,
+                        enabled = loggedIn && !actions.liked && actions.busy == null,
                         label = {
                             Text(
                                 stringResource(
@@ -615,6 +619,7 @@ private fun PornHoarderVideoContent(
                                 modifier = Modifier.size(18.dp),
                             )
                         },
+                        trailingIcon = lockIcon,
                     )
                 }
             }
@@ -879,12 +884,9 @@ private fun PornHoarderVideoContent(
                         PornHoarderGridCard(
                             modifier = Modifier.weight(1f),
                             video = item,
-                            actions = relatedActions[item.videoCode] ?: PornHoarderCardActions(),
                             isWatched = item.videoCode in watched,
                             imageLoader = imageLoader,
                             onOpen = { onNavigateToVideo(item.videoCode) },
-                            onToggleWatchlist = { onToggleRelatedWatchlist(item) },
-                            onToggleFavourite = { onToggleRelatedFavourite(item) },
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

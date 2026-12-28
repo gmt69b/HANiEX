@@ -33,7 +33,6 @@ fun PornHoarderHomeScreen(
     viewModel: PornHoarderListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
     val sections = remember(PornHoarderConstants.BASE_URL) {
         PornHoarderSettings.visibleSections()
     }
@@ -83,9 +82,6 @@ fun PornHoarderHomeScreen(
             onRetry = { viewModel.refresh() },
             onLoadMore = { viewModel.loadMore() },
             onOpenVideo = onNavigateToVideo,
-            cardActions = cardActions,
-            onToggleWatchlist = { viewModel.toggleCardWatchlist(it) },
-            onToggleFavourite = { viewModel.toggleCardFavourite(it) },
         )
     }
 }

@@ -78,7 +78,6 @@ fun PornHoarderListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channel by viewModel.channel.collectAsStateWithLifecycle()
     val channelBusy by viewModel.channelBusy.collectAsStateWithLifecycle()
-    val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
 
     if (isPornHoarderAccountPath(path) && !loggedIn) {
         LoginLockedScreen(
@@ -159,9 +158,6 @@ fun PornHoarderListScreen(
                     onLoadMore = { viewModel.loadMore() },
                     onOpenVideo = onNavigateToVideo,
                     emptyHint = emptyHint,
-                    cardActions = cardActions,
-                    onToggleWatchlist = { viewModel.toggleCardWatchlist(it) },
-                    onToggleFavourite = { viewModel.toggleCardFavourite(it) },
                 )
             }
         } else {
@@ -194,9 +190,6 @@ fun PornHoarderListScreen(
                 onOpenVideo = onNavigateToVideo,
                 header = channelHeader,
                 emptyHint = emptyHint,
-                cardActions = cardActions,
-                onToggleWatchlist = { viewModel.toggleCardWatchlist(it) },
-                onToggleFavourite = { viewModel.toggleCardFavourite(it) },
             )
         }
     }

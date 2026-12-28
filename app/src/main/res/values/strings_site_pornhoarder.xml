@@ -90,11 +90,6 @@
     <string name="pornhoarder_my_library">我的資料庫</string>
     <string name="pornhoarder_account_settings">帳號設定</string>
     <string name="pornhoarder_account_settings_summary">個人偏好、電郵、密碼與我的動態</string>
-    <string name="pornhoarder_add_to_watchlist">加入觀看清單</string>
-    <string name="pornhoarder_remove_from_watchlist">從觀看清單移除</string>
-    <string name="pornhoarder_add_to_favourites">加入收藏</string>
-    <string name="pornhoarder_remove_from_favourites">從收藏移除</string>
-    <string name="pornhoarder_card_options">選項</string>
     <string name="pornhoarder_account_signed_in_as">已登入：%1$s</string>
     <string name="pornhoarder_account_profile">開啟個人頻道</string>
     <string name="pornhoarder_account_settings_title">網站帳號設定</string>

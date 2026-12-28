@@ -90,11 +90,6 @@
     <string name="pornhoarder_my_library">我的片库</string>
     <string name="pornhoarder_account_settings">账号设置</string>
     <string name="pornhoarder_account_settings_summary">偏好设置、邮箱、密码与我的动态</string>
-    <string name="pornhoarder_add_to_watchlist">加入观看清单</string>
-    <string name="pornhoarder_remove_from_watchlist">从观看清单移除</string>
-    <string name="pornhoarder_add_to_favourites">加入收藏</string>
-    <string name="pornhoarder_remove_from_favourites">从收藏移除</string>
-    <string name="pornhoarder_card_options">选项</string>
     <string name="pornhoarder_account_signed_in_as">已登录：%1$s</string>
     <string name="pornhoarder_account_profile">打开个人频道</string>
     <string name="pornhoarder_account_settings_title">网站账号设置</string>
