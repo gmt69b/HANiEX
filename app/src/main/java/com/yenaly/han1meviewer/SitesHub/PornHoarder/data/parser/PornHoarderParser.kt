@@ -531,14 +531,6 @@ object PornHoarderParser {
         val authorUrl = authorAnchor?.absUrl("href").orEmpty().ifBlank {
             authorAnchor?.attr("href").orEmpty()
         }
-        val authorAvatarUrl = doc.selectFirst(".video-detail-meta .video-author .user-avatar-image")
-            ?.realImageUrl().orEmpty()
-            .ifBlank {
-                doc.selectFirst(".video-detail-meta .video-author .user-avatar img")?.realImageUrl().orEmpty()
-            }
-            .ifBlank {
-                doc.selectFirst(".video-author .user-avatar-image")?.realImageUrl().orEmpty()
-            }
 
         val descriptionContainer = doc.selectFirst(".video-detail-description")
         val description = parseDetailDescription(descriptionContainer)
@@ -581,7 +573,6 @@ object PornHoarderParser {
             size = size,
             authorName = authorName,
             authorUrl = authorUrl,
-            authorAvatarUrl = authorAvatarUrl,
             durationSeconds = durationSeconds,
             description = description,
             embedUrl = embedUrl,

@@ -164,9 +164,6 @@
     <string name="pornhoarder_profile_kind_pornstar">女优</string>
     <string name="pornhoarder_profile_kind_studio">片商</string>
     <string name="pornhoarder_profile_kind_tag">标签</string>
-    <string name="pornhoarder_channel_tab_home">频道首页</string>
-    <string name="pornhoarder_channel_tab_videos">所有视频</string>
-    <string name="pornhoarder_channel_tab_popular">热门视频</string>
     <string name="pornhoarder_account_profile_summary">打开你的公开频道页面</string>
     <string name="pornhoarder_account_watchlist_summary">你保存起来稍后观看的视频</string>
     <string name="pornhoarder_account_favourites_summary">你标记为收藏的视频</string>

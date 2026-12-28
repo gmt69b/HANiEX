@@ -110,7 +110,7 @@ object PornHoarderConstants {
         """^/(?:(?:tag|pornstar|studio|porn-tag|porn-star|porn-studio|user)/[^/&]+)$"""
     )
     private val CHANNEL_VIDEOS_REGEX = Regex(
-        """^/(?:(?:tag|pornstar|studio|porn-tag|porn-star|porn-studio)/[^/]+/(?:videos|popular-videos)(?:/.*)?|user/[^/&]+&action=videos(?:&page=\d+)?)$"""
+        """^/(?:(?:tag|pornstar|studio|porn-tag|porn-star|porn-studio)/[^/]+/videos(?:/.*)?|user/[^/&]+&action=videos(?:&page=\d+)?)$"""
     )
     private val TERMS_PATHS = setOf(
         "/categories/",
@@ -131,17 +131,13 @@ object PornHoarderConstants {
         return CHANNEL_PATH_REGEX.matches(clean) || CHANNEL_VIDEOS_REGEX.matches(clean)
     }
 
-    /**
-     * Channel pages keep their own section path: the base path opens the Channel Home tab,
-     * while `/videos/` and `/popular-videos/` are their own tabs.
-     */
+    /** Channel pages open their paginated "All Videos" tab; detail links point at the base channel. */
     fun normalizeListPath(path: String): String {
         val withQuery = path.trim()
         val clean = withQuery.substringBefore('?').trimEnd('/')
         if (clean.startsWith("/user/")) return withQuery
-        if (CHANNEL_PATH_REGEX.matches(clean)) return "$clean/"
+        if (CHANNEL_PATH_REGEX.matches(clean)) return "$clean/videos/"
         if (clean.endsWith("/videos")) return "$clean/"
-        if (clean.endsWith("/popular-videos")) return "$clean/"
         return withQuery
     }
 
@@ -215,11 +211,6 @@ object PornHoarderConstants {
             clean.contains("/videos/page/") -> {
                 val channel = clean.substringBefore("/videos/page/")
                 "$base/$channel/videos/page/$pageNum/"
-            }
-
-            clean.contains("/popular-videos/page/") -> {
-                val channel = clean.substringBefore("/popular-videos/page/")
-                "$base/$channel/popular-videos/page/$pageNum/"
             }
 
             clean.isEmpty() ->
