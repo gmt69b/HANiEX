@@ -86,6 +86,7 @@
     <string name="pornhoarder_account_website_login">Sign in on the website instead</string>
     <string name="pornhoarder_favourite_videos">Favourite Videos</string>
     <string name="pornhoarder_subscriptions">My Subscriptions</string>
+    <string name="pornhoarder_subscriptions_feed_hint">Latest videos from channels you subscribe to</string>
     <string name="pornhoarder_account_settings">Account Settings</string>
     <string name="pornhoarder_add_to_watchlist">Add to Watchlist</string>
     <string name="pornhoarder_remove_from_watchlist">Remove from Watchlist</string>

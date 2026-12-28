@@ -145,8 +145,18 @@ class PornHoarderRepo @Inject constructor(
             doc.selectFirst("input[name=username], input[type=password], .h-captcha") != null &&
                 doc.selectFirst(".video-list .video") == null
         }
-        if (loginPage) throw IOException("Sign in to view your $label")
-        withContext(Dispatchers.Default) { PornHoarderParser.parseListPage(html, page) }
+        if (loginPage) {
+            // The saved cookie is stale: flip the account state so the list gate appears.
+            PornHoarderAuth.logout()
+            throw IOException("Sign in to view your $label")
+        }
+        val parsed = withContext(Dispatchers.Default) { PornHoarderParser.parseListPage(html, page) }
+        if (parsed.items.isEmpty() &&
+            withContext(Dispatchers.Default) { !PornHoarderParser.isAccountEmptyPage(html) }
+        ) {
+            throw IOException("Could not read your $label")
+        }
+        parsed
     }
 
     /** The signed-in account's watchlist, shown in-app as a normal video list. */
@@ -401,6 +411,8 @@ class PornHoarderRepo @Inject constructor(
             throw PornHoarderLoginException("Sign in failed")
         }
         PornHoarderAuth.onLoginFinished()
+        // checkSession is timeout-bounded; an explicit login-page answer fails the sign-in,
+        // while a transient network error keeps the just-confirmed login response.
         if (PornHoarderAuth.checkSession() == false) {
             PornHoarderAuth.logout()
             throw PornHoarderLoginException("Sign in failed")

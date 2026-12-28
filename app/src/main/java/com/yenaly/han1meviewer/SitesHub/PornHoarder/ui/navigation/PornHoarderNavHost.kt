@@ -136,6 +136,9 @@ fun PornHoarderNavHost(
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(PornHoarderVideoRoute(code))
                 },
+                onSignIn = {
+                    navigator.navigateSafely(PornHoarderAccountRoute)
+                },
             )
         }
 
@@ -190,7 +193,10 @@ fun PornHoarderNavHost(
         }
 
         screen<PornHoarderAccountSettingsRoute> {
-            PornHoarderAccountSettingsScreen(onBack = { navigator.goBack() })
+            PornHoarderAccountSettingsScreen(
+                onBack = { navigator.goBack() },
+                onSignIn = { navigator.navigateSafely(PornHoarderAccountRoute) },
+            )
         }
 
         siteHubEntries(

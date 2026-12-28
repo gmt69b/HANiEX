@@ -82,7 +82,6 @@ fun PornHoarderAccountScreen(
     val launchLogin = rememberPornHoarderLoginLauncher { signedIn ->
         if (signedIn) PornHoarderAuth.reload()
     }
-    var checking by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<String?>(null) }
     var signingOut by remember { mutableStateOf(false) }
 
@@ -95,7 +94,6 @@ fun PornHoarderAccountScreen(
 
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val expiredText = stringResource(R.string.pornhoarder_account_session_expired)
-    val checkingText = stringResource(R.string.pornhoarder_account_checking)
     val loginFailedText = stringResource(R.string.pornhoarder_account_login_error)
     val captchaFailedText = stringResource(R.string.pornhoarder_account_captcha_error)
     val networkText = stringResource(R.string.pornhoarder_account_login_network)
@@ -103,22 +101,33 @@ fun PornHoarderAccountScreen(
     val captchaRequiredText = stringResource(R.string.pornhoarder_account_captcha_required)
 
     suspend fun refresh() {
-        checking = true
-        val ok = PornHoarderAuth.checkSession()
-        checking = false
-        if (ok == false) {
+        if (!PornHoarderAuth.hasSavedSession) {
             PornHoarderAuth.reload()
-            message = expiredText
-        } else {
             message = null
+            return
+        }
+        // Verify a cached session in the background without a blocking "checking" screen:
+        // the form stays usable and a valid session flips to the signed-in state when the
+        // bounded probe completes. The probe has its own timeout + call timeout.
+        val ok = runCatching {
+            kotlinx.coroutines.withTimeoutOrNull(12_000L) {
+                PornHoarderAuth.checkSession()
+            }
+        }.getOrNull()
+        when (ok) {
+            false -> {
+                PornHoarderAuth.reload()
+                message = expiredText
+            }
+
+            true -> message = null
+            // null: transient network/challenge result. Keep the saved session untouched.
+            else -> Unit
         }
     }
 
     LaunchedEffect(Unit) {
-        if (PornHoarderAuth.hasSavedSession) refresh() else {
-            PornHoarderAuth.reload()
-            checking = false
-        }
+        refresh()
     }
 
     LaunchedEffect(loggedIn) {
@@ -126,7 +135,7 @@ fun PornHoarderAccountScreen(
             loginError = null
             password = ""
             captchaToken = ""
-            refresh()
+            captchaKey++
         }
     }
 
@@ -193,10 +202,8 @@ fun PornHoarderAccountScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            when {
-                checking -> CheckingCard(text = checkingText)
-
-                !loggedIn -> SignInForm(
+            if (!loggedIn) {
+                SignInForm(
                     username = username,
                     onUsernameChange = { username = it },
                     password = password,
@@ -222,8 +229,8 @@ fun PornHoarderAccountScreen(
                     onReset = { launchLogin(PornHoarderLoginMode.RESET) },
                     onWebsiteLogin = { launchLogin(PornHoarderLoginMode.LOGIN) },
                 )
-
-                else -> SignedInCard(
+            } else {
+                SignedInCard(
                     username = signedInUsername,
                     signingOut = signingOut,
                     onOpenSite = {
@@ -251,25 +258,6 @@ fun PornHoarderAccountScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun CheckingCard(text: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Default.AccountCircle,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(48.dp),
-        )
-        Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

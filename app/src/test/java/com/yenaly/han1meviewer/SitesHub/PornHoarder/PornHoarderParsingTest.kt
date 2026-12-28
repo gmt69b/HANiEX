@@ -88,6 +88,83 @@ class PornHoarderParsingTest {
             "https://ww8.pornhoarder.org/studios/",
             PornHoarderConstants.pagedUrl("/studios/", 2),
         )
+        // Account lists paginate with ?page=N on the live site, not /page/N/.
+        assertEquals(
+            "https://ww8.pornhoarder.org/subscriptions/",
+            PornHoarderConstants.pagedUrl("/subscriptions/", 1),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/subscriptions/?page=2",
+            PornHoarderConstants.pagedUrl("/subscriptions/", 2),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/watchlist/?page=3",
+            PornHoarderConstants.pagedUrl("/watchlist/", 3),
+        )
+        assertEquals(
+            "https://ww8.pornhoarder.org/favourite-videos/?page=2",
+            PornHoarderConstants.pagedUrl("/favourite-videos/", 2),
+        )
+    }
+
+    @Test
+    fun parsesSubscriptionFeedAndRecognisesEmptyAccountPages() {
+        val feed = """
+            <main>
+              <div class="page-header"><h1>My Subscriptions Feed</h1></div>
+              <div class="container">
+                <div class="video-list">
+                  <div class="video">
+                    <div class="video-options-list">
+                      <ul>
+                        <li class="js_options_watchlist_add" data-id="TOKEN" data-action="add"></li>
+                        <li class="js_options_favourites_add" data-id="TOKEN" data-action="add"></li>
+                      </ul>
+                    </div>
+                    <article>
+                      <a href="/video/sexmex-paola-rubie-ln-insatiable-milf/TOKEN" class="video-link">
+                        <div class="video-image-container double-image">
+                          <div class="video-image primary b-lazy" data-src="https://pornhoarder.pics/img/small/50/demo_1.jpg"></div>
+                          <div class="video-length">31:10</div>
+                        </div>
+                        <div class="video-content">
+                          <h1>SexMex Paola Rubiel N Insatiable Milf</h1>
+                          <div class="video-meta">
+                            <div class="item"><img src="/img/server_icons/45.png" alt="ico" /> lulustream</div>
+                            <div class="item">3 weeks ago</div>
+                            <div class="item">304.5 MB</div>
+                          </div>
+                        </div>
+                      </a>
+                    </article>
+                  </div>
+                </div>
+                <ul class="pagination">
+                  <li><a href="/subscriptions/?page=1" class="pagination-button" data-page="1">1</a></li>
+                  <li><a href="/subscriptions/?page=2" class="pagination-button" data-page="2">2</a></li>
+                  <li class="next"><a href="/subscriptions/?page=2" data-page="2">Next</a></li>
+                </ul>
+              </div>
+            </main>
+        """.trimIndent()
+        val page = PornHoarderParser.parseListPage(feed, 1)
+        assertEquals(1, page.items.size)
+        assertEquals("sexmex-paola-rubie-ln-insatiable-milf/TOKEN", page.items.first().videoCode)
+        assertEquals("SexMex Paola Rubiel N Insatiable Milf", page.items.first().title)
+        assertEquals("31:10", page.items.first().duration)
+        assertTrue(page.hasNext)
+        assertFalse(PornHoarderParser.isAccountEmptyPage(feed))
+
+        val empty = """
+            <main><div class="page-header"><h1>My Subscriptions Feed</h1></div>
+            <div class="container">There are no videos. Subscribe to some channels to see their videos here.</div>
+            </main>
+        """.trimIndent()
+        assertTrue(PornHoarderParser.isAccountEmptyPage(empty))
+        val emptyPage = PornHoarderParser.parseListPage(empty, 1)
+        assertTrue(emptyPage.items.isEmpty())
+        assertFalse(emptyPage.hasNext)
+        assertFalse(PornHoarderParser.isAccountEmptyPage("<html><body>Just a moment...</body></html>"))
     }
 
     @Test

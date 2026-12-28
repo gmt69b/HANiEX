@@ -150,9 +150,24 @@ object PornHoarderParser {
         return pagination.selectFirst("li.next") != null
     }
 
+    /** Whether the account list page explicitly says the list is empty (not an unknown page). */
+    fun isAccountEmptyPage(html: String): Boolean {
+        val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
+        if (doc.selectFirst(".video-list .video") != null) return false
+        val text = cleanText(doc.body()?.text())
+        return text.contains("There are no videos", ignoreCase = true) ||
+            text.contains("no videos found", ignoreCase = true) ||
+            text.contains("You have no", ignoreCase = true) ||
+            text.contains("No subscriptions", ignoreCase = true)
+    }
+
     fun parseListPage(html: String, page: Int = 1): PornHoarderListPage {
         val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
-        val cards = doc.select(".video-list .video:not(.category)")
+        val cards = doc.select(".video-list .video:not(.category)").ifEmpty {
+            doc.select(".video-list article:not(.category)")
+        }.ifEmpty {
+            doc.select("article.video:not(.category)")
+        }
         val items = cards
             .mapNotNull(::parseCard)
             .distinctBy { it.videoCode }

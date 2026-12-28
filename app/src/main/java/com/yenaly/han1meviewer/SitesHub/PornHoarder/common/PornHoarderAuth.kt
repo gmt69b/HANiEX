@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
 /**
  * PornHoarder account session.
@@ -30,6 +32,8 @@ object PornHoarderAuth {
     private const val KEY_LOGGED_IN = "pornhoarder_auth_logged_in"
     private const val KEY_USERNAME = "pornhoarder_auth_username"
     private const val SESSION_LIFETIME_MS = 90L * 24 * 60 * 60 * 1000
+    private const val CALL_TIMEOUT_SECONDS = 8L
+    private const val SESSION_CHECK_TIMEOUT_MS = 10_000L
     private val USER_LINK_REGEX = Regex("""href=["']/user/([^/"'?]+)/?["']""")
     private val USER_TITLE_REGEX = Regex("""aside-title[^>]*>\s*([^<]+?)\s*</h4>""")
 
@@ -187,32 +191,39 @@ object PornHoarderAuth {
             .url(url)
             .get()
             .header("Accept", "text/html,application/xhtml+xml")
+            .cacheControl(okhttp3.CacheControl.FORCE_NETWORK)
             .build()
-        val outcome = runCatching {
-            // Don't follow redirects: an anonymous /watchlist/ 302s to /login/, while a
-            // signed-in request answers 200 with the account page.
-            PornHoarderNetwork.get().noRedirectClient.newCall(request).execute().use { response ->
-                val code = response.code
-                when {
-                    // A challenge or a server error says nothing about the account; keep the session.
-                    code == 403 || code >= 500 -> null
-                    code in 301..308 -> {
-                        val location = response.header("Location").orEmpty()
-                        if (location.contains("/login", ignoreCase = true)) false else true
-                    }
-                    code != 200 -> false
-                    else -> {
-                        val body = response.body?.string().orEmpty()
-                        if (LOGIN_MARKERS.any { it.containsMatchIn(body) }) {
-                            false
-                        } else {
-                            extractUsername(body).takeIf { it.isNotBlank() }?.let(::saveUsername)
-                            true
+        val outcome = withTimeoutOrNull(SESSION_CHECK_TIMEOUT_MS) {
+            runCatching {
+                // Don't follow redirects: an anonymous /watchlist/ 302s to /login/, while a
+                // signed-in request answers 200 with the account page. Bound the whole call so
+                // a stalled connection can never leave the account screen on "Checking…".
+                val client = PornHoarderNetwork.get().noRedirectClient.newBuilder()
+                    .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    val code = response.code
+                    when {
+                        // A challenge or a server error says nothing about the account; keep the session.
+                        code == 403 || code >= 500 -> null
+                        code in 301..308 -> {
+                            val location = response.header("Location").orEmpty()
+                            if (location.contains("/login", ignoreCase = true)) false else true
+                        }
+                        code != 200 -> false
+                        else -> {
+                            val body = response.body?.string().orEmpty()
+                            if (LOGIN_MARKERS.any { it.containsMatchIn(body) }) {
+                                false
+                            } else {
+                                extractUsername(body).takeIf { it.isNotBlank() }?.let(::saveUsername)
+                                true
+                            }
                         }
                     }
                 }
-            }
-        }.getOrNull()
+            }.getOrNull()
+        }
         if (outcome == null) return@withContext null
         if (!outcome) {
             sp.edit().remove(KEY_USERNAME).apply()

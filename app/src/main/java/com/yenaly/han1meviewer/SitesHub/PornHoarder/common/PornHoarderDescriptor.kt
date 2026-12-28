@@ -39,7 +39,9 @@ object PornHoarderDescriptor {
         downloadFolder = "PornHoarder",
         checkInKey = "pornhoarder",
         supportsSubscriptions = true,
-        usesPagesTab = true,
+        // Bottom navigation tab is "My Subscriptions" like XHamster; browse pages live in
+        // sections on that tab (the site's latest/trending/popular/random are home tabs).
+        usesPagesTab = false,
         gridColumnsSetting = true,
     )
 
@@ -82,33 +84,35 @@ object PornHoarderDescriptor {
                         d.libraryTitle,
                         listOf(
                             d.entry(d.str(R.string.watch_history), d.historyIcon, PornHoarderHistoryRoute),
+                            // Gated routes show the shared login-lock screen when signed out
+                            // (like XHamster's library), so always open the destination.
                             d.gatedEntry(
                                 d.str(R.string.pornhoarder_watchlist),
                                 R.drawable.ic_drawer_bookmark,
                                 PornHoarderListRoute(d.str(R.string.pornhoarder_watchlist), "/watchlist/"),
                                 d.loggedIn,
-                                PornHoarderAccountRoute,
+                                PornHoarderListRoute(d.str(R.string.pornhoarder_watchlist), "/watchlist/"),
                             ),
                             d.gatedEntry(
                                 d.str(R.string.pornhoarder_favourite_videos),
                                 R.drawable.ic_baseline_favorite_24,
                                 PornHoarderListRoute(d.str(R.string.pornhoarder_favourite_videos), "/favourite-videos/"),
                                 d.loggedIn,
-                                PornHoarderAccountRoute,
+                                PornHoarderListRoute(d.str(R.string.pornhoarder_favourite_videos), "/favourite-videos/"),
                             ),
                             d.gatedEntry(
                                 d.str(R.string.pornhoarder_subscriptions),
                                 R.drawable.ic_subscribtion,
                                 PornHoarderListRoute(d.str(R.string.pornhoarder_subscriptions), "/subscriptions/"),
                                 d.loggedIn,
-                                PornHoarderAccountRoute,
+                                PornHoarderListRoute(d.str(R.string.pornhoarder_subscriptions), "/subscriptions/"),
                             ),
                             d.gatedEntry(
                                 d.str(R.string.pornhoarder_account_settings),
                                 R.drawable.ic_baseline_settings_24,
                                 PornHoarderAccountSettingsRoute,
                                 d.loggedIn,
-                                PornHoarderAccountRoute,
+                                PornHoarderAccountSettingsRoute,
                             ),
                             d.entry(d.str(R.string.pornhoarder_account_title), R.drawable.ic_baseline_person_24, PornHoarderAccountRoute),
                         ),

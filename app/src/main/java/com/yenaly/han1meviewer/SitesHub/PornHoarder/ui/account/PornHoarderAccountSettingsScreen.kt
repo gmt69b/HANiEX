@@ -41,18 +41,31 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.ui.component.content.LoginLockedScreen
 
 @Composable
 fun PornHoarderAccountSettingsScreen(
     onBack: () -> Unit,
+    onSignIn: () -> Unit = {},
     viewModel: PornHoarderAccountSettingsViewModel = hiltViewModel(),
 ) {
+    val loggedIn by PornHoarderAuth.loggedIn.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    if (!loggedIn) {
+        LoginLockedScreen(
+            title = stringResource(R.string.pornhoarder_account_settings_title),
+            onBack = onBack,
+            onSignIn = onSignIn,
+        )
+        return
+    }
 
     var email by remember { mutableStateOf("") }
     var feedKeywords by remember { mutableStateOf("") }

@@ -20,8 +20,17 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteListScaffold
+import com.yenaly.han1meviewer.ui.component.content.LoginLockedScreen
+
+private fun isPornHoarderAccountPath(path: String): Boolean {
+    val clean = path.trim().substringBefore('?')
+    return clean.startsWith("/watchlist") ||
+        clean.startsWith("/favourite-videos") ||
+        clean.startsWith("/subscriptions")
+}
 
 @Composable
 fun PornHoarderListScreen(
@@ -29,12 +38,23 @@ fun PornHoarderListScreen(
     path: String,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
+    onSignIn: () -> Unit = {},
     viewModel: PornHoarderListViewModel = hiltViewModel(),
 ) {
+    val loggedIn by PornHoarderAuth.loggedIn.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channel by viewModel.channel.collectAsStateWithLifecycle()
     val channelBusy by viewModel.channelBusy.collectAsStateWithLifecycle()
     val cardActions by viewModel.cardActions.collectAsStateWithLifecycle()
+
+    if (isPornHoarderAccountPath(path) && !loggedIn) {
+        LoginLockedScreen(
+            title = title,
+            onBack = onBack,
+            onSignIn = onSignIn,
+        )
+        return
+    }
 
     LaunchedEffect(path) {
         viewModel.clearChannel()

@@ -86,6 +86,7 @@
     <string name="pornhoarder_account_website_login">改用网页登录</string>
     <string name="pornhoarder_favourite_videos">收藏视频</string>
     <string name="pornhoarder_subscriptions">我的订阅</string>
+    <string name="pornhoarder_subscriptions_feed_hint">订阅频道的最新影片</string>
     <string name="pornhoarder_account_settings">账号设置</string>
     <string name="pornhoarder_add_to_watchlist">加入观看清单</string>
     <string name="pornhoarder_remove_from_watchlist">从观看清单移除</string>

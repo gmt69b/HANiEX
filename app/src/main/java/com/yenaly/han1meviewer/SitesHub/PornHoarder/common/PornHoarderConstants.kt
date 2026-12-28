@@ -57,6 +57,7 @@ object PornHoarderConstants {
         """^/(?:(?:tag|pornstar|studio)/[^/]+/videos(?:/.*)?|user/[^/&]+&action=videos(?:&page=\d+)?)$"""
     )
     private val TERMS_PATHS = setOf("/categories/", "/pornstars/", "/studios/")
+    private val ACCOUNT_PAGED_PATHS = setOf("watchlist", "favourite-videos", "subscriptions")
 
     fun isTermsPath(path: String): Boolean {
         val clean = "/" + path.substringBefore('?').trim('/') + "/"
@@ -99,6 +100,12 @@ object PornHoarderConstants {
         val clean = raw.substringBefore('?').trim('/')
         val query = raw.substringAfter('?', "")
         return when {
+            clean in ACCOUNT_PAGED_PATHS -> {
+                // The account pages paginate with a query string, e.g. /subscriptions/?page=2.
+                if (page <= 1) "$BASE_URL/$clean/"
+                else "$BASE_URL/$clean/?page=${page.coerceAtLeast(1)}"
+            }
+
             clean == "hp" -> "$BASE_URL/hp/"
             clean.startsWith("trending-videos") ->
                 "$BASE_URL/trending-videos/?page=${page.coerceAtLeast(1)}"
