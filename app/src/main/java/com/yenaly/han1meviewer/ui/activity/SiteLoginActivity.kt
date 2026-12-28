@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.login.HentaiMamaWebLogin
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.login.PornHoarderWebLogin
 import com.yenaly.han1meviewer.SitesHub.PornHub.ui.login.PornHubWebLogin
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.login.RouVideoWebLogin
 import com.yenaly.han1meviewer.USER_AGENT
@@ -89,6 +90,7 @@ class SiteLoginActivity : AppCompatActivity() {
         const val HENTAI_MAMA = "hentaimama"
         const val ROU_VIDEO = "rouvideo"
         const val PORN_HUB = "pornhub"
+        const val PORN_HOARDER = "pornhoarder"
 
         private const val EXTRA_SITE = "login_site"
         private const val EXTRA_MODE = "login_mode"
@@ -102,6 +104,7 @@ class SiteLoginActivity : AppCompatActivity() {
             HENTAI_MAMA -> HentaiMamaWebLogin(mode)
             ROU_VIDEO -> RouVideoWebLogin(mode)
             PORN_HUB -> PornHubWebLogin()
+            PORN_HOARDER -> PornHoarderWebLogin(mode)
             else -> null
         }
     }

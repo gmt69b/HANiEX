@@ -23,6 +23,7 @@ import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.SitesHub.LatestLeaks.common.LatestLeaksConstants
 import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornOne.common.PornOneConstants
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants
@@ -200,6 +201,12 @@ object CloudflareSites {
         key = "perverZija", tag = "PZ", prefix = "pz",
         hostnames = { PerverZijaConstants.HOSTNAME },
         baseUrl = { PerverZijaConstants.BASE_URL },
+    )
+
+    val pornHoarder = site(
+        key = "pornHoarder", tag = "PornHoarder", prefix = "ph",
+        hostnames = { PornHoarderConstants.HOSTNAME },
+        baseUrl = { PornHoarderConstants.BASE_URL },
     )
 
     val pornOne = site(

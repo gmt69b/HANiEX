@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySettings
+import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryAuth
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork
 import com.yenaly.han1meviewer.R
 import androidx.compose.material.icons.Icons
@@ -77,6 +78,7 @@ fun LeakGallerySettingsScreen(onBack: () -> Unit) {
                 ),
                 icon = Icons.Filled.CleaningServices,
                 onClick = {
+                    LeakGalleryAuth.instance().clear()
                     LeakGalleryNetwork.get().clearCookies()
                     cookiesCleared = true
                 },
