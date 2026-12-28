@@ -155,4 +155,7 @@
     <string name="pornhoarder_info_author">Uploaded by</string>
     <string name="pornhoarder_settings_password_required">Enter a new password</string>
     <string name="pornhoarder_settings_password_mismatch">The new passwords do not match</string>
+    <string name="pornhoarder_servers_count">Servers (%1$d)</string>
+    <string name="pornhoarder_show_all_servers">Show all (%1$d)</string>
+    <string name="pornhoarder_show_less_servers">Show less</string>
 </resources>

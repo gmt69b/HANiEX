@@ -117,6 +117,7 @@ private const val RESUME_THRESHOLD_MS = 5_000L
 private const val RESUME_CLAMP_BACKOFF_MS = 5_000L
 private const val SAVE_INTERVAL_MS = 2_000L
 private const val DELTA_GUARD_MS = 10_000L
+private const val SERVER_PREVIEW_COUNT = 12
 
 private tailrec fun Context.findHostActivity(): Activity? = when (this) {
     is Activity -> this
@@ -456,10 +457,10 @@ private fun PornHoarderVideoContent(
 ) {
     val context = LocalContext.current
     val copiedText = stringResource(R.string.pornhoarder_copied)
+    val authorLabel = stringResource(R.string.pornhoarder_info_author)
     val pornstarsLabel = stringResource(R.string.pornhoarder_info_pornstars)
-    val tagsLabel = stringResource(R.string.pornhoarder_info_tags)
     val studiosLabel = stringResource(R.string.pornhoarder_info_studio)
-    val serversLabel = stringResource(R.string.pornhoarder_servers)
+    var showAllServers by remember(info.code) { mutableStateOf(false) }
 
     LazyColumn(
         state = listState,
@@ -740,6 +741,22 @@ private fun PornHoarderVideoContent(
         }
 
         val infoRows = buildList {
+            info.authorName.takeIf { it.isNotBlank() }?.let { name ->
+                val authorPath = info.authorPath
+                add(
+                    SiteInfoRow(
+                        label = authorLabel,
+                        values = listOf(
+                            SiteInfoValue(
+                                text = name,
+                                onClick = authorPath.takeIf { it.isNotBlank() }?.let { path ->
+                                    { onNavigateToList(name, path) }
+                                },
+                            ),
+                        ),
+                    ),
+                )
+            }
             info.pornstars.takeIf { it.isNotEmpty() }?.let { links ->
                 add(
                     SiteInfoRow(
@@ -766,38 +783,62 @@ private fun PornHoarderVideoContent(
                     ),
                 )
             }
-            info.tags.takeIf { it.isNotEmpty() }?.let { links ->
-                add(
-                    SiteInfoRow(
-                        label = tagsLabel,
-                        values = links.map { link ->
-                            SiteInfoValue(
-                                text = link.title,
-                                onClick = { onNavigateToList(link.title, link.path) },
-                            )
-                        },
-                    ),
-                )
-            }
-            info.servers.takeIf { it.isNotEmpty() }?.let { servers ->
-                add(
-                    SiteInfoRow(
-                        label = serversLabel,
-                        values = servers
-                            .distinctBy { it.host.ifBlank { it.label } }
-                            .take(12)
-                            .map { server ->
-                                SiteInfoValue(
-                                    text = server.label.ifBlank { server.host },
-                                    onClick = { onNavigateToVideo(server.code) },
-                                )
-                            },
-                    ),
-                )
-            }
         }
         if (infoRows.isNotEmpty()) {
             item(key = "info") { SiteVideoInfoBox(rows = infoRows) }
+        }
+
+        if (info.servers.isNotEmpty()) {
+            item(key = "servers") {
+                val labeledServers = remember(info.code, info.servers) {
+                    val bases = info.servers.map { server ->
+                        server.label.ifBlank { server.host }.ifBlank { "?" }
+                    }
+                    val totals = bases.groupingBy { it }.eachCount()
+                    val seen = mutableMapOf<String, Int>()
+                    info.servers.mapIndexed { index, server ->
+                        val base = bases[index]
+                        val number = (seen[base] ?: 0) + 1
+                        seen[base] = number
+                        server to if ((totals[base] ?: 0) > 1) "$base $number" else base
+                    }
+                }
+                val visibleServers = if (showAllServers) labeledServers
+                else labeledServers.take(SERVER_PREVIEW_COUNT)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteVideoSectionHeader(
+                        title = stringResource(
+                            R.string.pornhoarder_servers_count,
+                            labeledServers.size,
+                        )
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        visibleServers.forEach { (server, label) ->
+                            AssistChip(
+                                onClick = { onNavigateToVideo(server.code) },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                    if (labeledServers.size > SERVER_PREVIEW_COUNT) {
+                        TextButton(onClick = { showAllServers = !showAllServers }) {
+                            Text(
+                                if (showAllServers) {
+                                    stringResource(R.string.pornhoarder_show_less_servers)
+                                } else {
+                                    stringResource(
+                                        R.string.pornhoarder_show_all_servers,
+                                        labeledServers.size,
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         if (info.tags.isNotEmpty()) {

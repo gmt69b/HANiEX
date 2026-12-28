@@ -155,4 +155,7 @@
     <string name="pornhoarder_info_author">投稿者</string>
     <string name="pornhoarder_settings_password_required">新しいパスワードを入力してください</string>
     <string name="pornhoarder_settings_password_mismatch">新しいパスワードが一致しません</string>
+    <string name="pornhoarder_servers_count">サーバー (%1$d)</string>
+    <string name="pornhoarder_show_all_servers">すべて表示 (%1$d)</string>
+    <string name="pornhoarder_show_less_servers">折りたたむ</string>
 </resources>

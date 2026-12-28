@@ -19,6 +19,7 @@ import com.yenaly.han1meviewer.ui.activity.SiteWebLogin
 import com.yenaly.han1meviewer.util.autofill.WebLoginAutofill
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -44,6 +45,7 @@ class PornHoarderWebLogin(modeName: String?) : SiteWebLogin() {
     private val canAutoFinish = mode == PornHoarderLoginMode.LOGIN || !PornHoarderAuth.isLoggedIn
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var checkJob: Job? = null
 
     override val titleRes = when (mode) {
         PornHoarderLoginMode.SIGNUP -> R.string.pornhoarder_account_sign_up
@@ -70,39 +72,57 @@ class PornHoarderWebLogin(modeName: String?) : SiteWebLogin() {
         site != null && (host == site || host.endsWith(".$site"))
     }
 
+    private fun currentHeader(): String =
+        CookieManager.getInstance().getCookie(currentUrl ?: startUrl).orEmpty()
+
+    private fun finishWithSession(wasLoggedIn: Boolean, showFailure: Boolean) {
+        checkJob?.cancel()
+        checkJob = scope.launch {
+            if (PornHoarderAuth.checkSession() == true) {
+                if (wasLoggedIn) {
+                    // The app already had a valid session; the WebView may be anonymous or hold
+                    // older cookies, so keep the saved session instead of overwriting it.
+                    complete { }
+                } else {
+                    val fresh = currentHeader()
+                    if (fresh.isNotBlank()) {
+                        complete { PornHoarderAuth.onWebLoginFinished(fresh) }
+                    } else if (showFailure) {
+                        toast(R.string.pornhoarder_account_login_failed)
+                    }
+                }
+            } else if (showFailure) {
+                toast(R.string.pornhoarder_account_login_failed)
+            }
+        }
+    }
+
     override fun onPageFinished(view: WebView?, url: String?) {
         if (isFinished) return
         currentUrl = url
         val header = CookieManager.getInstance().getCookie(url ?: startUrl).orEmpty()
         autofill.onPageFinished(view, url)
         if (header.isBlank()) return
+        val wasLoggedIn = PornHoarderAuth.isLoggedIn
         // The WebView now holds the freshest cookies; copy them into the app's jar before probing.
         // When the app already has a session, keep it: the WebView can be anonymous after a
         // process restart, and replacing the saved cookies with those would sign the user out.
-        runCatching { PornHoarderNetwork.get().applyBrowserCookies(preferBrowser = !PornHoarderAuth.isLoggedIn) }
-        scope.launch {
-            if (canAutoFinish && PornHoarderAuth.checkSession() == true) {
-                complete { PornHoarderAuth.onWebLoginFinished(header) }
-            }
-        }
+        runCatching { PornHoarderNetwork.get().applyBrowserCookies(preferBrowser = !wasLoggedIn) }
+        if (canAutoFinish) finishWithSession(wasLoggedIn, showFailure = false)
     }
 
     override fun onDone() {
-        val header = CookieManager.getInstance().getCookie(currentUrl ?: startUrl).orEmpty()
+        if (isFinished) return
+        val header = currentHeader()
         if (header.isBlank()) {
             toast(R.string.pornhoarder_account_login_failed)
             return
         }
+        val wasLoggedIn = PornHoarderAuth.isLoggedIn
         runCatching {
-            PornHoarderNetwork.get().applyBrowserCookies(preferBrowser = !PornHoarderAuth.isLoggedIn)
+            PornHoarderNetwork.get().applyBrowserCookies(preferBrowser = !wasLoggedIn)
         }
-        scope.launch {
-            if (PornHoarderAuth.checkSession() == true) {
-                complete { PornHoarderAuth.onWebLoginFinished(header) }
-            } else {
-                toast(R.string.pornhoarder_account_login_failed)
-            }
-        }
+        finishWithSession(wasLoggedIn, showFailure = true)
     }
 
     private fun toast(@StringRes res: Int) {

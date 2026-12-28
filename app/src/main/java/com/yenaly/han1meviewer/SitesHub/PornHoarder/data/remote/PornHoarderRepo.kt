@@ -386,14 +386,12 @@ class PornHoarderRepo @Inject constructor(
             .header("Accept", "text/html,application/xhtml+xml")
             .header("Accept-Language", "en-US,en;q=0.9")
             .build()
-        val result = withContext(Dispatchers.IO) {
+        val html = withContext(Dispatchers.IO) {
             pornHoarderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                val finalPath = response.request.url.encodedPath
-                finalPath to response.body?.string().orEmpty()
+                response.body?.string().orEmpty()
             }
         }
-        val (finalPath, html) = result
         val parsed = withContext(Dispatchers.Default) {
             val doc = Jsoup.parse(html, PornHoarderConstants.BASE_URL)
             val hasLoginForm = doc.selectFirst("input[name=username], input[type=password], .h-captcha") != null
@@ -407,9 +405,10 @@ class PornHoarderRepo @Inject constructor(
         }
         val (error, hasLoginForm) = parsed
         if (!error.isNullOrBlank()) throw PornHoarderLoginException(error)
-        if (hasLoginForm || finalPath.contains("/login")) {
-            throw PornHoarderLoginException("Sign in failed")
-        }
+        // A successful login may land back on /login/ (for example via the page's referer), so
+        // the login form itself — not the path — is the failure signal. checkSession below is
+        // the final check that the cookies actually authenticate.
+        if (hasLoginForm) throw PornHoarderLoginException("Sign in failed")
         PornHoarderAuth.onLoginFinished()
         // checkSession is timeout-bounded; an explicit login-page answer fails the sign-in,
         // while a transient network error keeps the just-confirmed login response.
@@ -443,7 +442,7 @@ class PornHoarderRepo @Inject constructor(
         if (sources.isEmpty()) {
             val fallbackServers = parsed.servers
                 .filter { it.code != code }
-                .distinctBy { it.host.ifBlank { it.label } }
+                .distinctBy { it.code }
                 .take(3)
             for (server in fallbackServers) {
                 val candidate = runCatching {

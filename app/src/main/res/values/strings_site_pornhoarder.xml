@@ -155,4 +155,7 @@
     <string name="pornhoarder_info_author">上傳者</string>
     <string name="pornhoarder_settings_password_required">請輸入新密碼</string>
     <string name="pornhoarder_settings_password_mismatch">兩次輸入的新密碼不一致</string>
+    <string name="pornhoarder_servers_count">伺服器 (%1$d)</string>
+    <string name="pornhoarder_show_all_servers">顯示全部 (%1$d)</string>
+    <string name="pornhoarder_show_less_servers">收合</string>
 </resources>

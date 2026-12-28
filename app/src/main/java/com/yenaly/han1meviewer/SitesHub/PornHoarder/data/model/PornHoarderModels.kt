@@ -126,4 +126,7 @@ data class PornHoarderDetail(
     val sources: List<PornHoarderSource> = emptyList(),
     val related: List<HanimeInfo> = emptyList(),
     val relatedActions: Map<String, PornHoarderCardActions> = emptyMap(),
-)
+) {
+    val authorPath: String
+        get() = PornHoarderLink(authorName, authorUrl).path
+}

@@ -2,6 +2,7 @@ package com.yenaly.han1meviewer.SitesHub.PornHoarder
 
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderDescriptor
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSession
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser.PornHoarderParser
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderExtractors
 import org.junit.Assert.assertEquals
@@ -247,6 +248,34 @@ class PornHoarderParsingTest {
     }
 
     @Test
+    fun sessionProbeUsesTrailingSlashAndClassifiesOnlyDefinitiveAnswers() {
+        assertEquals("https://ww8.pornhoarder.org/watchlist/", PornHoarderSession.probeUrl())
+        assertTrue(PornHoarderSession.probeUrl().endsWith("/watchlist/"))
+
+        assertEquals(false, PornHoarderSession.classifyResponse(200, "/login/", "any body"))
+        assertEquals(
+            false,
+            PornHoarderSession.classifyResponse(
+                200,
+                "/watchlist/",
+                """<form method="post"><input name="username"><div class="h-captcha"></div></form>""",
+            ),
+        )
+        assertEquals(
+            true,
+            PornHoarderSession.classifyResponse(
+                200,
+                "/watchlist/",
+                """<div class="page-header"><h1>Watchlist</h1></div><div class="video-list"></div>""",
+            ),
+        )
+        assertNull(PornHoarderSession.classifyResponse(200, "/watchlist/", ""))
+        assertNull(PornHoarderSession.classifyResponse(404, "/watchlist", ""))
+        assertNull(PornHoarderSession.classifyResponse(403, "/watchlist/", ""))
+        assertNull(PornHoarderSession.classifyResponse(500, "/watchlist/", ""))
+    }
+
+    @Test
     fun parsesDetailMetadataTokenLinksAndRelated() {
         val html = """
             <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject",
@@ -254,6 +283,12 @@ class PornHoarderParsingTest {
               "thumbnailUrl":["https://pornhoarder.pics/img/large/92/927986b30805f45919_1.jpg"],
               "uploadDate":"2026-12-27T03:05:03+00:00",
               "embedUrl":"https://pornhoarder.net/player.php?video=TOK%2B1%3D"}</script>
+            <div class="video-detail-meta">
+              <div class="video-author">
+                <a class="user-avatar-link" href="/user/PornHoarder/"></a>
+                <div class="author-name"><a href="/user/PornHoarder/">PornHoarder</a></div>
+              </div>
+            </div>
             <div class="video-detail-content">
               <h1>Tabooheat Cory Chase</h1>
               <div class="video-info">
@@ -272,6 +307,7 @@ class PornHoarderParsingTest {
                   <ul>
                     <li><a href="/video/other-one/TOKEN1=" title="Watch this video on doodstream"><img alt="doodstream" src="/img/server_icons/21.png" /> doodstream</a></li>
                     <li><a href="/video/other-two/TOKEN2=" title="Watch this video on streamtape"><img alt="streamtape" src="/img/server_icons/25.png" /> streamtape</a></li>
+                    <li><a href="/video/other-three/TOKEN3=" title="Watch this video on doodstream"><img alt="doodstream" src="/img/server_icons/21.png" /> doodstream</a></li>
                   </ul>
                 </div>
                 <h3>Description</h3>
@@ -297,6 +333,9 @@ class PornHoarderParsingTest {
         assertEquals("5 months ago", detail.age)
         assertEquals("doodstream", detail.host)
         assertEquals("537.3 MB", detail.size)
+        assertEquals("PornHoarder", detail.authorName)
+        assertEquals("https://ww8.pornhoarder.org/user/PornHoarder/", detail.authorUrl)
+        assertEquals("/user/PornHoarder/", detail.authorPath)
         assertEquals(38 * 60 + 31L, detail.durationSeconds)
         assertEquals("tabooheat cory chase scene description", detail.description)
         assertEquals("TOK+1=", detail.playerToken)
@@ -307,9 +346,12 @@ class PornHoarderParsingTest {
         assertEquals("/pornstar/cory-chase/", detail.pornstars.first().path)
         assertEquals(listOf("big dick", "blonde"), detail.tags.map { it.title })
         assertEquals("TabooHeat", detail.studios.first().title)
-        assertEquals(2, detail.servers.size)
-        assertEquals("doodstream", detail.servers.first().host)
-        assertEquals("other-one/TOKEN1=", detail.servers.first().code)
+        assertEquals(3, detail.servers.size)
+        assertEquals(listOf("doodstream", "streamtape", "doodstream"), detail.servers.map { it.host })
+        assertEquals(
+            listOf("other-one/TOKEN1=", "other-two/TOKEN2=", "other-three/TOKEN3="),
+            detail.servers.map { it.code },
+        )
         assertEquals(1, detail.related.size)
         assertEquals(
             "related-video/VjdyU0xHYkEzR0hmN0NydUdTUE4rWDRtKzR3Wm1rMnV4TnZwS20vWGxSOD0=",
