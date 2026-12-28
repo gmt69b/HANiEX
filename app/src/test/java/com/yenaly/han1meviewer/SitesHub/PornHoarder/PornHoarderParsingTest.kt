@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.SitesHub.PornHoarder
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderDescriptor
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSession
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannelKind
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.parser.PornHoarderParser
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderExtractors
 import org.junit.Assert.assertEquals
@@ -293,6 +294,69 @@ class PornHoarderParsingTest {
         assertEquals("TOKEN", detail!!.actionId)
         assertEquals("remove", detail.favouriteAction)
         assertTrue(detail.liked)
+    }
+
+    @Test
+    fun parsesChannelProfileMetadataAndTabs() {
+        val studioHtml = """
+            <div class="page-header channel-header channel-header-tag">
+              <div class="channel-jumbo-background">
+                <div class="item b-lazy" data-src="https://pornhoarder.pics/img/small/1.jpg"></div>
+                <div class="item b-lazy" data-src="https://pornhoarder.pics/img/small/2.jpg"></div>
+              </div>
+              <div class="channel-jumbo-title"><h1>BrandNewAmateurs</h1></div>
+            </div>
+            <ul class="aside-nav channel-nav">
+              <li><a href="/porn-studio/brandnewamateurs/">Channel Home</a></li>
+              <li class="active"><a href="/porn-studio/brandnewamateurs/videos/">All Videos</a></li>
+              <li><a href="/porn-studio/brandnewamateurs/popular-videos/">Popular Videos</a></li>
+              <li><a href="/search/?search=brandnewamateurs">Search</a></li>
+            </ul>
+            <div class="video-block-header">
+              <h3>All Videos</h3>
+              <p>All porn videos by BrandNewAmateurs.</p>
+            </div>
+            <div class="video-option channel-option js_channel_favourites_add add"
+                 data-action="add" data-id="432" data-channel-type="2"></div>
+        """.trimIndent()
+        val studio = PornHoarderParser.parseListPage(studioHtml, 1).channel
+        assertNotNull(studio)
+        assertEquals(PornHoarderChannelKind.STUDIO, studio!!.kind)
+        assertEquals("BrandNewAmateurs", studio.name)
+        assertEquals(2, studio.coverUrls.size)
+        assertEquals("https://pornhoarder.pics/img/small/1.jpg", studio.coverUrl)
+        assertEquals("All Videos", studio.summaryTitle)
+        assertEquals("All porn videos by BrandNewAmateurs.", studio.summaryText)
+        assertEquals(4, studio.tabs.size)
+        assertEquals("/porn-studio/brandnewamateurs/videos/", studio.tabs[1].path)
+        assertTrue(studio.tabs[1].active)
+        assertEquals("/search/?search=brandnewamateurs", studio.tabs[3].path)
+        assertTrue(studio.canSubscribe)
+        assertFalse(studio.subscribed)
+
+        val userHtml = """
+            <div class="page-header channel-header">
+              <div class="channel-header-bg b-lazy" data-src="/img/user/background/Alice.jpg?v=1"></div>
+              <div class="user-avatar">
+                <div class="user-avatar-image b-lazy" data-src="/img/user/avatar/Alice.jpg?v=2"></div>
+              </div>
+              <h1 class="channel-name">Alice</h1>
+            </div>
+            <div class="alert alert-info alert-fullwidth">Channel bio text.</div>
+            <ul class="channel-nav">
+              <li class="active"><a href="/user/Alice/">Channel Home</a></li>
+              <li><a href="/user/Alice&amp;action=videos">All Videos</a></li>
+            </ul>
+        """.trimIndent()
+        val user = PornHoarderParser.parseListPage(userHtml, 1).channel
+        assertNotNull(user)
+        assertEquals(PornHoarderChannelKind.USER, user!!.kind)
+        assertEquals("Alice", user.name)
+        assertFalse(user.canSubscribe)
+        assertTrue(user.avatarUrl.endsWith("/img/user/avatar/Alice.jpg?v=2"))
+        assertTrue(user.coverUrl.endsWith("/img/user/background/Alice.jpg?v=1"))
+        assertEquals("Channel bio text.", user.description)
+        assertEquals("/user/Alice&action=videos", user.tabs[1].path)
     }
 
     @Test

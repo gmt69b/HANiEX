@@ -160,4 +160,18 @@
     <string name="pornhoarder_servers_count">Servers (%1$d)</string>
     <string name="pornhoarder_show_all_servers">Show all (%1$d)</string>
     <string name="pornhoarder_show_less_servers">Show less</string>
+    <string name="pornhoarder_tagline">The Place Full of Porn.</string>
+    <string name="pornhoarder_account_login_heading">Log in to your PornHoarder account</string>
+    <string name="pornhoarder_account_login_desc">Use your account to sync your watchlist, favourites and subscriptions.</string>
+    <string name="pornhoarder_show_password">Show password</string>
+    <string name="pornhoarder_hide_password">Hide password</string>
+    <string name="pornhoarder_profile_kind_user">User</string>
+    <string name="pornhoarder_profile_kind_pornstar">Pornstar</string>
+    <string name="pornhoarder_profile_kind_studio">Studio</string>
+    <string name="pornhoarder_profile_kind_tag">Tag</string>
+    <string name="pornhoarder_account_profile_summary">Open your public channel page</string>
+    <string name="pornhoarder_account_watchlist_summary">Videos you saved to watch later</string>
+    <string name="pornhoarder_account_favourites_summary">Videos you marked as favourite</string>
+    <string name="pornhoarder_account_open_site_summary">Open PornHoarder in your browser</string>
+    <string name="pornhoarder_account_signing_out">Signing out…</string>
 </resources>

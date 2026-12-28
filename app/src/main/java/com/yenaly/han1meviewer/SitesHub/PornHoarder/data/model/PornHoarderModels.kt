@@ -33,12 +33,54 @@ data class PornHoarderAccountSettings(
     val feedKeywords: String = "",
 )
 
+enum class PornHoarderChannelKind(val wireType: String) {
+    USER("0"),
+    PORNSTAR("1"),
+    STUDIO("2"),
+    TAG("3"),
+    UNKNOWN("");
+
+    companion object {
+        fun fromWireType(raw: String): PornHoarderChannelKind {
+            val type = raw.trim()
+            return values().firstOrNull { it.wireType == type && type.isNotEmpty() } ?: UNKNOWN
+        }
+
+        fun fromPath(path: String): PornHoarderChannelKind {
+            val clean = path.substringBefore('?').substringBefore('#').trim().trimStart('/')
+            return when (clean.substringBefore('/')) {
+                "user" -> USER
+                "pornstar", "porn-star" -> PORNSTAR
+                "studio", "porn-studio" -> STUDIO
+                "tag", "porn-tag" -> TAG
+                else -> UNKNOWN
+            }
+        }
+    }
+}
+
+data class PornHoarderChannelTab(
+    val label: String,
+    val path: String,
+    val active: Boolean = false,
+)
+
 data class PornHoarderChannel(
     val id: String,
     val type: String,
     val action: String = "add",
+    val kind: PornHoarderChannelKind = PornHoarderChannelKind.UNKNOWN,
+    val name: String = "",
+    val avatarUrl: String = "",
+    val coverUrl: String = "",
+    val coverUrls: List<String> = emptyList(),
+    val description: String = "",
+    val summaryTitle: String = "",
+    val summaryText: String = "",
+    val tabs: List<PornHoarderChannelTab> = emptyList(),
 ) {
     val subscribed: Boolean get() = action == "remove"
+    val canSubscribe: Boolean get() = id.isNotBlank() && type.isNotBlank()
 }
 
 data class PornHoarderAjaxResult(

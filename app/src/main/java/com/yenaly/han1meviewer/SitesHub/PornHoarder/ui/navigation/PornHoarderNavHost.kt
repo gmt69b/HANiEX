@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.account.PornHoarderAccountScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.account.PornHoarderAccountSettingsScreen
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.browse.PornHoarderTermsScreen
@@ -138,6 +139,15 @@ fun PornHoarderNavHost(
                 },
                 onSignIn = {
                     navigator.navigateSafely(PornHoarderAccountRoute)
+                },
+                onOpenPath = { tabTitle, tabPath ->
+                    if (tabPath.substringBefore('?').trimEnd('/').endsWith("/search")) {
+                        navigator.navigateSafely(
+                            PornHoarderSearchRoute(PornHoarderConstants.searchQueryFromPath(tabPath))
+                        )
+                    } else {
+                        navigator.navigateSafely(PornHoarderListRoute(tabTitle, tabPath))
+                    }
                 },
             )
         }

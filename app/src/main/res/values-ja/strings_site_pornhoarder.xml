@@ -160,4 +160,18 @@
     <string name="pornhoarder_servers_count">サーバー (%1$d)</string>
     <string name="pornhoarder_show_all_servers">すべて表示 (%1$d)</string>
     <string name="pornhoarder_show_less_servers">折りたたむ</string>
+    <string name="pornhoarder_tagline">ポルノが詰まった場所。</string>
+    <string name="pornhoarder_account_login_heading">PornHoarder アカウントにログイン</string>
+    <string name="pornhoarder_account_login_desc">ログインすると、ウォッチリスト・お気に入り・購読を同期できます。</string>
+    <string name="pornhoarder_show_password">パスワードを表示</string>
+    <string name="pornhoarder_hide_password">パスワードを隠す</string>
+    <string name="pornhoarder_profile_kind_user">ユーザー</string>
+    <string name="pornhoarder_profile_kind_pornstar">出演者</string>
+    <string name="pornhoarder_profile_kind_studio">スタジオ</string>
+    <string name="pornhoarder_profile_kind_tag">タグ</string>
+    <string name="pornhoarder_account_profile_summary">公開チャンネルページを開く</string>
+    <string name="pornhoarder_account_watchlist_summary">後で見るために保存した動画</string>
+    <string name="pornhoarder_account_favourites_summary">お気に入りに登録した動画</string>
+    <string name="pornhoarder_account_open_site_summary">ブラウザで PornHoarder を開く</string>
+    <string name="pornhoarder_account_signing_out">サインアウト中…</string>
 </resources>

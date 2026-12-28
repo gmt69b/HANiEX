@@ -5,6 +5,8 @@ import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAccoun
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAjaxResult
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderCardActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannel
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannelKind
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderChannelTab
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetail
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDetailActions
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderDownload
@@ -177,21 +179,109 @@ object PornHoarderParser {
             val code = cardCode(card) ?: return@forEach
             if (code !in cardActions) cardActions[code] = parseCardActions(card)
         }
-        val subscribe = doc.selectFirst(".js_channel_favourites_add")
-        val channel = subscribe?.let { el ->
-            val id = el.attr("data-id").trim()
-            val type = el.attr("data-channel-type").trim()
-            val action = el.attr("data-action").trim()
-                .ifBlank { if (el.hasClass("remove")) "remove" else "add" }
-            if (id.isNotBlank() && type.isNotBlank()) {
-                PornHoarderChannel(id = id, type = type, action = action)
-            } else null
-        }
         return PornHoarderListPage(
             items = items,
             hasNext = items.isNotEmpty() && hasNextPagination(doc, page),
-            channel = channel,
+            channel = parseChannel(doc),
             cardActions = cardActions,
+        )
+    }
+
+    private fun channelHrefPath(raw: String): String {
+        val href = raw.trim()
+        if (href.isBlank() || href.startsWith("#") || href.startsWith("javascript:", ignoreCase = true)) {
+            return ""
+        }
+        if (href.startsWith("http://") || href.startsWith("https://") || href.startsWith("//")) {
+            val withoutScheme = href.substringAfter("://", href).removePrefix("//")
+            val slash = withoutScheme.indexOf('/')
+            return if (slash >= 0) withoutScheme.substring(slash) else "/"
+        }
+        return if (href.startsWith("/")) href else "/$href"
+    }
+
+    private fun parseChannel(doc: Document): PornHoarderChannel? {
+        val subscribe = doc.selectFirst(".js_channel_favourites_add")
+        val header = doc.selectFirst(".channel-header")
+        val nav = doc.selectFirst("ul.channel-nav")
+        val id = subscribe?.attr("data-id")?.trim().orEmpty()
+        val type = subscribe?.attr("data-channel-type")?.trim().orEmpty()
+        val hasSubscribe = id.isNotBlank() && type.isNotBlank()
+        if (!hasSubscribe && header == null && nav == null) return null
+        val action = subscribe?.let { el ->
+            el.attr("data-action").trim()
+                .ifBlank { if (el.hasClass("remove")) "remove" else "add" }
+        } ?: "add"
+
+        val tabs = nav?.select("li")?.mapNotNull { li ->
+            val link = li.selectFirst("a[href]") ?: return@mapNotNull null
+            val label = cleanText(link.text()).ifBlank { cleanText(link.attr("title")) }
+            val path = channelHrefPath(link.attr("href"))
+            if (label.isBlank() || path.isBlank()) return@mapNotNull null
+            PornHoarderChannelTab(
+                label = label,
+                path = path,
+                active = li.hasClass("active") || link.hasClass("active"),
+            )
+        }.orEmpty()
+
+        val kind = PornHoarderChannelKind.fromWireType(type)
+            .takeIf { it != PornHoarderChannelKind.UNKNOWN }
+            ?: tabs.firstNotNullOfOrNull { tab ->
+                PornHoarderChannelKind.fromPath(tab.path)
+                    .takeIf { it != PornHoarderChannelKind.UNKNOWN }
+            }
+            ?: PornHoarderChannelKind.UNKNOWN
+
+        val name = cleanText(
+            header?.selectFirst(".channel-name")?.text()
+                ?: header?.selectFirst(".channel-jumbo-title h1")?.text()
+                ?: header?.selectFirst(".channel-jumbo-title")?.text()
+                ?: header?.selectFirst("h1")?.text()
+                ?: doc.selectFirst(".channel-name")?.text()
+        )
+        val avatarUrl = header?.selectFirst(".user-avatar-image")?.realImageUrl().orEmpty()
+            .ifBlank { header?.selectFirst(".user-avatar img")?.realImageUrl().orEmpty() }
+            .ifBlank { doc.selectFirst(".user-avatar-image")?.realImageUrl().orEmpty() }
+            .ifBlank { doc.selectFirst(".user-avatar img")?.realImageUrl().orEmpty() }
+        val coverUrls = buildList {
+            addAll(
+                doc.select(".channel-jumbo-background .item").mapNotNull { item ->
+                    item.realImageUrl().takeIf { it.isNotBlank() }
+                }.distinct()
+            )
+            if (isEmpty()) {
+                doc.selectFirst(".channel-header-bg")
+                    ?.realImageUrl()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let(::add)
+                doc.selectFirst(".channel-jumbo-background")
+                    ?.realImageUrl()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let(::add)
+            }
+        }.distinct()
+        val description = cleanText(
+            doc.selectFirst(".alert.alert-info.alert-fullwidth")?.text()
+                ?: doc.selectFirst(".channel-description")?.text()
+        )
+        val summary = doc.selectFirst(".video-block-header")
+        val summaryTitle = cleanText(summary?.selectFirst("h3")?.text())
+        val summaryText = cleanText(summary?.selectFirst("p")?.text())
+
+        return PornHoarderChannel(
+            id = id,
+            type = type,
+            action = action,
+            kind = kind,
+            name = name,
+            avatarUrl = avatarUrl,
+            coverUrl = coverUrls.firstOrNull().orEmpty(),
+            coverUrls = coverUrls,
+            description = description,
+            summaryTitle = summaryTitle,
+            summaryText = summaryText,
+            tabs = tabs,
         )
     }
 

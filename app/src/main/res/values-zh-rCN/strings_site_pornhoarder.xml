@@ -160,4 +160,18 @@
     <string name="pornhoarder_servers_count">服务器 (%1$d)</string>
     <string name="pornhoarder_show_all_servers">显示全部 (%1$d)</string>
     <string name="pornhoarder_show_less_servers">收起</string>
+    <string name="pornhoarder_tagline">色情内容应有尽有。</string>
+    <string name="pornhoarder_account_login_heading">登录你的 PornHoarder 账号</string>
+    <string name="pornhoarder_account_login_desc">登录后可同步观看清单、收藏与订阅。</string>
+    <string name="pornhoarder_show_password">显示密码</string>
+    <string name="pornhoarder_hide_password">隐藏密码</string>
+    <string name="pornhoarder_profile_kind_user">用户</string>
+    <string name="pornhoarder_profile_kind_pornstar">女优</string>
+    <string name="pornhoarder_profile_kind_studio">片商</string>
+    <string name="pornhoarder_profile_kind_tag">标签</string>
+    <string name="pornhoarder_account_profile_summary">打开你的公开频道页面</string>
+    <string name="pornhoarder_account_watchlist_summary">你保存起来稍后观看的视频</string>
+    <string name="pornhoarder_account_favourites_summary">你标记为收藏的视频</string>
+    <string name="pornhoarder_account_open_site_summary">在浏览器中打开 PornHoarder</string>
+    <string name="pornhoarder_account_signing_out">正在登出…</string>
 </resources>

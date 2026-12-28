@@ -160,4 +160,18 @@
     <string name="pornhoarder_servers_count">伺服器 (%1$d)</string>
     <string name="pornhoarder_show_all_servers">顯示全部 (%1$d)</string>
     <string name="pornhoarder_show_less_servers">收合</string>
+    <string name="pornhoarder_tagline">滿載色情內容的所在。</string>
+    <string name="pornhoarder_account_login_heading">登入你的 PornHoarder 帳號</string>
+    <string name="pornhoarder_account_login_desc">登入後可同步觀看清單、收藏與訂閱。</string>
+    <string name="pornhoarder_show_password">顯示密碼</string>
+    <string name="pornhoarder_hide_password">隱藏密碼</string>
+    <string name="pornhoarder_profile_kind_user">使用者</string>
+    <string name="pornhoarder_profile_kind_pornstar">女優</string>
+    <string name="pornhoarder_profile_kind_studio">片商</string>
+    <string name="pornhoarder_profile_kind_tag">標籤</string>
+    <string name="pornhoarder_account_profile_summary">開啟你的公開頻道頁面</string>
+    <string name="pornhoarder_account_watchlist_summary">你儲存起來稍後觀看的影片</string>
+    <string name="pornhoarder_account_favourites_summary">你標記為收藏的影片</string>
+    <string name="pornhoarder_account_open_site_summary">在瀏覽器中開啟 PornHoarder</string>
+    <string name="pornhoarder_account_signing_out">正在登出…</string>
 </resources>
