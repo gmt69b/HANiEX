@@ -10,6 +10,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +58,9 @@ private val PornHoarderChannel.isCommunity: Boolean
 private fun normalizedTabPath(path: String): String =
     path.trim().substringBefore('#').trimEnd('/')
 
+private fun isSearchTabPath(path: String): Boolean =
+    path.trim().substringBefore('?').trimEnd('/').endsWith("/search")
+
 private fun selectedChannelTabIndex(channel: PornHoarderChannel, path: String): Int {
     if (channel.tabs.isEmpty()) return 0
     val target = normalizedTabPath(path)
@@ -78,6 +84,7 @@ fun PornHoarderListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channel by viewModel.channel.collectAsStateWithLifecycle()
     val channelBusy by viewModel.channelBusy.collectAsStateWithLifecycle()
+    var activePath by rememberSaveable(path) { mutableStateOf(path) }
 
     if (isPornHoarderAccountPath(path) && !loggedIn) {
         LoginLockedScreen(
@@ -90,7 +97,10 @@ fun PornHoarderListScreen(
 
     LaunchedEffect(path) {
         viewModel.clearChannel()
-        viewModel.setSource(PornHoarderListSource.Path(path))
+    }
+
+    LaunchedEffect(activePath) {
+        viewModel.setSource(PornHoarderListSource.Path(activePath))
     }
 
     LaunchedEffect(Unit) {
@@ -121,7 +131,7 @@ fun PornHoarderListScreen(
         onRefresh = { viewModel.refresh() },
     ) { gridState ->
         if (currentChannel != null && hasProfile) {
-            val selectedTab = selectedChannelTabIndex(currentChannel, path)
+            val selectedTab = selectedChannelTabIndex(currentChannel, activePath)
             CollapsingProfileLayout(
                 modifier = Modifier.fillMaxSize(),
                 header = {
@@ -140,8 +150,12 @@ fun PornHoarderListScreen(
                                 selectedIndex = selectedTab,
                                 onSelect = { index ->
                                     val tab = currentChannel.tabs.getOrNull(index)
-                                    if (tab != null && normalizedTabPath(tab.path) != normalizedTabPath(path)) {
-                                        onOpenPath(tab.label, tab.path)
+                                    if (tab != null && normalizedTabPath(tab.path) != normalizedTabPath(activePath)) {
+                                        if (isSearchTabPath(tab.path)) {
+                                            onOpenPath(tab.label, tab.path)
+                                        } else {
+                                            activePath = tab.path
+                                        }
                                     }
                                 },
                                 community = currentChannel.isCommunity,
