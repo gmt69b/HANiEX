@@ -68,8 +68,14 @@ class PornHoarderParsingTest {
         assertTrue(PornHoarderConstants.isPornHoarderHost("ww8.pornhoarder.org"))
         assertTrue(PornHoarderConstants.isModernHost("https://pornhoarder.st"))
         assertFalse(PornHoarderConstants.isModernHost("https://ww8.pornhoarder.org"))
-        assertEquals("/welcome/", PornHoarderConstants.sectionsFor("https://pornhoarder.st").first().path)
-        assertEquals("/hp/", PornHoarderConstants.sectionsFor("https://ww8.pornhoarder.org").first().path)
+        assertEquals(
+            "/search/?search=&sort=0",
+            PornHoarderConstants.sectionsFor("https://pornhoarder.st").first().path,
+        )
+        assertEquals(
+            "/search/?search=&sort=0",
+            PornHoarderConstants.sectionsFor("https://ww8.pornhoarder.org").first().path,
+        )
 
         assertTrue(PornHoarderConstants.isTermsPath("/categories/"))
         assertTrue(PornHoarderConstants.isTermsPath("/pornstars/?page=2"))
@@ -146,7 +152,11 @@ class PornHoarderParsingTest {
         )
 
         val modern = "https://pornhoarder.st"
-        assertEquals(modern + "/welcome/", PornHoarderConstants.pagedUrl("/welcome/", 2, modern))
+        assertEquals(modern + "/welcome/?page=2", PornHoarderConstants.pagedUrl("/welcome/", 2, modern))
+        assertEquals(
+            "https://ww8.pornhoarder.org/hp/?page=2",
+            PornHoarderConstants.pagedUrl("/hp/", 2),
+        )
         assertEquals(
             modern + "/trending-videos/?page=3",
             PornHoarderConstants.pagedUrl("/trending-videos/", 3, modern),
