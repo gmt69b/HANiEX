@@ -43,6 +43,7 @@ data class BalbumsFilePage(
     val posterUrl: String?,
     val albumCode: String?,
     val downloadUrl: String?,
+    val signUrl: String? = null,
 )
 
 data class BalbumsMedia(

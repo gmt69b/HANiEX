@@ -28,6 +28,7 @@ object BalbumsParser {
     private val JS_CDN = Regex("""var\s+jsCDN\s*=\s*"((?:[^"\\]|\\.)*)"""")
     private val JS_TYPE = Regex("""var\s+jsType\s*=\s*"((?:[^"\\]|\\.)*)"""")
     private val JS_COVER = Regex("""var\s+videoCoverUrl\s*=\s*"((?:[^"\\]|\\.)*)"""")
+    private val JS_SIGN = Regex("""var\s+signUrl\s*=\s*"((?:[^"\\]|\\.)*)\"""")
     private val ALBUM_LINK = Regex("""/a/([^/"'?#\s]+)""")
     private val PAGE_PARAM = Regex("""[?&]page=(\d+)""")
 
@@ -243,6 +244,8 @@ object BalbumsParser {
             posterUrl = JS_COVER.find(html)?.groupValues?.get(1)?.let(::unescapeJs)?.takeIf { it.isNotBlank() },
             albumCode = albumCode,
             downloadUrl = download,
+            // The signing host changes from time to time, so follow the one the page itself uses.
+            signUrl = JS_SIGN.find(html)?.groupValues?.get(1)?.let(::unescapeJs)?.takeIf { it.isNotBlank() },
         )
     }
 }

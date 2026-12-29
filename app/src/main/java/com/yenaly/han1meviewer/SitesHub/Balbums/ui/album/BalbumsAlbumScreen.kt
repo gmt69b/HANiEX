@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Balbums.ui.album
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,6 +76,38 @@ private fun BalbumsFile.matches(filter: FileFilter): Boolean = when (filter) {
     FileFilter.VIDEOS -> kind == BalbumsFileKind.VIDEO
 }
 
+private enum class FileSort(val title: String) {
+    DEFAULT("Default"),
+    DATE("Newest"),
+    NAME("Name"),
+    SIZE("Largest"),
+}
+
+// Album rows show dates as "HH:mm:ss dd/MM/yyyy"; rearrange so they compare as text.
+private fun BalbumsFile.dateKey(): String {
+    val time = dateText.substringBefore(' ')
+    val day = dateText.substringAfter(' ', "").split('/').reversed().joinToString("")
+    return "$day $time"
+}
+
+private fun BalbumsFile.sizeBytes(): Double {
+    val number = sizeText.substringBefore(' ').replace(",", "").toDoubleOrNull() ?: return 0.0
+    val power = "BKMGT".indexOf(sizeText.substringAfter(' ', "B").take(1).uppercase())
+    return number * Math.pow(1024.0, power.coerceAtLeast(0).toDouble())
+}
+
+private fun List<BalbumsFile>.sortedFor(sort: FileSort): List<BalbumsFile> = when (sort) {
+    FileSort.DEFAULT -> this
+    FileSort.DATE -> sortedByDescending { it.dateKey() }
+    FileSort.NAME -> sortedBy { it.name.lowercase() }
+    FileSort.SIZE -> sortedByDescending { it.sizeBytes() }
+}
+
+private fun copyLines(context: Context, lines: List<String>) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("Balbums", lines.joinToString("\n")))
+}
+
 @Composable
 fun BalbumsAlbumScreen(
     code: String,
@@ -84,12 +120,24 @@ fun BalbumsAlbumScreen(
     val scope = rememberCoroutineScope()
     val imageLoader = BalbumsImageLoader.get(context)
     var filter by rememberSaveable { mutableStateOf(FileFilter.ALL) }
+    var sort by rememberSaveable { mutableStateOf(FileSort.DEFAULT) }
     var lightboxStart by remember { mutableIntStateOf(-1) }
 
     LaunchedEffect(code) { viewModel.load(code) }
 
-    val visible = remember(state.files, filter) { state.files.filter { it.matches(filter) } }
-    val images = remember(state.files) { state.files.filter { it.kind == BalbumsFileKind.IMAGE } }
+    val visible = remember(state.files, filter, sort) {
+        state.files.filter { it.matches(filter) }.sortedFor(sort)
+    }
+    val images = remember(state.files, sort) {
+        state.files.filter { it.kind == BalbumsFileKind.IMAGE }.sortedFor(sort)
+    }
+
+    // Sorting is only correct over the whole album, so fetch the remaining pages.
+    LaunchedEffect(sort, state.loadedPages, state.isLoadingMore) {
+        if (sort != FileSort.DEFAULT && state.hasMorePages && !state.loadMoreFailed) {
+            viewModel.loadNextPage()
+        }
+    }
 
     if (lightboxStart >= 0 && images.isNotEmpty()) {
         BalbumsPhotoLightbox(
@@ -191,6 +239,32 @@ fun BalbumsAlbumScreen(
                                 key = { it.name },
                                 horizontalPadding = 0.dp,
                             )
+                        }
+
+                        item(key = "sort", span = { GridItemSpan(maxLineSpan) }) {
+                            Column {
+                                SiteChipRow(
+                                    options = FileSort.entries,
+                                    selected = sort,
+                                    label = { it.title },
+                                    onSelect = { sort = it },
+                                    key = { it.name },
+                                    horizontalPadding = 0.dp,
+                                )
+                                // Copies what is loaded and matches the filter.
+                                Row {
+                                    TextButton(onClick = { copyLines(context, visible.map { it.name }) }) {
+                                        Text("Copy names (${visible.size})")
+                                    }
+                                    TextButton(onClick = {
+                                        copyLines(context, visible.map {
+                                            BalbumsConstants.fileUrl(BalbumsConstants.fileCode(it.slug))
+                                        })
+                                    }) {
+                                        Text("Copy links (${visible.size})")
+                                    }
+                                }
+                            }
                         }
 
                         if (visible.isEmpty() && !state.hasMorePages) {

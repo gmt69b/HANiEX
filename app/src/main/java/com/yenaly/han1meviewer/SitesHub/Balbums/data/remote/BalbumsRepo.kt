@@ -18,6 +18,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import dagger.Lazy
@@ -100,7 +101,7 @@ class BalbumsRepo @Inject constructor(
         val page = withContext(Dispatchers.Default) { BalbumsParser.parseFilePage(html, slug) }
             ?: throw IOException("Could not read file page")
         val cdn = page.cdnUrl ?: throw IOException("This file cannot be streamed")
-        val signed = sign(cdn)
+        val signed = sign(cdn, page.signUrl)
         BalbumsMedia(
             slug = slug,
             name = page.name,
@@ -117,11 +118,15 @@ class BalbumsRepo @Inject constructor(
 
     private class Signed(val url: String, val expiresAtMs: Long)
 
-    private suspend fun sign(cdnUrl: String): Signed {
+    private suspend fun sign(cdnUrl: String, pageSignUrl: String?): Signed {
         val path = withContext(Dispatchers.Default) {
             runCatching { java.net.URI(cdnUrl).path }.getOrNull()
         }?.takeIf { it.isNotBlank() } ?: throw IOException("Bad media link")
-        val signUrl = BalbumsConstants.SIGN_URL.toHttpUrl().newBuilder()
+        // Only trust an HTTPS signer on the media CDN; otherwise use the last known one.
+        val signer = pageSignUrl?.toHttpUrlOrNull()
+            ?.takeIf { it.isHttps && BalbumsConstants.isCdnHost(it.host) }
+            ?: BalbumsConstants.SIGN_URL.toHttpUrl()
+        val signUrl = signer.newBuilder()
             .addQueryParameter("path", path)
             .build()
             .toString()

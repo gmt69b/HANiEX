@@ -17,7 +17,7 @@ object BalbumsConstants {
 
     val BUNKR_HOSTS: Array<String> = arrayOf("bunkr.cr")
 
-    const val SIGN_URL = "https://glb-apisign.cdn.cr/sign"
+    const val SIGN_URL = "https://sign-1sze5u7f.cdn.cr/sign"
 
     private const val CDN_SUFFIX = "cdn.cr"
 
@@ -66,6 +66,14 @@ object BalbumsConstants {
         LATEST("latest", "Latest"),
         OLDEST("oldest", "Oldest"),
         FILES("files", "Most files"),
+    }
+
+    enum class SearchMode(val key: String, val title: String) {
+        BROAD("broad", "Broad"),
+        STRICT("strict", "Strict"),
+        FUZZY("fuzzy", "Fuzzy"),
+        SUBSTRING("substring", "Substring"),
+        WHOLE("whole", "Word"),
     }
 
     val LAPSES: List<Pair<String, String>> = listOf(
