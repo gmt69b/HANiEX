@@ -129,6 +129,9 @@
     <string name="pornhoarder_settings_image_uploaded">Image uploaded</string>
     <string name="pornhoarder_settings_load_error">Could not load account settings</string>
     <string name="pornhoarder_settings_loading">Loading settings…</string>
+    <string name="pornhoarder_preferences_title">Site preferences</string>
+    <string name="pornhoarder_preferences_apply">Apply</string>
+    <string name="pornhoarder_preferences_applying">Applying…</string>
     <string name="pornhoarder_filter_sort">Sort</string>
     <string name="pornhoarder_filter_date">Date</string>
     <string name="pornhoarder_filter_author">Author</string>

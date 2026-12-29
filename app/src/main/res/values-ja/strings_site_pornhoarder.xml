@@ -129,6 +129,9 @@
     <string name="pornhoarder_settings_image_uploaded">画像をアップロードしました</string>
     <string name="pornhoarder_settings_load_error">アカウント設定を読み込めませんでした</string>
     <string name="pornhoarder_settings_loading">設定を読み込み中…</string>
+    <string name="pornhoarder_preferences_title">サイト設定</string>
+    <string name="pornhoarder_preferences_apply">適用</string>
+    <string name="pornhoarder_preferences_applying">適用中…</string>
     <string name="pornhoarder_filter_sort">並び替え</string>
     <string name="pornhoarder_filter_date">日付</string>
     <string name="pornhoarder_filter_author">投稿者</string>

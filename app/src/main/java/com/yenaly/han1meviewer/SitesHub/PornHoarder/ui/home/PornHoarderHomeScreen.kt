@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.home
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -19,6 +21,7 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderConstants
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSettings
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.ui.settings.PornHoarderOrientationButton
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBarIconButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
@@ -38,9 +41,13 @@ fun PornHoarderHomeScreen(
     }
     var sectionKey by rememberSaveable { mutableStateOf(sections.first().key) }
     val section = sections.firstOrNull { it.key == sectionKey } ?: sections.first()
+    val orientationEpoch by PornHoarderSettings.orientationEpoch.collectAsStateWithLifecycle()
+    var loadedOrientationEpoch by remember { mutableStateOf(-1) }
 
-    LaunchedEffect(section.key) {
-        viewModel.setSource(PornHoarderListSource.Path(section.path))
+    LaunchedEffect(section.key, orientationEpoch) {
+        val force = loadedOrientationEpoch != orientationEpoch
+        loadedOrientationEpoch = orientationEpoch
+        viewModel.setSource(PornHoarderListSource.Path(section.path), force = force)
     }
 
     LaunchedEffect(Unit) {
@@ -55,11 +62,14 @@ fun PornHoarderHomeScreen(
         onRefresh = { viewModel.refresh() },
         modifier = modifier,
         action = {
-            SiteBarIconButton(
-                imageVector = Icons.Default.History,
-                contentDescription = stringResource(R.string.watch_history),
-                onClick = onNavigateToHistory,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PornHoarderOrientationButton()
+                SiteBarIconButton(
+                    imageVector = Icons.Default.History,
+                    contentDescription = stringResource(R.string.watch_history),
+                    onClick = onNavigateToHistory,
+                )
+            }
         },
     ) { gridState ->
         PornHoarderVideoGrid(
