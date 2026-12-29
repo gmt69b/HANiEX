@@ -69,10 +69,12 @@ object PornHoarderConstants {
         return MODERN_HOSTS.any { host == it || host.endsWith(".$it") }
     }
 
+    /** The site's "Latest Videos" list; unlike the welcome page it paginates through ajax. */
+    const val LATEST_PATH = "/search/?search=&sort=0"
+
     fun sectionsFor(baseUrl: String = BASE_URL): List<Section> {
-        val latest = if (isModernHost(baseUrl)) "/welcome/" else "/hp/"
         return listOf(
-            Section("latest", "Latest", latest),
+            Section("latest", "Latest", LATEST_PATH),
             Section("trending", "Trending", "/trending-videos/"),
             Section("popular", "Popular", "/search/?search=&sort=2"),
             Section("random", "Random", "/random-videos/"),
@@ -195,7 +197,9 @@ object PornHoarderConstants {
                 else "$base/$clean/?page=$pageNum"
             }
 
-            clean == "hp" || clean == "welcome" -> "$base/$clean/"
+            clean == "hp" || clean == "welcome" ->
+                if (pageNum <= 1) "$base/$clean/"
+                else "$base/$clean/?page=$pageNum"
 
             clean.startsWith("trending-videos") ->
                 "$base/trending-videos/?page=$pageNum"

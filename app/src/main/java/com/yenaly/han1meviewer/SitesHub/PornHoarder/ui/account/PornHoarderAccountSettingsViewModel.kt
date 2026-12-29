@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderAuth
+import com.yenaly.han1meviewer.SitesHub.PornHoarder.common.PornHoarderSettings
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAccountSettings
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.model.PornHoarderAjaxResult
 import com.yenaly.han1meviewer.SitesHub.PornHoarder.data.remote.PornHoarderRepo
@@ -55,6 +56,7 @@ class PornHoarderAccountSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             pornHoarderRepo.get().accountSettings()
                 .onSuccess { settings ->
+                    PornHoarderSettings.orientation = settings.orientation
                     _state.update {
                         it.copy(loading = false, error = null, settings = settings)
                     }
@@ -106,8 +108,12 @@ class PornHoarderAccountSettingsViewModel @Inject constructor(
         val settings = _state.value.settings
         _state.update { it.copy(busy = "preferences") }
         viewModelScope.launch {
+            val result = pornHoarderRepo.get().savePreferences(settings)
+            if (result.getOrNull()?.ok == true) {
+                PornHoarderSettings.orientation = settings.orientation
+            }
             handleResult(
-                pornHoarderRepo.get().savePreferences(settings),
+                result,
                 R.string.pornhoarder_settings_save_preferences,
             )
         }
