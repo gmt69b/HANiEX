@@ -171,6 +171,14 @@ class PornHoarderRepo @Inject constructor(
     suspend fun subscriptions(page: Int): Result<PornHoarderListPage> =
         accountList("/subscriptions/", page, "subscriptions")
 
+    /** Fetches `/settings/`, which is available signed out for the general preferences. */
+    suspend fun sitePreferences(): Result<PornHoarderAccountSettings> = runCatching {
+        val html = fetchHtml("${PornHoarderConstants.BASE_URL}/settings/")
+        withContext(Dispatchers.Default) {
+            PornHoarderParser.parseAccountSettings(html)
+        }
+    }
+
     /** Fetches the site's account settings page (general preferences, e-mail, My Feed). */
     suspend fun accountSettings(): Result<PornHoarderAccountSettings> = runCatching {
         val html = fetchHtml("${PornHoarderConstants.BASE_URL}/settings/")
@@ -209,6 +217,19 @@ class PornHoarderRepo @Inject constructor(
                 "web_size" to settings.interfaceSize.toString(),
             ),
         )
+
+    /**
+     * Changes only the orientation while sending the site's current preferences for the
+     * other form fields. Works signed out as well, since `/settings/` exposes the general
+     * preferences form to anonymous visitors.
+     */
+    suspend fun saveOrientation(orientation: Int): Result<PornHoarderAjaxResult> = runCatching {
+        val html = fetchHtml("${PornHoarderConstants.BASE_URL}/settings/")
+        val current = withContext(Dispatchers.Default) {
+            PornHoarderParser.parseAccountSettings(html)
+        }
+        savePreferences(current.copy(orientation = orientation)).getOrThrow()
+    }
 
     suspend fun saveEmail(email: String): Result<PornHoarderAjaxResult> =
         saveSettings(fields = linkedMapOf("email" to email.trim()), section = "#a_account")
