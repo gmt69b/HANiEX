@@ -1,0 +1,140 @@
+version: 2.1
+
+# CircleCI pipeline for building HANiEX APKs.
+#
+# Environment variables to define in CircleCI (Project Settings -> Environment Variables):
+#   GOOGLE_SERVICES_JSON_BASE64  base64 of app/google-services.json (optional; a placeholder is used if unset)
+#   KEYSTORE_BASE64              base64 of the release keystore (needed for release builds)
+#   KEYSTORE_PASSWORD            keystore & key password
+#   KEY_ALIAS                    key alias
+#   HA_GITHUB_TOKEN              optional GitHub token used by the app build
+#
+# Workflows:
+#   build-debug   always runs and stores the debug + release APK artifacts when secrets are available
+#   build-release runs on main and tags (needs KEYSTORE_* secrets)
+
+executors:
+  android:
+    docker:
+      - image: cimg/android:2026.12.1
+    resource_class: large
+    environment:
+      HA1_VERSION_SOURCE: 'ci'
+
+commands:
+  prepare-project:
+    steps:
+      - checkout
+      - run:
+          name: Grant execute permission for gradlew
+          command: chmod +x gradlew
+      - run:
+          name: Load Google Services File
+          command: |
+            mkdir -p app
+            if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+              printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            else
+              echo "GOOGLE_SERVICES_JSON_BASE64 is not set; writing placeholder google-services.json"
+              cat > app/google-services.json <<'EOF'
+            {
+              "project_info": {
+                "project_number": "0",
+                "project_id": "placeholder",
+                "storage_bucket": "placeholder.appspot.com"
+              },
+              "client": [
+                {
+                  "client_info": {
+                    "mobilesdk_app_id": "1:0:android:0000000000000000",
+                    "android_client_info": { "package_name": "com.yenaly.hani.extended" }
+                  },
+                  "oauth_client": [],
+                  "api_key": [{ "current_key": "AIzaSyPlaceholderKeyPlaceholderKey000" }],
+                  "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+                },
+                {
+                  "client_info": {
+                    "mobilesdk_app_id": "1:0:android:0000000000000001",
+                    "android_client_info": { "package_name": "com.yenaly.hani.extended.debug" }
+                  },
+                  "oauth_client": [],
+                  "api_key": [{ "current_key": "AIzaSyPlaceholderKeyPlaceholderKey000" }],
+                  "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+                }
+              ],
+              "configuration_version": "1"
+            }
+            EOF
+            fi
+      - restore_cache:
+          keys:
+            - gradle-v1-{{ checksum "gradle/libs.versions.toml" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
+            - gradle-v1-{{ checksum "gradle/libs.versions.toml" }}
+            - gradle-v1-
+      - run:
+          name: Download Gradle dependencies and warm caches
+          command: ./gradlew --no-daemon --build-cache dependencies || true
+
+jobs:
+  build-debug:
+    executor: android
+    steps:
+      - prepare-project
+      - run:
+          name: Build debug APK
+          command: ./gradlew --no-daemon assembleDebug --build-cache --parallel
+      - save_cache:
+          key: gradle-v1-{{ checksum "gradle/libs.versions.toml" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
+          paths:
+            - ~/.gradle/caches
+            - ~/.gradle/wrapper
+      - store_artifacts:
+          path: app/build/outputs/apk/debug
+          destination: debug-apk
+      - store_artifacts:
+          path: app/build/outputs/mapping/debug
+          destination: debug-mapping
+
+  build-release:
+    executor: android
+    steps:
+      - prepare-project
+      - run:
+          name: Decode keystore
+          command: |
+            if [ -z "$KEYSTORE_BASE64" ]; then
+              echo "KEYSTORE_BASE64 is required for release builds"
+              exit 1
+            fi
+            mkdir -p "$HOME/.android"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$HOME/.android/keystore.jks"
+      - run:
+          name: Build and sign release APK
+          command: ./gradlew --no-daemon assembleRelease --build-cache --parallel
+      - save_cache:
+          key: gradle-v1-{{ checksum "gradle/libs.versions.toml" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
+          paths:
+            - ~/.gradle/caches
+            - ~/.gradle/wrapper
+      - store_artifacts:
+          path: app/build/outputs/apk/release
+          destination: release-apk
+      - store_artifacts:
+          path: app/build/outputs/mapping/release
+          destination: release-mapping
+
+workflows:
+  build-apk:
+    jobs:
+      - build-debug:
+          filters:
+            branches:
+              only: /.*/
+      - build-release:
+          filters:
+            branches:
+              only:
+                - main
+            tags:
+              only: /.*/
