@@ -71,6 +71,10 @@ import com.yenaly.han1meviewer.ui.screen.RetryableImage
 import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 import com.yenaly.han1meviewer.ui.theme.VideoNormalCardMinWidth
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.MyPlayListViewModelV2
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid.BatchQualityDialog
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid.SelectableVideoCardOverlay
+import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.worker.PlaylistDownloader
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,8 +99,9 @@ fun PlaylistBottomSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    if (listCode.isNotEmpty()) {
-        vm.setListInfo(listCode, playListTitle)
+    // Once per list, not on every recomposition, so a rename isn't overwritten by the old title.
+    remember(listCode) {
+        if (listCode.isNotEmpty()) vm.setListInfo(listCode, playListTitle)
     }
 
     val listInfo by vm.currentListInfo.collectAsState()
@@ -217,10 +222,21 @@ private fun PlaylistSheetContent(
     var showDeletePlaylistConfirm by remember { mutableStateOf(false) }
     var showDeleteItemConfirm by remember { mutableStateOf<Triple<String, String, Int>?>(null) }
     var showEditPlaylistDialog by remember { mutableStateOf(false) }
+    var selectionMode by remember(listCode) { mutableStateOf(false) }
+    var selectedCodes by remember(listCode) { mutableStateOf<Set<String>>(emptySet()) }
+    var qualityDialogVisible by remember(listCode) { mutableStateOf(false) }
     val desc by playlistDesc.collectAsState()
     val totalPages by vm.playlistTotalPages.collectAsState()
     val searchPagination = Preferences.searchPagination
     val scope = rememberCoroutineScope()
+    val currentPlaylistCodes = remember(playlist) { playlist.map { it.videoCode }.toSet() }
+    val allSelected = currentPlaylistCodes.isNotEmpty() && selectedCodes.size == currentPlaylistCodes.size
+
+    LaunchedEffect(currentPlaylistCodes) {
+        if (selectedCodes.isNotEmpty()) {
+            selectedCodes = selectedCodes.intersect(currentPlaylistCodes)
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(Modifier
@@ -279,6 +295,75 @@ private fun PlaylistSheetContent(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    if (selectionMode) {
+                        Button(
+                            onClick = {
+                                selectedCodes = if (allSelected) {
+                                    emptySet()
+                                } else {
+                                    playlist.map { it.videoCode }.toSet()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.85f)),
+                            modifier = Modifier.height(40.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (allSelected) R.string.batch_download_deselect_all else R.string.select_all
+                                ),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = { qualityDialogVisible = true },
+                            enabled = selectedCodes.isNotEmpty(),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.size(40.dp),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_baseline_download_24),
+                                stringResource(R.string.batch_download),
+                                tint = Color.White
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                selectionMode = false
+                                selectedCodes = emptySet()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.7f)),
+                            modifier = Modifier.size(40.dp),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_baseline_close_24),
+                                stringResource(R.string.cancel),
+                                tint = Color.Black
+                            )
+                        }
+                    } else {
+                        if (playlist.isNotEmpty()) {
+                            Button(
+                                onClick = {
+                                    selectionMode = true
+                                    selectedCodes = emptySet()
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                modifier = Modifier.size(40.dp),
+                                contentPadding = PaddingValues(0.dp)
+                            ) {
+                                Icon(
+                                    painterResource(R.drawable.ic_baseline_download_24),
+                                    stringResource(R.string.batch_download),
+                                    tint = Color.White
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
                     PlaylistDownloadButton(
                         key = "hanime:$listCode",
                         name = playListTitle,
@@ -309,6 +394,7 @@ private fun PlaylistSheetContent(
                             tint = Color.Red
                         )
                     }
+                    }
                 }
             }
         }
@@ -326,13 +412,40 @@ private fun PlaylistSheetContent(
                 verticalArrangement = Arrangement.spacedBy(SpacingNormal)
             ) {
                 itemsIndexed(playlist) { index, item ->
-                    VideoCardItem(
-                        videoItem = item,
-                        isHorizontalCard = true,
-                        onClickVideosItem = onClickItem
-                    ) { _, _ ->
-                        item.playlistItemId?.let { itemId ->
-                            showDeleteItemConfirm = Triple(itemId, item.title, index)
+                    val isSelected = item.videoCode in selectedCodes
+                    Box {
+                        VideoCardItem(
+                            videoItem = item,
+                            isHorizontalCard = true,
+                            onClickVideosItem = { code ->
+                                if (selectionMode) {
+                                    selectedCodes = if (code in selectedCodes) {
+                                        selectedCodes - code
+                                    } else {
+                                        selectedCodes + code
+                                    }
+                                } else {
+                                    onClickItem(code)
+                                }
+                            },
+                        ) { code, _ ->
+                            if (selectionMode) {
+                                selectedCodes = if (code in selectedCodes) {
+                                    selectedCodes - code
+                                } else {
+                                    selectedCodes + code
+                                }
+                            } else {
+                                item.playlistItemId?.let { itemId ->
+                                    showDeleteItemConfirm = Triple(itemId, item.title, index)
+                                }
+                            }
+                        }
+                        if (selectionMode) {
+                            SelectableVideoCardOverlay(
+                                selected = isSelected,
+                                modifier = Modifier.matchParentSize(),
+                            )
                         }
                     }
                 }
@@ -395,6 +508,26 @@ private fun PlaylistSheetContent(
                     }
                 }
             }
+
+            BatchQualityDialog(
+                visible = qualityDialogVisible,
+                selectedCount = selectedCodes.size,
+                onConfirm = { quality ->
+                    val targets = playlist
+                        .filter { it.videoCode in selectedCodes }
+                    qualityDialogVisible = false
+                    selectionMode = false
+                    selectedCodes = emptySet()
+                    PlaylistDownloader.instance().startWithQuality(
+                        context = context,
+                        key = "selected-playlist:${targets.map { it.videoCode }.hashCode()}",
+                        name = playListTitle,
+                        quality = quality,
+                        load = { PlaylistSources.instance().itemsOf(SiteType.HANIME, targets) },
+                    )
+                },
+                onDismiss = { qualityDialogVisible = false },
+            )
 
             showDeleteItemConfirm?.let { (itemId, title, index) ->
                 ConfirmDialog(

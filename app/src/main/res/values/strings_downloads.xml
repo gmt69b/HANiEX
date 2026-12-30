@@ -200,4 +200,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
 
     <string name="storage_extensions">擴充功能</string>
     <string name="storage_extension_data">擴充功能資料：%1$s</string>
+    <string name="batch_download">批次下載</string>
+    <string name="batch_download_selected">已選 %1$d 個</string>
+    <string name="batch_download_deselect_all">取消全選</string>
+    <string name="batch_download_quality_title">選擇下載畫質（%1$d 個影片）</string>
+    <string name="batch_download_quality_highest">最高可用畫質</string>
+    <string name="batch_download_start">開始下載</string>
 </resources>

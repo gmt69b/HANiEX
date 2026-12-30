@@ -407,13 +407,20 @@ class VideoViewModel @Inject constructor(
 
                     WebsiteState.Loading -> Unit
                 }
-                if (likeStatus) {
+                if (state is WebsiteState.Success) {
                     _hanimeVideoFlow.update { it?.rateVideo(isPositive = true) }
-                } else {
-                    _hanimeVideoFlow.update { it?.rateVideo(isPositive = true) }
+                } else if (state is WebsiteState.Error) {
+                    showActionFailed()
                 }
             }
         }
+    }
+
+    private fun showActionFailed() {
+        com.yenaly.han1meviewer.ui.component.GlobalToasts.show(
+            com.yenaly.han1meviewer.util.applicationContext.getString(R.string.modify_failed),
+            level = com.yenaly.han1meviewer.ui.component.GlobalToasts.ToastLevel.ERROR,
+        )
     }
 
     fun rateVideo(video: HanimeVideo, isPositive: Boolean) {
@@ -439,6 +446,7 @@ class VideoViewModel @Inject constructor(
                     )
                     _hanimeVideoFlow.update { it?.rateVideo(isPositive) }
                 } else if (state is WebsiteState.Error) {
+                    showActionFailed()
                     HAnalytics.logEvent(
                         "rate_video",
                         FirebaseConstants.PARAM_VIDEO_CODE to videoCode,
@@ -513,6 +521,7 @@ class VideoViewModel @Inject constructor(
                         it?.copy(artist = it.artist?.copy(post = it.artist.post?.copy(isSubscribed = true)))
                     }
                 } else if (state is WebsiteState.Error) {
+                    showActionFailed()
                     HAnalytics.logEvent(
                         FirebaseConstants.EVENT_SUBSCRIBE_ARTIST,
                         FirebaseConstants.PARAM_METHOD to artistId,
@@ -543,6 +552,7 @@ class VideoViewModel @Inject constructor(
                         it?.copy(artist = it.artist?.copy(post = it.artist.post?.copy(isSubscribed = false)))
                     }
                 } else if (state is WebsiteState.Error) {
+                    showActionFailed()
                     HAnalytics.logEvent(
                         FirebaseConstants.EVENT_SUBSCRIBE_ARTIST,
                         FirebaseConstants.PARAM_METHOD to artistId,

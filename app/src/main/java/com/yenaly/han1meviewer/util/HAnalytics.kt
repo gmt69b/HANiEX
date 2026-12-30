@@ -20,6 +20,9 @@ import com.yenaly.han1meviewer.logic.exception.HanimeNotFoundException
 import com.yenaly.han1meviewer.logic.exception.IPBlockedException
 import com.yenaly.han1meviewer.logic.exception.LoginStateExpiredException
 import com.yenaly.han1meviewer.logic.exception.ParseException
+import com.yenaly.han1meviewer.logic.exception.HUpdaterException
+import com.yenaly.han1meviewer.logic.network.HUpdater
+import com.yenaly.han1meviewer.logic.state.PageState
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import javax.net.ssl.SSLHandshakeException
 
@@ -65,11 +68,19 @@ class HAnalytics @Inject constructor() {
         vararg params: Pair<String, Any?>,
     ) {
         try {
+            // 更新链路的异常 message 只保留可读摘要；原始响应体放在单独字段里，
+            // 这里统一带进日志 / 埋点 / Crashlytics 诊断，避免版本检查失败时丢失。
+            val diagnostic = throwable?.let {
+                if (it is HUpdaterException) HUpdater.detailOf(it) else it.message
+            }
+            if (throwable is HUpdaterException && !diagnostic.isNullOrBlank()) {
+                Log.w(TAG, "GitHub 更新诊断（$source）：$diagnostic")
+            }
             val extra = mutableListOf<Pair<String, Any?>>(
                 FirebaseConstants.PARAM_SOURCE to source,
                 FirebaseConstants.PARAM_EXCEPTION_CLASS to throwable?.javaClass?.simpleName,
             )
-            throwable?.message?.takeIf { it.isNotBlank() }?.let {
+            diagnostic?.takeIf { it.isNotBlank() }?.let {
                 extra.add(FirebaseConstants.PARAM_EXCEPTION_MSG to it)
             }
             extractHttpCode(throwable)?.let {
@@ -79,7 +90,11 @@ class HAnalytics @Inject constructor() {
             logEvent(eventName, *extra.toTypedArray())
 
             if (throwable != null && isBugSignal(throwable)) {
-                recordNonFatal(source, throwable)
+                recordNonFatal(
+                    source,
+                    throwable,
+                    diagnostic = if (throwable is HUpdaterException) diagnostic else null,
+                )
             }
         } catch (t: Throwable) {
 
@@ -91,9 +106,40 @@ class HAnalytics @Inject constructor() {
         logError(FirebaseConstants.EVENT_NETWORK_ERROR, source, throwable)
     }
 
-    private fun recordNonFatal(source: String, throwable: Throwable) {
+    /**
+     * 写操作的统一结果埋点：Success 记 success，Error 记 failure 并附带原因，
+     * Loading / Empty / NoMoreData 不记。
+     */
+    fun logResult(eventName: String, state: PageState<*>, vararg params: Pair<String, Any?>) {
+        when (state) {
+            is PageState.Success ->
+                logEvent(eventName, *params, FirebaseConstants.PARAM_RESULT to "success")
+
+            is PageState.Error ->
+                logEvent(
+                    eventName,
+                    *params,
+                    FirebaseConstants.PARAM_RESULT to "failure",
+                    FirebaseConstants.PARAM_REASON to state.throwable.message,
+                )
+
+            else -> Unit
+        }
+    }
+
+    /**
+     * 记录 non-fatal 异常到 Crashlytics，并在日志中留下来源 breadcrumb。
+     */
+    private fun recordNonFatal(
+        source: String,
+        throwable: Throwable,
+        diagnostic: String? = null,
+    ) {
         try {
             Firebase.crashlytics.log("HAnalytics: non-fatal at source=$source")
+            diagnostic?.takeIf { it.isNotBlank() }?.let {
+                Firebase.crashlytics.log("GitHub 更新诊断：$it")
+            }
             Firebase.crashlytics.recordException(throwable)
         } catch (t: Throwable) {
             logInternalFailure("recordNonFatal($source)", t)
@@ -105,7 +151,7 @@ class HAnalytics @Inject constructor() {
         return throwable !is IPBlockedException &&
                 throwable !is CloudFlareBlockedException &&
                 throwable !is HanimeNotFoundException &&
-                throwable !is LoginStateExpiredException
+                throwable !is LoginStateExpiredException // debug 构建本身不上报 Crashlytics
     }
 
     private fun extractHttpCode(throwable: Throwable?): Int? {
@@ -164,6 +210,9 @@ class HAnalytics @Inject constructor() {
         ) = get().logError(eventName, source, throwable, *params)
 
         fun logNetworkError(source: String, throwable: Throwable) = get().logNetworkError(source, throwable)
+
+        fun logResult(eventName: String, state: PageState<*>, vararg params: Pair<String, Any?>) =
+            get().logResult(eventName, state, *params)
 
         fun updateNetworkContextKeys() = get().updateNetworkContextKeys()
     }

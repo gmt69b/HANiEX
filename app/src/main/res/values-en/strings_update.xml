@@ -136,4 +136,9 @@
     <string name="upd_auto_off_title">Automatic update checks are off</string>
     <string name="upd_auto_off_sub">You can still check manually at any time.</string>
     <string name="upd_channel_locked">Finish or discard the current update to switch channels.</string>
+    <string name="update_error_remote_config_failed">Failed to read Remote Config (%1$s): %2$s</string>
+    <string name="update_error_ci_channel_disabled">The CI update channel has been disabled by Remote Config (%1$s)</string>
+    <string name="update_error_ci_no_artifact">The CI workflow (%1$s) has no downloadable build artifact</string>
+    <string name="update_error_release_no_asset">Release %1$s has no downloadable asset</string>
+    <string name="update_error_empty_ci_archive">The downloaded CI archive is empty (%1$s)</string>
 </resources>

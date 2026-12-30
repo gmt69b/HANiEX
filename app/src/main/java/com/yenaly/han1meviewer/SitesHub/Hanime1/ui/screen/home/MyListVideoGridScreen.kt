@@ -13,6 +13,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,6 +45,10 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid.VideoGr
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid.canLoadMore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid.BatchQualityDialog
+import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.worker.PlaylistDownloader
+import com.yenaly.han1meviewer.worker.PlaylistSources
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -63,6 +69,7 @@ fun VideoGridScreen(
     onLoadMore: () -> Unit,
     onGoToPage: (Int) -> Unit,
 ) {
+    val context = LocalContext.current
     val gridState = rememberLazyGridState()
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingDelete by remember { mutableStateOf<HanimeInfo?>(null) }
@@ -71,6 +78,17 @@ fun VideoGridScreen(
     val deleteFailedText = stringResource(R.string.delete_failed)
     val deleteSuccessText = stringResource(R.string.delete_success)
     val searchPagination = Preferences.searchPagination
+    var selectionMode by rememberSaveable { mutableStateOf(false) }
+    var selectedCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var qualityDialogVisible by remember { mutableStateOf(false) }
+    val currentItemCodes = remember(items) { items.map { it.videoCode }.toSet() }
+    val allSelected = currentItemCodes.isNotEmpty() && selectedCodes.size == currentItemCodes.size
+
+    LaunchedEffect(currentItemCodes) {
+        if (selectedCodes.isNotEmpty()) {
+            selectedCodes = selectedCodes.intersect(currentItemCodes)
+        }
+    }
 
     val refreshing = state is PageLoadingState.Loading && pendingRefresh
     val refreshingState = rememberPullToRefreshState()
@@ -141,8 +159,33 @@ fun VideoGridScreen(
         isEmpty = isEmpty,
     )
 
+    val screenTitle = stringResource(titleRes)
+    BatchQualityDialog(
+        visible = qualityDialogVisible,
+        selectedCount = selectedCodes.size,
+        onConfirm = { quality ->
+            val targets = items
+                .filter { it.videoCode in selectedCodes }
+            qualityDialogVisible = false
+            selectionMode = false
+            selectedCodes = emptySet()
+            PlaylistDownloader.instance().startWithQuality(
+                context = context,
+                key = "selected:${targets.map { it.videoCode }.hashCode()}",
+                name = screenTitle,
+                quality = quality,
+                load = { PlaylistSources.instance().itemsOf(SiteType.HANIME, targets) },
+            )
+        },
+        onDismiss = { qualityDialogVisible = false },
+    )
+
     HanimeScaffold(
-        title = stringResource(titleRes),
+        title = if (selectionMode) {
+            stringResource(R.string.batch_download_selected, selectedCodes.size)
+        } else {
+            stringResource(titleRes)
+        },
         subtitle = {
             Text(
                 text = pluralStringResource(R.plurals.video_count, items.size, items.size),
@@ -150,13 +193,71 @@ fun VideoGridScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        onBack = onBack,
+        onBack = {
+            if (selectionMode) {
+                selectionMode = false
+                selectedCodes = emptySet()
+            } else {
+                onBack()
+            }
+        },
         actions = {
-            FilledIconButton(onClick = { showHelpDialog = true }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_help_24),
-                    contentDescription = stringResource(R.string.help),
-                )
+            if (selectionMode) {
+                TextButton(
+                    onClick = {
+                        selectedCodes = if (allSelected) {
+                            emptySet()
+                        } else {
+                            items.map { it.videoCode }.toSet()
+                        }
+                    },
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (allSelected) R.string.batch_download_deselect_all else R.string.select_all
+                        )
+                    )
+                }
+                FilledIconButton(
+                    onClick = { qualityDialogVisible = true },
+                    enabled = selectedCodes.isNotEmpty(),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_download_24),
+                        contentDescription = stringResource(R.string.batch_download),
+                    )
+                }
+                FilledIconButton(
+                    onClick = {
+                        selectionMode = false
+                        selectedCodes = emptySet()
+                    },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_close_24),
+                        contentDescription = stringResource(R.string.cancel),
+                    )
+                }
+            } else {
+                if (items.isNotEmpty()) {
+                    FilledIconButton(
+                        onClick = {
+                            selectionMode = true
+                            selectedCodes = emptySet()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_baseline_download_24),
+                            contentDescription = stringResource(R.string.batch_download),
+                        )
+                    }
+                }
+                FilledIconButton(onClick = { showHelpDialog = true }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_help_24),
+                        contentDescription = stringResource(R.string.help),
+                    )
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -201,6 +302,15 @@ fun VideoGridScreen(
                     onDeleteItem = { pendingDelete = it },
                     onGoToPage = onGoToPage,
                     onLoadMore = onLoadMore,
+                    selectionMode = selectionMode,
+                    selectedCodes = selectedCodes,
+                    onToggleSelect = { code ->
+                        selectedCodes = if (code in selectedCodes) {
+                            selectedCodes - code
+                        } else {
+                            selectedCodes + code
+                        }
+                    },
                 )
             }
         }

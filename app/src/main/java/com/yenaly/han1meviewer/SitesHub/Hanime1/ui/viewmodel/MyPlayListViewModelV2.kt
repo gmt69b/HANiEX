@@ -266,6 +266,9 @@ class MyPlayListViewModelV2 @Inject constructor(
         Log.i("modify_playlist","modify playlist")
         viewModelScope.launch {
             NetworkRepo.modifyPlaylist(listCode, title, desc, delete, csrfToken).collect {
+                if (!delete && it is WebsiteState.Success) {
+                    _currentListInfo.value = listCode to title
+                }
                 _modifyPlaylistFlow.emit(it)
                 if (delete) {
                     clearMyListItems()

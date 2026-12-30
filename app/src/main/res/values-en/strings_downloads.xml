@@ -198,4 +198,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
 
     <string name="storage_extensions">Extensions</string>
     <string name="storage_extension_data">Extension data: %1$s</string>
+    <string name="batch_download">Batch download</string>
+    <string name="batch_download_selected">%1$d selected</string>
+    <string name="batch_download_deselect_all">Deselect all</string>
+    <string name="batch_download_quality_title">Select quality (%1$d videos)</string>
+    <string name="batch_download_quality_highest">Highest available</string>
+    <string name="batch_download_start">Start download</string>
 </resources>

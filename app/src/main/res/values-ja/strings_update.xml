@@ -136,4 +136,9 @@
     <string name="upd_auto_off_title">更新の自動確認はオフです</string>
     <string name="upd_auto_off_sub">手動ではいつでも確認できます。</string>
     <string name="upd_channel_locked">チャンネルを切り替えるには、現在の更新を完了するか破棄してください。</string>
+    <string name="update_error_remote_config_failed">リモート設定（%1$s）の読み込みに失敗しました：%2$s</string>
+    <string name="update_error_ci_channel_disabled">CI 更新チャンネルはリモート設定（%1$s）により無効化されています</string>
+    <string name="update_error_ci_no_artifact">CI ワークフロー（%1$s）にダウンロード可能なビルド成果物がありません</string>
+    <string name="update_error_release_no_asset">Release %1$s にはダウンロード可能なアセットがありません</string>
+    <string name="update_error_empty_ci_archive">ダウンロードした CI アーカイブは空です（%1$s）</string>
 </resources>

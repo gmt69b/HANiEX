@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,9 @@ fun VideoGridContent(
     onGoToPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onLoadMore: () -> Unit = {},
+    selectionMode: Boolean = false,
+    selectedCodes: Set<String> = emptySet(),
+    onToggleSelect: (String) -> Unit = {},
 ) {
     val videoColumns = rememberVideoGridColumns()
     val scope = rememberCoroutineScope()
@@ -45,12 +49,25 @@ fun VideoGridContent(
         verticalArrangement = Arrangement.spacedBy(SpacingNormal)
     ) {
         items(uiState.items, key = { it.videoCode }) { item ->
-            VideoCardItem(
-                videoItem = item,
-                isHorizontalCard = true,
-                onClickVideosItem = { onOpenVideo(item) },
-                onLongClickVideosItem = { _, _ -> onDeleteItem(item) },
-            )
+            val isSelected = item.videoCode in selectedCodes
+            Box {
+                VideoCardItem(
+                    videoItem = item,
+                    isHorizontalCard = true,
+                    onClickVideosItem = {
+                        if (selectionMode) onToggleSelect(item.videoCode) else onOpenVideo(item)
+                    },
+                    onLongClickVideosItem = { _, _ ->
+                        if (selectionMode) onToggleSelect(item.videoCode) else onDeleteItem(item)
+                    },
+                )
+                if (selectionMode) {
+                    SelectableVideoCardOverlay(
+                        selected = isSelected,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
+            }
         }
         if (uiState.items.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
