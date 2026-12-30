@@ -20,6 +20,7 @@ sealed interface BalbumsSource {
     data class Browse(
         val query: String = "",
         val sort: BalbumsConstants.Sort = BalbumsConstants.Sort.LATEST,
+        val mode: BalbumsConstants.SearchMode = BalbumsConstants.SearchMode.BROAD,
     ) : BalbumsSource
 
     data class Live(val kind: BalbumsConstants.LiveKind) : BalbumsSource
@@ -29,7 +30,7 @@ sealed interface BalbumsSource {
     data class Url(val url: String) : BalbumsSource
 
     fun firstUrl(): String = when (this) {
-        is Browse -> BalbumsConstants.browseUrl(query = query, sort = sort)
+        is Browse -> BalbumsConstants.browseUrl(query = query, sort = sort, mode = mode.key)
         is Live -> BalbumsConstants.liveUrl(kind)
         is Top -> BalbumsConstants.topUrl(kind, lapse)
         is Url -> url

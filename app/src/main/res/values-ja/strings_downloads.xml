@@ -198,4 +198,10 @@
 
     <string name="storage_extensions">拡張機能</string>
     <string name="storage_extension_data">拡張機能のデータ：%1$s</string>
+    <string name="batch_download">一括ダウンロード</string>
+    <string name="batch_download_selected">%1$d 件選択中</string>
+    <string name="batch_download_deselect_all">選択をすべて解除</string>
+    <string name="batch_download_quality_title">画質を選択（%1$d 件）</string>
+    <string name="batch_download_quality_highest">最高画質（自動）</string>
+    <string name="batch_download_start">ダウンロード開始</string>
 </resources>

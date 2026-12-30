@@ -198,4 +198,10 @@
 
     <string name="storage_extensions">扩展</string>
     <string name="storage_extension_data">扩展数据：%1$s</string>
+    <string name="batch_download">批量下载</string>
+    <string name="batch_download_selected">已选 %1$d 个</string>
+    <string name="batch_download_deselect_all">取消全选</string>
+    <string name="batch_download_quality_title">选择下载画质（%1$d 个视频）</string>
+    <string name="batch_download_quality_highest">最高可用画质</string>
+    <string name="batch_download_start">开始下载</string>
 </resources>

@@ -38,6 +38,7 @@ import com.yenaly.han1meviewer.SitesHub.Balbums.ui.home.BalbumsListViewModel
 import com.yenaly.han1meviewer.SitesHub.Balbums.ui.home.BalbumsSource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
+import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
 import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -52,17 +53,19 @@ fun BalbumsSearchScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
     var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
+    var mode by rememberSaveable { mutableStateOf(BalbumsConstants.SearchMode.BROAD) }
+    var sort by rememberSaveable { mutableStateOf(BalbumsConstants.Sort.LATEST) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
 
-    LaunchedEffect(submitted) {
+    LaunchedEffect(submitted, mode, sort) {
         if (submitted.isBlank()) return@LaunchedEffect
         val code = BalbumsConstants.parseReference(submitted)
         if (code != null) {
             onNavigateToItem(code)
             submitted = ""
         } else {
-            viewModel.setSource(BalbumsSource.Browse(query = submitted))
+            viewModel.setSource(BalbumsSource.Browse(query = submitted, sort = sort, mode = mode))
         }
     }
     LaunchedEffect(Unit) { if (initialQuery.isNullOrBlank()) focus.requestFocus() }
@@ -89,6 +92,20 @@ fun BalbumsSearchScreen(
     onPick = { query = it; submitted = it.trim() },
 )
             } else {
+                SiteChipRow(
+                    options = BalbumsConstants.SearchMode.entries,
+                    selected = mode,
+                    label = { it.title },
+                    onSelect = { mode = it },
+                    key = { it.name },
+                )
+                SiteChipRow(
+                    options = BalbumsConstants.Sort.entries,
+                    selected = sort,
+                    label = { it.title },
+                    onSelect = { sort = it },
+                    key = { it.name },
+                )
                 state.heading?.let {
                     Text(
                         text = it,

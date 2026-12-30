@@ -90,7 +90,17 @@ class PlaylistDownloader @Inject constructor(
         Item(it, item.videoCode, item.title, item.coverUrl, item.webUrl)
     }
 
-    fun start(context: Context, key: String, name: String, load: suspend () -> List<Item>) {
+    fun start(context: Context, key: String, name: String, load: suspend () -> List<Item>) =
+        startWithQuality(context, key, name, null, load)
+
+    /** [quality]: null keeps the preferred-quality setting; "auto" means highest (Hanime only). */
+    fun startWithQuality(
+        context: Context,
+        key: String,
+        name: String,
+        quality: String?,
+        load: suspend () -> List<Item>,
+    ) {
         if (jobs[key]?.isActive == true) return
         val app = context.applicationContext
         if (!offlineFs.get().isReady(app)) {
@@ -104,7 +114,7 @@ class PlaylistDownloader @Inject constructor(
         _progress.update { it + (key to Progress(0, 0)) }
         val job = scope.launch {
             try {
-                mutex.withLock { run(app, key, name, load) }
+                mutex.withLock { run(app, key, name, quality, load) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -135,6 +145,7 @@ class PlaylistDownloader @Inject constructor(
         context: Context,
         key: String,
         name: String,
+        requestedQuality: String?,
         load: suspend () -> List<Item>,
     ) {
         val items = load().distinctBy { "${it.site}|${it.code}" }
@@ -156,7 +167,7 @@ class PlaylistDownloader @Inject constructor(
                 if (DatabaseRepo.HanimeDownload.find(dishCodeOf(item.site, item.code)) != null) {
                     skipped++
                 } else {
-                    val videos = withTimeoutOrNull(RESOLVE_TIMEOUT) { resolve(context, item) }
+                    val videos = withTimeoutOrNull(RESOLVE_TIMEOUT) { resolve(context, item, requestedQuality) }
                         ?: throw IOException(context.getString(R.string.download_error_timeout))
                     videos.forEach { if (enqueue(context, it, groupId)) added++ else skipped++ }
                     delay(300L)
@@ -232,7 +243,7 @@ class PlaylistDownloader @Inject constructor(
         else -> throw IOException(context.getString(R.string.pl_dl_no_video))
     }
 
-    private suspend fun resolve(context: Context, item: Item): List<Video> {
+    private suspend fun resolve(context: Context, item: Item, requestedQuality: String?): List<Video> {
         val code = item.code
         fun noVideo(): Nothing = throw IOException(context.getString(R.string.pl_dl_no_video))
 
@@ -261,10 +272,13 @@ class PlaylistDownloader @Inject constructor(
                     .getHanimeVideo(code)
                     .first { it !is VideoLoadingState.Loading }
                     .require(context)
-                val quality = info.videoUrls.keys
-                    .firstOrNull { it.equals(Preferences.videoQuality, ignoreCase = true) }
-                    ?: info.videoUrls.keys.firstOrNull()
-                    ?: noVideo()
+                val keys = info.videoUrls.keys
+                val quality = if (requestedQuality == null) {
+                    keys.firstOrNull { it.equals(Preferences.videoQuality, ignoreCase = true) }
+                        ?: keys.firstOrNull()
+                } else {
+                    pickQuality(keys, requestedQuality)
+                } ?: noVideo()
                 val link = info.videoUrls[quality] ?: noVideo()
                 listOf(
                     Video(
@@ -367,6 +381,19 @@ class PlaylistDownloader @Inject constructor(
         }
     }
 
+    /** Exact match, else the best one below the requested height; never a higher one. */
+    private fun pickQuality(available: Set<String>, requested: String): String? {
+        if (requested == QUALITY_HIGHEST) return available.firstOrNull()
+        if (requested in available) return requested
+        fun height(q: String) = when (val s = q.trim().uppercase()) {
+            "4K", "UHD" -> 2160
+            "8K" -> 4320
+            else -> s.takeWhile { it.isDigit() }.toIntOrNull()
+        }
+        val target = height(requested) ?: return null
+        return available.firstOrNull { key -> height(key)?.let { it <= target } == true }
+    }
+
     private suspend fun resolveHentaiMama(context: Context, item: Item): Pair<String, String> {
         val network = hentaiMamaNetwork.get()
         val repo = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetworkRepo.instance()
@@ -407,6 +434,7 @@ class PlaylistDownloader @Inject constructor(
     companion object {
         private const val TAG = "PlaylistDownloader"
         private const val RESOLVE_TIMEOUT = 60_000L
+        const val QUALITY_HIGHEST = "auto"
 
         fun instance(): PlaylistDownloader = SiteObjectsEntryPoint.get(applicationContext).playlistDownloader()
     }

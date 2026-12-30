@@ -136,4 +136,9 @@
     <string name="upd_auto_off_title">自動檢查更新已關閉</string>
     <string name="upd_auto_off_sub">你仍可隨時手動檢查。</string>
     <string name="upd_channel_locked">請先完成或捨棄目前的更新，才能切換頻道。</string>
+    <string name="update_error_remote_config_failed">無法讀取遠端設定（%1$s）：%2$s</string>
+    <string name="update_error_ci_channel_disabled">CI 更新頻道已被遠端開關（%1$s）下線</string>
+    <string name="update_error_ci_no_artifact">CI 工作流程（%1$s）沒有可下載的建置產物</string>
+    <string name="update_error_release_no_asset">Release %1$s 沒有任何可下載的安裝包</string>
+    <string name="update_error_empty_ci_archive">下載到的 CI 壓縮檔內容為空（%1$s）</string>
 </resources>

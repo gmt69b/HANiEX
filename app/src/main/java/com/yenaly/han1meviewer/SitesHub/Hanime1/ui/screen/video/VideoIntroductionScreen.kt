@@ -69,6 +69,7 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,6 +85,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -92,6 +94,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -131,6 +134,8 @@ import com.yenaly.han1meviewer.ui.theme.VideoSimplifiedCardMinWidth
 import com.yenaly.han1meviewer.util.DisplayTextLocalizer
 import com.yenaly.han1meviewer.util.toSimplified
 import com.yenaly.han1meviewer.util.toTraditional
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.videogrid.BatchQualityDialog
+import com.yenaly.han1meviewer.worker.PlaylistDownloader
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
@@ -1022,6 +1027,32 @@ private fun PlaylistBottomSheet(
         orderedVideos.indexOfFirst { it.isPlaying }.coerceAtLeast(0)
     }
     var autoPlayNext by remember { mutableStateOf(Preferences.autoPlayNext) }
+    val context = LocalContext.current
+    var selectionMode by remember(playlist) { mutableStateOf(false) }
+    var selectedCodes by remember(playlist) { mutableStateOf<Set<String>>(emptySet()) }
+    var qualityDialogVisible by remember(playlist) { mutableStateOf(false) }
+    val uniqueCodes = remember(uniquePlaylistVideos) { uniquePlaylistVideos.map { it.videoCode }.toSet() }
+    val allSelected = uniqueCodes.isNotEmpty() && selectedCodes.size == uniqueCodes.size
+
+    BatchQualityDialog(
+        visible = qualityDialogVisible,
+        selectedCount = selectedCodes.size,
+        onConfirm = { quality ->
+            val targets = uniquePlaylistVideos
+                .filter { it.videoCode in selectedCodes }
+            qualityDialogVisible = false
+            selectionMode = false
+            selectedCodes = emptySet()
+            PlaylistDownloader.instance().startWithQuality(
+                context = context,
+                key = "selected-series:${targets.map { it.videoCode }.hashCode()}",
+                name = playlist.playlistName.orEmpty(),
+                quality = quality,
+                load = { PlaylistSources.instance().itemsOf(SiteType.HANIME, targets) },
+            )
+        },
+        onDismiss = { qualityDialogVisible = false },
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1044,7 +1075,11 @@ private fun PlaylistBottomSheet(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = stringResource(R.string.series_video),
+                            text = if (selectionMode) {
+                                stringResource(R.string.batch_download_selected, selectedCodes.size)
+                            } else {
+                                stringResource(R.string.series_video)
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1068,7 +1103,49 @@ private fun PlaylistBottomSheet(
                         )
                     }
                 }
-
+                if (selectionMode) {
+                    TextButton(
+                        onClick = { selectedCodes = if (allSelected) emptySet() else uniqueCodes },
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (allSelected) R.string.batch_download_deselect_all else R.string.select_all
+                            )
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = { qualityDialogVisible = true },
+                        enabled = selectedCodes.isNotEmpty(),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_baseline_download_24),
+                            contentDescription = stringResource(R.string.batch_download),
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = {
+                            selectionMode = false
+                            selectedCodes = emptySet()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_baseline_close_24),
+                            contentDescription = stringResource(R.string.cancel),
+                        )
+                    }
+                } else if (playlist.video.isNotEmpty()) {
+                    FilledIconButton(
+                        onClick = {
+                            selectionMode = true
+                            selectedCodes = emptySet()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_baseline_download_24),
+                            contentDescription = stringResource(R.string.batch_download),
+                        )
+                    }
+                }
             }
 
             FlowRow(
@@ -1116,26 +1193,52 @@ private fun PlaylistBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(orderedVideos, key = { it.videoCode }) { item ->
+                    val isSelected = item.videoCode in selectedCodes
+                    val toggleSelect = {
+                        selectedCodes = if (isSelected) {
+                            selectedCodes - item.videoCode
+                        } else {
+                            selectedCodes + item.videoCode
+                        }
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                             .background(
-                                if (item.isPlaying) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface
+                                when {
+                                    selectionMode && isSelected ->
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                    item.isPlaying ->
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                    else ->
+                                        MaterialTheme.colorScheme.surface
                                 }
                             )
                             .combinedClickable(
-                                enabled = !item.isPlaying,
-                                onClick = { onOpenVideo(item) },
-                                onLongClick = null,
+                                enabled = selectionMode || !item.isPlaying,
+                                onClick = {
+                                    if (selectionMode) toggleSelect() else onOpenVideo(item)
+                                },
+                                onLongClick = {
+                                    if (!selectionMode) {
+                                        selectionMode = true
+                                        selectedCodes = setOf(item.videoCode)
+                                    } else {
+                                        toggleSelect()
+                                    }
+                                },
                             )
                             .padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        if (selectionMode) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = { toggleSelect() },
+                            )
+                        }
                         AsyncImage(
                             model = item.coverUrl,
                             contentDescription = item.title,

@@ -6,6 +6,7 @@ import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.remoteConfig
 import com.yenaly.han1meviewer.BuildConfig
+import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.FirebaseConstants
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.logic.exception.HUpdaterException
@@ -64,17 +65,28 @@ class HUpdater @Inject constructor(
             Firebase.remoteConfig.getBoolean(FirebaseConstants.ENABLE_CI_UPDATE)
         } catch (e: Exception) {
             Log.w(TAG, "读取 Remote Config 的 ${FirebaseConstants.ENABLE_CI_UPDATE} 失败：${e.message}")
+            val detail = applicationContext.getString(
+                R.string.update_error_remote_config_failed,
+                FirebaseConstants.ENABLE_CI_UPDATE,
+                e.message ?: e::class.java.simpleName,
+            )
             throw HUpdaterException.VersionCheck(
-                message = "无法读取远端配置（${FirebaseConstants.ENABLE_CI_UPDATE}）：${e.message}",
+                message = detail,
                 cause = e,
                 reason = HUpdaterException.VersionCheck.Reason.NETWORK,
+                userDetail = detail,
             )
         }
         if (!ciEnabled) {
             Log.w(TAG, "CI 频道已被 Remote Config（${FirebaseConstants.ENABLE_CI_UPDATE}）下线")
+            val detail = applicationContext.getString(
+                R.string.update_error_ci_channel_disabled,
+                FirebaseConstants.ENABLE_CI_UPDATE,
+            )
             throw HUpdaterException.VersionCheck(
-                message = "CI 更新频道已被远端开关（${FirebaseConstants.ENABLE_CI_UPDATE}）下线",
+                message = detail,
                 reason = HUpdaterException.VersionCheck.Reason.NO_RELEASE,
+                userDetail = detail,
             )
         }
         return Channel.CI
@@ -111,10 +123,15 @@ class HUpdater @Inject constructor(
         if (archiveUrl.isNullOrBlank()) {
 
             Log.w(TAG, "工作流运行 ${workflowRun.headSha} 没有可下载的构建产物")
+            val detail = applicationContext.getString(
+                R.string.update_error_ci_no_artifact,
+                shortSha,
+            )
             throw HUpdaterException.VersionCheck(
-                message = "CI 工作流（$shortSha）没有可下载的构建产物",
+                message = detail,
                 cause = null,
                 reason = HUpdaterException.VersionCheck.Reason.NO_RELEASE,
+                userDetail = detail,
             )
         }
 
@@ -147,10 +164,15 @@ class HUpdater @Inject constructor(
         if (asset == null) {
 
             Log.w(TAG, "Release ${ver.tagName} 没有任何可下载的 asset")
+            val detail = applicationContext.getString(
+                R.string.update_error_release_no_asset,
+                ver.tagName,
+            )
             throw HUpdaterException.VersionCheck(
-                message = "Release ${ver.tagName} 没有任何可下载的 asset",
+                message = detail,
                 cause = null,
                 reason = HUpdaterException.VersionCheck.Reason.NO_RELEASE,
+                userDetail = detail,
             )
         }
         val deltas = deltaAssets.map { deltaOf(it.name, it.browserDownloadURL, it.size) }
@@ -254,9 +276,10 @@ class HUpdater @Inject constructor(
             val entry = entries.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
                 ?: entries.firstOrNull()
                 ?: throw HUpdaterException.Download(
-                    message = "下载到的 CI 压缩包内容为空（$url）",
+                    message = applicationContext.getString(R.string.update_error_empty_ci_archive, url),
                     cause = null,
                     reason = HUpdaterException.Download.Reason.INVALID_PAYLOAD,
+                    userDetail = applicationContext.getString(R.string.update_error_empty_ci_archive, url),
                 )
             zip.getInputStream(entry).use { input ->
                 outputStream().use { out ->
@@ -274,21 +297,40 @@ class HUpdater @Inject constructor(
     fun errorMessage(e: Throwable?): CharSequence? {
         val reason = e as? HUpdaterException ?: return null
         val template = applicationContext.getString(reason.errorMessageRes)
-        if (!template.contains("%s")) return template
+        val userDetail = reason.userDetail?.takeIf { it.isNotBlank() }
 
-        val detail = reason.statusCode?.let { "HTTP $it" }
+        if (!template.contains("%s")) {
+            // 模板不带占位符时（限额 / 权限 / 无发布等），若异常自带更具体的上下文
+            // （如 CI 频道已被远端下线、工作流没有构建产物），追加在模板下方，
+            // 避免设置页把可操作线索退化成泛化文案。
+            if (userDetail == null) return template
+            return "$template\n${userDetail.truncateWithEllipsis(MESSAGE_DETAIL_LIMIT)}"
+        }
+
+        // 模板带 %s 时补上简短细节：有状态码就用 `HTTP xxx`，如果 GitHub 错误 JSON
+        // 里有可读的 message，则一并附上；不再把整段 JSON 塞进用户文案。
+        val detail = reason.statusCode?.let { code ->
+            buildString {
+                append("HTTP ").append(code)
+                reason.responseMessage?.takeIf { it.isNotBlank() }?.let {
+                    append(" · ").append(it)
+                }
+            }
+        }
+            ?: userDetail
             ?: e.cause?.message?.takeIf { it.isNotBlank() }
             ?: e.message?.takeIf { it.isNotBlank() }
             ?: return template
 
         return runCatching {
-            applicationContext.getString(reason.errorMessageRes, detail.take(MESSAGE_DETAIL_LIMIT))
+            applicationContext.getString(
+                reason.errorMessageRes,
+                detail.truncateWithEllipsis(MESSAGE_DETAIL_LIMIT),
+            )
         }.getOrDefault(template)
     }
 
-    fun errorDetail(e: Throwable?): String? {
-        return e?.message?.takeIf { it.isNotBlank() }
-    }
+    fun errorDetail(e: Throwable?): String? = detailOf(e)
 
     private val CommitComparison.Commit.CommitDetail.CommitAuthor.isAuthorShouldIgnore: Boolean
         get() = name.contains("dependabot")
@@ -315,5 +357,21 @@ class HUpdater @Inject constructor(
 
         private const val DELTA_ASSET_MARKER = "-delta-"
 
+        private const val RAW_RESPONSE_DETAIL_LIMIT = 2000
+
+        /** 更新失败的详细诊断信息，写日志 / Crashlytics 用。 */
+        fun detailOf(e: Throwable?): String? {
+            val updaterError = e as? HUpdaterException
+                ?: return e?.message?.takeIf { it.isNotBlank() }
+            val message = updaterError.message?.takeIf { it.isNotBlank() }
+            val rawBody = updaterError.responseBody?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: return message
+            return buildString {
+                if (message != null) append(message).append('\n')
+                append("原始响应：")
+                    .append(rawBody.truncateWithEllipsis(RAW_RESPONSE_DETAIL_LIMIT))
+            }
+        }
     }
 }
