@@ -1,5 +1,19 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.FilledTonalIconButton
 import com.yenaly.han1meviewer.logic.filter.applyKeywordDisplayFilter
 import com.yenaly.han1meviewer.ui.component.filter.rememberContentFilter
 import androidx.compose.ui.semantics.Role
@@ -1063,113 +1077,34 @@ private fun PlaylistBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = if (selectionMode) {
-                                stringResource(R.string.batch_download_selected, selectedCodes.size)
-                            } else {
-                                stringResource(R.string.series_video)
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.blank_brackets, playlist.video.size),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            PlaylistBottomSheetHeader(
+                playlistName = playlist.playlistName,
+                videoCount = playlist.video.size,
+                selectionMode = selectionMode,
+                selectedCount = selectedCodes.size,
+                allSelected = allSelected,
+                autoPlayNext = autoPlayNext,
+                onAutoPlayNextChange = { checked ->
+                    autoPlayNext = checked
+                    Preferences.preferenceSp.edit {
+                        putBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, checked)
                     }
-
-                    playlist.playlistName?.takeIf { it.isNotBlank() }?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
-                }
-                if (selectionMode) {
-                    TextButton(
-                        onClick = { selectedCodes = if (allSelected) emptySet() else uniqueCodes },
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (allSelected) R.string.batch_download_deselect_all else R.string.select_all
-                            )
-                        )
-                    }
-                    FilledIconButton(
-                        onClick = { qualityDialogVisible = true },
-                        enabled = selectedCodes.isNotEmpty(),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_download_24),
-                            contentDescription = stringResource(R.string.batch_download),
-                        )
-                    }
-                    FilledIconButton(
-                        onClick = {
-                            selectionMode = false
-                            selectedCodes = emptySet()
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_close_24),
-                            contentDescription = stringResource(R.string.cancel),
-                        )
-                    }
-                } else if (playlist.video.isNotEmpty()) {
-                    FilledIconButton(
-                        onClick = {
-                            selectionMode = true
-                            selectedCodes = emptySet()
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_download_24),
-                            contentDescription = stringResource(R.string.batch_download),
-                        )
-                    }
-                }
-            }
-
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                PlaylistSwitch(
-                    label = stringResource(R.string.reverse_series_order),
-                    checked = reverseSeriesOrder,
-                    onCheckedChange = onReverseSeriesOrderChange,
-                )
-                PlaylistSwitch(
-                    label = stringResource(R.string.auto_play_next),
-                    checked = autoPlayNext,
-                    onCheckedChange = { checked ->
-                        autoPlayNext = checked
-                        Preferences.preferenceSp.edit {
-                            putBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, checked)
-                        }
-                    },
-                )
-            }
+                },
+                reverseSeriesOrder = reverseSeriesOrder,
+                onReverseSeriesOrderChange = onReverseSeriesOrderChange,
+                onToggleSelectAll = {
+                    selectedCodes = if (allSelected) emptySet() else uniqueCodes
+                },
+                onDownloadSelected = { qualityDialogVisible = true },
+                onEnterSelectionMode = {
+                    selectionMode = true
+                    selectedCodes = emptySet()
+                },
+                onExitSelectionMode = {
+                    selectionMode = false
+                    selectedCodes = emptySet()
+                },
+            )
 
             PlaylistDownloadButton(
                 key = "series:${uniquePlaylistVideos.firstOrNull()?.videoCode}",
@@ -2002,5 +1937,211 @@ private fun VideoIntroductionScreenErrorPreview() {
             onIntroductionScrollChange = { _, _ -> },
             onIntroductionLinkClick = {},
         )
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PlaylistBottomSheetHeader(
+    playlistName: String?,
+    videoCount: Int,
+    selectionMode: Boolean,
+    selectedCount: Int,
+    allSelected: Boolean,
+    autoPlayNext: Boolean,
+    onAutoPlayNextChange: (Boolean) -> Unit,
+    reverseSeriesOrder: Boolean,
+    onReverseSeriesOrderChange: (Boolean) -> Unit,
+    onToggleSelectAll: () -> Unit,
+    onDownloadSelected: () -> Unit,
+    onEnterSelectionMode: () -> Unit,
+    onExitSelectionMode: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // 标题和操作区域
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // 标题
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AnimatedContent(
+                    targetState = selectionMode,
+                    transitionSpec = {
+                        (fadeIn(tween(180)) +
+                                slideInVertically { it / 4 }) togetherWith
+                                (fadeOut(tween(120)) +
+                                        slideOutVertically { -it / 4 })
+                    },
+                    label = "playlist_header_title",
+                ) { selecting ->
+                    Text(
+                        text = if (selecting) {
+                            stringResource(
+                                R.string.batch_download_selected,
+                                selectedCount,
+                            )
+                        } else {
+                            stringResource(R.string.series_video)
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = !selectionMode,
+                    enter = fadeIn(tween(180)) +
+                            scaleIn(
+                                initialScale = 0.8f,
+                                animationSpec = tween(180),
+                            ),
+                    exit = fadeOut(tween(100)) +
+                            scaleOut(
+                                targetScale = 0.8f,
+                                animationSpec = tween(100),
+                            ),
+                ) {
+                    Surface(
+                        color = colors.secondaryContainer,
+                        shape = CircleShape,
+                    ) {
+                        Text(
+                            text = videoCount.toString(),
+                            modifier = Modifier.padding(
+                                horizontal = 9.dp,
+                                vertical = 3.dp,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+
+            // 操作按钮
+            AnimatedContent(
+                targetState = selectionMode,
+                transitionSpec = {
+                    (fadeIn(tween(180)) +
+                            scaleIn(
+                                initialScale = 0.9f,
+                                animationSpec = tween(180),
+                            )) togetherWith
+                            (fadeOut(tween(100)) +
+                                    scaleOut(
+                                        targetScale = 0.9f,
+                                        animationSpec = tween(100),
+                                    ))
+                },
+                label = "playlist_header_actions",
+            ) { selecting ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (selecting) {
+                        TextButton(
+                            onClick = onToggleSelectAll,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (allSelected) {
+                                        R.string.batch_download_deselect_all
+                                    } else {
+                                        R.string.select_all
+                                    }
+                                ),
+                            )
+                        }
+
+                        FilledIconButton(
+                            onClick = onDownloadSelected,
+                            enabled = selectedCount > 0,
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    R.drawable.ic_baseline_download_24,
+                                ),
+                                contentDescription = stringResource(
+                                    R.string.batch_download,
+                                ),
+                            )
+                        }
+
+                        FilledTonalIconButton(
+                            onClick = onExitSelectionMode,
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    R.drawable.ic_baseline_close_24,
+                                ),
+                                contentDescription = stringResource(
+                                    R.string.cancel,
+                                ),
+                            )
+                        }
+                    } else if (videoCount > 0) {
+                        FilledTonalIconButton(
+                            onClick = onEnterSelectionMode,
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    R.drawable.ic_baseline_download_24,
+                                ),
+                                contentDescription = stringResource(
+                                    R.string.batch_download,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 播放列表名称
+        Text(
+            text = playlistName.orEmpty(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        // 播放设置
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            PlaylistSwitch(
+                label = stringResource(R.string.reverse_series_order),
+                checked = reverseSeriesOrder,
+                onCheckedChange = onReverseSeriesOrderChange,
+            )
+
+            PlaylistSwitch(
+                label = stringResource(R.string.auto_play_next),
+                checked = autoPlayNext,
+                onCheckedChange = onAutoPlayNextChange,
+            )
+        }
     }
 }

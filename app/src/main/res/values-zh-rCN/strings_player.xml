@@ -48,8 +48,6 @@
     <string name="decoding_hw_plus">标准硬件解码 + 渲染直通 (HW+: mediacodec)</string>
     <string name="decoding_hw">硬件解码 (HW: mediacodec-copy)</string>
     <string name="decoding_auto">自动选择 (auto)</string>
-    <string name="decoding_vulkan">Vulkan + 渲染直通 (实验性: vulkan)</string>
-    <string name="decoding_vulkan_copy">Vulkan (实验性: vulkan-copy)</string>
     <string name="horizontal_card_count_title">横向列表可见卡片数</string>
     <string name="horizontal_card_count_summary">可调整首页与影片详情相关推荐等横向列表一次可见的卡片数量</string>
     <string name="horizontal_card_count_dialog_hint">按不同屏幕宽度设置横向列表一次可见的卡片数量</string>

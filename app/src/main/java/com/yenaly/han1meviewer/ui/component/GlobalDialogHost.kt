@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.worker.PlaylistDownloader
 import com.yenaly.han1meviewer.di.ServicesEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import javax.inject.Inject
@@ -39,6 +48,12 @@ class GlobalDialogs @Inject constructor() {
         val dismissText: String,
         val onConfirm: (List<String>) -> Unit,
         val onDismiss: () -> Unit = {},
+    ) : Request
+
+    data class BatchEnqueueRequest(
+        override val title: String,
+        val progress: StateFlow<PlaylistDownloader.Batch>,
+        val onCancel: () -> Unit,
     ) : Request
 
     data class QueuedRequest(
@@ -108,6 +123,8 @@ fun GlobalDialogHost() {
             )
         }
 
+        is GlobalDialogs.BatchEnqueueRequest -> BatchEnqueueDialog(req) { dismiss(head.id) }
+
         is GlobalDialogs.InputRequest -> {
             TextInputDialog(
                 visible = true,
@@ -126,4 +143,51 @@ fun GlobalDialogHost() {
             )
         }
     }
+}
+
+@Composable
+private fun BatchEnqueueDialog(req: GlobalDialogs.BatchEnqueueRequest, onClose: () -> Unit) {
+    val batch by req.progress.collectAsState()
+    AlertDialog(
+        // Not dismissible by tapping outside: the run keeps going until done or cancelled.
+        onDismissRequest = {},
+        title = {
+            Text(
+                if (batch.finished) stringResource(R.string.batch_download_finished_title) else req.title
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!batch.finished) {
+                    if (batch.total > 0) {
+                        LinearProgressIndicator(
+                            progress = { batch.current.toFloat() / batch.total },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            stringResource(
+                                R.string.batch_download_enqueuing, batch.current, batch.total
+                            )
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                Text(
+                    stringResource(
+                        R.string.batch_download_progress_counts,
+                        batch.added, batch.skipped, batch.failed,
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (!batch.finished) req.onCancel()
+                onClose()
+            }) {
+                Text(stringResource(if (batch.finished) R.string.confirm else R.string.cancel))
+            }
+        },
+    )
 }
