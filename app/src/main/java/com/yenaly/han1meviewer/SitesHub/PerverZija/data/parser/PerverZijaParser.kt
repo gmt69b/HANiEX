@@ -18,6 +18,7 @@ object PerverZijaParser {
     )
     private val ISO_DURATION = Regex("""PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?""")
     private val DATE_PUBLISHED = Regex(""""datePublished"\s*:\s*"([^"]+)"""")
+    private val TRAILING_COUNT = Regex("""\s*\((\d[\d,.]*)\)\s*$""")
     private val JSON_DURATION = Regex(""""duration"\s*:\s*"(PT[^"]+)"""")
 
     private val WIDGET_HOSTS = listOf(
@@ -119,20 +120,58 @@ object PerverZijaParser {
                     .ifBlank { a.attr("title").trim() }
                     .ifBlank { img?.attr("alt").orEmpty().trim() }
                 if (name.isBlank()) return@mapNotNull null
+                // Studios and stars write the count after the name: "Name (12)".
                 val count = a.selectFirst("span.count, small, em")?.text()?.trim().orEmpty()
+                    .ifBlank { TRAILING_COUNT.find(name)?.groupValues?.get(1).orEmpty() }
                 PerverZijaEntity(
-                    name = name.replace(Regex("""\s*\(\d[\d,.]*\)\s*$"""), ""),
+                    name = name.replace(TRAILING_COUNT, ""),
                     path = path,
                     imageUrl = coverOf(img),
                     subtitle = count,
                 )
             }.distinctBy { it.path }
 
+        if (kind == PerverZijaConstants.EntityKind.TAGS) {
+            parseTagDirectory(doc).takeIf { it.isNotEmpty() }
+                ?.let { return PerverZijaEntityPage(items = it, hasNext = false) }
+        }
+
         val main = doc.selectFirst("#content, div#body") ?: doc
         main.select("#sidebar").remove()
         var items = collect(main)
         if (items.isEmpty()) items = collect(Jsoup.parse(html, PerverZijaConstants.BASE_URL))
         return PerverZijaEntityPage(items = items, hasNext = hasNext(doc))
+    }
+
+    /**
+     * The tags page: picture cards for the popular tags, then an A-Z list of every tag.
+     * Cards come first so their pictures are kept when the list repeats a tag.
+     */
+    private fun parseTagDirectory(doc: Document): List<PerverZijaEntity> {
+        fun tag(a: Element?, name: String, count: String, image: String): PerverZijaEntity? {
+            val path = entityPath(a?.absUrl("href").orEmpty())
+            if (!path.startsWith("/tag/") || name.isBlank()) return null
+            return PerverZijaEntity(name = name, path = path, imageUrl = image, subtitle = count)
+        }
+
+        val cards = doc.select(".pgt-card").mapNotNull { card ->
+            tag(
+                a = card.selectFirst("a.pgt-link"),
+                name = card.selectFirst(".pgt-name")?.text()?.trim().orEmpty(),
+                count = card.selectFirst(".pgt-num")?.text()?.trim().orEmpty(),
+                // Covers are written as http:// links, which Android blocks by default.
+                image = coverOf(card.selectFirst("img")).replaceFirst("http://", "https://"),
+            )
+        }
+        val all = doc.select(".pgt-blk li > a").mapNotNull { a ->
+            tag(
+                a = a,
+                name = a.selectFirst("span:not(.pgt-n)")?.text()?.trim().orEmpty(),
+                count = a.selectFirst("span.pgt-n")?.text()?.trim().orEmpty(),
+                image = "",
+            )
+        }
+        return (cards + all).distinctBy { it.path }
     }
 
     private fun link(a: Element) = PerverZijaLink(a.text().trim(), a.absUrl("href"))
