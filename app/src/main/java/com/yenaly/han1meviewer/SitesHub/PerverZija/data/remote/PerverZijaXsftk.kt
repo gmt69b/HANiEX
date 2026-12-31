@@ -32,8 +32,7 @@ internal object PerverZijaXsftk {
 
     fun isGated(playerHtml: String): Boolean =
         playerHtml.contains("XSFTK", ignoreCase = true) ||
-            playerHtml.contains("proto_api.php") ||
-            playerHtml.contains("xs1.php")
+            playerHtml.contains("proto_api.php")
 
     fun boot(playerHtml: String, expectedId: String?): Boot? {
         val args = BOOT_CALL.findAll(playerHtml).flatMap { call ->

@@ -130,7 +130,7 @@ object PerverZijaParser {
         val date = DATE_PUBLISHED.find(ld)?.groupValues?.get(1)?.substringBefore('T').orEmpty()
         val seconds = JSON_DURATION.find(ld)?.groupValues?.get(1)?.let(::isoSeconds) ?: 0L
 
-        val taxLinks = doc.select("div.item-tax-list a[href]")
+        val taxLinks = doc.select("div.item-tax-list a[href], div.f-tr-tags a[href]")
         fun byPath(part: String) = taxLinks.filter { entityPath(it.absUrl("href")).startsWith(part) }
             .map(::link).filter { it.title.isNotBlank() }.distinctBy { it.url }
 

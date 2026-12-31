@@ -9,6 +9,7 @@ import android.webkit.WebSettings
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.common.CandidShinyConstants
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.model.CandidShinySource
 import com.yenaly.han1meviewer.util.applicationContext
+import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -45,6 +46,11 @@ import javax.crypto.spec.SecretKeySpec
  * 6. `POST /embed/captcha/verify`                          -> `token` (sent as `X-Captcha-Token`)
  * 7. `POST /embed/playback`                                -> AES-256-GCM encrypted sources
  *
+ * When `details` also names a `direct_base_url` (a subdomain of the frame domain), the browser
+ * sends steps 3, 4 and 7 there instead, as `text/plain` POSTs that wrap the request in a
+ * `{"headers": .., "body": ..}` envelope. Steps 1, 2, 5 and 6 stay on their usual hosts. The
+ * frame origin is still the fallback when the direct host fails, as it is in the web player.
+ *
  * Every embed call carries `X-Embed-Origin` (parent host), `X-Embed-Referer` (parent origin) and
  * `X-Embed-Parent` (the `/e/{code}` url). The stream is an HLS master with a signed query that
  * the CDN only serves with `Referer`/`Origin` = the player frame origin.
@@ -75,6 +81,7 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
         var frameUrl: String,
         var apiOrigin: String,
         var title: String = "",
+        var directOrigin: String? = null,
     )
 
     @Volatile
@@ -142,6 +149,13 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
             ctx.frameUrl = frame
             ctx.apiOrigin = originOf(frame)
         }
+        val direct = originOf(body.optString("direct_base_url").trim())
+        val frameHost = CandidShinyConstants.hostOf(ctx.frameUrl).removePrefix("www.")
+        // Same rule as the web player: only a direct subdomain of the frame domain is trusted.
+        ctx.directOrigin = direct.takeIf {
+            it.startsWith("https://") &&
+                CandidShinyConstants.hostOf(it).substringAfter('.') == frameHost
+        }
         Log.i(TAG, "details ok: frame=${CandidShinyConstants.hostOf(ctx.frameUrl)}")
     }
 
@@ -166,12 +180,20 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
 
                 val headers = LinkedHashMap<String, String>()
                 if (!captchaToken.isNullOrBlank()) headers["X-Captcha-Token"] = captchaToken
-                val root = request(
+                val payload = JSONObject().put("fingerprint", fingerprint)
+                val root = directOrNull(ctx) { direct ->
+                    directRequest(
+                        url = "$direct/api/videos/${ctx.code}/embed/playback?pass=loader",
+                        ctx = ctx,
+                        headers = embedHeaders(ctx) + headers,
+                        body = payload,
+                    ).also { check(it.has("playback")) { "no playback data" } }
+                } ?: request(
                     url = "$api/${ctx.code}/embed/playback",
                     ctx = ctx,
                     referer = ctx.frameUrl,
                     origin = ctx.apiOrigin,
-                    json = JSONObject().put("fingerprint", fingerprint),
+                    json = payload,
                     extraHeaders = headers,
                 )
                 val playback = root.optJSONObject("playback")
@@ -198,40 +220,34 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
 
     private fun attest(ctx: Session, api: String): Access {
         val pair = keyPair ?: newKeyPair().also { keyPair = it }
-        val challenge = request(
-            url = "$api/access/challenge",
-            ctx = ctx,
-            referer = ctx.frameUrl,
-            origin = ctx.apiOrigin,
-            embedHeaders = false,
-            emptyPost = true,
-        )
-        val challengeId = challenge.optString("challenge_id")
-        val nonce = challenge.optString("nonce")
-        if (challengeId.isBlank() || nonce.isBlank()) {
-            throw CandidShinyUnsupportedHostException(
-                CandidShinyConstants.hostOf(ctx.apiOrigin),
-                "device check unavailable",
+        val answer = directOrNull(ctx) { direct ->
+            val started = System.currentTimeMillis()
+            val challenge = directRequest("$direct/api/videos/access/challenge", ctx)
+            val waited = System.currentTimeMillis() - started
+            directRequest(
+                url = "$direct/api/videos/access/attest?waited=$waited",
+                ctx = ctx,
+                headers = emptyMap(),
+                body = attestBody(ctx, pair, challenge),
+            ).also { check(it.optString("token").isNotBlank()) { "no token" } }
+        } ?: run {
+            val challenge = request(
+                url = "$api/access/challenge",
+                ctx = ctx,
+                referer = ctx.frameUrl,
+                origin = ctx.apiOrigin,
+                embedHeaders = false,
+                emptyPost = true,
+            )
+            request(
+                url = "$api/access/attest",
+                ctx = ctx,
+                referer = ctx.frameUrl,
+                origin = ctx.apiOrigin,
+                embedHeaders = false,
+                json = attestBody(ctx, pair, challenge),
             )
         }
-        val body = JSONObject()
-            .put("viewer_id", viewerId)
-            .put("device_id", deviceId)
-            .put("challenge_id", challengeId)
-            .put("nonce", nonce)
-            .put("signature", sign(pair, nonce))
-            .put("public_key", publicJwk(pair))
-            .put("client", clientInfo(ctx.userAgent))
-            .put("storage", JSONObject())
-            .put("attributes", JSONObject().put("entropy", "high"))
-        val answer = request(
-            url = "$api/access/attest",
-            ctx = ctx,
-            referer = ctx.frameUrl,
-            origin = ctx.apiOrigin,
-            embedHeaders = false,
-            json = body,
-        )
         val token = answer.optString("token")
         if (token.isBlank()) {
             throw CandidShinyUnsupportedHostException(
@@ -250,6 +266,67 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
         Log.i(TAG, "attest ok: confidence=${access.confidence}")
         return access
     }
+
+    private fun attestBody(ctx: Session, pair: KeyPair, challenge: JSONObject): JSONObject {
+        val challengeId = challenge.optString("challenge_id")
+        val nonce = challenge.optString("nonce")
+        if (challengeId.isBlank() || nonce.isBlank()) {
+            throw CandidShinyUnsupportedHostException(
+                CandidShinyConstants.hostOf(ctx.apiOrigin),
+                "device check unavailable",
+            )
+        }
+        return JSONObject()
+            .put("purpose", "watch")
+            .put("viewer_id", viewerId)
+            .put("device_id", deviceId)
+            .put("challenge_id", challengeId)
+            .put("nonce", nonce)
+            .put("signature", sign(pair, nonce))
+            .put("public_key", publicJwk(pair))
+            .put("client", clientInfo(ctx.userAgent))
+            .put("storage", JSONObject())
+            .put("attributes", JSONObject().put("entropy", "high"))
+    }
+
+    /** Runs [block] against the direct host; null means "use the frame origin instead". */
+    private fun <T> directOrNull(ctx: Session, block: (String) -> T): T? {
+        val direct = ctx.directOrigin ?: return null
+        return runCatching { block(direct) }
+            .onFailure {
+                Log.w(TAG, "direct host failed, using the frame origin: ${it.message}")
+                ctx.directOrigin = null
+            }
+            .getOrNull()
+    }
+
+    /** POST to the direct host. With a [body], it is wrapped in the text/plain envelope. */
+    private fun directRequest(
+        url: String,
+        ctx: Session,
+        headers: Map<String, String> = emptyMap(),
+        body: JSONObject? = null,
+    ): JSONObject {
+        val envelope = body?.let {
+            JSONObject().put("headers", JSONObject(headers)).put("body", it)
+        }
+        return request(
+            url = url,
+            ctx = ctx,
+            referer = ctx.frameUrl,
+            origin = ctx.apiOrigin,
+            json = envelope,
+            embedHeaders = false,
+            emptyPost = envelope == null,
+            contentType = TEXT_TYPE,
+        )
+    }
+
+    private fun embedHeaders(ctx: Session): Map<String, String> = mapOf(
+        "X-Embed-Origin" to ctx.parentHost,
+        "X-Embed-Referer" to ctx.parentReferrer,
+        "X-Embed-Parent" to ctx.embedUrl,
+    )
 
     private fun solveCaptcha(ctx: Session, api: String, fingerprint: JSONObject): String {
         val host = CandidShinyConstants.hostOf(ctx.apiOrigin)
@@ -302,6 +379,7 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
         extraHeaders: Map<String, String> = emptyMap(),
         embedHeaders: Boolean = true,
         emptyPost: Boolean = false,
+        contentType: MediaType = JSON_TYPE,
     ): JSONObject {
         val host = CandidShinyConstants.hostOf(url)
         val builder = Request.Builder().url(url)
@@ -310,13 +388,11 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
             .header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
         if (embedHeaders) {
-            builder.header("X-Embed-Origin", ctx.parentHost)
-            builder.header("X-Embed-Referer", ctx.parentReferrer)
-            builder.header("X-Embed-Parent", ctx.embedUrl)
+            embedHeaders(ctx).forEach { (k, v) -> builder.header(k, v) }
         }
         extraHeaders.forEach { (k, v) -> builder.header(k, v) }
         when {
-            json != null -> builder.post(json.toString().toRequestBody(JSON_TYPE))
+            json != null -> builder.post(json.toString().toByteArray().toRequestBody(contentType))
             emptyPost -> builder.post(ByteArray(0).toRequestBody(null))
         }
         val text = try {
@@ -517,6 +593,7 @@ class CandidShinyByse(private val clientProvider: () -> OkHttpClient) {
         private const val ATTEMPTS = 2
         private const val POW_BUDGET_MS = 30_000L
         private val JSON_TYPE = "application/json".toMediaType()
+        private val TEXT_TYPE = "text/plain".toMediaType()
         private const val FALLBACK_UA =
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) " +
                 "Chrome/120.0.0.0 Mobile Safari/537.36"
