@@ -21,7 +21,7 @@ object HornySimpConstants {
         Section("trending", "Trending", "/trending"),
     )
 
-    private val CONTENT_VIEWS_PATHS = setOf("hd-porns", "jav", "leaked-clips", "trending")
+    private val CONTENT_VIEWS_PATHS = setOf("hd-porns", "jav", "leaked-clips")
 
     val MODEL_LETTERS: List<String> = listOf("") + ('A'..'Z').map { it.toString() }
 

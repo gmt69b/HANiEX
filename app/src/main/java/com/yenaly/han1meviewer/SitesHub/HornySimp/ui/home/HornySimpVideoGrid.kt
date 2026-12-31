@@ -20,6 +20,7 @@ fun HornySimpVideoGrid(
     onLoadMore: () -> Unit,
     onOpenVideo: (String) -> Unit,
     header: (@Composable () -> Unit)? = null,
+    onOpenModel: ((String, String) -> Unit)? = null,
     modifier: Modifier = Modifier,
     emptyHint: String = stringResource(R.string.hornysimp_nothing_here),
     gridState: LazyGridState = rememberLazyGridState(),
@@ -45,6 +46,10 @@ fun HornySimpVideoGrid(
                 onClick = { onOpenVideo(video.videoCode) },
                 aspectRatio = 16f / 9f,
                 views = video.views,
+                subtitle = video.currentArtist?.takeIf { it.isNotBlank() },
+                onSubtitleClick = video.artistPath?.let { path ->
+                    onOpenModel?.let { open -> { open(video.currentArtist.orEmpty(), path) } }
+                },
                 duration = video.duration,
                 reviews = video.reviews,
                 uploadTime = video.uploadTime,

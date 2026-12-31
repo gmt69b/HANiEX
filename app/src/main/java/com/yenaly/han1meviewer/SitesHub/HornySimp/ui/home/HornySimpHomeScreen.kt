@@ -32,6 +32,7 @@ import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 @Composable
 fun HornySimpHomeScreen(
     onNavigateToVideo: (String) -> Unit,
+    onNavigateToList: (String, String) -> Unit,
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,6 +82,7 @@ fun HornySimpHomeScreen(
             onRetry = { viewModel.refresh() },
             onLoadMore = { viewModel.loadMore() },
             onOpenVideo = onNavigateToVideo,
+            onOpenModel = onNavigateToList,
         )
     }
 }

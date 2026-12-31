@@ -51,6 +51,7 @@ fun HornySimpListScreen(
     path: String,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
+    onNavigateToList: (String, String) -> Unit,
     viewModel: HornySimpListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -86,6 +87,7 @@ fun HornySimpListScreen(
                     onRetry = { viewModel.refresh() },
                     onLoadMore = { viewModel.loadMore() },
                     onOpenVideo = onNavigateToVideo,
+                    onOpenModel = onNavigateToList,
                 )
             }
             SiteScrollToTopButton(gridState)

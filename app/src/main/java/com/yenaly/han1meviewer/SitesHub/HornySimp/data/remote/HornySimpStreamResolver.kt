@@ -84,10 +84,65 @@ class HornySimpStreamResolver @Inject constructor(
                     .onFailure { Log.w(TAG, "player page failed for ${embed.url.logHost()}", it) }
                     .getOrNull()
             }
-            if (host.contains("vidara")) viaApi() ?: viaPacked() else viaPacked() ?: viaApi()
+            when {
+                isDood(host) -> doodStream(embed.url, pageUrl, label)
+                host == "streamcash.to" || host.endsWith(".streamcash.to") ->
+                    streamCash(embed.url, label) ?: viaPacked()
+                host.contains("vidara") -> viaApi() ?: viaPacked()
+                else -> viaPacked() ?: viaApi()
+            }
         }
         val stream = primary ?: return emptyList()
         return expandHls(stream, label)
+    }
+
+    private fun isDood(host: String): Boolean =
+        DOOD_HOSTS.any { host == it || host.endsWith(".$it") }
+
+    /**
+     * DoodStream family: the player page names a `/pass_md5/.../<token>` path. That returns the
+     * base of the file URL, which needs 10 random characters, the token and an expiry appended.
+     */
+    private fun doodStream(embedUrl: String, pageUrl: String, label: String): HornySimpSource? {
+        val id = embedUrl.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
+        // dood.so forwards to a mirror; try the known mirror too if the forward isn't a plain redirect.
+        for (candidate in listOf(embedUrl, "https://playmogo.com/e/$id")) {
+            val page = runCatching { fetchPage(candidate, pageUrl) }
+                .onFailure { Log.w(TAG, "dood page failed for ${candidate.logHost()}", it) }
+                .getOrNull() ?: continue
+            val (html, finalUrl) = page
+            val passPath = PASS_MD5_REGEX.find(html)?.value ?: continue
+            val origin = originOf(finalUrl) ?: continue
+            val base = fetch(origin + passPath, finalUrl).trim()
+            if (!base.startsWith("http")) continue
+            val random = (1..10).map { RANDOM_CHARS.random() }.joinToString("")
+            val token = passPath.substringAfterLast('/')
+            val url = "$base$random?token=$token&expiry=${System.currentTimeMillis()}"
+            return HornySimpSource(label = label, url = url, height = 0, referer = "$origin/")
+        }
+        return null
+    }
+
+    /** StreamCash serves a fixed HLS path per video id, on its CDN subdomain. */
+    private fun streamCash(embedUrl: String, label: String): HornySimpSource? {
+        val id = embedUrl.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
+        if (id.isBlank()) return null
+        val referer = "https://streamcash.to/"
+        val url = "https://cdn.streamcash.to/videos/$id/index.m3u8"
+        val playlist = runCatching { fetch(url, referer, referer.trimEnd('/')) }
+            .onFailure { Log.w(TAG, "streamcash playlist failed", it) }
+            .getOrNull() ?: return null
+        if (!playlist.startsWith("#EXTM3U")) return null
+        return HornySimpSource(label = label, url = url, height = 0, referer = referer)
+    }
+
+    /** Body plus the URL after redirects. */
+    private fun fetchPage(url: String, referer: String): Pair<String, String> {
+        val request = Request.Builder().url(url).header("Referer", referer).build()
+        return hornySimpNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) error("HTTP ${resp.code} for ${url.logHost()}")
+            resp.body.string() to resp.request.url.toString()
+        }
     }
 
     private fun isFluidPlayer(url: String): Boolean =
@@ -267,6 +322,9 @@ class HornySimpStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "HornySimpResolver"
         private const val MAX_EMBEDS = 3
+        private val DOOD_HOSTS = listOf("dood.so", "playmogo.com")
+        private val PASS_MD5_REGEX = Regex("""/pass_md5/[\w\-]+/[\w\-]+""")
+        private const val RANDOM_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
     }
 }
