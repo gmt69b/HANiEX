@@ -660,7 +660,10 @@ class HanimeDownloadManagerV2 @Inject constructor(
     }
 
     fun resumeAll(entities: List<HanimeDownloadEntity>) {
-        entities.filter { it.state == DownloadState.Paused || it.state == DownloadState.Unknown }
+        entities.filter {
+            it.state == DownloadState.Paused || it.state == DownloadState.Unknown ||
+                    it.state == DownloadState.Failed
+        }
             .sortedBy { it.id }
             .forEach { entity ->
                 downloadChannel.trySend(

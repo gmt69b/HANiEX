@@ -48,8 +48,6 @@
     <string name="decoding_hw_plus">標準ハードウェアデコード+ レンダーパススルー (HW+: mediacodec)</string>
     <string name="decoding_hw">ハードウェアデコード  (HW: mediacodec-copy)</string>
     <string name="decoding_auto">自動選択 (auto)</string>
-    <string name="decoding_vulkan_copy">Vulkan (実験的: vulkan-copy)</string>
-    <string name="decoding_vulkan">Vulkan + レンダーパススルー (実験的: vulkan)</string>
     <string name="horizontal_card_count_title">横スクロール一覧の表示カード数</string>
     <string name="horizontal_card_count_summary">ホームや関連動画など、横スクロール一覧で一度に見えるカード数を調整します</string>
     <string name="horizontal_card_count_dialog_hint">画面幅ごとに、横スクロール一覧で一度に見えるカード数を設定します</string>

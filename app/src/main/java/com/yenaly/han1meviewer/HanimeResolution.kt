@@ -21,6 +21,29 @@ class HanimeResolution {
         const val RES_UNKNOWN = "Unknown"
 
         val QUALITY_OPTIONS = listOf(RES_480P, RES_720P, RES_1080P, RES_4K)
+
+        /**
+         * 把站点给出的尺寸统一成视频高度。
+         *
+         * 既支持 `2160` / `2160P` 这种数字形式，也支持播放器菜单里的 `4K` / `8K`。
+         * 解析与画质比较（例如批量下载时判断是否向下回退）共用这一套规则。
+         */
+        fun parseHeight(resString: String?): Int? {
+            val normalized = resString
+                ?.trim()
+                ?.uppercase()
+                ?.removeSuffix("P")
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: return null
+            return when (normalized) {
+                "4K", "UHD" -> 2160
+                "8K" -> 4320
+                else -> normalized.takeWhile { it.isDigit() }
+                    .toIntOrNull()
+                    ?.takeIf { it > 0 }
+            }
+        }
     }
 
     fun parseResolution(resString: String?, resLink: String, type: String? = null) {
@@ -42,23 +65,6 @@ class HanimeResolution {
                 put(resolution.first, resolution.second)
             }
             unknownResolution?.let { (quality, link) -> put(quality, link) }
-        }
-    }
-
-    private fun parseHeight(resString: String?): Int? {
-        val normalized = resString
-            ?.trim()
-            ?.uppercase()
-            ?.removeSuffix("P")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: return null
-        return when (normalized) {
-            "4K", "UHD" -> 2160
-            "8K" -> 4320
-            else -> normalized.takeWhile { it.isDigit() }
-                .toIntOrNull()
-                ?.takeIf { it > 0 }
         }
     }
 

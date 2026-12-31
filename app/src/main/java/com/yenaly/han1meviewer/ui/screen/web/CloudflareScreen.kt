@@ -3,55 +3,48 @@ package com.yenaly.han1meviewer.ui.screen.web
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.appbar.HanimeScaffold
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshWebView
 
 @Composable
 fun CloudflareScreen(
     progress: Int,
     tipText: String,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     onClose: () -> Unit,
     webViewFactory: () -> WebView,
 ) {
     HanimeScaffold(
         title = stringResource(R.string.complete_cloudflare_verification),
         onBack = onClose,
-    ) {
+    ) { paddingValues ->
         Box(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize()
+                .padding(paddingValues),
         ) {
-            AndroidView(
-                factory = { webViewFactory() },
+            HanimePullToRefreshWebView(
+                isRefreshing = isRefreshing,
+                progress = progress,
+                onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize(),
+                webViewFactory = webViewFactory,
             )
-
-            if (progress in 1..99) {
-                LinearProgressIndicator(
-                    progress = { progress / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter),
-                    strokeCap = StrokeCap.Round,
-                )
-            }
 
             Card(
                 modifier = Modifier
@@ -80,6 +73,8 @@ fun LoginScreenPreview() {
         CloudflareScreen(
             progress = 40,
             tipText = "提示文本",
+            isRefreshing = true,
+            onRefresh = {},
             onClose = {},
             webViewFactory = {
                 WebView(context).apply {

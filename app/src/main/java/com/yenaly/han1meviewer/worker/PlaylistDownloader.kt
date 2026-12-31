@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.worker
 
+import com.yenaly.han1meviewer.HanimeResolution
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -69,6 +70,16 @@ class PlaylistDownloader @Inject constructor(
 
     data class Progress(val done: Int, val total: Int)
 
+    /** Live state of one multi-select enqueue, shown in [GlobalDialogs.BatchEnqueueRequest]. */
+    data class Batch(
+        val current: Int = 0,
+        val total: Int = 0,
+        val added: Int = 0,
+        val skipped: Int = 0,
+        val failed: Int = 0,
+        val finished: Boolean = false,
+    )
+
     private class Video(
         val videoCode: String,
         val url: String,
@@ -112,9 +123,22 @@ class PlaylistDownloader @Inject constructor(
             GlobalToasts.ToastLevel.INFO,
         )
         _progress.update { it + (key to Progress(0, 0)) }
+        // Only the multi-select paths pass a quality; they get a progress dialog.
+        val batch = quality?.let { MutableStateFlow(Batch()) }
+        if (batch != null) {
+            scope.launch(Dispatchers.Main) {
+                GlobalDialogs.show(
+                    GlobalDialogs.BatchEnqueueRequest(
+                        title = app.getString(R.string.batch_download_enqueuing_title),
+                        progress = batch,
+                        onCancel = { cancel(app, key) },
+                    )
+                )
+            }
+        }
         val job = scope.launch {
             try {
-                mutex.withLock { run(app, key, name, quality, load) }
+                mutex.withLock { run(app, key, name, quality, batch, load) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -128,6 +152,7 @@ class PlaylistDownloader @Inject constructor(
         jobs[key] = job
         job.invokeOnCompletion {
             jobs.remove(key, job)
+            batch?.update { it.copy(finished = true) }
             _progress.update { it - key }
         }
     }
@@ -146,6 +171,7 @@ class PlaylistDownloader @Inject constructor(
         key: String,
         name: String,
         requestedQuality: String?,
+        batch: MutableStateFlow<Batch>?,
         load: suspend () -> List<Item>,
     ) {
         val items = load().distinctBy { "${it.site}|${it.code}" }
@@ -163,6 +189,7 @@ class PlaylistDownloader @Inject constructor(
         items.forEachIndexed { index, item ->
             kotlin.coroutines.coroutineContext.ensureActive()
             _progress.update { it + (key to Progress(index, items.size)) }
+            batch?.value = Batch(index, items.size, added, skipped, failed.size)
             try {
                 if (DatabaseRepo.HanimeDownload.find(dishCodeOf(item.site, item.code)) != null) {
                     skipped++
@@ -179,6 +206,10 @@ class PlaylistDownloader @Inject constructor(
                 failed += item.title.ifBlank { item.code }.take(60) + " — " +
                         (e.message ?: e.javaClass.simpleName)
             }
+        }
+        if (batch != null) {
+            batch.value = Batch(items.size, items.size, added, skipped, failed.size, finished = true)
+            return
         }
         var summary = context.getString(R.string.pl_dl_result, name, added, skipped, failed.size)
         if (failed.isNotEmpty()) {
@@ -385,13 +416,10 @@ class PlaylistDownloader @Inject constructor(
     private fun pickQuality(available: Set<String>, requested: String): String? {
         if (requested == QUALITY_HIGHEST) return available.firstOrNull()
         if (requested in available) return requested
-        fun height(q: String) = when (val s = q.trim().uppercase()) {
-            "4K", "UHD" -> 2160
-            "8K" -> 4320
-            else -> s.takeWhile { it.isDigit() }.toIntOrNull()
+        val target = HanimeResolution.parseHeight(requested) ?: return null
+        return available.firstOrNull { key ->
+            HanimeResolution.parseHeight(key)?.let { it <= target } == true
         }
-        val target = height(requested) ?: return null
-        return available.firstOrNull { key -> height(key)?.let { it <= target } == true }
     }
 
     private suspend fun resolveHentaiMama(context: Context, item: Item): Pair<String, String> {

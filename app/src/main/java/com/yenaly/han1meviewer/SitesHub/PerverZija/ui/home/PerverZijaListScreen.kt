@@ -35,8 +35,12 @@ fun PerverZijaListScreen(
     var sortKey by rememberSaveable { mutableStateOf(PerverZijaConstants.SORTS.first().key) }
     val sort = PerverZijaConstants.SORTS.first { it.key == sortKey }
 
+    // Carousels and already sorted lists (Most Popular) take no sort option.
+    val sortable = path !in PerverZijaConstants.RAILS && '?' !in path
+
     LaunchedEffect(path, sortKey) {
-        viewModel.setSource(PerverZijaSource.Path(path.trimEnd('/') + sort.path))
+        val target = if (sortable) path.trimEnd('/') + sort.path else path
+        viewModel.setSource(PerverZijaSource.Path(target))
     }
 
     SiteListScaffold(
@@ -47,14 +51,16 @@ fun PerverZijaListScreen(
     ) { gridState ->
         PerverZijaVideoGrid(
             header = {
-                SiteChipRow(
-                    options = PerverZijaConstants.SORTS,
-                    selected = sort,
-                    label = { it.title },
-                    onSelect = { sortKey = it.key },
-                    key = { it.key },
-                    horizontalPadding = 0.dp,
-                )
+                if (sortable) {
+                    SiteChipRow(
+                        options = PerverZijaConstants.SORTS,
+                        selected = sort,
+                        label = { it.title },
+                        onSelect = { sortKey = it.key },
+                        key = { it.key },
+                        horizontalPadding = 0.dp,
+                    )
+                }
             },
             state = state,
             gridState = gridState,

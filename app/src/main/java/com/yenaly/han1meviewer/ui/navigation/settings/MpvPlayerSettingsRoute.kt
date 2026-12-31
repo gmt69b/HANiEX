@@ -44,8 +44,6 @@ fun MpvPlayerSettingsRouteScreen() {
             stringResource(R.string.decoding_auto) to "Auto",
             stringResource(R.string.decoding_hw) to "HW",
             stringResource(R.string.decoding_hw_plus) to "HW+",
-            stringResource(R.string.decoding_vulkan_copy) to "Vulkan",
-            stringResource(R.string.decoding_vulkan) to "Vulkan+",
             stringResource(R.string.decoding_sw) to "SW",
         ),
         activeDialog = activeDialog,
@@ -98,7 +96,9 @@ fun MpvPlayerSettingsRouteScreen() {
 
 private fun buildMpvPlayerSettingsUiState(context: Context): MpvPlayerSettingsUiState {
     val profile = Preferences.mpvProfile
-    val hwdec = Preferences.mpvHwdec
+    val hwdec = Preferences.mpvHwdec.let {
+        if (it == "Auto" || it == "HW" || it == "HW+" || it == "SW") it else "Auto"
+    }
     return MpvPlayerSettingsUiState(
         profile = profile,
         profileDisplay = when (profile) {

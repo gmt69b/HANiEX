@@ -42,6 +42,30 @@ fun perverZijaHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCo
                         },
                     ),
                     SiteHubEntry(
+                        key = "trending",
+                        title = "Trending",
+                        icon = Icons.Filled.Star,
+                        onClick = {
+                            navigator.navigateSafely(PerverZijaListRoute("Trending", "/trending"))
+                        },
+                    ),
+                    SiteHubEntry(
+                        key = "top-studios",
+                        title = "Top Studios",
+                        icon = Icons.Filled.Movie,
+                        onClick = {
+                            navigator.navigateSafely(PerverZijaListRoute("Top Studios", "/trending/top-studios"))
+                        },
+                    ),
+                    SiteHubEntry(
+                        key = "popular",
+                        title = "Most Popular",
+                        icon = Icons.Filled.Visibility,
+                        onClick = {
+                            navigator.navigateSafely(PerverZijaListRoute("Most Popular", "/studio?orderby=view"))
+                        },
+                    ),
+                    SiteHubEntry(
                         key = "featured",
                         title = "Featured",
                         icon = Icons.Filled.Star,

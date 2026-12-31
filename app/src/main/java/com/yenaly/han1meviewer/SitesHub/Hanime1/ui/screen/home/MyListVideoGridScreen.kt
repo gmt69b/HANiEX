@@ -78,7 +78,7 @@ fun VideoGridScreen(
     val deleteFailedText = stringResource(R.string.delete_failed)
     val deleteSuccessText = stringResource(R.string.delete_success)
     val searchPagination = Preferences.searchPagination
-    var selectionMode by rememberSaveable { mutableStateOf(false) }
+    var selectionMode by remember { mutableStateOf(false) }
     var selectedCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
     var qualityDialogVisible by remember { mutableStateOf(false) }
     val currentItemCodes = remember(items) { items.map { it.videoCode }.toSet() }

@@ -39,8 +39,28 @@ object PerverZijaRepo {
         throw last
     }
 
+    /** The "See all" page first; if it has no readable videos, the home page carousel. */
+    private suspend fun rail(path: String, dataId: String, page: Int): PerverZijaListPage {
+        val own = try {
+            fetchHtml(PerverZijaConstants.pagedUrl(path, page))
+        } catch (e: IOException) {
+            if (page > 1) throw e
+            null
+        }
+        if (own != null) {
+            val listed = PerverZijaParser.parseListPage(own)
+            if (listed.items.isNotEmpty()) return listed
+            val items = PerverZijaParser.parseRail(own, dataId)
+            if (items.isNotEmpty()) return PerverZijaListPage(items, hasNext = false)
+        }
+        if (page > 1) return PerverZijaListPage(emptyList(), hasNext = false)
+        val home = fetchHtml(PerverZijaConstants.pagedUrl("", 1))
+        return PerverZijaListPage(PerverZijaParser.parseRail(home, dataId), hasNext = false)
+    }
+
     suspend fun listing(path: String, page: Int): Result<PerverZijaListPage> = runCatching {
         withContext(Dispatchers.Default) {
+            PerverZijaConstants.RAILS[path]?.let { return@withContext rail(path, it, page) }
             PerverZijaParser.parseListPage(fetchHtml(PerverZijaConstants.pagedUrl(path, page)))
         }
     }

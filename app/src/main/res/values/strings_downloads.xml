@@ -206,4 +206,8 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="batch_download_quality_title">選擇下載畫質（%1$d 個影片）</string>
     <string name="batch_download_quality_highest">最高可用畫質</string>
     <string name="batch_download_start">開始下載</string>
+    <string name="batch_download_enqueuing_title">正在加入下載佇列</string>
+    <string name="batch_download_enqueuing">已處理 %1$d / %2$d 個影片</string>
+    <string name="batch_download_progress_counts">已加入 %1$d，略過 %2$d，失敗 %3$d</string>
+    <string name="batch_download_finished_title">批次加入完成</string>
 </resources>
