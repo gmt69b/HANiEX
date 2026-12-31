@@ -43,10 +43,11 @@ fun PerverZijaHomeScreen(
     var filterKey by rememberSaveable { mutableStateOf("") }
     val section = sections.firstOrNull { it.key == sectionKey } ?: sections.first()
     val filters = PerverZijaConstants.SORTS
+    val isRail = section.path in PerverZijaConstants.RAILS
     val filter = filters.firstOrNull { it.key == filterKey } ?: filters.first()
 
     LaunchedEffect(section.key, filter.key) {
-        viewModel.setSource(PerverZijaSource.Path(section.path + filter.path))
+        viewModel.setSource(PerverZijaSource.Path(if (isRail) section.path else section.path + filter.path))
     }
 
     Scaffold(
@@ -90,7 +91,7 @@ fun PerverZijaHomeScreen(
                                     horizontalPadding = 0.dp,
                                 )
                             }
-                            if (filters.isNotEmpty()) {
+                            if (filters.isNotEmpty() && !isRail) {
                                 SiteChipRow(
                                     options = filters,
                                     selected = filter,

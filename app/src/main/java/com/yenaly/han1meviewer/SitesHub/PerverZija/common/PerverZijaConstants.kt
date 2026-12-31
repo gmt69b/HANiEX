@@ -20,6 +20,8 @@ object PerverZijaConstants {
 
     val SECTIONS: List<Section> = listOf(
         Section("latest", "Latest", ""),
+        Section("trending", "Trending", "/trending"),
+        Section("top-studios", "Top Studios", "/trending/top-studios"),
         Section("featured", "Featured", "/featured-scenes"),
         Section("scenes", "Scenes", "/studio"),
         Section("4k", "4K Quality", "/tag/4k-quality"),
@@ -27,6 +29,12 @@ object PerverZijaConstants {
         Section("full-movie", "Full Movies", "/full-movie"),
         Section("erotic", "Erotic Movies", "/full-movie/erotic-movies"),
         Section("subtitled", "Subtitled", "/tag/subtitles"),
+    )
+
+    /** Home page carousels: path to the id of the JSON block that carries their videos. */
+    val RAILS: Map<String, String> = mapOf(
+        "/trending" to "f-pt-tr-data",
+        "/trending/top-studios" to "f-pt-fs-data",
     )
 
     val SORTS: List<Section> = listOf(
@@ -67,7 +75,7 @@ object PerverZijaConstants {
     private val RESERVED = setOf(
         "studio", "studios", "stars", "star", "tag", "tags", "vr", "full-movie", "featured-scenes",
         "featured", "page", "category", "author", "advanced-search", "search", "feed", "comments",
-        "wp-content", "wp-includes", "wp-admin", "wp-json", "wp-login.php", "about", "contact",
+        "wp-content", "wp-includes", "wp-admin", "wp-json", "wp-login.php", "about", "trending", "contact",
         "dmca", "2257", "privacy", "terms", "login", "register", "my-account", "favorites",
     )
 

@@ -37,6 +37,27 @@ object PerverZijaParser {
         return PerverZijaListPage(items = items.distinctBy { it.videoCode }, hasNext = hasNext(doc))
     }
 
+    /** Reads a home page carousel, whose videos are a JSON array inside a script tag. */
+    fun parseRail(html: String, dataId: String): List<HanimeInfo> {
+        val json = Jsoup.parse(html).selectFirst("script#$dataId")?.data() ?: return emptyList()
+        val array = runCatching { org.json.JSONArray(json) }.getOrNull() ?: return emptyList()
+        return (0 until array.length()).mapNotNull { i ->
+            val o = array.optJSONObject(i) ?: return@mapNotNull null
+            val code = PerverZijaConstants.codeFromUrl(o.optString("url")) ?: return@mapNotNull null
+            val title = o.optString("title").trim().ifBlank { return@mapNotNull null }
+            HanimeInfo(
+                title = title,
+                coverUrl = o.optString("thumb"),
+                videoCode = code,
+                duration = o.optString("d").ifBlank { null },
+                uploadTime = o.optString("rd").ifBlank { null },
+                // "so" looks like ['Studio', 'https://...']
+                genre = o.optString("so").substringAfter('\'', "").substringBefore('\'').ifBlank { null },
+                itemType = HanimeInfo.NORMAL,
+            )
+        }.distinctBy { it.videoCode }
+    }
+
     internal fun parseCard(el: Element): HanimeInfo? {
         val link = el.selectFirst("div.item-head h2 a[href], h2 a[href]")
             ?: el.selectFirst("div.item-thumbnail a[href]")
