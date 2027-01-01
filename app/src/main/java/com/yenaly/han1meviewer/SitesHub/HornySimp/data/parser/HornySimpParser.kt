@@ -109,7 +109,12 @@ object HornySimpParser {
             .ifBlank { link.attr("title").trim() }
             .ifBlank { el.selectFirst("img")?.attr("alt").orEmpty().substringBefore(" - HornySimp").trim() }
         if (title.isBlank()) return null
+        val model = el.selectFirst("a.mng-card-model-link[href]")
         return HanimeInfo(
+            currentArtist = model?.selectFirst(".mng-card-model-title")?.text()?.trim().orEmpty(),
+            artistPath = model?.absUrl("href")
+                ?.let { HornySimpConstants.modelSlugFromUrl(it) }
+                ?.let { HornySimpConstants.modelPath(it) },
             title = title,
             coverUrl = el.coverOf(),
             videoCode = code,
@@ -258,9 +263,13 @@ object HornySimpParser {
         val cover = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty()
             .ifBlank { doc.selectFirst("meta[property=og:image]")?.attr("content").orEmpty() }
 
-        val related = doc.select(".hscp-related-item")
+        fun cards(selector: String) = doc.select(selector)
             .mapNotNull(::parseCard)
             .filter { it.videoCode != code }
+            .distinctBy { it.videoCode }
+
+        val related = cards(".hscp-related-posts-container:not(.hscp-most-viewed-container) .hscp-related-item")
+        val mostViewed = cards(".hscp-most-viewed-container .hscp-related-item")
 
         val engagement = parseEngagementData(html)
         val postId = engagement?.optString("postId")?.toLongOrNull()
@@ -284,7 +293,8 @@ object HornySimpParser {
             models = models,
             embeds = embeds,
             sources = emptyList(),
-            related = related.distinctBy { it.videoCode },
+            related = related,
+            mostViewed = mostViewed,
             postId = postId,
             likes = engagement?.optInt("likes") ?: 0,
             dislikes = engagement?.optInt("dislikes") ?: 0,

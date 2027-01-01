@@ -406,42 +406,10 @@ private fun HornySimpVideoContent(
     SiteVideoBody(
         listState = listState,
         spacing = 14.dp,
-        related = if (info.related.isNotEmpty()) {
+        related = if (info.related.isNotEmpty() || info.mostViewed.isNotEmpty()) {
             {
-                item(key = "related_header") {
-                    SiteVideoSectionHeader(title = stringResource(R.string.hornysimp_related))
-                }
-                item(key = "related_grid") {
-                    val relatedColumns = rememberVideoGridColumns()
-                    val watched = com.yenaly.han1meviewer.SitesHub.HornySimp.ui.home.rememberHornySimpWatched()
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        maxItemsInEachRow = relatedColumns,
-                    ) {
-                        info.related.forEach { item ->
-                            SiteVideoCard(
-                                modifier = Modifier.weight(1f),
-                                title = item.title,
-                                coverUrl = item.coverUrl,
-                                onClick = { onNavigateToVideo(item.videoCode) },
-                                aspectRatio = 16f / 9f,
-                                duration = item.duration,
-                                views = item.views,
-                                uploadTime = item.uploadTime,
-                                isWatched = item.videoCode in watched,
-                                imageLoader = com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
-                                    .get(LocalContext.current),
-                                playlistCode = item.videoCode,
-                                playlistSite = com.yenaly.han1meviewer.SiteType.HORNYSIMP,
-                            )
-                        }
-                        repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {
-                            Spacer(Modifier.weight(1f))
-                        }
-                    }
-                }
+                videoSection("related", R.string.hornysimp_related, info.related, onNavigateToVideo, onNavigateToList)
+                videoSection("most_viewed", R.string.hornysimp_most_viewed, info.mostViewed, onNavigateToVideo, onNavigateToList)
             }
         } else {
             null
@@ -707,6 +675,55 @@ private fun HornySimpModelChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+private fun androidx.compose.foundation.lazy.LazyListScope.videoSection(
+    key: String,
+    titleRes: Int,
+    videos: List<com.yenaly.han1meviewer.logic.model.HanimeInfo>,
+    onNavigateToVideo: (String) -> Unit,
+    onNavigateToList: (String, String) -> Unit,
+) {
+    if (videos.isEmpty()) return
+    item(key = "${key}_header") {
+        SiteVideoSectionHeader(title = stringResource(titleRes))
+    }
+    item(key = "${key}_grid") {
+        val relatedColumns = rememberVideoGridColumns()
+        val watched = com.yenaly.han1meviewer.SitesHub.HornySimp.ui.home.rememberHornySimpWatched()
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = relatedColumns,
+        ) {
+            videos.forEach { item ->
+                SiteVideoCard(
+                    modifier = Modifier.weight(1f),
+                    title = item.title,
+                    coverUrl = item.coverUrl,
+                    onClick = { onNavigateToVideo(item.videoCode) },
+                    aspectRatio = 16f / 9f,
+                    duration = item.duration,
+                    views = item.views,
+                    subtitle = item.currentArtist?.takeIf { it.isNotBlank() },
+                    onSubtitleClick = item.artistPath?.let { path ->
+                        { onNavigateToList(item.currentArtist.orEmpty(), path) }
+                    },
+                    uploadTime = item.uploadTime,
+                    isWatched = item.videoCode in watched,
+                    imageLoader = com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
+                        .get(LocalContext.current),
+                    playlistCode = item.videoCode,
+                    playlistSite = com.yenaly.han1meviewer.SiteType.HORNYSIMP,
+                )
+            }
+            repeat((relatedColumns - videos.size % relatedColumns) % relatedColumns) {
+                Spacer(Modifier.weight(1f))
+            }
         }
     }
 }

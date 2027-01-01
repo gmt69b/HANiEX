@@ -80,6 +80,9 @@ fun HornySimpNavHost(
                         navigator.navigateSafely(HornySimpSearchRoute(query))
                     },
                     onNavigateToHistory = { navigator.navigateSafely(HornySimpHistoryRoute) },
+                    onNavigateToList = { title, path ->
+                        navigator.navigateSafely(HornySimpListRoute(title, path))
+                    },
                 )
             }
         }
@@ -130,6 +133,9 @@ fun HornySimpNavHost(
                 title = route.title,
                 path = route.path,
                 onBack = { navigator.goBack() },
+                onNavigateToList = { title, path ->
+                    navigator.navigateSafely(HornySimpListRoute(title, path))
+                },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(HornySimpVideoRoute(code))
                 },

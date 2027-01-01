@@ -6,4 +6,5 @@
     <string name="hornysimp_video_count">%1$d 本の動画</string>
     <string name="hornysimp_models_all">すべて</string>
 
+    <string name="hornysimp_most_viewed">再生回数の多い動画</string>
 </resources>

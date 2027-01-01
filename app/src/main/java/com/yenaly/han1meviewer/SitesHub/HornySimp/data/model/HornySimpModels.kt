@@ -89,6 +89,8 @@ data class HornySimpDetail(
     val sources: List<HornySimpSource>,
     val related: List<com.yenaly.han1meviewer.logic.model.HanimeInfo>,
 
+    val mostViewed: List<com.yenaly.han1meviewer.logic.model.HanimeInfo> = emptyList(),
+
     val postId: Long = 0L,
     val likes: Int = 0,
     val dislikes: Int = 0,

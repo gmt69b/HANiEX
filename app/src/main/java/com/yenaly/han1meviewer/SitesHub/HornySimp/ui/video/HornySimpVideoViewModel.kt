@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpDetail
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEngagement
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpSource
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerState
@@ -199,7 +200,11 @@ class HornySimpVideoViewModel @Inject constructor(
 
     fun setQuality(quality: String) {
         val url = _playerState.value.qualityOptions[quality] ?: return
-        currentSources.firstOrNull { it.label == quality }?.let { _referer.value = it.referer }
+        currentSources.firstOrNull { it.label == quality }?.let {
+            _referer.value = it.referer
+            // Downloads look the referer up by video code, and each server needs its own.
+            HornySimpNetwork.get().rememberStreamReferer(currentCode, it.referer)
+        }
         _playerState.update { it.copy(quality = quality, url = url) }
     }
 

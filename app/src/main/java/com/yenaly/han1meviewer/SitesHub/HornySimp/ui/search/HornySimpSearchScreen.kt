@@ -137,6 +137,7 @@ fun HornySimpSearchScreen(
                             onOpen = { onNavigateToList(it.name, it.path) },
                         )
                     },
+                    onOpenModel = onNavigateToList,
                     state = state,
                     onRetry = { viewModel.refresh() },
                     onLoadMore = { viewModel.loadMore() },
